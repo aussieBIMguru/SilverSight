@@ -9,10 +9,6 @@ SilverSight's own code, levels, art, sounds and music are original and under the
 | MonoGame 3.8.6.1 | MonoGame Foundation, Inc; portions by the Mono.Xna Team | [Ms-PL, and MIT for the Mono.Xna portions](licenses/MonoGame.txt) |
 | StbImageSharp and StbImageWriteSharp, inside MonoGame | StbSharp contributors, after Sean Barrett's stb | Public domain or MIT |
 | SharpDX 4.2.0, used by MonoGame | Alexandre Mutel | [MIT](licenses/SharpDX.txt) |
-| ImGui.NET 1.91.6.1 (the level designer's panels) | Eric Mellino and contributors | [MIT](licenses/ImGui.NET.txt) |
-| cimgui, used by ImGui.NET | Stephan Dilly | [MIT](licenses/cimgui.txt) |
-| Dear ImGui, inside cimgui | Omar Cornut | [MIT](licenses/DearImGui.txt) |
-| ProggyClean, Dear ImGui's default font | Tristan Grimmer | [MIT](licenses/ProggyClean.txt) |
 | .NET runtime and Windows Desktop runtime (in the installer's build only) | .NET Foundation and contributors; Microsoft | MIT. Their licences and notices are added to the installed game's `licenses` folder when a release is made |
 
 The game's own lettering is drawn in code and uses no font file.

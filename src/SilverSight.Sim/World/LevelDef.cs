@@ -2,8 +2,8 @@ using System.Numerics;
 
 namespace SilverSight.Sim.World;
 
-// The level format: plain records with stable ids and no logic, so the designer and JSON can take them over
-// later (BRIEF §7). Plan positions are Vector2 (X, Z) in metres; heights are Y. See ENGINE §3.
+// The level format: plain records with stable ids and no logic, so they can be written to a file and read
+// back (LevelJson). Plan positions are Vector2 (X, Z) in metres; heights are Y. See ENGINE §3.
 
 /// <summary>What an edge of a room is where no portal opens it.</summary>
 public enum EdgeKind

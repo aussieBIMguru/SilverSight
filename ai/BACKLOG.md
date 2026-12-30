@@ -127,26 +127,6 @@ Nobody had played the rig's mission when these were written.
 - **A terminal's jobs** other than copying files can't be an objective: they leave nothing behind to look at.
 - `RigBot.cs` is 572 lines and `GuardMindTests.cs` 549: split when next touched.
 
-## Level designer: left out of R11
-
-**To be taken out, in a small round of its own after RESCUE** (Gavin, 31 Dec 2026: "ive been considering phasing out the level builder, thoughts?", and to Claude's advice to do so: "I agree with your take on the level editor systems"). It is shelved (D-130), its panels haven't changed since R12, no mission was built in it, and it can't place most of what missions now use. It is about 5,700 lines and 1,700 of tests (`SilverSight/Design`, `SilverSight.Game/Design`, `SilverSight.Sim/Design`), the `--edit` pages, `DESIGNER.md`, and what README, BRIEF, ENGINE, THIRD-PARTY-NOTICES and `dev.ps1` say of it. Before removing: does any debug panel need ImGui.NET, does any game code or test use `LevelCheck` or `Polygons`, and is `LevelJson` with its level files still wanted? `LevelBuilder`, which writes every mission in code, stays.
-
-Nobody had used the designer when these were written; Gavin's first session will reorder them and add to them.
-
-- **Sound on the plan:** how far a shot or a footstep carries from the pointer, through portals and doors (`SoundPaths` has the answer; only the drawing is missing).
-- **Sight as it really is:** a guard's view is drawn as a plain 90° cone to 12 m. It should stop at walls and use the sight table.
-- **One wall, one texture:** a room's walls all wear one texture. Painting a single wall needs the level format to hold it.
-- **Copy and paste; picking several things;** dragging a box round a group.
-- **Turning:** a room or a crate can't be rotated. Crates sit square to the grid.
-- **A doorway can't be moved or resized once cut:** delete its two small rooms and cut it again.
-- **Glass and drums** are crates with a box ticked in Properties, not tools of their own.
-- **Terminals' lines and a guard's "chats with"** can't be edited in the panels (the commands exist).
-- **The mission panel** (R12) shows only when nothing is picked, and targets are typed as names; clicking things in the plan to add them would save the typing.
-- **The window's own X closes without asking or autosaving.** File, Close does autosave a named level.
-- **Dear ImGui's assertions stop the program with a dialog.** One is known and avoided (ENGINE §10). A build of cimgui without assertions, or a check of every panel by the pretend pointer in `dev.ps1 check`, would make this safe.
-- **A bot that plays a designed level** end to end: needs objectives (R12).
-- `--pointer`, `--tool` and `--edit-play` have no tests of their own; they are tools for stills.
-
 ## Ideas
 
 - **More looks and types of people (Gavin, 23 Dec 2026; for R11 or R12).** "Maybe add on to those rounds more NPC/guard looks and types, possibly a woman in dress base for when we do embassy mission so not everyone is a dude." Today every figure is one male body in one of two outfits (guard, officer). Wanted: a second body base, a woman, with a dress as one of her outfits (the skirt as its own shaped part or parts, so hit zones still follow what is drawn); more outfits and faces on both bases (civilian suit, scientist's coat, mechanic's overalls, a second guard uniform, hair and hats); and more guard types where a mission wants them (see "More guard types" below). Belongs with R12, where civilians and hostages arrive and need to be told from guards at a glance; the designer (R11) needs only to be able to pick an outfit by name. **Plan it from the campaign first** (Gavin, same day: "look at mission and campaign and plan the looks to suit and cover all of those levels"): read `CAMPAIGN.md` and `STORY.md`, list who appears in each of the twelve missions (guards by place and climate, officers, civilians, staff, the named cast), and settle one table of bases, outfits and faces that covers all of them before drawing any.
@@ -174,11 +154,10 @@ The game is being released publicly (D-211, [R38](rounds/R38_RELEASE.md)). Third
 - **Voices: a setting for noises or spoken words** (Gavin, 23 Dec 2026: "we can always option gate noises vs voices later"). The clips are made (D-128); the murmur is still there underneath for any line without one. Also a theme per level rather than one for all, and whether an alert guard should be blunted by the dark. Earlier note follows. (Gavin: "maybe we eventually replace these with actual voice clips generated via the third party lib polygunner uses"). PolyGunner's `tools/voicegen` runs eSpeak NG by hand to make speech, then its own vocoder. eSpeak NG is GPL-3.0: the program, not what it says, so clips can ship, but it is a tool run offline and not a package. Needs Gavin's yes, and a treatment that sounds like a man and not a ship's computer.
 - **The photograph growing into the live view** on going in (spec, screen 8). Today it is a fade through black. Needs the site photographs to exist first.
 - **Several shots at the lens, one sticking** (his other idea for the title). The shot now lands where the ring ends up instead.
-- **Dossier notes in the level designer:** `MissionDef.Notes`, `Place` and `When` can only be written in code or by hand in the level file.
 - **A texture and a test for fire and smoke.** The puff is drawn in code and has only been seen in one still.
 - **Smoke runs that never finish**, about one in ten, no error. Find out why.
 - **British voices.** The clips are Piper's now (D-129) but the three speakers are American, because no British male voice is MIT or freer. `en_GB-vctk` (many British men), `en_GB-aru` and `en_GB-alba` are CC BY 4.0, attribution only. Gavin to say if that will do, above all for Hask on the radio.
-- **Left from R14's items 1 to 5:** `RECALLED` and a `FALL` cause need the game to be able to fail a mission without a death; the spy in the 3D engine with its own turn-and-aim clip, if the flat one is not enough; a true black and white death frame (needs a shader); site photographs for cases other than the stand-in; a volume setting rather than music on or off; the designer is shelved (D-130).
+- **Left from R14's items 1 to 5:** `RECALLED` and a `FALL` cause need the game to be able to fail a mission without a death; the spy in the 3D engine with its own turn-and-aim clip, if the flat one is not enough; a true black and white death frame (needs a shader); site photographs for cases other than the stand-in; a volume setting rather than music on or off.
 - **Sight and bullets across open water (R15, suspected, not checked).** Drawing now shows every railed outdoor room from any other, but guards' sight and shots still follow rooms and their joins. A guard on one gantry may not see or hit the player on another across the gap, and the player's shots may stop at the rail. Check with a test; if so, the gap needs rooms of air, or sight needs a rule for rails.
 - **Halcyon Platform (R15), not done:** a bot that plays it end to end, loud and quiet, as the first rig has; a sea that moves; a theme of its own for each level; rails on an edge that has an opening in it (the engine draws wall there, which is why the gantries are cut into pieces); the speedboat as something you step onto.
 - **BARRACKS (R13), not done:** buildings set at an angle (the yard only cuts ground round blocks on the axes: the main thing between the camp and "not too orthogonal"); ground that rises and falls; people and guard numbers that change with clearance (the commandant awake at his desk on Covert); a site photograph for a campaign case; manned watchtowers; a fence that stops a thrown grenade; a bot that plays it through, loud and quiet; a way to open a named case's dossier from the command line for stills.

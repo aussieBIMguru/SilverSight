@@ -318,7 +318,7 @@ public sealed partial class Level
 
             // An opening can't reach below the higher of its two floors or above the lower of its two
             // ceilings: a ray would pass under a floor or over a ceiling and never be stopped. The builder
-            // always gets this right; a level written by hand or by the designer may not.
+            // always gets this right; a level written by hand may not.
             // A floor that slopes along the opening is measured at its low end: two slopes that meet edge
             // to edge share a sill that follows them down.
             float highestFloor = MathF.Max(

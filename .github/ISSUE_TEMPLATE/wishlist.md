@@ -1,6 +1,6 @@
 ---
 name: Wishlist
-about: An idea for the game or the level designer
+about: An idea for the game
 title: ''
 labels: enhancement
 ---

@@ -82,7 +82,7 @@ foreach ($framework in $runtime.runtimeOptions.includedFrameworks) {
     }
 }
 
-foreach ($needed in 'SilverSight.exe', 'SilverSight.Sim.dll', 'cimgui.dll', 'Content\Shaders\World.xnb', 'LICENSE',
+foreach ($needed in 'SilverSight.exe', 'SilverSight.Sim.dll', 'Content\Shaders\World.xnb', 'LICENSE',
                     'THIRD-PARTY-NOTICES.md', 'licenses\MonoGame.txt', 'licenses\Microsoft.NETCore.App-LICENSE.txt') {
     if (-not (Test-Path (Join-Path $app $needed))) { throw "The published game lacks $needed." }
 }

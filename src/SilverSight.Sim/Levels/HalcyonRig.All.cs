@@ -29,7 +29,7 @@ public static partial class HalcyonRig
     /// <remarks>
     /// It is a room with a ceiling, not a stage under the sky: the lamp store stands directly above it. (As
     /// first built in R10 it was open to the sky, straight up through the lamp store's floor. The level
-    /// designer's checker found that the day it was written, R11.)
+    /// checker found that the day it was written, R11.)
     /// </remarks>
     private static void BuildLanding(LevelBuilder b)
     {

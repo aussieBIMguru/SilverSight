@@ -1,6 +1,6 @@
 # SilverSight: Handover
 
-*Rewritten 26 Dec 2026 for the public release; R39 to R41 added 27 Dec, R42 to R48 on 28 Dec, R49 to R53 on 29 Dec, R54 to R57 on 30 Dec, R59 and R58 on 31 Dec. This page is where things stand now. History is in `ai/rounds/`; older versions of this page are in git.*
+*Rewritten 26 Dec 2026 for the public release; R39 to R41 added 27 Dec, R42 to R48 on 28 Dec, R49 to R53 on 29 Dec, R54 to R57 on 30 Dec, R59, R58 and R60 on 31 Dec. This page is where things stand now. History is in `ai/rounds/`; older versions of this page are in git.*
 
 ## Now
 
@@ -27,9 +27,10 @@
 - **[R47](rounds/R47_TRIAL.md), TRIAL, Act Two's sixth mission: built unattended to Gavin's own brief, reviewed twice, and passed by him** ("friggin hilarious, loved it") (`--bay trial`, or the desk; `--bay trial --worked range,beams,parlour,last` begins at the rescue). Three of Quill's tests, each begun again until it is passed (one mistake ends it on Covert Agent), then a timed rescue back through them, ended with Quill's own guns from behind his one-way mirror. Bots do the rescue 12, 11 and 11 times in 12. **Not seen by Claude:** anything moving. **Not heard:** the theme, the voices.
 - **[R46](rounds/R46_SUBWAY.md), SUBWAY, Act Two's fifth mission, is done: reviewed twice, and passed by Gavin** ("feels about right", 28 Dec 2026) (`--bay subway`, or the desk). Three stations between two running lines, men on ropes from the vents, a live rail, and 45 seconds at Quill's door. A bot that never hides gets through 11 of 16 (average, Agent), 10 of 16 (good, Secret) and 4 of 12 (near-perfect, Covert). **Not seen by Claude:** most of the fight at the door, and the door shutting behind you. His one fault, Quill's six lines at the door being silent, is fixed and **he hasn't heard the fix yet**. What was left is in the backlog. R45's review of the first four together is still to do (D-350).
 - **[R38](rounds/R38_RELEASE.md) is done:** the public release. README, licences, installer, icon, issue templates. Version 1.0.0.
+- **[R60](rounds/R60_DESIGNER.md) took the level designer out** (31 Dec 2026, D-603), and Dear ImGui with it. Levels are written with `LevelBuilder`; `LevelCheck` stays for the tests; a level somebody made in 1.0.0 is still read (D-607). The installer hasn't been built since: run `publish.bat` before 2.0.0.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
-- **Act Two:** sixteen more missions and a bonus, planned on 27 Dec 2026. All of it is built: armoury, sixteen missions, ending, credits and bonus. **Next:** Gavin's play of the ending and of RESCUE; then R60, a small round that takes the level designer out (D-603, `BACKLOG.md`). [`ACT2.md`](ACT2.md) is the brief, [`ACT2_STORY.md`](ACT2_STORY.md) the plot; R40 to R45 are written and in the table in [`KICKOFF.md`](KICKOFF.md). In a released copy nothing has changed for it but one picture: steam now hides men as well as walls (D-250).
-- **State:** 0 warnings, 5,533 tests pass and one measurement is skipped by design (about 6 minutes in Release, in three parts at once, `-c Release`; far longer in Debug). Work is committed on `develop`; Claude never pushes.
+- **Act Two:** sixteen more missions and a bonus, planned on 27 Dec 2026. All of it is built: armoury, sixteen missions, ending, credits and bonus. **Next:** Gavin's play of the ending and of RESCUE; then R61, balance and release 2.0.0. [`ACT2.md`](ACT2.md) is the brief, [`ACT2_STORY.md`](ACT2_STORY.md) the plot; R40 to R45 are written and in the table in [`KICKOFF.md`](KICKOFF.md). In a released copy nothing has changed for it but one picture: steam now hides men as well as walls (D-250).
+- **State:** 0 warnings, 5,469 tests pass (fewer than before R60: the designer's own went with it) and one measurement is skipped by design (about 6 minutes in Release, in three parts at once, `-c Release`; far longer in Debug). Work is committed on `develop`; Claude never pushes.
 
 ## The missions
 
@@ -51,7 +52,7 @@ PLATFORM, the bonus, is [R15](rounds/R15_PLATFORM.md): sealed until the last cas
 ## Loose threads
 
 - **Words Claude wrote** for missions 10 to 16 (radio lines, notes, briefings) are listed in each round file. Gavin has played them, but hasn't gone through the lists.
-- **Never tried, as far as is known:** a gamepad; the bench on a laptop; the designer by hand (R11's play-test sheet).
+- **Never tried, as far as is known:** a gamepad; the bench on a laptop.
 - **The engine's formal sign-off** (R10's sheet) was overtaken by the game being finished on it.
 - **About one smoke run in ten** once hung with no error; unexplained (`BACKLOG.md`).
 - Old worktrees and branches (`fix-*`, `pt-*`, `r18-*` to `r36-*`, `review-*`) are local only and merged or finished with; Gavin to say when they can go.
@@ -93,19 +94,18 @@ Guards: `Sim/Actors/GuardTuning.cs`, and `.Group.cs` for how they act together (
 ```
 src/SilverSight/          Program (crash log, --dump-sounds, --dump-levels), LaunchOptions,
                           GameHost (loop) + .Bay (start, restart) + .Pause + .Debug (keys, smoke, bench)
-                          + .Flow (the front end in the window) + .Credits + .Edit, .Edit.Files (the designer)
-                          Design/DesignerUi (panels) + .Menu, .Plan, .Properties, .Mission
-src/SilverSight.Engine/   Ui/ImGuiLayer; Input/InputDevices; Rendering/RetroTarget, HudCanvas, MeshBuilder, WorldEffect,
+                          + .Flow (the front end in the window) + .Credits
+src/SilverSight.Engine/   Input/InputDevices; Rendering/RetroTarget, HudCanvas, MeshBuilder, WorldEffect,
                           CodeTexture, PixelFont; Audio/Synth, SfxPreset, SoundPlayer, WavFile; Content/Shaders/World.fx
 src/SilverSight.Game/     Bays (each bay: who, where, with what); Input/InputBindings, CommandReader
                           Rendering/GamePresenter, LevelView, FigureView, GearView, WeaponView, EffectsView, SkyView
                           Hud/HudState, HudRenderer, PauseMenu, WristComputer (+ MissionReport)
                           Audio/Sounds, SoundDirector, Voices, VoiceEffects, Music (a theme per level); Art/TextureSet, GunModels
-                          Screens/ScreenFlow, Paper, PersonnelFile, Cases, CreditsReel; Design/EditorState, PlanView, LevelFiles
+                          Screens/ScreenFlow, Paper, PersonnelFile, Cases, CreditsReel; Design/LevelFiles (a player's own levels)
 src/SilverSight.Sim/      GameSim (the step) + .Use, .Noise, .Fight, .Blast, .Weapons, .Thrown, .Tannoy
                           Missions/Mission (+ .Judge), CaseLadder; World/LevelDef, MissionDef, Level, LevelBuilder, PortalView, Routes
                           Player/, Weapons/, Bodies/; Actors/Guards (+ senses, alert, alarm, fight), Figures, People
-                          Gear/Devices; Levels/ (one builder per level); Design/LevelEdit, LevelDocument, LevelCheck
+                          Gear/Devices; Levels/ (one builder per level); Design/LevelCheck (what the tests hold a level to)
 tools/                    SilverSight.TextureGen (the texture painter), icon, voicegen
 assets/                   textures/generated and custom (custom wins), voices, photos, levels
 tests/SilverSight.Tests/  One file per class or topic; Support/ has the bots that play levels
@@ -131,7 +131,7 @@ After `dotnet run --project src/SilverSight --`, or `.\dev.ps1 run --`. With non
 - `--smoke [file.png]`: 30 frames, save the picture and `<file>_window.png`, exit.
 - `--bench [file.txt]`, `--bench-seconds n`. `--dump-sounds [folder]`. `--dump-riffs [folder]`. `--dump-levels [folder]`. `--make-voices <piper.exe>`.
 - `--no-intro` starts at the title. `--screen credits|spy|title|files|clearance|cases|dossier|death|report|ending.credits|ending.skip`; Act Two's with `act2.` in front. `--ending ellery,corvane,evidence` or `--ending none` plays the ending.
-- `--edit [name]`: the designer. `--level name`: play a designed level. For stills of the designer: `--pointer x1,y1,x2,y2`, `--tool name`, `--edit-play [back]`.
+- `--level name`: play a level from `assets/levels/custom/<name>.json`.
 
 ## Debug keys
 

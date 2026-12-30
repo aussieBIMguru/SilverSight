@@ -235,13 +235,6 @@ internal static class Program
             string path = Path.Combine(folder, SilverSight.Sim.Levels.HalcyonRig.LevelFileName);
             File.WriteAllText(path, SilverSight.Sim.World.LevelJson.Write(rig));
             Console.WriteLine($"Wrote {Path.GetFullPath(path)}");
-
-            // The designer's worked example goes with the designer's own levels.
-            string custom = Path.Combine(folder, SilverSight.Game.Design.LevelFiles.CustomFolder);
-            Directory.CreateDirectory(custom);
-            string example = Path.Combine(custom, SilverSight.Game.Design.ExampleLevel.Name + ".json");
-            File.WriteAllText(example, SilverSight.Sim.World.LevelJson.Write(SilverSight.Game.Design.ExampleLevel.Build()));
-            Console.WriteLine($"Wrote {Path.GetFullPath(example)}");
             return 0;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)

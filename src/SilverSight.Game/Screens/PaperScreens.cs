@@ -48,9 +48,6 @@ public static partial class PaperScreens
             case FlowScreen.Files or FlowScreen.Shred or FlowScreen.CreditsChoice:
                 DrawFiles(canvas, flow);
                 break;
-            case FlowScreen.Designer:
-                DrawDesignerList(canvas, flow);
-                break;
             case FlowScreen.Clearance:
                 DrawClearance(canvas, flow);
                 break;
@@ -227,10 +224,9 @@ public static partial class PaperScreens
         }
 
         // The drawer's label: what else is here. On the shred screen, only the way back.
-        // Five of them (once the credits are earned) only fit the middle 320 pixels set closer together.
         IReadOnlyList<string> labels = shredding ? ["BACK"] : flow.DrawerLabels;
-        bool tight = labels.Count > 4;
-        int margin = tight ? 3 : 5, labelX = left + (tight ? 4 : 10);
+        const int margin = 5;
+        int labelX = left + 10;
         for (int i = 0; i < labels.Count; i++)
         {
             bool picked = choosingCard && flow.Picked == FileCabinet.Slots + i;
@@ -243,7 +239,7 @@ public static partial class PaperScreens
                 canvas.Rect(labelX, 213, width, 2, Paper.StampRed);
             }
 
-            labelX += width + (tight ? 3 : 8);
+            labelX += width + 8;
         }
 
         if (shredding && flow.Shredding >= 0)
@@ -388,35 +384,6 @@ public static partial class PaperScreens
         Paper.Type(canvas, MissionReport.Clock(file.FieldSeconds), x, y + 24 + Paper.LinePitch);
         Paper.Type(canvas, "Clearance", x, y + 48, Paper.Faded);
         Paper.Type(canvas, file.HighestClearance >= 0 ? ClearanceNames[file.HighestClearance] : "none yet", x, y + 48 + Paper.LinePitch);
-    }
-
-    /// <summary>The level designer's list: a typed sheet on a clipboard.</summary>
-    private static void DrawDesignerList(HudCanvas canvas, ScreenFlow flow)
-    {
-        Paper.Desk(canvas);
-        Rectangle board = new(canvas.Width / 2 - 104, 10, 208, 204);
-        canvas.Rect(board.X - 4, board.Y - 2, board.Width + 8, board.Height + 6, new Color(92, 66, 44));
-        Paper.Page(canvas, board, Paper.Sheet);
-        canvas.Rect(board.Center.X - 22, board.Y - 5, 44, 9, new Color(150, 156, 164));
-        Paper.Type(canvas, "LEVEL DESIGNER", board.X + 12, board.Y + 14);
-        canvas.Rect(board.X + 10, board.Y + 25, board.Width - 20, 1, Paper.Faded);
-
-        List<string> lines = ["A new level", .. flow.Levels, "The rig, to look at"];
-        int first = Math.Clamp(flow.Picked - 7, 0, Math.Max(0, lines.Count - 15)), y = board.Y + 32;
-        for (int i = first; i < Math.Min(lines.Count, first + 15); i++)
-        {
-            if (i == flow.Picked)
-            {
-                Paper.Pick(canvas, board.X + 14, y, Math.Min(30, lines[i].Length));
-            }
-
-            Paper.Type(canvas, lines[i], board.X + 14, y);
-            y += 11;
-        }
-
-        Paper.Pencil(canvas, "kept in assets/levels/custom", board.X + 12, board.Bottom - 14);
-        Paper.Note(canvas, flow.Note, 219);
-        Paper.Keys(canvas, "W S: move   Enter: open   Esc: back");
     }
 
     /// <summary>Three passes side by side: who each is for, and how far you have got on it.</summary>

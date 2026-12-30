@@ -31,7 +31,6 @@ What starts as one stolen folder runs through a sleeper train, a Vienna quay, an
 - **Guards who see and hear.** Sound carries through doorways, bodies get found, and alarms get rung. Hold a guard up, knock him out, or do it the noisy way.
 - **Disguises, gadgets and sabotage:** safes to crack by ear, cameras, keycards, laser beams, terminals, and equipment with an alarming record in testing.
 - **A small arsenal** of our own invention, from a silenced pistol to a very large revolver.
-- **A level designer** built in, for drawing and playing your own places. See [the guide](ai/DESIGNER.md).
 
 | | |
 |---|---|
@@ -107,7 +106,6 @@ You need Windows and the .NET 10 SDK or later. Visual Studio 2026 is optional.
 dotnet tool restore     # the shader compiler, once
 .\dev.ps1 run           # play
 .\dev.ps1 check         # build, test and take a test picture
-.\dev.ps1 edit mylevel  # the level designer
 ```
 
 In Visual Studio, open `SilverSight.sln`, set **SilverSight** as the startup project and press F5.
@@ -117,7 +115,7 @@ In Visual Studio, open `SilverSight.sln`, set **SilverSight** as the startup pro
 | `src/SilverSight.Sim` | The game's rules: no graphics, no sound, fully testable |
 | `src/SilverSight.Engine` | Drawing, input and audio, on MonoGame |
 | `src/SilverSight.Game` | Turns the rules into pictures and sound |
-| `src/SilverSight` | The program itself, and the level designer |
+| `src/SilverSight` | The program itself |
 | `tests`, `tools`, `assets` | Tests; the texture, icon and voice makers; textures, voices and levels |
 
 **To make a release**, double-click `publish.bat`. It runs the tests, builds a self-contained game and writes `SilverSight-Setup-<version>.exe` and its SHA-256 to `artifacts\release`. It needs [Inno Setup 6](https://jrsoftware.org/isinfo.php). The version number is in `Directory.Build.props`.

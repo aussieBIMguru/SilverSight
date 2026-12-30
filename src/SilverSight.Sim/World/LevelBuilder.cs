@@ -4,7 +4,7 @@ namespace SilverSight.Sim.World;
 
 /// <summary>
 /// Writes a level in C#: rooms as boxes or outlines, joined with <see cref="Link"/> and <see cref="Doorway"/>,
-/// which work out the portals. Used until the level designer takes over (BRIEF §7).
+/// which work out the portals. Every level in the game is written with it.
 /// </summary>
 public sealed partial class LevelBuilder
 {

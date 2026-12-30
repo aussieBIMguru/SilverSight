@@ -14,23 +14,22 @@ using SilverSight.Sim.Player;
 namespace SilverSight;
 
 // The front end in the window (R14 P0): the flow's screens drawn as plain placeholders, its keys, the
-// missions it starts and how each ends, and the designer opened from its drawer.
+// missions it starts and how each ends.
 public sealed partial class GameHost
 {
     private ScreenFlow? _flow;
     private bool _flowOwnsTheMission;
-    private bool _designerFromTheMenu;
 
     /// <summary>True while a screen of the front end has the picture: the sim stands still and the mouse is free.</summary>
-    private bool FlowHasThePicture => _flow is { HasThePicture: true } && !_options.Edit;
+    private bool FlowHasThePicture => _flow is { HasThePicture: true };
 
     /// <summary>
     /// Whether the game opens on the front end. It does unless it was asked for something that goes
-    /// straight in: a bay, a level, the designer, a picture of the game, a measurement.
+    /// straight in: a bay, a level, a picture of the game, a measurement.
     /// </summary>
     private static bool OpensOnTheFrontEnd(LaunchOptions options) =>
         options.Screen is not null
-        || (!options.Edit && !options.HudDemo && !options.Paused && options.Bay is null && options.LevelName is null
+        || (!options.HudDemo && !options.Paused && options.Bay is null && options.LevelName is null
             && options.SmokePath is null && options.BenchPath is null && options.View is null);
 
     /// <summary>Makes the flow and shows it. In a smoke run the save files are a scratch set in the temp folder.</summary>
@@ -189,10 +188,6 @@ public sealed partial class GameHost
                 StartFlowMission(entry, request.Difficulty);
                 break;
 
-            case FlowAction.OpenDesigner:
-                OpenTheDesignerFromTheMenu(request.Level);
-                break;
-
             default:
                 // Left the casualty form or the report for the desk: the mission's view gives way to the menus'.
                 if (wasInAMission && _flow.Screen is not (FlowScreen.Casualty or FlowScreen.Report or FlowScreen.Mission))
@@ -204,7 +199,7 @@ public sealed partial class GameHost
         }
     }
 
-    /// <summary>Starts the case chosen: the rig's whole-rig bay, or a designer level by name. Straight in, no loading screen.</summary>
+    /// <summary>Starts the case chosen: the rig's whole-rig bay, or a level from a file by name. Straight in, no loading screen.</summary>
     private void StartFlowMission(CaseEntry entry, string difficulty)
     {
         _options = _options with
@@ -291,39 +286,6 @@ public sealed partial class GameHost
         ShowTheMenus(fromAMission: true);
     }
 
-    /// <summary>Opens the level designer from the drawer: on a level by name, a new one (empty name), or the rig (null).</summary>
-    private void OpenTheDesignerFromTheMenu(string? level)
-    {
-        // The rig to look at is the whole rig, as built for nobody's bay in particular.
-        if (level is null)
-        {
-            _options = _options with { Bay = null, LevelName = null };
-            _level = BuildRig();
-        }
-
-        _options = _options with { Edit = true, EditName = level };
-        _designerFromTheMenu = true;
-        _playTesting = false;
-        StartDesigner();
-    }
-
-    /// <summary>Closes the designer: back to the drawer if that is where it was opened from; else the game closes, as before.</summary>
-    private void LeaveTheDesigner()
-    {
-        if (!_designerFromTheMenu || _flow is null)
-        {
-            Exit();
-            return;
-        }
-
-        _designerFromTheMenu = false;
-        _options = _options with { Edit = false, EditName = null };
-        _flying = false;
-        Window.Title = "SilverSight";
-        _flow.DesignerClosed();
-        ShowTheMenus(fromAMission: true);
-    }
-
     /// <summary>For <c>--blast</c>: the frame it goes off at, and how far ahead of the camera, in metres.</summary>
     private const int BlastAtFrame = 12;
 
@@ -388,12 +350,6 @@ public sealed partial class GameHost
             }
         }
 
-        // The designer is quiet: no theme under it while a level is being drawn.
-        if (Editing)
-        {
-            _sounds.LevelMusic(false);
-        }
-
         if (_flow is null)
         {
             _sounds.Desk(false, frameSeconds);
@@ -428,11 +384,11 @@ public sealed partial class GameHost
 
         _heardScreen = screen;
         _heardClock = _flow.Clock;
-        bool atTheDesk = screen is FlowScreen.Files or FlowScreen.Shred or FlowScreen.CreditsChoice or FlowScreen.Designer or FlowScreen.Clearance or FlowScreen.Cases or FlowScreen.Dossier or FlowScreen.Story or FlowScreen.Report;
+        bool atTheDesk = screen is FlowScreen.Files or FlowScreen.Shred or FlowScreen.CreditsChoice or FlowScreen.Clearance or FlowScreen.Cases or FlowScreen.Dossier or FlowScreen.Story or FlowScreen.Report;
         // The dossier's loop is also the ending's office scene (STORY §8: "clean and warm ... the last office scene").
         bool reading = screen is FlowScreen.Dossier or FlowScreen.Story || _flow.EndingNow is { Music: Music.Dossier };
-        _sounds.Desk(atTheDesk && !reading && !Editing, frameSeconds);
-        _sounds.DossierMusic(reading && !Editing, frameSeconds);
+        _sounds.Desk(atTheDesk && !reading, frameSeconds);
+        _sounds.DossierMusic(reading, frameSeconds);
     }
 
     /// <summary>What the HUD shows for a front-end screen.</summary>

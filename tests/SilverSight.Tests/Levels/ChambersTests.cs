@@ -23,7 +23,7 @@ public sealed class ChambersTests(ITestOutputHelper output)
         Assert.Empty(problems);
         List<CheckProblem> found = [.. LevelCheck.Problems(level.Def)];
         output.WriteLine(string.Join(Environment.NewLine, found.Select(problem => $"{problem.Severity}: {problem.Text}")));
-        // The checker is for levels made in the designer, which begin at a pad called 'start'; the rig's have the bay's.
+        // The checker wants a pad called 'start', where a level read from a file begins; the campaign's have the bay's.
         Assert.DoesNotContain(found, problem => problem.Severity == CheckSeverity.Error && !problem.Text.Contains("'start'", StringComparison.Ordinal));
         GameSim sim = ChambersRun.NewSim("covert");
         Assert.Empty(sim.Mission.Problems);

@@ -13,7 +13,7 @@ public enum CaseSource
     Campaign,
     /// <summary>The test rig, standing in for a mission until the campaign has one (D-124).</summary>
     StandIn,
-    /// <summary>A level made in the designer.</summary>
+    /// <summary>A level of the player's own, from a file (<see cref="LevelFiles"/>).</summary>
     Custom,
     /// <summary>Not a case at all: the story so far, as a folder of its own on the desk (R22).</summary>
     Story,
@@ -25,7 +25,7 @@ public enum CaseSource
 /// <param name="Number">Its case number in the campaign, from 1; 0 for anything else.</param>
 /// <param name="Title">Its name.</param>
 /// <param name="Place">A line about where it is.</param>
-/// <param name="Level">A designer level's name; or a campaign level's once it is built, else null.</param>
+/// <param name="Level">The name of a level of the player's own; or a campaign level's once it is built, else null.</param>
 public sealed record CaseEntry(string Id, CaseSource Source, int Number, string Title, string Place, string? Level = null)
 {
     /// <summary>The act it belongs to, from 1.</summary>
@@ -40,7 +40,7 @@ public sealed record CaseEntry(string Id, CaseSource Source, int Number, string 
 
 /// <summary>
 /// The cases there are (R14): the campaign's fourteen by the names in CAMPAIGN.md, built or not, so the desk
-/// already has the shape of the game; the rig as a stand-in; and designer levels that have a mission.
+/// already has the shape of the game; the rig as a stand-in; and levels of the player's own that have a mission.
 /// </summary>
 public static partial class Cases
 {
@@ -98,11 +98,11 @@ public static partial class Cases
     ];
 
     /// <summary>
-    /// The whole desk: the fourteen, the rig, the story, then every designer level that has a mission. The
+    /// The whole desk: the fourteen, the rig, the story, then every level of the player's own that has a mission. The
     /// first rig is no longer on it; it is still a case (<see cref="OldRig"/>) and still a bay.
     /// </summary>
-    /// <param name="custom">The designer's levels, or null to leave them out.</param>
-    /// <param name="act">The act, from 1. Designer levels lie with the first.</param>
+    /// <param name="custom">The player's own levels, or null to leave them out.</param>
+    /// <param name="act">The act, from 1. The player's own levels lie with the first.</param>
     public static List<CaseEntry> All(LevelFiles? custom, int act = 1)
     {
         if (act == 2)
@@ -115,7 +115,7 @@ public static partial class Cases
         {
             if (custom!.Load(name, []) is { Mission: MissionDef mission })
             {
-                all.Add(new CaseEntry("custom." + name, CaseSource.Custom, 0, mission.Title, "Made in the designer", name));
+                all.Add(new CaseEntry("custom." + name, CaseSource.Custom, 0, mission.Title, "A level of your own", name));
             }
         }
 
@@ -128,9 +128,9 @@ public static partial class Cases
     public static int[] CampaignBest(PersonnelFile file, int act = 1) => [.. CasesOf(act).Select(entry => file.BestOf(entry.Id))];
 
     /// <summary>
-    /// Where a case stands at a clearance for a file. The campaign's cases follow the ladder. Designer
-    /// levels are outside it: always open, and closed once finished at that clearance or a harder one.
-    /// The rig is a bonus: sealed until the campaign has been finished, then as a designer level is.
+    /// Where a case stands at a clearance for a file. The campaign's cases follow the ladder. The player's
+    /// own levels are outside it: always open, and closed once finished at that clearance or a harder one.
+    /// The rig is a bonus: sealed until the campaign has been finished, then as one of those is.
     /// </summary>
     public static CaseState StateOf(CaseEntry entry, int clearance, PersonnelFile file) => entry.Source == CaseSource.Campaign && !entry.Bonus
         ? CaseLadder.StateOf(CampaignBest(file, entry.Act), entry.Number - 1, clearance)
@@ -165,10 +165,10 @@ public static partial class Cases
         return new StoryProgress { Best = CampaignBest(file, act), Evidence = found, Placed = placed };
     }
 
-    /// <summary>A case's briefing and objectives, if it has a level: the rig's from its builder, a designer level's from its file.</summary>
+    /// <summary>A case's briefing and objectives, if it has a level: a built-in one's from its builder, the player's own from its file.</summary>
     public static MissionDef? MissionOf(CaseEntry entry, LevelFiles? custom) => LevelOf(entry, custom)?.Mission;
 
-    /// <summary>A case's level, for the plan of the site in its dossier: the rig's from its builder, a designer level's from its file.</summary>
+    /// <summary>A case's level, for the plan of the site in its dossier: a built-in one's from its builder, the player's own from its file.</summary>
     public static LevelDef? LevelOf(CaseEntry entry, LevelFiles? custom) => entry.Source switch
     {
         CaseSource.StandIn => (entry.Id == OldRigId ? OldRigLevel : RigLevel).Value,
@@ -179,7 +179,7 @@ public static partial class Cases
 
     /// <summary>
     /// The bay a built-in case is played in: a campaign level's own one-word name, the platform's, or the
-    /// first rig's whole-rig bay. Null for a designer level, which is loaded by name instead.
+    /// first rig's whole-rig bay. Null for a level of the player's own, which is loaded by name instead.
     /// </summary>
     public static string? BayOf(CaseEntry entry) => entry.Source switch
     {

@@ -21,7 +21,7 @@ public sealed partial class GameHost
         List<string> problems = [];
         if (_options.LevelName is string name)
         {
-            // A designed level, by name. If it can't be read the rig is played instead, and the reason said.
+            // A level from a file, by name. If it can't be read the rig is played instead, and the reason said.
             if (SilverSight.Game.Design.LevelFiles.Default().Load(name, problems) is LevelDef designed)
             {
                 Level custom = Level.Build(designed);
@@ -78,13 +78,6 @@ public sealed partial class GameHost
     /// <summary>After dying: the bay starts again from the top, at once.</summary>
     private void RestartBay()
     {
-        // Playing a level from the designer: start that level again, not the rig.
-        if (_playTesting)
-        {
-            StartPlayTest();
-            return;
-        }
-
         _level = BuildRig();
         UseSim(NewSim());
     }

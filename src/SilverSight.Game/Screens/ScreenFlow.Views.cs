@@ -43,9 +43,6 @@ public sealed partial class ScreenFlow
             ? new FlowView(Screen, "SHRED WHICH FILE?", [.. CardLines(), "BACK"], _picked, _note, ListKeys)
             : new FlowView(Screen, $"SHRED FILE {_shredding + 1}?", ["NO, KEEP IT", "YES, SHRED IT"], _picked, "IT CAN'T BE GOT BACK.", ListKeys),
         FlowScreen.CreditsChoice => new FlowView(Screen, "WHOSE CREDITS?", [.. CreditsChoices.Select(line => line.ToUpperInvariant())], _picked, _note, ListKeys),
-        FlowScreen.Designer => new FlowView(
-            Screen, "LEVEL DESIGNER", ["A NEW LEVEL", .. _levels.Select(name => name.ToUpperInvariant()), "THE RIG, TO LOOK AT"], _picked,
-            "LEVELS ARE KEPT IN ASSETS/LEVELS/CUSTOM.", ListKeys),
         FlowScreen.Clearance => ClearanceView(),
         FlowScreen.Cases => CasesView(),
         FlowScreen.Dossier => DossierView(),

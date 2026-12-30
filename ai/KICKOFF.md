@@ -23,7 +23,7 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R8](rounds/R8_DEVICES_GADGETS.md)** | Terminals, safes, planting, explosions, lasers | Fable | Closed 23 Dec; played, "ok for now" |
 | **[R9](rounds/R9_ARSENAL.md)** | Knife, shotgun, grenades, pickups, gamepad | Fable | Closed 23 Dec; played, "ok for now" |
 | **[R10](rounds/R10_ENGINE_PROOF.md)** | Review, the `all` bay, speed, sign-off | Fable | Built 23 Dec; **waiting for Gavin to play it and sign off the engine** |
-| **[R11](rounds/R11_DESIGNER.md)** | Level designer | Fable | Built 23 Dec without the sign-off, this once (D-120); **waiting for Gavin to use it** |
+| **[R11](rounds/R11_DESIGNER.md)** | Level designer | Fable | Built 23 Dec without the sign-off, this once (D-120); never used, and taken out in R60 |
 | **[R12](rounds/R12_MISSION_LOOP.md)** | Mission loop: objectives, wrist computer, results, hostages (M7); more looks and types of people, planned from the campaign ([`LOOKS.md`](LOOKS.md)) | Fable | Built 23 Dec without the sign-off, this once (D-120); **waiting for Gavin to play it** |
 | **[R13](rounds/R13_BARRACKS.md)** | Mission 1: BARRACKS (M8). Option A, built after eight staged questions | Fable | Built 23 Dec 2026; **waiting for Gavin to play it** |
 | **[R14](rounds/R14_FRONT_END.md)** | Front end: credits, the spy, title, files, clearance, cases, dossier, death, report (the screens of M9) | Fable | **Building**, started 23 Dec on Gavin's word (D-124); P0 first, then stop to show him a page |
@@ -79,7 +79,7 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R57](rounds/R57_HAVEN.md)** | Act Two 16, the last: HAVEN ◆. Down to three missiles, Stroud, and out before one comes back | Opus | Built 30 Dec 2026 to Gavin's own brief, unattended, and reviewed twice; played by him ("otherwise, perfect"), and his five points dealt with since |
 | **[R58](rounds/R58_RESCUE.md)** | Act Two's bonus: RESCUE ◆ (planned as FLEDGLING). ESCAPE through Sparrow's eyes | Opus | Built 31 Dec 2026 to Gavin's own brief, unattended, and reviewed twice. Not yet played by him |
 | **[R59](rounds/R59_EPILOGUE.md)** | Act Two's ending ◆ (the news, the workshop, the promotion, the table) and the second credits ◆ | Opus | Built 31 Dec 2026 to Gavin's own brief, unattended. Not yet played by him |
-| R60 | The level designer comes out (`BACKLOG.md`) | Opus | Agreed by Gavin, 31 Dec 2026 |
+| **[R60](rounds/R60_DESIGNER.md)** | The level designer comes out | Opus | Closed 31 Dec 2026, unattended. A player's own levels are still read |
 | R61 on | Balance, release 2.0.0 | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.

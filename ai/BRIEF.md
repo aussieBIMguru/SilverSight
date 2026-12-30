@@ -14,7 +14,7 @@ The project is three things built together, in this order of dependence:
 
 1. **An engine:** a small, reusable late-90s-style 3D engine on MonoGame (rendering, collision, rooms and portals, audio synth, input).
 2. **A game:** guards, weapons, objectives, hostages and a set of missions.
-3. **A level designer:** an in-engine editor, so missions are drawn and play-tested rather than hand-written (§13).
+3. **A level designer:** an in-engine editor, so missions are drawn and play-tested rather than hand-written (§13). **Built in R11, never used for a mission, and taken out in R60 (D-603):** every level is written in C# with `LevelBuilder`. What this brief says of the designer elsewhere is history.
 
 **Setting:** the mid-1990s: chunky computers, pagers, tape reels, cables. **Tone:** straight, with dry wit. The threat is played for real; the humour is in the handler's remarks.
 
@@ -77,7 +77,6 @@ Code is **copied in**, not shared through a library. The games will pull in diff
 | Models, sounds, music, font | Built in code. No external asset files for now. |
 | Textures | **PNG files**, 32 to 64 pixels with small palettes. A generator tool (`tools/SilverSight.TextureGen`) draws the starter set in code into `assets/textures/generated`. The game loads PNGs at startup, and a file of the same name in `assets/textures/custom` always wins, so a hand repaint is never overwritten (D-49). |
 | Data | JSON through `System.Text.Json` source generation: camelCase, enums as strings, `schemaVersion` with migrations |
-| Designer UI | Dear ImGui through `ImGui.NET`, from M6 |
 | Tests | xUnit |
 | Platform | Windows first |
 
@@ -107,7 +106,7 @@ SilverSight/
   SilverSight.sln
   dev.ps1                    build, test, run, smoke and check from PowerShell
   src/
-    SilverSight/               exe: window, main loop, launch modes, the designer         [MonoGame]
+    SilverSight/               exe: window, main loop, launch modes                       [MonoGame]
     SilverSight.Engine/        renderer, retro target, HUD canvas, input, audio player    [MonoGame]
     SilverSight.Game/          scenes and HUD: turn sim state into pictures and sound     [Engine + Sim]
     SilverSight.Sim/           levels, movement, weapons, guards, hostages, objectives    [no MonoGame]
@@ -238,7 +237,7 @@ missions/<missionId>/
   actors.json       guards, patrols, hostages, cameras, spawn triggers
 ```
 
-**Authoring order:** C# builders first, exported to JSON once the format settles, with a test that they match (as PolyGunner did). Then the designer (§13) takes over and the JSON becomes the source. The format is designed for the designer from day one: stable ids on everything, plain records, no logic in the data.
+**Authoring:** C# builders are the source, and stay so (D-603). The format can be written to JSON and read back with nothing lost, with a test that the two match: stable ids on everything, plain records, no logic in the data.
 
 **The validator** catches: overlapping rooms on one level, portals that don't touch both rooms, pads outside a room, unreachable objectives, keys behind their own doors, guards with broken patrols, and hostages with no route to an exit.
 
@@ -371,7 +370,7 @@ The sound is half the nostalgia. Everything is still made in code, but PolyGunne
 
 ## 13. Level designer
 
-An editor in the same exe, using the game's own renderer. PolyGunner shows this works.
+**Taken out in R60 (D-603).** What follows is what it was meant to be. An editor in the same exe, using the game's own renderer. PolyGunner shows this works.
 
 - **Plan view:** draw room outlines on a grid, floor by floor; drag corners and walls; snap portals between touching rooms.
 - **3D view:** fly around, set floor and ceiling heights, slopes, textures and lights; place props, guards, hostages and pads.

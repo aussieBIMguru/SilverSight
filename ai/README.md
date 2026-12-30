@@ -9,7 +9,6 @@ These are the documents SilverSight was designed and built from, kept as they we
 | [`HANDOVER.md`](HANDOVER.md) | Where things stand now, the code map and the launch arguments |
 | [`BRIEF.md`](BRIEF.md) | What the game is meant to be |
 | [`ENGINE.md`](ENGINE.md) | How the engine is put together |
-| [`DESIGNER.md`](DESIGNER.md) | **How to use the level designer** (no spoilers) |
 | [`STORY.md`](STORY.md) | Plot, cast, clues and endings |
 | [`CAMPAIGN.md`](CAMPAIGN.md) | Objectives, difficulty and unlocking |
 | [`ACT2.md`](ACT2.md) | **Act Two**, being planned: missions, weapons, what has to be built |

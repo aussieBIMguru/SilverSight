@@ -180,7 +180,6 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             StartBench();
         }
 
-        StartDesigner();
         if (OpensOnTheFrontEnd(_options))
         {
             OpenTheFrontEnd();
@@ -194,26 +193,9 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         float frameSeconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         // Paused, the mouse is let go: the window can be left, and the first frame back gives no look.
-        _devices.Poll(Window, captureMouse: ReadsDevices && IsActive && !_paused && !FlowHasThePicture && (!Editing || _flying));
+        _devices.Poll(Window, captureMouse: ReadsDevices && IsActive && !_paused && !FlowHasThePicture);
         IsMouseVisible = !_devices.MouseCaptured;
         HearTheFlow(frameSeconds);
-        if (Editing)
-        {
-            // The designer has the window: no pause menu, no sim steps, no sounds.
-            UpdateDesigner(frameSeconds, gameTime.ElapsedGameTime.TotalSeconds);
-            _previousPad = _devices.Pad;
-            _previousMouse = _devices.Mouse;
-            base.Update(gameTime);
-            return;
-        }
-
-        bool smokeBack = _playTesting && !ReadsDevices && _options.EditPlay == "back" && _framesDrawn >= SmokeBackAtFrame;
-        if (smokeBack || (_playTesting && ReadsDevices && _devices.WasKeyPressed(Keys.Escape)))
-        {
-            StopPlayTest();
-            base.Update(gameTime);
-            return;
-        }
 
         // The front end: its clock runs, and while one of its screens has the picture nothing else happens.
         KeepTheCreditsInTime(frameSeconds);
@@ -374,18 +356,6 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             _presenter.DrawScene(_target, _sim, new SceneRequest(camera, _toggles.Look, !_toggles.FlyCamera, crosshair, _toggles.MapLines));
         }
 
-        if (Editing)
-        {
-            // The designer shows the picture in a panel of its own, with no HUD.
-            _hudCanvas.Begin();
-            _hudCanvas.End();
-            _stats.AddFrame(gameTime.ElapsedGameTime.TotalSeconds, _stepsThisFrame, redraw);
-            DrawDesigner((float)gameTime.ElapsedGameTime.TotalSeconds);
-            FinishSmokeRun(_target, _hudCanvas);
-            base.Draw(gameTime);
-            return;
-        }
-
         // The HUD is drawn into its own low-res picture every frame, then both are scaled up to the window.
         _hudCanvas.Begin();
         if (_options.HudDemo)
@@ -469,7 +439,6 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
                 GamePad.SetVibration(PlayerIndex.One, 0f, 0f);
             }
 
-            _ui?.Dispose();
             _overlay?.Dispose();
             _presenter?.Dispose();
             _hudCanvas?.Dispose();

@@ -16,12 +16,12 @@ public enum CheckSeverity
 /// <summary>One thing wrong with a level, in plain words, pointing at what is at fault.</summary>
 /// <param name="Severity">How much it matters.</param>
 /// <param name="Text">What is wrong, and what to do about it.</param>
-/// <param name="Where">The thing at fault, for the list to jump to; null if it is the level as a whole.</param>
+/// <param name="Where">The thing at fault; null if it is the level as a whole.</param>
 /// <param name="At">Where to look, in the world; null if nowhere in particular.</param>
 public readonly record struct CheckProblem(CheckSeverity Severity, string Text, ThingRef? Where = null, Vector3? At = null);
 
 /// <summary>
-/// The level designer's validator (BRIEF §7): overlapping rooms, things outside their rooms, pads and doors
+/// What every level is held to by its tests: overlapping rooms, things outside their rooms, pads and doors
 /// that things name and that aren't there, guards whose patrols can't be walked, keys behind their own doors.
 /// It never throws and never changes the level: a level with problems still loads and plays, with the broken
 /// part left out.
@@ -43,7 +43,7 @@ public static class LevelCheck
         List<CheckProblem> problems = [];
         if (level.Rooms.Count == 0)
         {
-            problems.Add(new CheckProblem(CheckSeverity.Error, "The level has no rooms. Draw one with the room tool."));
+            problems.Add(new CheckProblem(CheckSeverity.Error, "The level has no rooms."));
             return problems;
         }
 
@@ -194,10 +194,10 @@ public static class LevelCheck
     {
         foreach (ThingKind kind in Enum.GetValues<ThingKind>())
         {
-            foreach (IGrouping<string, string> doubled in LevelEdit.Ids(level, kind).GroupBy(id => id, StringComparer.Ordinal).Where(group => group.Count() > 1))
+            foreach (IGrouping<string, string> doubled in LevelThings.Ids(level, kind).GroupBy(id => id, StringComparer.Ordinal).Where(group => group.Count() > 1))
             {
                 ThingRef thing = new(kind, doubled.Key);
-                problems.Add(new CheckProblem(CheckSeverity.Error, $"Two {Word(kind)}s are called '{doubled.Key}'. Names must be different.", thing, LevelEdit.PositionOf(level, thing)));
+                problems.Add(new CheckProblem(CheckSeverity.Error, $"Two {Word(kind)}s are called '{doubled.Key}'. Names must be different.", thing, LevelThings.PositionOf(level, thing)));
             }
         }
     }
@@ -225,7 +225,7 @@ public static class LevelCheck
                     ThingRef thing = new(ThingKind.Room, b.Def.Id);
                     problems.Add(new CheckProblem(
                         CheckSeverity.Error, $"Rooms '{a.Def.Id}' and '{b.Def.Id}' overlap on the same storey. Pull one back, or put one above the other.",
-                        thing, LevelEdit.PositionOf(level, thing)));
+                        thing, LevelThings.PositionOf(level, thing)));
                 }
             }
         }
@@ -259,7 +259,7 @@ public static class LevelCheck
         void Check(ThingKind kind, string id, string roomId, Vector3 at, float slack)
         {
             ThingRef thing = new(kind, id);
-            int index = LevelEdit.RoomIndex(level, roomId);
+            int index = LevelThings.RoomIndex(level, roomId);
             if (index < 0)
             {
                 problems.Add(new CheckProblem(CheckSeverity.Error, $"The {Word(kind)} '{id}' names a room that isn't there ('{roomId}'). Move it into a room.", thing, at));
@@ -411,7 +411,7 @@ public static class LevelCheck
     {
         if (level.Pads.All(pad => pad.Id != StartPad))
         {
-            problems.Add(new CheckProblem(CheckSeverity.Error, $"There is no pad called '{StartPad}': the level has nowhere to begin. Place one with the pad tool."));
+            problems.Add(new CheckProblem(CheckSeverity.Error, $"There is no pad called '{StartPad}': the level has nowhere to begin."));
             return;
         }
 
@@ -422,7 +422,7 @@ public static class LevelCheck
             ThingRef? where = Named(level, problem);
             problems.Add(new CheckProblem(
                 item ? CheckSeverity.Error : CheckSeverity.Warning, char.ToUpperInvariant(problem[0]) + problem[1..] + ".", where,
-                where is ThingRef thing ? LevelEdit.PositionOf(level, thing) : null));
+                where is ThingRef thing ? LevelThings.PositionOf(level, thing) : null));
         }
     }
 
@@ -439,7 +439,7 @@ public static class LevelCheck
         string id = message[(open + 1)..close];
         foreach (ThingKind kind in Enum.GetValues<ThingKind>())
         {
-            if (LevelEdit.Ids(level, kind).Contains(id))
+            if (LevelThings.Ids(level, kind).Contains(id))
             {
                 return new ThingRef(kind, id);
             }

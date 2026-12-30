@@ -23,8 +23,8 @@ public sealed partial class ScreenFlow
     private bool _creditsFromTheDrawer;
     private float _skipAskedAt = float.MinValue;
 
-    /// <summary>Where "Credits" is on the drawer's label once it has been earned: after shred, designer and settings.</summary>
-    private const int DrawerCredits = FileCabinet.Slots + 3;
+    /// <summary>Where "Settings" is on the drawer's label, after shred; and "Credits" after that, once it has been earned.</summary>
+    private const int DrawerSettings = FileCabinet.Slots + 1, DrawerCredits = DrawerSettings + 1;
 
     /// <summary>True once any card in the drawer has closed the last case, or it is pretended: the credits can be watched from the drawer (R37).</summary>
     public bool CreditsEarned => CreditsActs.Count > 0;
@@ -97,8 +97,8 @@ public sealed partial class ScreenFlow
 
     /// <summary>What is written on the drawer's label, under the three cards.</summary>
     public IReadOnlyList<string> DrawerLabels => CreditsEarned
-        ? ["SHRED A FILE", "LEVEL DESIGNER", "SETTINGS", "CREDITS", "QUIT"]
-        : ["SHRED A FILE", "LEVEL DESIGNER", "SETTINGS", "QUIT"];
+        ? ["SHRED A FILE", "SETTINGS", "CREDITS", "QUIT"]
+        : ["SHRED A FILE", "SETTINGS", "QUIT"];
 
     /// <summary>True while the credits are asking whether they should really be skipped: a first key asks, and a second one, Confirm, does it.</summary>
     public bool SkipAsked => Screen == FlowScreen.EndCredits && _clock - _skipAskedAt < SkipQuestionSeconds;

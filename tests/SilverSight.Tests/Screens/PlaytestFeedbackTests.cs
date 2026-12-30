@@ -360,7 +360,7 @@ public sealed class PlaytestFeedbackTests : IDisposable
         ScreenFlow flow = NewFlow();
         flow.SkipIntro();
         flow.Press(FlowKey.Other);
-        for (int i = 0; i < FileCabinet.Slots + 2; i++)
+        for (int i = 0; i < FileCabinet.Slots + 1; i++)
         {
             flow.Press(FlowKey.Down);
         }

@@ -4,9 +4,8 @@ using SilverSight.Sim.World;
 namespace SilverSight.Sim.Levels;
 
 /// <summary>
-/// Halcyon Platform: a decommissioned oil rig, the test level (BRIEF §14). Written in C# until the level
-/// designer can rebuild it. X runs east, Z south, Y up; the accommodation block's corridor runs east from the
-/// origin, the drill hall is to the west and the main deck to the east.
+/// Halcyon Platform: a decommissioned oil rig, the test level (BRIEF §14). X runs east, Z south, Y up;
+/// the accommodation block's corridor runs east from the origin, the drill hall is to the west and the main deck to the east.
 /// </summary>
 /// <remarks>Each test bay starts at a pad called <c>bay.&lt;name&gt;</c>.</remarks>
 public static partial class HalcyonRig

@@ -20,7 +20,7 @@ public sealed partial class GameHost
 
     /// <summary>True when the mission has been completed and its results are up: the sim stands still.</summary>
     /// <remarks>Only where the game was started straight into a bay or a level. A mission begun from the cases ends on the flow's own report.</remarks>
-    private bool ShowingResults => _sim.Mission.Outcome == MissionOutcome.Complete && !Editing && !_flowOwnsTheMission;
+    private bool ShowingResults => _sim.Mission.Outcome == MissionOutcome.Complete && !_flowOwnsTheMission;
 
     private bool PadPressed(Buttons button) => _devices.Pad.IsButtonDown(button) && _previousPad.IsButtonUp(button);
 

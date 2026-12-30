@@ -19,8 +19,6 @@ public enum FlowScreen
     Files,
     /// <summary>Choosing a card to shred, then confirming.</summary>
     Shred,
-    /// <summary>Choosing a level to open in the designer.</summary>
-    Designer,
     /// <summary>The three passes.</summary>
     Clearance,
     /// <summary>The desk of folders.</summary>
@@ -73,8 +71,6 @@ public enum FlowAction
     None,
     /// <summary>Start the case named, at the clearance named. Also asked for when a case is re-opened after dying.</summary>
     StartMission,
-    /// <summary>Open the level designer on the level named.</summary>
-    OpenDesigner,
     /// <summary>Close the game.</summary>
     Quit,
 }
@@ -83,8 +79,7 @@ public enum FlowAction
 /// <param name="Action">What to do.</param>
 /// <param name="Case">For <see cref="FlowAction.StartMission"/>: which case.</param>
 /// <param name="Difficulty">For <see cref="FlowAction.StartMission"/>: the clearance, as the sim names it.</param>
-/// <param name="Level">For <see cref="FlowAction.OpenDesigner"/>: a level's name; empty for a new one; null for the rig.</param>
-public readonly record struct FlowRequest(FlowAction Action, CaseEntry? Case = null, string Difficulty = "secret", string? Level = null);
+public readonly record struct FlowRequest(FlowAction Action, CaseEntry? Case = null, string Difficulty = "secret");
 
 /// <summary>What a screen shows, as plain lines: the placeholder every screen has until its paper is drawn.</summary>
 /// <param name="Screen">Which screen.</param>
@@ -197,7 +192,6 @@ public sealed partial class ScreenFlow
     private readonly FileCabinet _cabinet;
     private readonly LevelFiles? _custom;
     private List<CaseEntry> _cases = [];
-    private List<string> _levels = [];
     private IReadOnlyList<string> _report = [];
     private MissionDef? _mission;
     private int _picked;
@@ -211,7 +205,7 @@ public sealed partial class ScreenFlow
 
     /// <summary>Starts at the credits.</summary>
     /// <param name="cabinet">The save files.</param>
-    /// <param name="custom">The designer's levels, or null for none.</param>
+    /// <param name="custom">The player's own levels, or null for none.</param>
     public ScreenFlow(FileCabinet cabinet, LevelFiles? custom)
     {
         _cabinet = cabinet;
@@ -272,9 +266,6 @@ public sealed partial class ScreenFlow
 
     /// <summary>The folders on the desk, in order.</summary>
     public IReadOnlyList<CaseEntry> Desk => _cases;
-
-    /// <summary>The designer's levels, for its list.</summary>
-    public IReadOnlyList<string> Levels => _levels;
 
     /// <summary>The id of the case just abandoned, whose folder is stamped; null for none.</summary>
     public string? Withdrawn => _withdrawn;
@@ -395,9 +386,6 @@ public sealed partial class ScreenFlow
                 PressCreditsChoice(key);
                 break;
 
-            case FlowScreen.Designer:
-                return PressDesigner(key);
-
             case FlowScreen.Clearance:
                 if (key is FlowKey.Left or FlowKey.Up)
                 {
@@ -457,7 +445,7 @@ public sealed partial class ScreenFlow
                 Move(key, Settings.Lines.Count + 1);
                 if (key == FlowKey.Back || (key == FlowKey.Confirm && _picked == Settings.Lines.Count))
                 {
-                    Go(FlowScreen.Files, FileCabinet.Slots + 2);
+                    Go(FlowScreen.Files, DrawerSettings);
                 }
                 else if (key is FlowKey.Confirm or FlowKey.Left or FlowKey.Right && _picked < Settings.Lines.Count)
                 {
@@ -551,9 +539,6 @@ public sealed partial class ScreenFlow
         _note = "WITHDRAWN. NOTHING IS HELD AGAINST YOU.";
     }
 
-    /// <summary>The designer was closed: back to the drawer it was opened from.</summary>
-    public void DesignerClosed() => Go(FlowScreen.Files, FileCabinet.Slots + 1);
-
     /// <summary>
     /// Jumps to a screen, for a picture of it, choosing whatever it needs on the way: the first file, the
     /// middle clearance, the stand-in case. Returns false if there is no such screen.
@@ -617,9 +602,8 @@ public sealed partial class ScreenFlow
         }
 
         Go(wanted);
-        if (wanted is FlowScreen.Credits or FlowScreen.Spy or FlowScreen.Title or FlowScreen.Files or FlowScreen.Shred or FlowScreen.CreditsChoice or FlowScreen.Designer)
+        if (wanted is FlowScreen.Credits or FlowScreen.Spy or FlowScreen.Title or FlowScreen.Files or FlowScreen.Shred or FlowScreen.CreditsChoice)
         {
-            _levels = [.. _custom?.Names() ?? []];
             return true;
         }
 
@@ -654,7 +638,7 @@ public sealed partial class ScreenFlow
     private FlowRequest PressFiles(FlowKey key)
     {
         // Three cards; under them, what sits on the drawer's label.
-        const int shred = FileCabinet.Slots, designer = shred + 1, settings = shred + 2;
+        const int shred = FileCabinet.Slots;
 
         // Quit is always last; the credits come before it once they have been earned (R37).
         bool credits = CreditsEarned;
@@ -672,12 +656,7 @@ public sealed partial class ScreenFlow
         {
             return new FlowRequest(FlowAction.Quit);
         }
-        else if (_picked == designer)
-        {
-            _levels = [.. _custom?.Names() ?? []];
-            Go(FlowScreen.Designer);
-        }
-        else if (_picked == settings)
+        else if (_picked == DrawerSettings)
         {
             Go(FlowScreen.Settings);
         }
@@ -757,24 +736,6 @@ public sealed partial class ScreenFlow
             _note = result;
             LastShredded = result.EndsWith("SHREDDED.", StringComparison.Ordinal) ? gone : -1;
         }
-    }
-
-    private FlowRequest PressDesigner(FlowKey key)
-    {
-        // A new level; each level there is; the rig to look at.
-        int count = _levels.Count + 2;
-        Move(key, count);
-        if (key == FlowKey.Back)
-        {
-            Go(FlowScreen.Files, FileCabinet.Slots + 1);
-        }
-        else if (key == FlowKey.Confirm)
-        {
-            string? level = _picked == 0 ? string.Empty : _picked == count - 1 ? null : _levels[_picked - 1];
-            return new FlowRequest(FlowAction.OpenDesigner, Level: level);
-        }
-
-        return default;
     }
 
     private FlowRequest PressCases(FlowKey key)
