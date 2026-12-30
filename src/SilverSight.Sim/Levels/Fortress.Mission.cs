@@ -16,11 +16,15 @@ public static partial class Fortress
     /// <summary>The two power cuts: out of doors, where there is still a sky, and in the house, where there is nothing.</summary>
     public const string CutOutside = "compound", CutHouse = "house";
 
+    /// <summary>The third: the laboratory, as the worm goes in.</summary>
+    public const string CutLab = "laboratory";
+
     /// <summary>
-    /// How it goes once the worm is in, in seconds: the shields, the bells, the men, and the guns that Quill turns round. Set by how long
-    /// the lines take, and held to them by a test.
+    /// How it goes once the worm is in, in seconds. The shields go up, the lights go red and the door shuts on the player at once; what is
+    /// said is said while it is shut, and men take their places outside it; then Quill has the door and the guns, and there is nothing more
+    /// to listen to. Gavin, 30 Dec 2026: "that way dialog fits in and guards can positon in the escape". Held to the lines by a test.
     /// </summary>
-    public const float ShieldSeconds = 25f, BellSeconds = 38f, MenSeconds = 40f, GunsJoinSeconds = 44f;
+    public const float HavenSeconds = 9.3f, VoiceSeconds = 20.5f, BellSeconds = 27.7f, GetOutSeconds = 27.9f, DoorSeconds = 31.9f, LabMenSeconds = 12f;
 
     /// <summary>How well they shoot here, against the usual, with two vests in the place; the hardest clearance has none and its own number. By bots, not yet played.</summary>
     public const float GuardsAimScale = 0.27f, HardestAimScale = 0.42f;
@@ -36,7 +40,7 @@ public static partial class Fortress
         // It gives nothing away: no prompt at all until the drawing says what it is.
         b.Device(new DeviceDef
         {
-            Id = Moulding, Room = Music, Position = new Vector3(45.94f, VillaY + 1.4f, -8.7f), Kind = DeviceKind.Recorder, UseSeconds = 0.8f, Bare = true, Armoured = true, Needed = true, Wants = Drawing,
+            Id = Moulding, Room = Music, Position = new Vector3(45.94f, VillaY + 1.4f, -9.13f), Kind = DeviceKind.Recorder, UseSeconds = 0.8f, Bare = true, Armoured = true, Needed = true, Wants = Drawing,
             Says = new DeviceWords("PRESS THE MOULDING", "IT GIVES", "THE WALL MOVES"),
         });
         b.Device(new DeviceDef
@@ -63,18 +67,60 @@ public static partial class Fortress
         (Hall, 20f, 6f), (Hall, 20f, 14f), (Gallery, 30.3f, 1f), (Gallery, 30.3f, 13f), (Dining, 39f, 2.6f), (Pantry, 39f, 13f), (Music, 39f, -7f), (Music, 39f, -14f), (Library, 28f, -10f), (Library, 18f, -10f), (WinterGarden, 8f, -10f), (Study, -4.6f, -11f),
     ];
 
+    /// <summary>The laboratory's own, which come up as the worm goes in.</summary>
+    private static readonly (string Room, float X, float Z)[] LabEmergencyLamps =
+    [
+        (Reception, 43f, -10f), (GuardRoom, 43f, 1f), (Passage, 35.8f, -9.4f), (Passage, 35.8f, 3f), (Airlock, 30f, -6f), (LabOne, 21.4f, -6f), (ColdStore, 20f, -18.4f), (LabStores, 21f, 4f), (PassageTwo, 11.8f, -5.4f),
+        (LabTwo, 5f, -6f), (LabTwo, -4f, -6f), (CellBlock, 1f, 4f), (Cells[0], -3.9f, 8.6f), (Cells[1], 1f, 8.6f), (Cells[2], 5.9f, 8.6f), (MainLab, -13f, -6f), (MainLab, -23f, -11f), (MainLab, -23f, -1f),
+    ];
+
     private static readonly string[] HouseRooms = [Hall, Gallery, Dining, Pantry, Music, Library, WinterGarden, Study, Closet];
 
     private static string EmergencyId(int i) => $"emergency.{i + 1}";
 
+    private static string LabEmergencyId(int i) => $"emergency.lab.{i + 1}";
+
     /// <summary>Hangs the emergency lamps, dark until their moment.</summary>
     private static void BuildEmergencyLamps(LevelBuilder b)
     {
+        void Hang(string id, (string Room, float X, float Z) at) =>
+            b.Lamp(id, at.Room, new Vector3(at.X, b.RoomOf(at.Room)!.CeilingY - 0.15f, at.Z), RedLight, 11f, breakable: false);
+
         for (int i = 0; i < EmergencyLamps.Length; i++)
         {
-            (string room, float x, float z) = EmergencyLamps[i];
-            b.Lamp(EmergencyId(i), room, new Vector3(x, b.RoomOf(room)!.CeilingY - 0.15f, z), RedLight, 11f, breakable: false);
+            Hang(EmergencyId(i), EmergencyLamps[i]);
         }
+
+        for (int i = 0; i < LabEmergencyLamps.Length; i++)
+        {
+            Hang(LabEmergencyId(i), LabEmergencyLamps[i]);
+        }
+    }
+
+    /// <summary>
+    /// Some rooms, and with them the thicknesses of wall between them, which are rooms of their own: left out, every doorway of a dark house
+    /// stood there lit.
+    /// </summary>
+    private static string[] WithDoorways(IReadOnlyCollection<string> rooms, IReadOnlyList<string> all)
+    {
+        const string mark = "door.";
+        List<string> found = [.. rooms];
+        foreach (string id in all.Where(id => id.StartsWith(mark, StringComparison.Ordinal)))
+        {
+            // Named for the two rooms it joins, and, where a door hangs in the middle of it, for which side of that it is.
+            char side = id.EndsWith(".a", StringComparison.Ordinal) ? 'a' : id.EndsWith(".b", StringComparison.Ordinal) ? 'b' : ' ';
+            string both = side == ' ' ? id[mark.Length..] : id[mark.Length..^2];
+            for (int dot = both.IndexOf('.'); dot > 0; dot = both.IndexOf('.', dot + 1))
+            {
+                string one = both[..dot], other = both[(dot + 1)..];
+                if (all.Contains(one) && all.Contains(other) && (side == 'b' || rooms.Contains(one)) && (side == 'a' || rooms.Contains(other)))
+                {
+                    found.Add(id);
+                }
+            }
+        }
+
+        return [.. found];
     }
 
     private static RadioCueDef Hask(string line) => new(line) { Caption = "HASK" };
@@ -82,31 +128,36 @@ public static partial class Fortress
     private static RadioCueDef Quill(string line) => new(line) { Voice = Raid.QuillVoice, Caption = "QUILL" };
 
     private const string LightsOut = "Lights out. Goggles on. They'll have thought of that, so don't expect them to be blind.",
-        FrontClear = "That's the front clear. The team is right behind you. Keep away from those doors.",
+        FrontClear = "That's the last of the men. The team is right behind you. Keep away from those doors.",
         ShaftFound = "There's a shaft on that drawing with no door to it. The music room, east wall. You've walked past it.",
         WallMoved = "It moved, didn't it? One does wish they would simply buy a door.",
         SampleTaken = "Is it sealed? Good. Keep it sealed. I can't make a cure for something I have never met.",
-        PrisonersFree = "Tell them to stay where they are. The next people through that door will be ours.";
+        PrisonersFree = "Tell them to stay where they are. We'll have people down there by morning.";
+
+    /// <summary>The last of the gun steps: near enough the top of them to be told about the wall as it begins to move.</summary>
+    private static readonly string[] GunStepsTop = [.. Enumerable.Range(StepsToAFlight - 3, 4).Select(step => $"{GunSteps}.{step}")];
 
     private static RadioCueDef[] Cues =>
     [
         Hask("The team is ten minutes behind you, Eaglet. They need the lights out and the steps clear.") with { Rooms = [Landing, Garden], NotBefore = 2.5f, UnlessDone = "power" },
-        Quill("That wall is moving. Walls oughtn't. They fire for three seconds, and then they have to reload. Go then.") with { Rooms = [GateCourt], UnlessDone = "power" },
+        Quill("That wall is moving. Walls oughtn't. They fire for three seconds, and then they have to reload. Go then.") with { Rooms = [GateCourt, .. GunStepsTop], UnlessDone = "power" },
         Hask("The generators are off the end of this terrace. Those gates won't open until they stop.") with { Rooms = [Middle], UnlessDone = "power" },
         Hask("Leave them to it, Eaglet. There's a way down in that house. Find it.") with { Rooms = [Hall, FrontDoorway], UnlessDone = "drawing" },
         Hask("The study is in the far wing. If anybody kept a drawing of the place, it'll be in there.") with { Rooms = [Dining], UnlessDone = "drawing" },
         Hask("Whatever they make down there, they dress for it. Mind what you touch.") with { Rooms = [Reception], UnlessDone = "hack" },
-        Hask("I don't know what's in those tanks, and I don't want to. Keep your fire off them.") with { Rooms = [Airlock], UnlessDone = "hack" },
-        Hask("It's gone very quiet in there, and I don't like it. Pick your shots.") with { Rooms = [PassageTwo], UnlessDone = "hack" },
+        Hask("I don't know what's in those tanks, and I don't want to. Keep your fire off them.") with { Rooms = [Passage, Airlock, LabOne], UnlessDone = "hack" },
+        Hask("It's gone very quiet in there, and I don't like it. Pick your shots.") with { Rooms = [PassageTwo], UnlessDone = "hack", UnlessPartyOut = AmbushWave },
 
-        // The worm is in: what it finds, what Quill does about it, and who was listening.
-        Quill("Eaglet, don't touch anything. That is an experimental viral agent, and you are standing in the middle of it.") with { WhenDone = "hack", AfterSeconds = 1f },
-        Quill("I have it. The master plan, and the main base: Haven. It's in the Arctic Circle. All of this goes there tomorrow.") with { WhenDone = "hack", AfterSeconds = 9f },
-        Quill("Blast shields, up. Why were they ever down? One would think it was all for show. As if they knew we'd find it.") with { WhenDone = "hack", AfterSeconds = 19f },
-        new RadioCueDef("Clever little bird, but we're one step ahead of you as always.") { Voice = Chambers.StroudVoice, Caption = "STROUD", WhenDone = "hack", AfterSeconds = 29f },
-        Hask("Get out of there, Eaglet.") with { WhenDone = "hack", AfterSeconds = 34.5f },
-        Quill("I have their guns. Do keep to the middle of the path.") with { WhenDone = "hack", AfterSeconds = 37f },
-        Hask("We can't destroy it. We can shut it in. The teams are coming. Get to the boat.") with { WhenDone = "hack", AfterSeconds = 41f },
+        // The worm is in, and the door has shut: what Quill does about the tanks, what it finds, and who was listening. All of it is said
+        // in there, and the rest of what Hask has to say waits for the lift.
+        Quill("Blast shields, up. Why were they ever down? It's as if they wanted us to see.") with { WhenDone = "hack", AfterSeconds = 0.5f },
+        Quill("That's an experimental virus in those tanks. It goes to their main base tomorrow: Haven, in the Arctic.") with { WhenDone = "hack", AfterSeconds = HavenSeconds },
+
+        // Nobody says whose voice it is (Gavin, 30 Dec 2026).
+        new RadioCueDef("Clever little bird, but we're one step ahead of you as always.") { Voice = Chambers.StroudVoice, Caption = "VOICE", WhenDone = "hack", AfterSeconds = VoiceSeconds },
+        Hask("Get out of there, Eaglet.") with { WhenDone = "hack", AfterSeconds = GetOutSeconds },
+        Quill("I have the door now, and their guns. Do keep to the middle of the path.") with { WhenDone = "hack", AfterSeconds = DoorSeconds },
+        Hask("We can't destroy it. We can shut it in. The teams are coming. Get to the boat.") with { Rooms = [CarLow], OnlyAfter = "hack" },
         Hask("The hall is ours. The gardens aren't. Straight down to the water, Eaglet.") with { Rooms = [Hall], OnlyAfter = "hack" },
 
         new RadioCueDef("SIGNED YESTERDAY: LEAVE THE TANK SHIELDS DOWN") { WhenTaken = StandingOrder, Seen = true },
@@ -118,7 +169,9 @@ public static partial class Fortress
     /// <summary>Where in the second laboratory the player has to be for the ambush: past the first bench, and not in the doorway.</summary>
     private static readonly float[] AmbushBox = [-8f, -14f, 5f, 2f];
 
-    private static MissionDef Mission(DroneGunDef[] guns, string[] litWindows) => new("Fortress")
+    /// <param name="goesDark">What is lit by the mains and seen to be: it goes with them.</param>
+    /// <param name="rooms">Every room of the level, for the doorways between those that go dark.</param>
+    private static MissionDef Mission(DroneGunDef[] guns, string[] goesDark, IReadOnlyList<string> rooms) => new("Fortress")
     {
         Place = "A private island, off Italy",
         When = "Present day. 0130 hours",
@@ -138,7 +191,9 @@ public static partial class Fortress
         ],
         Loadout = [new LoadoutItem("crimson8"), new LoadoutItem("krieg"), new LoadoutItem("stun_grenade", 2)],
         TargetSeconds = 1080f,
-        Goggles = new GogglesDef(),
+
+        // The laboratory is as bright as they come, before and after.
+        Goggles = new GogglesDef { TooBrightIn = WithDoorways(LabRooms, rooms) },
         Senses = new SensesDef { AimScale = GuardsAimScale, HardestAimScale = HardestAimScale },
 
         // A battle from the first garden to the boat, with bells of its own.
@@ -148,17 +203,23 @@ public static partial class Fortress
         AlarmSeconds = 40f,
         PowerCuts =
         [
-            new PowerCutDef(CutOutside) { After = "power", Rooms = OutsideRooms, AmbientShare = 0.5f },
+            new PowerCutDef(CutOutside) { After = "power", Rooms = WithDoorways(OutsideRooms, rooms), AmbientShare = 0.5f },
             new PowerCutDef(CutHouse)
             {
-                After = "power", Rooms = HouseRooms, AmbientShare = 0.08f,
-                Emergency = new EmergencyDef("drawing", [.. EmergencyLamps.Select((_, i) => EmergencyId(i))]) { Rooms = HouseRooms, AmbientShare = 0.6f, Message = "EMERGENCY LIGHTING" },
+                After = "power", Rooms = [FrontDoorway, .. WithDoorways(HouseRooms, rooms)], AmbientShare = 0.08f,
+                Emergency = new EmergencyDef("drawing", [.. EmergencyLamps.Select((_, i) => EmergencyId(i))]) { Rooms = [FrontDoorway, .. WithDoorways(HouseRooms, rooms)], AmbientShare = 0.6f, Message = "EMERGENCY LIGHTING" },
+            },
+            new PowerCutDef(CutLab)
+            {
+                After = "hack", Rooms = WithDoorways(LabRooms, rooms), AmbientShare = 0.1f,
+                Emergency = new EmergencyDef("hack", [.. LabEmergencyLamps.Select((_, i) => LabEmergencyId(i))]) { Rooms = WithDoorways(LabRooms, rooms), AmbientShare = 0.3f, AfterSeconds = 0.8f, Message = "EMERGENCY LIGHTING" },
             },
         ],
         Bells = [new BellDef("drawing", 2.5f), new BellDef("hack", BellSeconds)],
         DroneGuns = guns,
-        Tanks = new TanksDef([.. Tanks.Select(tank => tank.Id)]) { Message = "A TANK HAS BROKEN", ShieldedAfter = "hack", ShieldedAfterSeconds = ShieldSeconds },
-        Allies = new AlliesDef([.. TheTeam], "clear") { Lines = [TeamPads("doors"), TeamPads("inside")], Health = 1500f, HitChance = 0.3f, ShotSeconds = 1.1f },
+        Tanks = new TanksDef([.. Tanks.Select(tank => tank.Id)]) { Message = "A TANK HAS BROKEN", ShieldedAfter = "hack" },
+        DoorHolds = [new DoorHoldDef("hack", MainLabDoor, LabY, DoorSeconds) { Message = "THE DOOR HAS SHUT ON YOU", OpensMessage = "THE DOOR HAS LET GO" }],
+        Allies = new AlliesDef([.. TheTeam], "clear") { Lines = [TeamPads("doors"), TeamPads("inside")], Health = 1500f, Helmets = true, HitChance = 0.3f, ShotSeconds = 1.1f },
         StormDoors = new StormDoorsDef([DoorWest, DoorEast], new Vector3(FrontDoor.X, VillaY + 1.4f, FrontDoor.Y + 0.2f)) { Wave = HallWave, WaitSeconds = 34f, Ready = 6 },
         Lift = new LiftDef(Moulding, [new LiftStop(CarTop, LiftDoor, VillaY), new LiftStop(CarLow, LiftDoor, LabY)]) { ReturnsAfter = "hack", TravelSeconds = 8f, NotYetMessage = "NOT WITHOUT WHAT YOU CAME FOR" },
         Parties = [new PartyDef(AmbushWave) { Box = AmbushBox, Heights = [LabY - 1f, LabY + 1f] }],
@@ -166,14 +227,17 @@ public static partial class Fortress
         Reinforcements =
         [
             new ReinforcementsDef("drawing", HouseWaves) { UntilRooms = [CarTop], WhileIn = HouseRooms, FirstSeconds = 7f, EverySeconds = 13f },
-            new ReinforcementsDef("hack", LabReturnWaves) { UntilRooms = [CarLow], WhileIn = [.. LabRooms], FirstSeconds = MenSeconds, EverySeconds = 9f },
-            new ReinforcementsDef("hack", HouseReturnWaves) { WhileIn = HouseRooms, FirstSeconds = MenSeconds, EverySeconds = 10f },
-            new ReinforcementsDef("hack", TerraceReturnWaves) { WhileIn = OutsideRooms, FirstSeconds = MenSeconds, EverySeconds = 7f, MostUp = 4, NearestMetres = 9f },
+
+            // These come while the door is shut, and wait on the other side of it.
+            new ReinforcementsDef("hack", LabReturnWaves) { UntilRooms = [CarLow], WhileIn = [.. LabRooms], FirstSeconds = LabMenSeconds, EverySeconds = 9f, MostUp = 4 },
+            new ReinforcementsDef("hack", HouseReturnWaves) { WhileIn = HouseRooms, FirstSeconds = DoorSeconds, EverySeconds = 10f },
+            new ReinforcementsDef("hack", TerraceReturnWaves) { WhileIn = OutsideRooms, FirstSeconds = DoorSeconds, EverySeconds = 7f, MostUp = 4, NearestMetres = 9f },
         ],
         Changes =
         [
-            new SceneChangeDef("power") { Hides = litWindows },
-            new SceneChangeDef("hack") { AfterSeconds = ShieldSeconds, Moves = [.. Tanks.Select(tank => ShieldOf(tank.Id))], Travel = new Vector3(0f, ShieldHigh, 0f), TravelSeconds = 1.6f, Message = "BLAST SHIELDS UP" },
+            new SceneChangeDef("power") { Hides = goesDark },
+            new SceneChangeDef("way") { Hides = [WallPanel] },
+            new SceneChangeDef("hack") { Moves = [.. Tanks.Select(tank => ShieldOf(tank.Id))], Travel = new Vector3(0f, ShieldHigh, 0f), TravelSeconds = 1.6f, Message = "BLAST SHIELDS UP" },
         ],
         Feed = Film,
         Unlocks =
@@ -193,7 +257,7 @@ public static partial class Fortress
             new ObjectiveDef("hack", ObjectiveKind.Use, "Hack the main laboratory") { Targets = [Console], After = "way" },
             new ObjectiveDef("sample", ObjectiveKind.Collect, "Take a sealed sample from the cold store") { Targets = [Sample], From = FromSecret, After = "way", Radio = SampleTaken },
             new ObjectiveDef("prisoners", ObjectiveKind.Rescue, "Free the test prisoners") { Targets = [.. Prisoners], From = FromCovert, After = "way", Radio = PrisonersFree },
-            new ObjectiveDef("out", ObjectiveKind.Escape, "Get back to the boat") { Targets = [Landing], After = "hack" },
+            new ObjectiveDef("out", ObjectiveKind.Escape, "Get back to the boat") { Targets = [Gangplank], After = "hack" },
         ],
     };
 }

@@ -640,6 +640,9 @@ public sealed record MissionDef(string Title)
     /// <summary>Men who keep coming from one moment to another (<see cref="ReinforcementsDef"/>, R55). Empty for none.</summary>
     public ReinforcementsDef[] Reinforcements { get; init; } = [];
 
+    /// <summary>Doors shut on the player for a while once something is done (<see cref="DoorHoldDef"/>, R55). Empty for none.</summary>
+    public DoorHoldDef[] DoorHolds { get; init; } = [];
+
     /// <summary>Doors the player's allies blow in (<see cref="StormDoorsDef"/>, R55); or null.</summary>
     public StormDoorsDef? StormDoors { get; init; }
 

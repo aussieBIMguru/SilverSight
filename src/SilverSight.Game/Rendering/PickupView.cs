@@ -37,6 +37,7 @@ public sealed class PickupView : IDisposable
 
     private static readonly Vector3 Yellow = new(1.9f, 1.45f, 0.2f);
     private static readonly Vector3 Blueprint = new(0.35f, 0.65f, 1.5f);
+    private static readonly Vector3 Agent = new(0.2f, 1.9f, 2.2f);
     private static readonly Vector3 Leather = new(0.75f, 0.42f, 0.26f);
 
     private readonly Mesh _box;
@@ -270,6 +271,26 @@ public sealed class PickupView : IDisposable
                 Part(_tan, -0.135f, 0f, 0f, 0.02f, 0.36f, 0.1f, Leather);
                 Part(_paper, 0.005f, 0f, 0f, 0.255f, 0.335f, 0.08f, White);
                 Part(_silver, 0.06f, -0.2f, 0f, 0.02f, 0.1f, 0.008f, Red);
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("sealed_sample", StringComparison.Ordinal):
+                // Four stoppered tubes of something cyan standing in a steel rack, with a red warning label on the front.
+                Part(_steel, 0f, -0.14f, 0f, 0.42f, 0.03f, 0.13f, White);
+                Part(_steel, 0f, 0.04f, 0f, 0.42f, 0.02f, 0.13f, White);
+                foreach (float side in (ReadOnlySpan<float>)[-0.2f, 0.2f])
+                {
+                    Part(_steel, side, -0.05f, 0f, 0.02f, 0.2f, 0.13f, White);
+                }
+
+                for (int i = 0; i < 4; i++)
+                {
+                    float x = -0.135f + i * 0.09f;
+                    Part(_silver, x, -0.045f, 0f, 0.052f, 0.17f, 0.052f, Agent);
+                    Part(_paper, x, 0.095f, 0f, 0.05f, 0.11f, 0.05f, White);
+                    Part(_black, x, 0.17f, 0f, 0.06f, 0.045f, 0.06f, Dark);
+                }
+
+                Part(_paper, 0f, -0.1f, -0.068f, 0.16f, 0.06f, 0.006f, White);
+                Part(_silver, 0f, -0.1f, -0.072f, 0.12f, 0.025f, 0.006f, Red);
                 break;
             default:
                 // Something a mission is about: a buff folder with papers showing and a red band across it.

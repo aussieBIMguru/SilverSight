@@ -73,8 +73,13 @@ internal sealed class FortressWholeRun
         .Where(one => !one.Body.IsDown && !one.Body.Absent && one.Body.Room >= 0 && Vector3.Distance(one.Body.Position, Sim.Player.Position) < 25f)
         .Select(one => $"{Built.Figures[one.Figure].Def.Id} in {Built.Rooms[one.Body.Room].Def.Id}"));
 
+    /// <summary>What the doors round about are doing, for a run that has got stuck.</summary>
+    private string DoorsNear() => string.Join(", ", Enumerable.Range(0, Built.Doors.Count).Select(door => (door, Portal: Built.Portals[Built.Doors[door]]))
+        .Where(one => MathF.Abs(one.Portal.Sill - Sim.Player.Position.Y) < 1f && Vector2.Distance((one.Portal.A + one.Portal.B) / 2f, new Vector2(Sim.Player.Position.X, Sim.Player.Position.Z)) < 6f)
+        .Select(one => $"{one.Portal.Def.RoomA}-{one.Portal.Def.RoomB} {Sim.Doors.Phase(one.door)}{(Sim.State.DoorBarred[one.door] ? " barred" : "")}{(Sim.State.DoorLocked[one.door] ? " locked" : "")}"));
+
     private string State() =>
-        $"{string.Join("; ", Sim.Mission.Objectives.Select(objective => $"{objective.Id} {Sim.Mission.StateOf(objective.Id)}"))}, lift {Sim.Lift} at {Sim.LiftStop}, {string.Join("+", Sim.Weapons.Slots.Select(slot => $"{slot.Definition.Id}:{slot.Magazine}/{slot.Reserve}"))}, near by {StillUp()}";
+        $"{string.Join("; ", Sim.Mission.Objectives.Select(objective => $"{objective.Id} {Sim.Mission.StateOf(objective.Id)}"))}, lift {Sim.Lift} at {Sim.LiftStop}, doors near by {DoorsNear()}, {string.Join("+", Sim.Weapons.Slots.Select(slot => $"{slot.Definition.Id}:{slot.Magazine}/{slot.Reserve}"))}, near by {StillUp()}";
 
     private void After()
     {
@@ -412,9 +417,8 @@ internal sealed class FortressWholeRun
     {
         Next("the way back through the laboratory");
 
-        // A person hears them out: it is half a minute, and nobody comes until it is over.
-        _bot.Hold(20f, () => false);
-        return Fight(Fortress.LabY, (-16f, -6f), (-6f, -6f), (4f, -4.4f), (8f, -2f), (11.8f, -2f), (11.8f, -9f), (16f, -10f), (27f, -6f), (31.4f, -6f), (35.8f, -6f), (35.8f, -12.6f), (41f, -13f), (43f, -6f), (43f, 1f), (40f, 4.8f), (43f, 1f), (43f, -6f), (46f, -10f)) && Ride(0);
+        // The door has shut: there is nothing to do but hear them out until it opens.
+        return _bot.Hold(2f, () => Sim.ShutIn) && _bot.Hold(50f, () => !Sim.ShutIn) && Fight(Fortress.LabY, (-16f, -6f), (-6f, -6f), (4f, -4.4f), (8f, -2f), (11.8f, -2f), (11.8f, -9f), (16f, -10f), (27f, -6f), (31.4f, -6f), (35.8f, -6f), (35.8f, -12.6f), (41f, -13f), (43f, -6f), (43f, 1f), (40f, 4.8f), (43f, 1f), (43f, -6f), (46f, -10f)) && Ride(0);
     }
 
     private bool TheBoat()
@@ -427,7 +431,7 @@ internal sealed class FortressWholeRun
 
         Next("the way back down");
         return Fight(Fortress.VillaY, (20f, 21f), (28f, 31.4f), (33.2f, 33.6f)) && Fight(Fortress.MiddleY, (33.2f, 43f), (20f, 52f), (6f, 57f)) && Fight(Fortress.CourtY, (6f, 66f), (16f, 71f), (26f, 75f), (30f, 75f), (34f, 79.6f))
-            && Fight(Fortress.GardenY, (34f, 90f), (23.4f, 97f), (20f, 105f)) && (_bot.GoTo(20f, 115f, 60f, Fortress.JettyY) || Sim.Mission.Outcome == MissionOutcome.Complete) && Sim.Mission.Outcome == MissionOutcome.Complete;
+            && Fight(Fortress.GardenY, (34f, 90f), (23.4f, 97f), (20f, 105f)) && ((_bot.GoTo(20f, 115f, 60f, Fortress.JettyY) && _bot.GoTo(20f, 122.5f, 20f, Fortress.JettyY)) ||Sim.Mission.Outcome == MissionOutcome.Complete) && Sim.Mission.Outcome == MissionOutcome.Complete;
     }
 }
 

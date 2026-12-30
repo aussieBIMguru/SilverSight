@@ -29,6 +29,12 @@ public sealed record AlliesDef(string[] Who, string After)
     /// <summary>What each of them can take: picked men, harder to put down than the camp's (whose is 100).</summary>
     public float Health { get; init; } = 180f;
 
+    /// <summary>
+    /// True for a team in helmets: a round in the head costs one of them what it would anywhere else. Without it one lucky shot in the
+    /// hall took a man out of FORTRESS's team however much he could stand (the review of R55 lost between one and three in most runs).
+    /// </summary>
+    public bool Helmets { get; init; }
+
     /// <summary>How far they see and shoot, in metres.</summary>
     public float RangeMetres { get; init; } = 34f;
 

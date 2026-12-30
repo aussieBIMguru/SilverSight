@@ -136,6 +136,9 @@ public sealed class DroneGunTests
         Assert.Equal((health, 0), (sim.Vitals.Health, sim.Mission.Stats.Kills));
         Assert.False(sim.PlayerDead);
 
+        // Nobody mistakes it for one of their own with a poor aim (Gavin, 30 Dec 2026: "when hakced guns hit eneies they say wtach your shots etc.").
+        Assert.DoesNotContain(sim.Guards.Spoken, line => GuardLines.WatchIt.Contains(line.Text));
+
         // Nor does the player harm it.
         sim.Explode(Gun.Pivot + Vector3.UnitX * 0.8f, 3f, 500f);
         Assert.NotEqual(DroneGunStage.Broken, sim.DroneGuns[0].Stage);
@@ -169,6 +172,42 @@ public sealed class DroneGunTests
         float health = sim.Vitals.Health;
         sim.Guards.Frozen = false;
         Run(sim, 5f);
+        Assert.Equal((health, 0, true), (sim.Vitals.Health, sim.DroneGuns[0].Shots, sim.DroneGuns[0].Target >= 0));
+
+        // It was only waiting for a clear line.
+        sim.Player.Place(sim.Level, new Vector3(4f, 0f, 9f), 0f);
+        Assert.True(RunUntil(sim, () => sim.DroneGuns[0].Shots > 0, 6f) > 0f, "it never fired at all");
         Assert.Equal(health, sim.Vitals.Health);
+    }
+
+    /// <summary>Broken before its panel had finished going, it left the panel hanging there for good; and scrap could be walked through.</summary>
+    [Fact]
+    public void BrokenOnItsWayOut_ItsPanelGoes_AndWhatIsLeftIsSolid()
+    {
+        GameSim sim = At(Range(Gun), 12f);
+        Assert.True(RunUntil(sim, () => sim.DroneGunOut(0) > 0.6f, 3f) > 0f);
+        sim.Explode(Gun.Pivot + Vector3.UnitX * 0.5f, 3f, 900f);
+        Assert.Equal((DroneGunStage.Broken, true), (sim.DroneGuns[0].Stage, sim.State.PropGone[0]));
+        sim.Player.Place(sim.Level, Gun.Pivot with { X = 0.7f, Y = 0f }, 0f);
+        Run(sim, 0.5f);
+        Assert.True(sim.Player.Position.X > 0.85f || MathF.Abs(sim.Player.Position.Z - 5f) > 0.3f, $"stood inside it, at {sim.Player.Position}");
+    }
+
+    /// <summary>What a round does to it is by how far the round has come, as with a man, and not by how far off the wall behind it is.</summary>
+    [Fact]
+    public void ARoundFromFarOff_DoesItLess()
+    {
+        GameSim sim = At(Range(Gun with { Damage = 0f, RangeMetres = 40f }), 35f);
+        RunUntil(sim, () => sim.DroneGuns[0].Shots > 0, 5f);
+        for (int i = 0; i < 1200 && sim.DroneGuns[0].Health == Gun.Health; i++)
+        {
+            Vector3 to = Gun.Pivot - sim.ViewEye;
+            sim.Player.TurnTowards(MathF.Atan2(-to.X, -to.Z), MathF.Atan2(to.Y, new Vector2(to.X, to.Z).Length()), 10f);
+            sim.Step(i % 45 < 3 ? Fire : PlayerCommand.Idle, Step);
+        }
+
+        float did = Gun.Health - sim.DroneGuns[0].Health;
+        Assert.True(Arsenal.Crimson8.DamageAt(34f) < Arsenal.Crimson8.DamageAt(0f), "this gun does as much at any range, so this proves nothing");
+        Assert.InRange(did, Arsenal.Crimson8.DamageAt(35f) - 0.1f, Arsenal.Crimson8.DamageAt(33.5f) + 0.1f);
     }
 }

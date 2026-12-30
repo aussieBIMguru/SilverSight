@@ -32,11 +32,13 @@ public static partial class Fortress
         const float foot = SeaY - 1f, clear = 0.02f;
         Block(Landing, 11.7f, 111.7f, 28.3f, 122.3f, foot, JettyY - clear, "sandstone_blocks");
         Block(Garden, -0.3f, GardenNorth, 40.3f, GardenSouth + 0.3f, foot, GardenY - clear, "sandstone_blocks");
-        Block(Landing, 10f, 107.4f, 16.98f, 111.98f, foot, JettyY + 1.4f, "rock_wet", 4f);
-        Block(Landing, 23.02f, 107.4f, 30f, 111.98f, foot, JettyY + 1.4f, "rock_wet", 4f);
+        Block(Landing, 10f, 107.4f, 16.9f, 111.98f, foot, JettyY + 1.4f, "rock_wet", 4f);
+        Block(Landing, 23.1f, 107.4f, 30f, 111.98f, foot, JettyY + 1.4f, "rock_wet", 4f);
         Block(Garden, 0f, CourtSouth + 0.3f, 31.9f, GardenNorth - 0.02f, foot, CourtY - 0.1f, "lawn");
-        Block(Garden, 0f, CourtSouth, 31.9f, CourtSouth + 0.3f, CourtY, CourtTop, "sandstone_blocks");
-        Block(Garden, 36.1f, CourtSouth, 40.3f, CourtSouth + 0.3f, GardenY, CourtTop, "sandstone_blocks");
+        Block(Garden, 0f, CourtSouth + clear, 31.9f, CourtSouth + 0.3f, CourtY, CourtTop, "sandstone_blocks");
+        Block(Garden, 36.1f, CourtSouth + clear, 40.3f, CourtSouth + 0.3f, GardenY, CourtTop, "sandstone_blocks");
+        Block(Garden, -0.05f, CourtSouth - 0.03f, 31.9f, CourtSouth + 0.35f, CourtTop, CourtTop + CopingHigh, "marble_wall", 1.6f);
+        Block(Garden, 36.1f, CourtSouth - 0.03f, 40.35f, CourtSouth + 0.35f, CourtTop, CourtTop + CopingHigh, "marble_wall", 1.6f);
         Block(Middle, -0.3f, MiddleNorth, 40.3f, MiddleSouth, foot, MiddleY - clear, "sandstone_blocks");
         Block(Upper, -0.3f, 0f, 40.3f, UpperSouth, foot, VillaY - clear, "sandstone_blocks");
         for (float x = 1f; x < 31f; x += 3.1f)
@@ -44,18 +46,15 @@ public static partial class Fortress
             Block(Garden, x, CourtSouth + 1.2f, x + 2.2f, CourtSouth + 2.4f, CourtY - 0.1f, CourtY + 1.1f + (x * 7f % 5f) * 0.14f, "hedge", 1.6f);
         }
 
-        // Rocks about the foot of it, and the generator house from outside.
+        // Rocks about the foot of it, the generator house from outside, the walls' backs and tops, and the boat.
         foreach ((float x, float z, float size, float up) in ((float, float, float, float)[])[(5f, 110f, 3f, 0.6f), (34f, 111f, 4f, 0.9f), (41f, 104f, 3.4f, 1.1f), (-3f, 101f, 3f, 0.5f), (9f, 116f, 2f, 0.1f), (31.5f, 117.6f, 1.8f, 0f), (-3.4f, 88f, 3f, 0.9f)])
         {
             Block(Landing, x - size / 2f, z - size / 2f, x + size / 2f, z + size / 2f, foot, up, "rock_wet", 3f);
         }
 
-        const float roof = MiddleY + 3.6f;
-        Block(Middle, 40.02f, 43.7f, 51.3f, 48.2f, foot, roof, "sandstone_blocks");
-        Block(Middle, 40.02f, 49.8f, 51.3f, 54.3f, foot, roof, "sandstone_blocks");
-        Block(Middle, 40.02f, 48.2f, 40.28f, 49.8f, MiddleY + 2.32f, roof, "sandstone_blocks");
-        Block(Middle, 39.8f, 43.5f, 51.5f, 54.5f, roof, roof + 0.25f, "marble_wall");
-        Block(Middle, 47f, 45f, 48f, 46f, roof, roof + 2.4f, "sandstone_blocks");
+        BuildGeneratorHouse(b);
+        ThickenWalls(b);
+        BuildBoat(b);
 
         // The mainland, from the south-east round to the north; nothing at all the other way.
         void Far(string id, string room, Vector3 min, Vector3 max, string texture, float metres) => b.Scenery($"far.{id}", room, min, max, texture, metres);
@@ -71,18 +70,6 @@ public static partial class Fortress
                 Far($"{tag}.hills.{i + 1}", room, new Vector3(196f, SeaY, -150f + i * 34f), new Vector3(197f, SeaY + high[i], -116f + i * 34f), "tunnel_dark", 12f);
             }
         }
-
-        // The boat that brought you, alongside.
-        const float x0 = 15.6f, x1 = 24f, z0 = 122.5f, z1 = 125.2f, boards = JettyY - 0.35f, gunwale = JettyY + 0.35f;
-        Block(Landing, x0, z0, x1, z1, foot, boards, "boat_hull", 1.15f);
-        Block(Landing, x0, z0, x1, z0 + 0.12f, boards, gunwale, "boat_hull", 0.7f);
-        Block(Landing, x0, z1 - 0.12f, x1, z1, boards, gunwale, "boat_hull", 0.7f);
-        Block(Landing, x0, z0 + 0.12f, x0 + 0.12f, z1 - 0.12f, boards, gunwale, "boat_hull", 0.7f);
-        Block(Landing, x1, z0 + 0.4f, x1 + 0.9f, z1 - 0.4f, foot, gunwale, "boat_hull", 1.15f);
-        Block(Landing, x1 + 0.9f, z0 + 0.9f, x1 + 1.6f, z1 - 0.9f, foot, gunwale, "boat_hull", 1.15f);
-        Block(Landing, x0 + 0.3f, z0 + 0.7f, x0 + 1.2f, z1 - 0.7f, boards, boards + 0.8f, "engine", 0.8f);
-        Block(Landing, 19.6f, z0 + 0.5f, 20.6f, z1 - 0.5f, boards, boards + 1.15f, "console", 1.1f);
-        Block(Landing, 20.6f, z0 + 0.5f, 20.64f, z1 - 0.5f, boards + 1.15f, boards + 1.7f, "glass", 1f);
     }
 
     /// <summary>The house over its terrace: two storeys of stucco with marble about the windows, and a square tower at one end.</summary>
@@ -94,7 +81,10 @@ public static partial class Fortress
         void Stone(float x0, float x1, float y0, float y1, float z0 = wall, float z1 = face, string texture = "stucco", float metres = 3f) =>
             b.Scenery($"front.{++count}", Upper, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1), texture, metres);
 
-        Stone(-0.3f, 40.3f, VillaY + 3f, top);
+        // In three pieces, so that none of it hangs down into the arch of the front doors.
+        Stone(-0.3f, 18.45f, VillaY + 3f, top);
+        Stone(21.55f, 40.3f, VillaY + 3f, top);
+        Stone(18.45f, 21.55f, VillaY + 3.23f, top);
         Stone(-0.5f, 40.5f, top, top + 0.35f, VillaFront - 1f, VillaFront + 0.35f, "marble_wall");
         Stone(-0.3f, 40.3f, VillaY + 3.7f, VillaY + 3.95f, face, VillaFront + 0.1f, "marble_wall");
         Stone(-0.3f, 40.3f, top + 0.35f, top + 1.15f, VillaFront - 0.3f, VillaFront - 0.2f, "balustrade", 0.8f);
@@ -116,7 +106,7 @@ public static partial class Fortress
             b.Staged(id, Upper, min, max, "sash_window", high);
             if (lit)
             {
-                b.Staged(id + ".lit", Upper, min, max with { Z = max.Z + 0.01f }, "sash_window_glow", high);
+                b.Staged(id + ".lit", Upper, min - new Vector3(0.01f, 0.01f, 0f), max + new Vector3(0.01f), "sash_window_glow", high);
                 litWindows.Add(id + ".lit");
             }
 

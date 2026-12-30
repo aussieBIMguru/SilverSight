@@ -371,6 +371,7 @@ public sealed partial class GameSim
         StepDrops();
         StepLockdown();
         StepUnlocks();
+        StepDoorHolds();
 
         // After the locks, so that whoever is let go looks for a way out through a door that is already open.
         StepJailbreak();

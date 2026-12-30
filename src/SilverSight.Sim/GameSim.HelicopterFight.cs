@@ -250,7 +250,7 @@ public sealed partial class GameSim
         }
         else if (world)
         {
-            StrikeWorld(hit);
+            StrikeWorld(hit, byGuard: true);
         }
     }
 

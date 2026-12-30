@@ -131,5 +131,5 @@ internal sealed class RoomFitter(LevelBuilder b, string room)
 
     /// <summary>A laboratory bench in white, with its things on it.</summary>
     public RoomFitter Bench(float x0, float z0, float x1, float z1) =>
-        Solid(x0, z0, x1, z1, 0.95f, "dome_white", 1.2f).Show(x0 - 0.04f, z0 - 0.04f, x1 + 0.04f, z1 + 0.04f, 0.95f, 1f, "metal_panel", 1f).Show(x0 + 0.3f, z0 + 0.25f, x0 + 0.75f, z0 + 0.7f, 1f, 1.42f, "monitors", 0.5f).Show(x1 - 0.8f, z1 - 0.6f, x1 - 0.3f, z1 - 0.3f, 1f, 1.22f, "cold_case", 0.6f);
+        Solid(x0, z0, x1, z1, 0.95f, "lab_panel", 1.2f).Show(x0 - 0.04f, z0 - 0.04f, x1 + 0.04f, z1 + 0.04f, 0.95f, 1f, "metal_panel", 1f).Show(x0 + 0.3f, z0 + 0.25f, x0 + 0.75f, z0 + 0.7f, 1f, 1.42f, "monitors", 0.5f).Show(x1 - 0.8f, z1 - 0.6f, x1 - 0.3f, z1 - 0.3f, 1f, 1.22f, "cold_case", 0.6f);
 }

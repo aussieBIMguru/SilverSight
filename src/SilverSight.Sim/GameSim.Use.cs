@@ -58,7 +58,7 @@ public sealed partial class GameSim
         }
 
         int door = Doors.FindUsable(eye, Player.Yaw, Player.Room, tuning.UseReach, tuning.UseConeCosine);
-        if (door < 0)
+        if (door < 0 || (State.DoorLocked[door] && Level.Portals[Level.Doors[door]].Def.Door!.Secret))
         {
             return false;
         }
@@ -66,8 +66,7 @@ public sealed partial class GameSim
         // The lift's doors are not worked by hand, open or shut: shut on oneself they never opened again (the hostile review of RAID).
         if (_liftDoors is not null && Array.IndexOf(_liftDoors, door) >= 0)
         {
-            Messages.Add(Lift == LiftStage.Waiting ? "LOCKED" : "THE LIFT WORKS ITS OWN DOORS");
-            Events.Add(new SimEvent(SimEventKind.Refused, door, eye));
+            TryLiftDoor(door);
             return true;
         }
 

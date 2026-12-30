@@ -45,6 +45,32 @@ internal static class FortressStone
         }).Quantise([white, white.Scaled(0.95f), joint, shine]);
     }
 
+    /// <summary>Smooth white wall panels, one to a tile, with a hairline joint, a soft sheen across them and a thin cyan line low down. Tiles both ways.</summary>
+    public static Canvas LabPanel()
+    {
+        Rgba white = C(0xE2E9EB), sheen = C(0xF4F9FB), shade = C(0xD2DBDE), joint = C(0xA9B6BA), line = C(0x5CC4D4);
+        return new Canvas(S, S).Paint((x, y) =>
+        {
+            if (x == S - 1 || y == S - 1)
+            {
+                return joint;
+            }
+
+            int slant = (x + y) % S;
+            return y is 50 or 51 ? line : x == 0 || slant is > 14 and < 24 ? sheen : x == S - 2 ? shade : white;
+        }).Quantise([white, sheen, shade, joint, line]);
+    }
+
+    /// <summary>A plain white ceiling with one long flush light in every panel. Tiles both ways.</summary>
+    public static Canvas LabCeiling()
+    {
+        Rgba white = C(0xD6DEE1), edge = C(0xB0BCC0), frame = C(0x96A4A9), lit = C(0xFAFFFF);
+        return new Canvas(S, S).Paint((x, y) =>
+            x == S - 1 || y == S - 1 ? edge
+            : x is < 10 or > 52 || y is < 25 or > 37 ? white
+            : x is 10 or 52 || y is 25 or 37 ? frame : lit).Quantise([white, edge, frame, lit]);
+    }
+
     /// <summary>A tank, from any side: cyan and lit from within, brighter up the middle, with bubbles in it and a steel band at each edge.</summary>
     public static Canvas Tank()
     {

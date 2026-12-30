@@ -290,6 +290,37 @@ public sealed partial class Mission
         return false;
     }
 
+    /// <summary>
+    /// The words of the first open objective that still has something to do below a height, or somebody to free: a lift that does not come
+    /// back stays where it is for it. Null if there is none.
+    /// </summary>
+    public string? StillToDoBelow(GameSim sim, float y)
+    {
+        for (int i = 0; i < _objectives.Length; i++)
+        {
+            if (_states[i] != ObjectiveState.Open)
+            {
+                continue;
+            }
+
+            foreach (Target target in _targets[i])
+            {
+                bool below = _objectives[i].Kind switch
+                {
+                    ObjectiveKind.Collect => target.Type == TargetType.Item && !sim.Devices.ItemTaken[target.Index] && sim.Level.Def.Items[target.Index].Position.Y < y,
+                    ObjectiveKind.Rescue => sim.Figures.States[target.Index] is { IsAlive: true } body && body.Position.Y < y && sim.People.CountSafe([target.Index], out _, out _) == 0,
+                    _ => false,
+                };
+                if (below)
+                {
+                    return _objectives[i].Text;
+                }
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>What stands between the player and the way out, for the screen: "NOT YET: CRACK THE SAFE". Null if only leaving is left.</summary>
     public string? NotYet() => !CanBeCompleted
         ? "THE MISSION HAS FAILED"

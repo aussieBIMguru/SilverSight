@@ -27,10 +27,13 @@ public static partial class Fortress
     private const int AmbushWave = 40;
 
     /// <summary>The places men wait in the house, once the drawing has been taken; in the laboratory and in the house once it has been hacked; and on the terraces then.</summary>
-    private static readonly int[] HouseWaves = [4, 5, 6, 7], LabReturnWaves = [8, 9, 10, 11, 12], HouseReturnWaves = [13, 14, 15], TerraceReturnWaves = [16, 17, 18, 19, 20, 21, 22, 23];
+    private static readonly int[] HouseWaves = [4, 5, 6, 7, 24, 25, 26], LabReturnWaves = [8, 9, 10, 11, 12], HouseReturnWaves = [13, 14, 15], TerraceReturnWaves = [16, 17, 18, 19, 20, 21, 22, 23];
 
     /// <summary>How far off a noise can be for a man to leave where he stands, in metres: on the terraces, and between walls, where a whole wing at once was too many.</summary>
     private const float Hears = 22f, HearsIndoors = 11f;
+
+    /// <summary>The same for the two in the main laboratory who stand nearest its door.</summary>
+    private const float HearsNextDoor = 6f;
 
     /// <summary>The wave of the men on the villa's terrace who are let out by the gates: they mind their own steps until the power goes. The two at the edge don't wait.</summary>
     private const int GateWave = 2;
@@ -41,7 +44,7 @@ public static partial class Fortress
         GuardDef def = guard ?? new GuardDef();
 
         // The way is clear when the five are down: one with his hands up is not, and can think again, so none of them puts them up.
-        def = def with { NeverYields = def.NeverYields || FrontGuards.Contains(id), AnswersWithin = def.Wave is 0 or GateWave ? (Array.IndexOf(OutsideRooms, room) >= 0 ? Hears : HearsIndoors) : 0f, NightEyes = outfit == Masked };
+        def = def with { NeverYields = def.NeverYields || FrontGuards.Contains(id), AnswersWithin = def.AnswersWithin > 0f ? def.AnswersWithin : def.Wave is 0 or GateWave ? (Array.IndexOf(OutsideRooms, room) >= 0 ? Hears : HearsIndoors) : 0f, NightEyes = outfit == Masked };
         if (round.Length > 0)
         {
             List<string> route = [$"{id}.0"];
@@ -135,6 +138,12 @@ public static partial class Fortress
         Pair(b, HouseWaves[1], Pantry, 36.4f, 10f, FaceNorth, Masked);
         Pair(b, HouseWaves[2], WinterGarden, 3.4f, -15.6f, FaceEast, Masked);
         Pair(b, HouseWaves[3], Dining, 34f, 6.2f, FaceNorth, Masked);
+
+        // Between the study and the music room, which is where the player has to go once the drawing is in their hand: with four pairs, all
+        // but one of them the other side of the house, nobody came.
+        Pair(b, HouseWaves[4], Library, 30.4f, -15.6f, FaceWest, Masked);
+        Pair(b, HouseWaves[5], Library, 15.2f, -15.4f, FaceEast, Masked);
+        Pair(b, HouseWaves[6], Gallery, 29.4f, 9.4f, FaceNorth, Masked);
         Pair(b, HouseReturnWaves[0], Library, 15.4f, -6f, FaceEast, Masked);
         Pair(b, HouseReturnWaves[1], Pantry, 42f, 16f, FaceNorth, Masked);
         Pair(b, HouseReturnWaves[2], Gallery, 29.4f, -2f, FaceSouth, Masked);
@@ -156,9 +165,11 @@ public static partial class Fortress
         Man(b, "stores.1", LabStores, 24f, 5f, FaceNorth, Suited);
         Man(b, "two.1", LabTwo, -4.4f, -5f, FaceEast, Suited);
         Man(b, "cells.1", CellBlock, -4.6f, 4f, FaceEast, Suited, covert);
-        Man(b, "main.1", MainLab, -16f, -12f, FaceEast, Suited);
+
+        // These hold the main laboratory, whatever goes on next door: the ambush there is enough by itself.
+        Man(b, "main.1", MainLab, -16f, -12f, FaceEast, Suited, new GuardDef { AnswersWithin = HearsNextDoor });
         Man(b, "main.2", MainLab, -24f, -9f, FaceEast, Suited);
-        Man(b, "main.3", MainLab, -15.4f, 0.6f, FaceEast, Suited);
+        Man(b, "main.3", MainLab, -15.4f, 0.6f, FaceEast, Suited, new GuardDef { AnswersWithin = HearsNextDoor });
         Man(b, "main.4", MainLab, -25.6f, -1f, FaceEast, Suited, new GuardDef(GuardKind.Officer) { From = FromSecret });
 
         // The ambush: through the doors ahead, out of the cells, and up behind you.

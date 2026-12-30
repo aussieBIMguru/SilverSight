@@ -65,6 +65,46 @@ public sealed class FortressSystemsTests
         GameSim sim = new(Lab(), new Vector3(5f, 0f, 5f), 0f, guardTuning: Quiet);
         sim.Explode(new Vector3(18f, 1f, 5f), 4f, 100f);
         Assert.True(sim.TankBroken);
+
+        // The same blast, in the room next door.
+        LevelBuilder b = new("two");
+        b.Box("one", 0f, 0f, 10f, 10f, 0f, 3f, Look, r => r with { Ambient = Lit });
+        b.Box("other", 10.3f, 0f, 20f, 10f, 0f, 3f, Look, r => r with { Ambient = Lit });
+        b.Doorway("one", "other", new Vector2(10.15f, 1f), 1.2f, 2.1f, Look);
+        b.Barrier("tank", "other", new Vector3(11f, 0f, 7f), new Vector3(12f, 2.4f, 8f), "glass");
+        b.Mission = new MissionDef("Two") { Tanks = new TanksDef(["tank"]), Objectives = [Never] };
+        sim = new GameSim(TestLevels.Built(b), new Vector3(3f, 0f, 2f), 0f, guardTuning: Quiet);
+        sim.Explode(new Vector3(9f, 1f, 7.5f), 4f, 100f);
+        Assert.Equal((1, false), (sim.Explosions, sim.TankBroken));
+        sim.Explode(new Vector3(13.5f, 1f, 7.5f), 4f, 100f);
+        Assert.True(sim.TankBroken);
+    }
+
+    /// <summary>Nor what their rounds set off: a drum beside a tank goes up on their account, and on the player's when the player does it.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ADrumBesideATank_IsOnWhoeverSetItOff(bool guards)
+    {
+        Level level = Lab(b =>
+        {
+            b.Drum("drum", "hall", new Vector3(18.6f, 0f, 5f));
+            for (int i = 0; i < 4 && guards; i++)
+            {
+                b.Guard($"man.{i}", "hall", new Vector3(5f, 0f, 2f + i * 2f), -90f, new GuardDef());
+            }
+        });
+        GameSim sim = new(level, new Vector3(13f, 0f, 5f), guards ? MathF.PI / 2f : -MathF.PI / 2f, loadout: [Arsenal.Crimson8], guardTuning: GuardTuning.Default with { Shoots = guards });
+        for (int i = 0; i < 60 * 20 && sim.Explosions == 0 && !sim.PlayerDead; i++)
+        {
+            // Aimed at the drum, which stands no higher than the waist.
+            sim.Player.TurnTowards(guards ? MathF.PI / 2f : -MathF.PI / 2f, guards ? 0f : -0.2f, 10f);
+            sim.Step(!guards && i > 60 && i % 30 < 3 ? Fire : PlayerCommand.Idle, Step);
+        }
+
+        Assert.Equal((1, false), (sim.Explosions, sim.PlayerDead));
+        Run(sim, 0.2f);
+        Assert.Equal(!guards, sim.TankBroken);
     }
 
     /// <summary>To lose for a shot somebody else fired would not be fair: a guard empties his gun at a player stood in front of one.</summary>
@@ -261,7 +301,7 @@ public sealed class FortressSystemsTests
         $"{sim.Lift} at stop {sim.LiftStop} for {sim.LiftSeconds:0.0} s; called {sim.Devices.Status[0].Opened}; player in room {sim.Player.Room} at {sim.Player.Position}; doors {string.Join(", ", sim.State.DoorOpen)}; "
         + $"men {string.Join(", ", sim.Figures.States.Select(one => $"{one.Room} {one.Position}"))}; said {string.Join(" | ", sim.Messages)}";
 
-    private static GameSim Shaft()
+    private static GameSim Shaft(params string[] alsoWanted)
     {
         LevelBuilder b = new("shaft");
         foreach ((string name, float y) in new[] { ("top", 0f), ("low", -20f) })
@@ -273,12 +313,20 @@ public sealed class FortressSystemsTests
 
         b.Device(new DeviceDef { Id = "call", Room = "top", Position = new Vector3(9.9f, 1.3f, 2f), Kind = DeviceKind.Recorder, UseSeconds = 0.5f, Says = new DeviceWords("CALL", "CALLED", "CALLED") });
         b.Item("thing", "low", new Vector3(2f, -20f, 2f), ItemKind.Quest);
+        foreach (string item in alsoWanted)
+        {
+            b.Item(item, "low", new Vector3(2f, -20f, 5f), ItemKind.Quest);
+        }
+
+        // The grounds of the house: lower than the house, and nothing to do with the floor the lift goes to.
+        b.Box("grounds", 20f, 0f, 30f, 10f, -5f, -1f, Look, r => r with { Ambient = Lit });
+        b.Guard("gardener", "grounds", new Vector3(25f, -5f, 5f), 90f, new GuardDef());
         b.Guard("above", "top", new Vector3(2f, 0f, 8f), 90f, new GuardDef());
         b.Guard("below", "low", new Vector3(2f, -20f, 8f), 90f, new GuardDef());
         b.Mission = new MissionDef("Shaft")
         {
             Lift = new LiftDef("call", [new LiftStop("top.car", new Vector2(10.15f, 5f), 0f), new LiftStop("low.car", new Vector2(10.15f, 5f), -20f)]) { ReturnsAfter = "thing", TravelSeconds = 4f, NotYetMessage = "NOT YET" },
-            Objectives = [new ObjectiveDef("thing", ObjectiveKind.Collect, "Take it") { Targets = ["thing"] }, Never],
+            Objectives = [new ObjectiveDef("thing", ObjectiveKind.Collect, "Take it") { Targets = ["thing"] }, .. alsoWanted.Select(item => new ObjectiveDef(item, ObjectiveKind.Collect, "Take the " + item) { Targets = [item] }), Never],
         };
         GameSim sim = new(TestLevels.Built(b), new Vector3(9.2f, 0f, 2f), -MathF.PI / 2f, guardTuning: Quiet);
         Run(sim, 0.5f);
@@ -294,8 +342,11 @@ public sealed class FortressSystemsTests
         Assert.True(RunUntil(sim, () => sim.Lift == LiftStage.Arrived, 20f) > 0f, Told(sim));
         Run(sim, 1f);
         Assert.Equal(-20f, sim.Player.Position.Y, 0.05f);
-        Assert.False(sim.Figures.States[0].Absent);
-        Assert.False(sim.Figures.States[1].Absent);
+        Assert.All(sim.Figures.States, body => Assert.False(body.Absent));
+
+        // The doors it left are nobody's to open while it is down here.
+        Assert.True(sim.State.DoorBarred[0]);
+        Assert.Equal(0f, sim.State.DoorOpen[0]);
 
         // Stood in it with nothing done, it stays; stepped out of and back into, it says so.
         Run(sim, 4f);
@@ -315,12 +366,167 @@ public sealed class FortressSystemsTests
         Assert.True(RunUntil(sim, () => sim.LiftReturning && sim.Lift == LiftStage.Arrived, 20f) > 0f, Told(sim));
         Run(sim, 2f);
         Assert.Equal((0f, 0), (MathF.Round(sim.Player.Position.Y, 1), sim.LiftStop));
-        Assert.True(sim.Figures.States[1].Absent);
-        Assert.False(sim.Figures.States[0].Absent);
+        bool Gone(string id) => sim.Figures.States[Enumerable.Range(0, sim.Level.Figures.Count).Single(i => sim.Level.Figures[i].Def.Id == id)].Absent;
+        Assert.Equal((true, false, false), (Gone("below"), Gone("above"), Gone("gardener")));
 
         // Up for good: the doors are open, and it does not go down again.
         Run(sim, 6f);
         Assert.Equal(LiftStage.Arrived, sim.Lift);
         Assert.True(sim.State.DoorOpen[0] > 0.9f);
+    }
+
+    /// <summary>It does not come down again, so what is wanted down there has to be done first: left behind, it could be neither done nor failed.</summary>
+    [Fact]
+    public void ALift_DoesNotGoUp_WhileSomethingIsLeftToDoBelow()
+    {
+        GameSim sim = Shaft("sample");
+        sim.Player.Place(sim.Level, new Vector3(11.5f, 0f, 5f), MathF.PI / 2f);
+        Assert.True(RunUntil(sim, () => sim.Lift == LiftStage.Arrived, 20f) > 0f, Told(sim));
+        sim.Player.Place(sim.Level, new Vector3(2f, -20f, 2f), 0f);
+        Run(sim, 0.5f);
+        sim.Player.Place(sim.Level, new Vector3(11.5f, -20f, 5f), MathF.PI / 2f);
+        Run(sim, 8f);
+        Assert.Equal((LiftStage.Arrived, false), (sim.Lift, sim.LiftReturning));
+        Assert.Single(sim.Messages, "NOT YET: TAKE THE SAMPLE");
+        sim.Player.Place(sim.Level, new Vector3(2f, -20f, 5f), 0f);
+        Run(sim, 0.5f);
+        sim.Player.Place(sim.Level, new Vector3(11.5f, -20f, 5f), MathF.PI / 2f);
+        Assert.True(RunUntil(sim, () => sim.LiftReturning, 10f) > 0f, Told(sim));
+    }
+
+    /// <summary>A man after the player opened the doors of a lift that had gone. Now they are no way at all to him, from the start.</summary>
+    [Fact]
+    public void NobodyComesThroughTheDoorsOfALift_ThatIsNotThere()
+    {
+        GameSim sim = Shaft();
+        Level level = sim.Level;
+        RoutePath path = new();
+        bool Way() => sim.Guards.Planner.Plan(new Vector3(5f, 0f, 5f), level.RoomIndex("top"), new Vector3(11.5f, 0f, 5f), level.RoomIndex("top.car"), path);
+        Assert.False(Way());
+        Assert.True(RunUntil(sim, () => sim.State.DoorOpen[0] > 0.9f, 20f) > 0f, Told(sim));
+        Assert.True(Way());
+        sim.Player.Place(level, new Vector3(11.5f, 0f, 5f), MathF.PI / 2f);
+        Assert.True(RunUntil(sim, () => sim.Lift == LiftStage.Shutting, 20f) > 0f, Told(sim));
+        Assert.False(Way());
+    }
+
+    // ---- Doors that shut on the player, and one that says nothing --------------------------------------------------
+
+    /// <summary>Gavin: "maybe the lab doors shut briefly before we can escape, quill overrides them eventually".</summary>
+    [Fact]
+    public void ADoor_ShutsOnThePlayer_StaysShut_AndLetsGo()
+    {
+        Level level = TwoHalls(new DoorDef(DoorKind.Slide, "door_metal", HoldSeconds: 0f), b =>
+        {
+            b.Item("worm", "west", new Vector3(3f, 0f, 5f), ItemKind.Quest);
+            b.Mission = new MissionDef("Held")
+            {
+                DoorHolds = [new DoorHoldDef("worm", new Vector2(12.15f, 5f), 0f, 5f) { Message = "IT HAS SHUT", OpensMessage = "IT HAS LET GO" }],
+                Objectives = [new ObjectiveDef("worm", ObjectiveKind.Collect, "Take it") { Targets = ["worm"] }, Never],
+            };
+        });
+        PlayerCommand use = PlayerCommand.Idle with { Buttons = CommandButtons.Use };
+        GameSim sim = new(level, new Vector3(10.9f, 0f, 5f), -MathF.PI / 2f, guardTuning: Quiet);
+        Run(sim, 0.2f);
+        sim.Step(use, Step);
+        Run(sim, 2f);
+        Assert.Equal((false, 1f), (sim.ShutIn, sim.State.DoorOpen[0]));
+
+        sim.Player.Place(level, new Vector3(3f, 0f, 5f), 0f);
+        Run(sim, 0.2f);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("worm"));
+        sim.Player.Place(level, new Vector3(10.9f, 0f, 5f), -MathF.PI / 2f);
+        Run(sim, 2.5f);
+        Assert.Equal((true, 0f), (sim.ShutIn, sim.State.DoorOpen[0]));
+        sim.Step(use, Step);
+        Run(sim, 1f);
+        Assert.Equal(0f, sim.State.DoorOpen[0]);
+        Run(sim, 3f);
+        Assert.Equal((false, 1f), (sim.ShutIn, sim.State.DoorOpen[0]));
+        Assert.Single(sim.Messages, "IT HAS SHUT");
+        Assert.Single(sim.Messages, "IT HAS LET GO");
+
+        // Once: it is an ordinary door again.
+        sim.Step(use, Step);
+        Run(sim, 2f);
+        Assert.Equal(0f, sim.State.DoorOpen[0]);
+    }
+
+    /// <summary>A man stood at a door the mission holds was let force it, as if somebody had dropped a bar across it; and it was no way to anybody afterwards.</summary>
+    [Fact]
+    public void AHeldDoor_IsNotBrokenIn_ByWhoeverStandsAtIt()
+    {
+        Level level = TwoHalls(new DoorDef(DoorKind.Slide, "door_metal", HoldSeconds: 0f), b =>
+        {
+            b.Guard("man", "east", new Vector3(13.4f, 0f, 5f), 90f, new GuardDef());
+            b.Mission = new MissionDef("Held") { DoorHolds = [new DoorHoldDef("in", new Vector2(12.15f, 5f), 0f, GameSim.BarHoldSeconds + 10f)], Objectives = [new ObjectiveDef("in", ObjectiveKind.Reach, "Get in") { Targets = ["west"] }, Never] };
+        });
+        GameSim sim = new(level, new Vector3(3f, 0f, 5f), 0f, guardTuning: Quiet);
+        bool Way() => sim.Guards.Planner.Plan(new Vector3(13.4f, 0f, 5f), level.RoomIndex("east"), new Vector3(3f, 0f, 5f), level.RoomIndex("west"), new RoutePath());
+        Run(sim, GameSim.BarHoldSeconds + 8f);
+        Assert.Equal((true, 0f, false), (sim.ShutIn, sim.State.DoorOpen[0], Way()));
+        Run(sim, 4f);
+        Assert.Equal((false, true), (sim.ShutIn, Way()));
+    }
+
+    /// <summary>Use at a panel that is a door told the player so: "LOCKED", in the middle of a wall.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ASecretDoor_SaysNothing(bool secret)
+    {
+        GameSim sim = new(TwoHalls(new DoorDef(DoorKind.Slide, "door_metal", Locked: true) { Secret = secret }, _ => { }), new Vector3(10.9f, 0f, 5f), -MathF.PI / 2f, guardTuning: Quiet);
+        Run(sim, 0.2f);
+        sim.Events.Clear();
+        sim.Messages.Clear();
+        sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Use }, Step);
+        Assert.Equal((secret, secret), (sim.Messages.Count == 0, sim.Events.All(one => one.Kind != SimEventKind.Refused)));
+    }
+
+    // ---- Goggles where there is light ------------------------------------------------------------------------------
+
+    /// <summary>Gavin: "em lighting should overload your nigt vision, so when it goes u pit encourages us to leave nvision".</summary>
+    [Fact]
+    public void EmergencyLighting_DrownsTheGoggles_AndOnlyTheGoggles()
+    {
+        Level level = Hall(b =>
+        {
+            b.Lamp("red", "hall", new Vector3(15f, 2.8f, 5f), Vector3.UnitX, 6f);
+            b.Item("paper", "hall", new Vector3(20f, 0f, 5f), ItemKind.Quest);
+            b.Mission = new MissionDef("Dark")
+            {
+                Goggles = new GogglesDef(),
+                PowerCuts = [new PowerCutDef("house") { After = "in", AmbientShare = 0.1f, Emergency = new EmergencyDef("paper", ["red"]) { Rooms = ["hall"], AfterSeconds = 1f } }],
+                Objectives = [new ObjectiveDef("in", ObjectiveKind.Reach, "Get in") { Targets = ["hall"] }, new ObjectiveDef("paper", ObjectiveKind.Collect, "Take it") { Targets = ["paper"] }, Never],
+            };
+        });
+        PlayerCommand gadget = PlayerCommand.Idle with { Buttons = CommandButtons.Gadget };
+        GameSim sim = new(level, new Vector3(5f, 0f, 5f), 0f, guardTuning: Quiet);
+        sim.Step(gadget, Step);
+        Run(sim, 3f);
+        Assert.Equal((true, 0f), (sim.GogglesOn, sim.WhiteOut));
+        sim.Player.Place(level, new Vector3(20f, 0f, 5f), 0f);
+        Run(sim, 3f);
+        Assert.Equal(GameSim.DrownedShare, sim.WhiteOut, 0.05f);
+        Assert.Single(sim.Messages, level.Def.Mission!.Goggles!.TooBrightHint);
+        sim.Step(gadget, Step);
+        Run(sim, 4f);
+        Assert.Equal((false, 0f), (sim.GogglesOn, sim.WhiteOut));
+    }
+
+    /// <summary>A team in helmets, among guards who hit where they aim, was down before it reached the doors.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ATeamInHelmets_IsNotStoppedByOneRoundToTheHead(bool helmets)
+    {
+        Level level = Hall(b =>
+        {
+            b.Ally("friend", "hall", new Vector3(10f, 0f, 5f), 0f, "commando");
+            b.Mission = new MissionDef("Team") { Allies = new AlliesDef(["friend"], "in") { Helmets = helmets }, Objectives = [new ObjectiveDef("in", ObjectiveKind.Reach, "Get in") { Targets = ["hall"] }, Never] };
+        });
+        GameSim sim = new(level, new Vector3(5f, 0f, 5f), 0f, guardTuning: Quiet);
+        Run(sim, 0.5f);
+        Assert.Equal(helmets, sim.Figures.States[0].HeadProof);
     }
 }

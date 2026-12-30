@@ -502,7 +502,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -524,7 +525,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -546,7 +548,8 @@
           "Locked": true,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false

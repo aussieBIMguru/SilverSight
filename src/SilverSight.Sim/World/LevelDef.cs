@@ -154,6 +154,12 @@ public sealed record DoorDef(
     /// A door with the player in the dead-end room behind it is left alone, so nobody is shut in.
     /// </summary>
     public bool ShutsOnAlarm { get; init; }
+
+    /// <summary>
+    /// True for one that passes for the wall it is in: while it is locked, Use finds nothing there. "LOCKED" said of a stretch of wall
+    /// gave away both FORTRESS's hidden panel and UNDERWORKS' (the review of R55).
+    /// </summary>
+    public bool Secret { get; init; }
 }
 
 /// <summary>An opening between two rooms along a shared stretch of edge.</summary>

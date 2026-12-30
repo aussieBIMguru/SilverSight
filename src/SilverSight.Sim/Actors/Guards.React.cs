@@ -39,12 +39,15 @@ public sealed partial class Guards
     /// </param>
     /// <param name="events">Where to report what happens.</param>
     /// <param name="byGuard">
-    /// True when another guard fired it by accident. He reacts and can die of it like any hit, but nobody
-    /// takes it for the enemy's work: no hunt for the shooter, and a word for him instead.
+    /// True when it was not the player's round. He reacts and can die of it like any hit, but nobody hunts the player for it.
+    /// </param>
+    /// <param name="ownSide">
+    /// True when one of his own side fired it, by accident: he has a word for him. Not for a round from the player's side (Gavin,
+    /// 30 Dec 2026: "when hakced guns hit eneies they say wtach your shots").
     /// </param>
     public void OnShot(
         int figure, in FigureHit hit, BodyPart part, Vector3 localPoint, Vector3 shotDirection, Vector3 shotFrom,
-        float roundDamage, List<SimEvent> events, bool byGuard = false)
+        float roundDamage, List<SimEvent> events, bool byGuard = false, bool ownSide = false)
     {
         int index = GuardOf(figure);
         if (index < 0 || InTheScene(index))
@@ -84,11 +87,12 @@ public sealed partial class Guards
             return;
         }
 
-        if (byGuard)
+        if (ownSide)
         {
             Say(index, Pick(GuardLines.WatchIt), shout: true);
         }
-        else
+
+        if (!byGuard)
         {
             NoteHurt(index, shotFrom);
             PutUnderFire(guard, guard.Interest, guard.InterestRoom);

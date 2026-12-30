@@ -1,6 +1,6 @@
 # R55: FORTRESS
 
-*Written 30 Dec 2026 · Milestone M17, Act Two mission 14 ◆ (planned as BASE, then "the assault") · Unattended · Status: Building · After R54*
+*Written 30 Dec 2026 · Milestone M17, Act Two mission 14 ◆ (planned as BASE, then "the assault") · Unattended · Status: Play-test (played once; the fixes since are not) · After R54*
 
 ## Goal
 
@@ -99,7 +99,7 @@ SURFACE and the last mission. A squad you command. Any checkpoint.
 | P1 | The ground, walkable from the boat to the main lab and back | A walk; inside the drawing budget | Done; one view 116 triangles over |
 | P2 | People, objectives, radio | Bots finish at each clearance; every objective met | Done |
 | P3 | Dressing, light, the screen, the theme, voices, the desk | Stills looked at | Done |
-| P4 | Two hostile reviews, fixes, write-up | Findings dealt with | |
+| P4 | Two hostile reviews, fixes, write-up | Findings dealt with | Done |
 
 ## Risks
 
@@ -111,15 +111,15 @@ SURFACE and the last mission. A squad you command. Any checkpoint.
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] It can be done from start to end on each clearance (by bots)
-- [ ] No stage can be skipped, and none can stick
-- [ ] A drone gun can be beaten from cover in its reload, and never fires before it has been seen or heard
-- [ ] A guard's shot never costs the mission a tank; a player's always does until the shields are up
-- [ ] Every line has a clip that is found
-- [ ] It reads as an Italian island villa, and then as a laboratory, in five stills
-- [ ] Seen on screen, or listed as not seen
-- [ ] HANDOVER, DECISIONS, BACKLOG, ACT2 and ACT2_STORY are current
+- [x] Every phase is done; 0 warnings; all tests pass
+- [x] It can be done from start to end on each clearance (by bots)
+- [x] No stage can be skipped, and none can stick (by the bots' runs and the tests of its doors)
+- [x] A drone gun can be beaten from cover in its reload, and never fires before it has been seen or heard
+- [x] A guard's shot never costs the mission a tank; a player's always does until the shields are up
+- [x] Every line has a clip that is found (the voice maker's own count: 938 of 938)
+- [x] It reads as an Italian island villa, and then as a laboratory, in five stills
+- [x] Seen on screen, or listed as not seen
+- [x] HANDOVER, DECISIONS, BACKLOG, ACT2 and ACT2_STORY are current
 
 ## Progress log
 
@@ -130,9 +130,56 @@ SURFACE and the last mission. A squad you command. Any checkpoint.
   - **The three-scene screen is filmed, not painted.** Gavin saw the painted ones: "those video shots looked very cartoony, ideally theyre more like ingam look/fell". They are now three real rooms west of the laboratory, with no way in, filmed live by the camera that CHAMBERS' screens use, which can now cut between scenes (`LiveFeedDef.Cuts`, `Fortress.Film.cs`): suits wheel a tank down a passage, gas fills a ward and the prisoners in it go down, and a tank goes up an aeroplane's ramp.
   - **Drawing:** worst p99 3.7 ms of 16.7 on this machine; 16,398 flat triangles of 20,000, and 5,116 shape triangles of 5,000 in one view, up the steps from the jetty. Left (D-468 went further).
   - **Not heard:** the theme, the guns, the voices.
+- **P4, 30 Dec 2026.** Gavin's eleven points and the two reviews' findings dealt with, in the tables below. Some twenty-five new stills looked at; they found the boat hidden behind a wall and the garden walled off from the sea, both mended. The whole suite passes (5,046). Bots finish it 20, 13 and 20 times in 24. Worst p99 3.5 ms of 16.7; four outdoor views are over 5,000 shape triangles, the worst at 5,595 (D-513).
 
 ## Feedback
 
 - **30 Dec 2026, of the screen's stills:** "those video shots looked very cartoony, ideally theyre more like ingam look/fell". Done in P3: filmed in the game itself.
+- **30 Dec 2026, played:** "played it, generally decent, some feedback", in Gavin's words. What was done about each is in the table under it.
+  1. "boat looks jank, reuse speed boat again"
+  2. "there are flat 2d planar walls aside tairs on the terraces"
+  3. "there is a lot of talking in the labs once you install quillworm, you barely get to the lift and theyre still talking"
+  4. "when you install quillworm ideally labs go into emergency light mode also and blast shields go up immediately on tanks"
+  5. "em lighting should overload your nigt vision, so when it goes u pit encourages us to leave nvision so by lab weve taken it off"
+  6. "viral sample shuldnt look like a file, make it test tubes or a chem kit"
+  7. "when i went into the power room on terraces it glitched out, lookd like wall clips"
+  8. "occasionally walls clip when em lighting is on, backfaces flicker"
+  9. "maybe the lab doors shut briefly before we can escape, quill overrides them eventually using quillworm, that way dialog fits in and guards can positon in the escape in other rooms bvefore the lift"
+  10. "when hakced guns hit eneies they say wtach your shots etc."
+  11. "stroud/strauss is named on radio, shouldnt be, ujust 'voice'"
+
+| # | What was done | Known by |
+|---|---|---|
+| 1 | RETREAT's speedboat, alongside, with a gangplank down to it through a gap in the balustrade. The mission ends on the plank | Seen; a test |
+| 2 | Every flight, court and terrace wall has thickness and a marble top, and beds of earth behind where there was a drop | Seen; a test |
+| 3 | Fewer and shorter lines, and all of them are over before the laboratory's door opens. "We can't destroy it" is in the lift | A test |
+| 4 | The worm puts the laboratory on red emergency light, and the shields come down over the tanks at once | Seen; a test |
+| 5 | Goggles wash out to near white wherever emergency light is on, with a word about it, in the villa and in the laboratory | Seen; a test |
+| 6 | Four stoppered tubes in a steel rack | Seen |
+| 7 | The generator house was two solid blocks that filled the room as its door opened. It is four walls and a roof now | Seen from both sides; a test |
+| 8 | **Not reproduced.** One wall hung in the study wing's arch was found and moved, and the strips of floor and wall inside doorways, which stayed lit when the rooms either side went dark, now change with them. Either may be what flickered; it wants Gavin's eye | Not confirmed |
+| 9 | The main laboratory's door shuts on the worm for about half a minute, "THE DOOR HAS SHUT ON YOU", until Quill lets it go; the men on the way back take their places meanwhile | Tests |
+| 10 | "Watch it" is said only by men hit by their own side, on every level | A test |
+| 11 | The caption is VOICE | A test |
+
+### The two reviews
+
+One read the code, one judged it as played by its bots, stills and script. What they found, and what was done:
+
+- **The lift** could be left with things still to do below, could be walked into while it was away, and killed men on the terrace over it. It is barred while it is away, and says what is left.
+- **The breach** hurt people through the wall. Blasts there now need a clear line.
+- **Drone guns** could be walked through once broken, hit as hard at 15 m as at 3, and set off "Watch it"; a friend with the controls shot at them. All mended.
+- **The panel in the music room** was the only odd piece of wall, so the drawing wasn't needed. The wall is five equal bays now, and nothing says "use" at the third until the drawing has been read.
+- **The ambush** drew men from two other rooms; those hold. The far wing was empty on the way back; it has three more men.
+- **Lines** that praised the wrong thing, or came too late to help: the tanks' warning now comes in the passage, before the first room with one in it.
+- **Lamps** that stayed lit after the cut, and laboratory benches with a workshop's scratches: both gone.
+
+Found while mending those: guards "forced" the doors of the barred lift from outside, which left it shut to its planner for good, and stuck a third of the bots at the top. A door the mission holds can't be forced now. And a balustrade with a gap cut in it is drawn as a solid wall, which hid the boat behind two metres of stone and walled the garden off from the sea: both have their gaps as edges of their own.
 
 ## Result
+
+FORTRESS is built, reviewed twice, played once by Gavin, and changed to all eleven of the points Gavin made, but for the flicker, which was never reproduced. Those changes haven't been played.
+
+- **Changed on other levels too:** "Watch it" is said only by men hit by their own side; laboratory benches in `RoomFitter` are clean panels; doors a mission holds shut can't be forced by guards.
+- **Not seen by Claude:** anything moving. **Not heard:** any of it.
+- **To judge by feel:** the half minute shut in, how white the goggles go, the guns' numbers, how hard the way back is with no checkpoint.

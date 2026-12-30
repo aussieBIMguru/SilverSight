@@ -28,7 +28,8 @@ public sealed partial class People
     /// </summary>
     /// <param name="gun">The id of the gun they carry.</param>
     /// <param name="health">What each can take: a figure's usual is <see cref="Figures.FullHealth"/>.</param>
-    public void BringInAllies(string gun, float health)
+    /// <param name="helmets">True if a round in the head is only as bad as one anywhere else.</param>
+    public void BringInAllies(string gun, float health, bool helmets = false)
     {
         if (AlliesIn)
         {
@@ -48,6 +49,7 @@ public sealed partial class People
             body.Absent = false;
             body.GivesWay = true;
             body.Health = health;
+            body.HeadProof = helmets;
             _figures.SetGun(person.Figure, gun);
             _figures.Play(person.Figure, Idle, 0f);
         }

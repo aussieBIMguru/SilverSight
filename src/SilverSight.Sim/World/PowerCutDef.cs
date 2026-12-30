@@ -65,4 +65,10 @@ public sealed record GogglesDef
 
     /// <summary>What the screen says once they can be worn: which button.</summary>
     public string Hint { get; init; } = "NIGHT VISION: PRESS G";
+
+    /// <summary>Ids of rooms lit too brightly for them, always: the picture is drowned until they come off. Emergency lighting does it wherever it is.</summary>
+    public string[] TooBrightIn { get; init; } = [];
+
+    /// <summary>What the screen says as it happens to somebody wearing them.</summary>
+    public string TooBrightHint { get; init; } = "TOO BRIGHT FOR NIGHT VISION: PRESS G";
 }

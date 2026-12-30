@@ -118,7 +118,7 @@ public static partial class Underworks
         b.Link(last, Shaft, sloping: true);
         b.Link(Shaft, Light);
         b.Ladder("out", Shaft, new Vector2(287.4f, 122f), new Vector2(288.6f, 122f), ShaftY, LightY, "ladder");
-        b.Doorway(ArenaNear, Hidden, SecretDoor, 2f, 2.6f, Rock, new DoorDef(DoorKind.Slide, Stone, SecretSlideSeconds, 0f, Locked: true));
+        b.Doorway(ArenaNear, Hidden, SecretDoor, 2f, 2.6f, Rock, new DoorDef(DoorKind.Slide, Stone, SecretSlideSeconds, 0f, Locked: true) { Secret = true });
     }
 
     /// <summary>Up in the wood beyond the mansion's wall, on the same night as the dinner (Gavin, 29 Dec 2026): the mansion's own dark.</summary>

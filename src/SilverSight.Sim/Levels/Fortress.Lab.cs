@@ -16,6 +16,9 @@ public static partial class Fortress
     /// <summary>The cells' doors, as points in plan.</summary>
     public static IReadOnlyList<Vector2> CellDoors { get; } = [new(-3.9f, 6.15f), new(1f, 6.15f), new(5.9f, 6.15f)];
 
+    /// <summary>The one door of the main laboratory, as a point in plan: it is shut on the player while the worm does its work.</summary>
+    public static readonly Vector2 MainLabDoor = new(-8.15f, -6f);
+
     /// <summary>Every room of the laboratory: what the power cut upstairs doesn't touch.</summary>
     public static IReadOnlyList<string> LabRooms { get; } = [Reception, GuardRoom, Passage, Airlock, LabOne, ColdStore, LabStores, PassageTwo, LabTwo, CellBlock, .. Cells, MainLab];
 
@@ -36,7 +39,8 @@ public static partial class Fortress
 
     private const float LabHigh = 3.2f, MainHigh = 5f;
 
-    private static readonly RoomLook White = new("dome_white", "lab_floor", "ceiling_panels");
+    /// <summary>Smooth white panels under a lit white ceiling: slick and clean, in Gavin's words, where riveted plates were not.</summary>
+    private static readonly RoomLook White = new("lab_panel", "lab_floor", "lab_ceiling");
     private static readonly RoomLook Tiled = new("wall_tiles", "floor_tiles", "ceiling_panels");
     private static readonly RoomLook Clean = new("metal_panel", "lab_floor", "metal_panel");
 
@@ -86,7 +90,7 @@ public static partial class Fortress
         b.Doorway(LabOne, PassageTwo, new Vector2(13.85f, -10f), 1.6f, 2.3f, Clean, Sliding);
         b.Doorway(PassageTwo, LabTwo, new Vector2(9.85f, -2f), 1.6f, 2.3f, Clean, Sliding);
         b.Doorway(LabTwo, CellBlock, new Vector2(4f, 2.15f), 1.5f, 2.3f, Clean, Sliding);
-        b.Doorway(LabTwo, MainLab, new Vector2(-8.15f, -6f), 1.8f, 2.4f, Clean, Sealed);
+        b.Doorway(LabTwo, MainLab, MainLabDoor, 1.8f, 2.4f, Clean, Sealed);
 
         foreach ((string id, string room, float x, float z) in Tanks)
         {

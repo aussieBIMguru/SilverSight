@@ -197,7 +197,7 @@ public sealed partial class GameSim
                 Mission.LoseTheRadio();
             }
 
-            if ((cue.Unless is string dealtWith && IsDown(dealtWith)) || (cue.UnlessDone is string done && Mission.StateOf(done) != ObjectiveState.Open) || (cue.UnlessTaken is string taken && IsTaken(taken)) || (cue.WhileQuiet && PursuitLoose))
+            if ((cue.Unless is string dealtWith && IsDown(dealtWith)) || (cue.UnlessDone is string done && Mission.StateOf(done) != ObjectiveState.Open) || (cue.UnlessTaken is string taken && IsTaken(taken)) || (cue.UnlessPartyOut is int wave && IsPartyOut(wave)) || (cue.WhileQuiet && PursuitLoose))
             {
                 continue;
             }

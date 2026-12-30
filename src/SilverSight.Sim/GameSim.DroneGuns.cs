@@ -4,6 +4,7 @@ using SilverSight.Sim.Bodies;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Gear;
 using SilverSight.Sim.Missions;
+using SilverSight.Sim.Weapons;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Sim;
@@ -126,6 +127,8 @@ public sealed partial class GameSim
             DroneGunState gun = guns[i];
             if (gun.Stage == DroneGunStage.Broken || _droneRooms[i] < 0)
             {
+                // Scrap, and still in the way.
+                KeepPlayerOffGun(i, def, gun);
                 continue;
             }
 
@@ -347,12 +350,15 @@ public sealed partial class GameSim
         }
         else if (!hitFigure && hitWorld)
         {
-            StrikeWorld(worldHit);
+            StrikeWorld(worldHit, byGuard: true);
         }
     }
 
     /// <summary>What a round of the player's does to a drone gun in its way. True if it stopped there.</summary>
-    private bool StrikeDroneGun(Vector3 from, Vector3 direction, float damage, ref float reach)
+    /// <param name="gun">What fired it: what it does is counted at the gun it strikes, and not at the wall behind.</param>
+    /// <param name="travelled">How far it had come before <paramref name="from"/>.</param>
+    /// <param name="keeps">The share of its force it still has.</param>
+    private bool StrikeDroneGun(Vector3 from, Vector3 direction, WeaponDefinition gun, float travelled, float keeps, ref float reach)
     {
         int struck = -1;
         for (int i = 0; i < DroneGunDefs.Length; i++)
@@ -378,7 +384,7 @@ public sealed partial class GameSim
         }
 
         Events.Add(new SimEvent(SimEventKind.BulletHit, -1, from + direction * reach, reach, -direction, (int)SurfaceKind.Metal));
-        HurtDroneGun(struck, damage);
+        HurtDroneGun(struck, gun.DamageAt(travelled + reach) * keeps);
         return true;
     }
 
@@ -395,6 +401,12 @@ public sealed partial class GameSim
         if (gun.Health > 0f)
         {
             return;
+        }
+
+        if (gun.Stage == DroneGunStage.Emerging && _dronePanels[index] >= 0)
+        {
+            // Broken on its way out: its panel had not finished going, and nothing else would take it away.
+            State.PropGone[_dronePanels[index]] = true;
         }
 
         SetDroneGun(gun, DroneGunStage.Broken);

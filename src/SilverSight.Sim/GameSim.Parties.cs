@@ -34,6 +34,21 @@ public sealed partial class GameSim
     /// <summary>How many parties have set out so far.</summary>
     public int PartiesOut { get; private set; }
 
+    /// <summary>Whether the party of a wave has set out.</summary>
+    private bool IsPartyOut(int wave)
+    {
+        PartyDef[] parties = Level.Def.Mission?.Parties ?? [];
+        for (int i = 0; i < parties.Length; i++)
+        {
+            if (parties[i].Wave == wave && _partyOut is not null && _partyOut[i])
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void StepParties(float stepSeconds)
     {
         if (Level.Def.Mission is not MissionDef mission)

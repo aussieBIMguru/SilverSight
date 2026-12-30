@@ -91,9 +91,16 @@ public sealed partial class GameSim
         }
     }
 
-    /// <summary>Bars a door to everybody and takes it out of every way a guard plans, or gives it back.</summary>
+    /// <summary>For each door, whether it is the mission that holds it, and not a bar somebody dropped: that kind can't be forced.</summary>
+    private bool[]? _heldShut;
+
+    /// <summary>
+    /// Bars a door to everybody and takes it out of every way a guard plans, or gives it back. Until R55's review men who had followed the
+    /// player to a lift broke its doors in while it was away, and nobody could plan a way through them again.
+    /// </summary>
     private void HoldAgainstGuards(int door, bool held)
     {
+        (_heldShut ??= new bool[State.DoorBarred.Length])[door] = held;
         State.DoorBarred[door] = held;
         Guards.Planner.Shut(Level.Portals[Level.Doors[door]], held);
     }

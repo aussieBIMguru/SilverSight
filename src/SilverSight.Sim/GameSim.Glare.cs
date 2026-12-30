@@ -18,6 +18,14 @@ public sealed partial class GameSim
     /// <summary>Seconds before a wire that has been touched can rattle again, how near a body must come to it, in metres, and how fast the player must be going to shake it.</summary>
     public const float RattleGapSeconds = 1.1f, RattleReach = 0.3f, RattleLeastSpeed = 0.3f;
 
+    /// <summary>
+    /// How white goggles go in a room too bright for them: bad enough to take off, not so bad that a fight can't be walked out of. And the
+    /// least time between one telling and the next, in seconds. First guesses.
+    /// </summary>
+    public const float DrownedShare = 0.78f, DrownedAgainSeconds = 12f;
+
+    private bool _drowned;
+    private double _drownedToldAt;
     private double[]? _rattledAt;
     private int[]? _wireRooms;
 
@@ -29,11 +37,20 @@ public sealed partial class GameSim
     {
         if (GogglesDown < 0.5f || PlayerDead || Player.Room < 0)
         {
+            _drowned = false;
             return;
         }
 
         Vector3 look = Aim.Direction(Player.Yaw, Player.Pitch);
-        float most = 0f;
+        bool drowned = TooBrightForGoggles;
+        if (drowned && !_drowned && Seconds >= _drownedToldAt)
+        {
+            _drownedToldAt = Seconds + DrownedAgainSeconds;
+            Messages.Add(Level.Def.Mission!.Goggles!.TooBrightHint);
+        }
+
+        _drowned = drowned;
+        float most = drowned ? DrownedShare : 0f;
         for (int i = 0; i < Headlamps.Count; i++)
         {
             TrainHeadlamp lamp = Headlamps[i];

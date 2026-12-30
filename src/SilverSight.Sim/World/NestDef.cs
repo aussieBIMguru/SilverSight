@@ -217,6 +217,9 @@ public sealed record RadioCueDef(string Line)
     /// <summary>The id of an item that must still be lying there for the line to be said, or null: no word of a key already in the pocket, or a book gone up with its van.</summary>
     public string? UnlessTaken { get; init; }
 
+    /// <summary>The wave of a party (<see cref="PartyDef"/>) that must not have set out yet for the line to be said, or null: no "it's very quiet" once the ambush is sprung.</summary>
+    public int? UnlessPartyOut { get; init; }
+
     /// <summary>True for the last that is heard of whoever is on the radio: after it only a cue with a <see cref="Voice"/> of its own is said.</summary>
     public bool LosesRadio { get; init; }
 

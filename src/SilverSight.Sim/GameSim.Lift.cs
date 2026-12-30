@@ -33,7 +33,7 @@ public sealed partial class GameSim
     private bool[]? _liftSent;
     private Vector3 _liftRally;
     private float _liftPressIn, _liftUnseen;
-    private bool _liftCarried, _liftWarned, _liftToldForgotten, _liftToldAboard;
+    private bool _liftCarried, _liftWarned, _liftToldForgotten, _liftToldAboard, _liftToldDoors;
 
     /// <summary>What the mission's lift is doing. Always <see cref="LiftStage.Waiting"/> where there is none.</summary>
     public LiftStage Lift { get; private set; }
@@ -102,11 +102,7 @@ public sealed partial class GameSim
                 {
                     // Not with one of them in it: he would be gone from beside the player as the doors shut.
                     LiftSeconds = lift.BoardSeconds;
-                    if (!_liftToldAboard)
-                    {
-                        _liftToldAboard = true;
-                        Messages.Add("NOT WITH SOMEBODY ELSE ABOARD");
-                    }
+                    TellSomebodyAboard();
                 }
                 else if (LiftSeconds >= lift.BoardSeconds)
                 {
@@ -152,29 +148,59 @@ public sealed partial class GameSim
         if (!aboard)
         {
             _liftLeft = true;
+            _liftToldForgotten = _liftToldAboard = false;
             LiftSeconds = 0f;
+            return;
         }
-        else if (_liftLeft && Mission.StateOf(after) != Missions.ObjectiveState.Done)
+
+        if (Mission.StateOf(after) != Missions.ObjectiveState.Done)
         {
             // Said once each time they come back to it with the job not done; not as they first arrive.
-            _liftLeft = false;
-            if (lift.NotYetMessage.Length > 0)
+            if (_liftLeft && lift.NotYetMessage.Length > 0)
             {
                 Messages.Add(lift.NotYetMessage);
             }
+
+            _liftLeft = false;
+            LiftSeconds = 0f;
         }
-        else if (Mission.StateOf(after) == Missions.ObjectiveState.Done && !_liftToldForgotten && Mission.WantsSomethingBelow(this, lift.Stops[0].Y - Guards.SameFloorMetres))
+        else if (Mission.StillToDoBelow(this, HalfWayTo(0)) is string wanted)
         {
-            // It does not come down again: said once, with time to step out.
-            _liftToldForgotten = true;
-            LiftSeconds = lift.BoardSeconds - LiftForgottenSeconds;
-            Messages.Add("SOMETHING YOU WERE SENT FOR IS STILL DOWN HERE");
+            // It does not come down again, so it does not go up: a prisoner left in the cells could be neither freed nor failed.
+            if (!_liftToldForgotten)
+            {
+                _liftToldForgotten = true;
+                Messages.Add("NOT YET: " + wanted.ToUpperInvariant());
+            }
+
+            LiftSeconds = 0f;
         }
-        else if (Mission.StateOf(after) == Missions.ObjectiveState.Done && LiftSeconds >= lift.BoardSeconds && !SomebodyAboard())
+        else if (LiftSeconds >= lift.BoardSeconds && SomebodyAboard())
+        {
+            LiftSeconds = lift.BoardSeconds;
+            TellSomebodyAboard();
+        }
+        else if (LiftSeconds >= lift.BoardSeconds)
         {
             LiftReturning = true;
             WorkLiftDoor(LiftStop, open: false);
             SetLift(LiftStage.Shutting);
+        }
+    }
+
+    /// <summary>The height half way between the stop it is at and another: what is on the far side of it is on another floor.</summary>
+    private float HalfWayTo(int stop)
+    {
+        LiftStop[] stops = Level.Def.Mission!.Lift!.Stops;
+        return (stops[LiftStop].Y + stops[stop].Y) / 2f;
+    }
+
+    private void TellSomebodyAboard()
+    {
+        if (!_liftToldAboard)
+        {
+            _liftToldAboard = true;
+            Messages.Add("NOT WITH SOMEBODY ELSE ABOARD");
         }
     }
 
@@ -184,18 +210,28 @@ public sealed partial class GameSim
     {
         Lift = stage;
         LiftSeconds = 0f;
-        _liftWarned = false;
+        _liftWarned = _liftToldDoors = false;
+    }
+
+    /// <summary>Use at the lift's doors: what it says, once for each thing the lift does, and then only the sound of nothing happening.</summary>
+    private void TryLiftDoor(int door)
+    {
+        if (!_liftToldDoors)
+        {
+            _liftToldDoors = true;
+            Messages.Add(Lift == LiftStage.Waiting ? "LOCKED" : "THE LIFT WORKS ITS OWN DOORS");
+        }
+
+        Events.Add(new SimEvent(SimEventKind.Refused, door, Player.Eye));
     }
 
     /// <summary>The doors go to; if the player has got out, or is in the way of them, they open again and it waits.</summary>
     private void StepLiftShutting()
     {
         int door = _liftDoors![LiftStop];
-        if (Player.Room != _liftCars![LiftStop])
+        if (Player.Room != _liftCars![LiftStop] || (Doors.Phase(door) == DoorPhase.Closed && Level.Def.Mission!.Lift!.Stops[LiftStop].Waves.Length == 0 && SomebodyAboard()))
         {
-            WorkLiftDoor(LiftStop, open: true);
-            SetLift(LiftReturning ? LiftStage.Arrived : LiftStage.Boarding);
-            LiftReturning = false;
+            StayAtThisStop();
         }
         else if (Doors.Phase(door) == DoorPhase.Open)
         {
@@ -211,9 +247,24 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>It is not going after all: the doors open again, and it waits as it did.</summary>
+    private void StayAtThisStop()
+    {
+        WorkLiftDoor(LiftStop, open: true);
+        SetLift(LiftReturning ? LiftStage.Arrived : LiftStage.Boarding);
+        LiftReturning = false;
+    }
+
     /// <summary>Half way through, the player is moved to the next car; at the end its doors open.</summary>
     private void StepLiftMoving(LiftDef lift)
     {
+        if (!_liftCarried && Player.Room != _liftCars![LiftStop])
+        {
+            // Not in it, however they got out: it goes nowhere without them.
+            StayAtThisStop();
+            return;
+        }
+
         LiftStop next = lift.Stops[NextLiftStop];
         if (!_liftCarried && LiftSeconds >= lift.TravelSeconds / 2f)
         {
@@ -312,8 +363,9 @@ public sealed partial class GameSim
     /// <summary>Everybody up to and on the floor just left is out of the mission: nothing they do could reach the player.</summary>
     private void LeaveTheFloorBelow()
     {
-        // Going down, nothing is left below; what is above waits, for a lift that comes back.
-        float above = Level.Def.Mission!.Lift!.Stops[NextLiftStop].Y - Guards.SameFloorMetres;
+        // Going down, nothing is left below; what is above waits, for a lift that comes back. Going back up, what is left is the floor it
+        // was on and no more: the grounds of the house may lie well below the house, and there are men in them yet.
+        float above = LiftReturning ? HalfWayTo(NextLiftStop) : Level.Def.Mission!.Lift!.Stops[NextLiftStop].Y - Guards.SameFloorMetres;
         LeftBelowY = above;
         for (int g = 0; g < Guards.All.Count; g++)
         {
@@ -374,7 +426,14 @@ public sealed partial class GameSim
     /// <summary>Opens or shuts a stop's doors, if they are not doing it already.</summary>
     private void WorkLiftDoor(int stop, bool open)
     {
+        // Barred the moment it begins to shut, and out of every guard's way until it opens: a man after the player opened the doors of a
+        // lift that had gone, and the player with them (the review of R55).
         int door = _liftDoors![stop];
+        if (State.DoorBarred[door] == open)
+        {
+            HoldAgainstGuards(door, held: !open);
+        }
+
         bool shut = Doors.Phase(door) is DoorPhase.Closed or DoorPhase.Closing;
         if (shut == open)
         {
@@ -398,6 +457,10 @@ public sealed partial class GameSim
             _liftCars = [.. lift.Stops.Select(stop => Level.RoomIndex(stop.Car))];
             _liftDoors = [.. lift.Stops.Select(stop => Devices.DoorNear(Level, stop.Door, stop.Y + Devices.WallThingHeight))];
             _liftSent = new bool[lift.Stops.Max(stop => stop.Waves.Length)];
+            foreach (int door in _liftDoors.Where(door => door >= 0))
+            {
+                HoldAgainstGuards(door, held: true);
+            }
         }
 
         return lift.Stops.Length > 1 && Array.TrueForAll(_liftCars, car => car >= 0) && Array.TrueForAll(_liftDoors!, door => door >= 0);

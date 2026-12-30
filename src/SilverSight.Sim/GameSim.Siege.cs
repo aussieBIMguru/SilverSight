@@ -282,7 +282,8 @@ public sealed partial class GameSim
         _thumpIn -= stepSeconds;
         for (int door = 0; door < State.DoorBarred.Length; door++)
         {
-            if (!State.DoorBarred[door])
+            // One the mission holds has no bar on it to break, however long they beat on it.
+            if (!State.DoorBarred[door] || _heldShut?[door] == true)
             {
                 continue;
             }

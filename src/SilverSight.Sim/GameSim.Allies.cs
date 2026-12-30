@@ -63,7 +63,7 @@ public sealed partial class GameSim
                 return;
             }
 
-            People.BringInAllies(def.Gun, def.Health);
+            People.BringInAllies(def.Gun, def.Health, def.Helmets);
             _allyLine = 0;
             if (def.Call.Length > 0)
             {
@@ -243,7 +243,7 @@ public sealed partial class GameSim
         }
         else if (hitWorld)
         {
-            StrikeWorld(worldHit);
+            StrikeWorld(worldHit, byGuard: true);
         }
     }
 

@@ -136,7 +136,7 @@ public sealed partial class GameSim
                 SetPower(cut.Id, on: false);
             }
 
-            if (cut.Emergency is EmergencyDef emergency && !EmergencyLit && PowerIsOff(cut.Id) && ObjectiveDoneFor(emergency.After, emergency.AfterSeconds))
+            if (cut.Emergency is EmergencyDef emergency && !(_emergencyLit ??= new bool[cuts.Length])[i] && PowerIsOff(cut.Id) && ObjectiveDoneFor(emergency.After, emergency.AfterSeconds))
             {
                 LightEmergency(i, emergency);
             }
@@ -156,12 +156,38 @@ public sealed partial class GameSim
 
     private bool[]? _bellRang;
 
-    /// <summary>True once the emergency lighting is up (<see cref="EmergencyDef"/>).</summary>
-    public bool EmergencyLit { get; private set; }
+    private bool[]? _emergencyLit;
+
+    /// <summary>True once any emergency lighting is up (<see cref="EmergencyDef"/>).</summary>
+    public bool EmergencyLit => _emergencyLit is not null && Array.IndexOf(_emergencyLit, true) >= 0;
+
+    /// <summary>
+    /// Whether the player is somewhere too bright for night vision: under emergency lamps, or in a room the goggles' own record names
+    /// (<see cref="GogglesDef.TooBrightIn"/>). Gavin, 30 Dec 2026: "em lighting should overload your nigt vision".
+    /// </summary>
+    public bool TooBrightForGoggles
+    {
+        get
+        {
+            if (Player.Room < 0 || Level.Def.Mission is not { Goggles: GogglesDef goggles } mission)
+            {
+                return false;
+            }
+
+            string room = Level.Rooms[Player.Room].Def.Id;
+            bool bright = Array.IndexOf(goggles.TooBrightIn, room) >= 0;
+            for (int i = 0; _emergencyLit is not null && !bright && i < _emergencyLit.Length; i++)
+            {
+                bright = _emergencyLit[i] && Array.IndexOf(mission.PowerCuts[i].Emergency!.Rooms, room) >= 0;
+            }
+
+            return bright;
+        }
+    }
 
     private void LightEmergency(int cut, EmergencyDef emergency)
     {
-        EmergencyLit = true;
+        _emergencyLit![cut] = true;
         for (int lamp = 0; lamp < Level.Lamps.Count; lamp++)
         {
             State.LampLit[lamp] |= Array.IndexOf(emergency.Lamps, Level.Lamps[lamp].Def.Id) >= 0;

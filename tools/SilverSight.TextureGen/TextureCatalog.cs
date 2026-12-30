@@ -687,6 +687,8 @@ public static class TextureCatalog
         new("sandstone_blocks", Tiling.Both, FortressStone.Blocks),
         new("sandstone_flags", Tiling.Both, FortressStone.Flags),
         new("lab_floor", Tiling.Both, FortressStone.LabFloor),
+        new("lab_panel", Tiling.Both, FortressStone.LabPanel),
+        new("lab_ceiling", Tiling.Both, FortressStone.LabCeiling),
         new("tank_cyan_glow", Tiling.None, FortressStone.Tank),
         new("face_goggles", Tiling.None, PeoplePainters.FaceGoggles),
         new("face_hazmat", Tiling.None, PeoplePainters.FaceHazmat),

@@ -143,7 +143,8 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 **14. FORTRESS.** ◆ The agency attacks the place those plans name, in strength: a villa of sandstone and marble on a private Italian island, with a laboratory under it. (Gavin's brief, 30 Dec 2026, in [R55](rounds/R55_FORTRESS.md); it replaces BASE.)
 - *Turn:* it is a plague. A screen shows it carried between labs, let into a room of prisoners, and loaded on a plane. It goes tomorrow to **Haven**, their main base, in the Arctic Circle. ◆
 - The tanks' shields had been left down, as if for show: they knew we would find it. ◆ The place can't be destroyed, only shut in, so teams are sent to contain it. ◆
-- *Stroud, on the radio:* "Clever little bird, but we're one step ahead of you as always." ◆
+- *Stroud, on the radio, captioned only VOICE* ◆*:* "Clever little bird, but we're one step ahead of you as always." ◆ Nobody names him.
+- As Quill's worm goes in, the place shuts on Eaglet: red light, shields down over the tanks, and a door that holds until Quill gets the better of it. ◆
 
 **15. SURFACE.** ◆ The Arctic. The base you have left is behind you; across the ravines is the bunker. Three relays hold its doors shut.
 - *Turn:* aircraft are landing, not leaving. They are going in to stay. ◇

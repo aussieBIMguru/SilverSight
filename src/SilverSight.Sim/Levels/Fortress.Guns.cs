@@ -23,7 +23,9 @@ public static partial class Fortress
 
     private static readonly Nest[] Nests =
     [
-        new("gun.gate", GateCourt, LevelBuilder.North, 34f),
+
+        // It comes out as the player reaches the top of the steps, as Quill says that it is moving, and not while they are half way up.
+        new("gun.gate", GateCourt, LevelBuilder.North, 34f, Range: 12f),
         new("gun.west", GunCourt, LevelBuilder.West, 73f, Range: 14f),
         new("gun.floor", GunCourt, Floor, 15f, 68.6f, -118f, Range: 15f),
         new("gun.south", GunCourt, LevelBuilder.South, 11f, Range: 11f),
@@ -63,7 +65,7 @@ public static partial class Fortress
             Vector2 low = room.Outline[0], high = room.Outline[2];
             float y = room.FloorY;
             string panel = nest.Id + ".panel";
-            DroneGunDef gun = new(nest.Id, nest.Room, default) { Panel = panel, JoinsAfter = "hack", JoinsAfterSeconds = GunsJoinSeconds, OnlyAsFriend = nest.Friend, RangeMetres = nest.Range, Damage = GunDamage };
+            DroneGunDef gun = new(nest.Id, nest.Room, default) { Panel = panel, JoinsAfter = "hack", JoinsAfterSeconds = DoorSeconds, OnlyAsFriend = nest.Friend, RangeMetres = nest.Range, Damage = GunDamage };
             if (nest.Wall == Floor)
             {
                 // A slab, with the dark of a shaft under it.

@@ -382,6 +382,14 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 - **COUNTDOWN:** the count on the walls is a still picture (03:59, while Agent starts at 3:00); no men seen on other gantries (needs an opening through a floor); the missile leaves without flame; falling roof has no dust; a grenade over a rail lies in the air; the three 14 s waits at gates want playing.
 - **Engine:** a railed room edge with an opening is drawn as a wall; one stretch of a room's side holds only one opening (no window over a door).
 
+## From R55 (FORTRESS)
+
+- **Walls that flickered under emergency light** (Gavin, 30 Dec 2026): never reproduced. Two likely causes were mended; if it is seen again, note the room and which way you faced.
+- **Not tried by a person or a test:** grenades beside the tanks, and shooting tanks through the airlock's windows.
+- **The outdoor views are over the shapes budget** (D-513). Try it on a laptop.
+- **A rail with an opening is drawn as a wall** (also under Engine, from R31): it caught this level twice. The engine could cut the gap itself; other levels may be hiding the same fault.
+- **Files past 500 lines** that this round touched: `LevelDef.cs`, `MissionDef.cs`, `Mission.cs`, `GameSim.cs`, `Routes.cs`. Split by concern when next touched.
+
 ## From R54 (ESCAPE)
 
 - Raised by the as-played review and left, since Gavin liked it as it is (D-492): the walls ask only that you keep going; most bots that die do it in the shed; Sparrow can say "now the keys" to somebody who has them.

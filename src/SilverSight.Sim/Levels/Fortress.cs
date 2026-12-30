@@ -74,6 +74,7 @@ public static partial class Fortress
         BuildLab(b);
         string[] litWindows = FurnishOutside(b);
         FurnishHouse(b);
+        PanelMusicRoom(b);
         FurnishLab(b);
         BuildFilmSets(b);
         BuildEmergencyLamps(b);
@@ -85,7 +86,8 @@ public static partial class Fortress
         LevelDef built = b.Build();
         return built.Armed(soldiers: Weapons.Arsenal.Krieg.Id) with
         {
-            Mission = Mission(guns, litWindows),
+            Mission = Mission(guns, [.. litWindows, DeskLampLit], b.RoomIds),
+            Speedboats = [new SpeedboatDef(Boat, 90f)],
             Sky = new SkyDef(new Vector3(0.025f, 0.035f, 0.085f), NightAir, SeaY, "sea", built.Sky.SkyTexture) { SeaTint = new Vector3(0.2f, 0.25f, 0.4f) },
         };
     }
@@ -98,10 +100,19 @@ public static partial class Fortress
         const float west = 0f, east = 40f;
 
         // The jetty, and the steps up from it through the sea wall.
-        b.Box(Landing, 12f, JettyNorth, 28f, 122f, JettyY, GardenY, Quay, Overlooking(LevelBuilder.East, LevelBuilder.South, LevelBuilder.West));
+        // Its south side is three edges: a rail with a way cut in it is a wall for all the rest of its length, so the gap for the plank is an
+        // edge of its own.
+        b.Box(Landing, 12f, JettyNorth, 28f, JettySouth, JettyY, GardenY, Quay, room => Outside(room) with
+        {
+            Outline = [new(12f, JettyNorth), new(28f, JettyNorth), new(28f, JettySouth), new(PlankEast, JettySouth), new(PlankWest, JettySouth), new(12f, JettySouth)], RailEdges = [1, 2, 4, 5],
+        });
         b.Pad(StartPad, Landing, new Vector3(20f, JettyY, 119f), 0f);
         Flight(b, SeaSteps, 17f, JettyNorth, 6f, JettyY, Landing, Garden, () =>
-            b.Box(Garden, west, GardenNorth, east, GardenSouth, GardenY, CourtY, Paved, Overlooking(LevelBuilder.East, LevelBuilder.South, LevelBuilder.West)));
+            b.Box(Garden, west, GardenNorth, east, GardenSouth, GardenY, CourtY, Paved, room => Outside(room) with
+            {
+                // As the jetty: the head of the steps is an edge of its own, between two lengths of balustrade.
+                Outline = [new(west, GardenNorth), new(east, GardenNorth), new(east, GardenSouth), new(23f, GardenSouth), new(17f, GardenSouth), new(west, GardenSouth)], RailEdges = [1, 2, 4, 5],
+            }));
 
         // The guns' two courts, walled as high as a house: one gun by itself first, and then the rest of them.
         Flight(b, GunSteps, 32f, GardenNorth, 4f, GardenY, Garden, GateCourt, () => b.Box(GateCourt, 28f, 72f, east, CourtSouth, CourtY, CourtTop, Court, Outside));
@@ -110,7 +121,7 @@ public static partial class Fortress
 
         // The middle terrace, with the generator house off the end of it.
         Flight(b, MiddleSteps, 4f, CourtNorth, 4f, CourtY, GunCourt, Middle, () =>
-            b.Box(Middle, west, MiddleNorth, east, MiddleSouth, MiddleY, VillaY, Paved, Overlooking(LevelBuilder.East, LevelBuilder.West)));
+            b.Box(Middle, west, MiddleNorth, east, MiddleSouth, MiddleY, VillaY, Paved, Overlooking(LevelBuilder.West)));
         b.Box(Generators, 40.3f, 44f, 51f, 54f, MiddleY, MiddleY + 3.4f, Plant, room => room with
         {
             Ambient = new Vector3(0.24f, 0.25f, 0.24f), Fog = new FogDef(NightAir, 16f, 80f), Hum = 0.8f, SceneryInside = true, LightCell = 1.5f,
@@ -118,8 +129,9 @@ public static partial class Fortress
         b.Doorway(Middle, Generators, new Vector2(40.15f, 49f), 1.5f, 2.3f, Stone, Steel);
 
         // The villa's own terrace, with a flight at either end behind an iron gate.
-        b.Box(Upper, west, VillaFront, east, UpperSouth, VillaY, VillaY + 3f, Paved, Overlooking(LevelBuilder.East, LevelBuilder.South, LevelBuilder.West));
-        b.Box(UpperEdge, 8f, UpperSouth, 32f, MiddleNorth, VillaY, VillaY + 1f, Paved, Overlooking(LevelBuilder.East, LevelBuilder.West));
+        b.Box(Upper, west, VillaFront, east, UpperSouth, VillaY, VillaY + 3f, Paved, Overlooking(LevelBuilder.East, LevelBuilder.West));
+        // Between the two flights, with the thickness of their walls left at either side.
+        b.Box(UpperEdge, 8f + WallClear * 2f + WallThick, UpperSouth, 32f - WallClear * 2f - WallThick, MiddleNorth, VillaY, VillaY + 1f, Paved, Outside);
         b.Link(Upper, UpperEdge);
         b.Link(Middle, UpperEdge, fence: true);
         Flight(b, WestSteps, 5.6f, MiddleNorth, 2.4f, MiddleY, Middle, Upper, null, Gate);

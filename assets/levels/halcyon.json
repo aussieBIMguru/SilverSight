@@ -3532,7 +3532,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -3602,7 +3603,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -3864,7 +3866,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -3910,7 +3913,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -3956,7 +3960,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4194,7 +4199,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4252,7 +4258,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4478,7 +4485,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4572,7 +4580,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4618,7 +4627,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4664,7 +4674,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4710,7 +4721,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4756,7 +4768,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4802,7 +4815,8 @@
           "Locked": true,
           "OneWay": false,
           "Window": true,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4848,7 +4862,8 @@
           "Locked": true,
           "OneWay": false,
           "Window": true,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4894,7 +4909,8 @@
           "Locked": true,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4940,7 +4956,8 @@
           "Locked": false,
           "OneWay": true,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4986,7 +5003,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -5032,7 +5050,8 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -8954,6 +8973,7 @@
       "DroneGuns": [],
       "Tanks": null,
       "Reinforcements": [],
+      "DoorHolds": [],
       "StormDoors": null,
       "Reckoning": null,
       "Destruct": null

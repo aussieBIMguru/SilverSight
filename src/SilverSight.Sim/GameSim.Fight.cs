@@ -105,14 +105,14 @@ public sealed partial class GameSim
                 float roundDamage = GunById(shot.GunId).DamageAt(bodyHit.Distance);
                 Mission.NoteGuardHit(figure, Tick);
                 FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, shot.Direction, point, Seconds, Events);
-                Guards.OnShot(figure, result, bodyHit.Part, bodyHit.LocalPoint, shot.Direction, shot.Origin, roundDamage, Events, byGuard: true);
+                Guards.OnShot(figure, result, bodyHit.Part, bodyHit.LocalPoint, shot.Direction, shot.Origin, roundDamage, Events, byGuard: true, ownSide: true);
                 Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, bodyHit.Distance, -shot.Direction, (int)SurfaceKind.Flesh));
                 continue;
             }
 
             if (hitWorld)
             {
-                StrikeWorld(worldHit);
+                StrikeWorld(worldHit, byGuard: true);
             }
         }
 
@@ -120,7 +120,9 @@ public sealed partial class GameSim
     }
 
     /// <summary>A bullet lands on the world: a mark and a sound, and a lamp or an alarm button it hits is broken.</summary>
-    private void StrikeWorld(in RayHit hit)
+    /// <param name="hit">What it struck.</param>
+    /// <param name="byGuard">True when it was not the player's round: whatever that sets off is not the player's doing either (a tank, FORTRESS).</param>
+    private void StrikeWorld(in RayHit hit, bool byGuard = false)
     {
         SurfaceKind surface = Surfaces.FromTexture(Level.TextureAt(hit));
         int door = hit.Kind == RayHitKind.Door ? hit.Index : -1;
@@ -139,7 +141,7 @@ public sealed partial class GameSim
             Vector3 off = button + hit.Normal * 0.12f;
             if (destroyed)
             {
-                Explode(new Blast(off, hit.Room, AlarmBlastRadius, AlarmBlastDamage), AlarmBlastNoiseMetres);
+                Explode(new Blast(off, hit.Room, AlarmBlastRadius, AlarmBlastDamage) { ByGuard = byGuard }, AlarmBlastNoiseMetres);
             }
             else
             {
@@ -154,7 +156,7 @@ public sealed partial class GameSim
         {
             PropDef drum = Level.Props[hit.Index].Def;
             State.PropGone[hit.Index] = true;
-            Explode(new Blast((drum.Min + drum.Max) / 2f, Level.Props[hit.Index].Room, DrumRadius, DrumDamage));
+            Explode(new Blast((drum.Min + drum.Max) / 2f, Level.Props[hit.Index].Room, DrumRadius, DrumDamage) { ByGuard = byGuard });
         }
 
         // A wooden crate takes a few bullets and then bursts: a small bang, and no more cover (Gavin, 23
@@ -164,7 +166,7 @@ public sealed partial class GameSim
         {
             PropDef crate = Level.Props[hit.Index].Def;
             State.PropGone[hit.Index] = true;
-            Explode(new Blast((crate.Min + crate.Max) / 2f, Level.Props[hit.Index].Room, CrateRadius, CrateDamage), CrateNoiseMetres);
+            Explode(new Blast((crate.Min + crate.Max) / 2f, Level.Props[hit.Index].Room, CrateRadius, CrateDamage) { ByGuard = byGuard }, CrateNoiseMetres);
         }
 
         // A pane of glass stops the first bullet and is gone: nothing to stop the next, or a body.

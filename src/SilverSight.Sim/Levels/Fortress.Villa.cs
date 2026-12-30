@@ -34,7 +34,10 @@ public static partial class Fortress
     private static readonly DoorDef Panelled = new(DoorKind.Swing, "door_ornate", OpenSeconds: 0.6f);
 
     /// <summary>The panel looks like the wall it is in: nothing gives it away but the drawing.</summary>
-    private static readonly DoorDef HiddenPanel = new(DoorKind.Slide, "wall_damask", 1.6f, 0f, Locked: true);
+    private static readonly DoorDef HiddenPanel = new(DoorKind.Slide, "wall_damask", 1.6f, 0f, Locked: true) { Secret = true };
+
+    /// <summary>What hangs over the hidden panel until it moves, the same as over every other bay of that wall; and the lit shade of the study's lamp.</summary>
+    private const string WallPanel = "music.panel.3", DeskLampLit = "study.desk.lamp.lit";
 
     private static readonly DoorDef LiftDoors = new(DoorKind.Slide, "lift_door", 0.8f, 0f, Locked: true);
 
@@ -70,8 +73,31 @@ public static partial class Fortress
         b.Doorway(WinterGarden, Study, new Vector2(1.85f, -12f), 1.4f, 2.4f, Frame, Panelled);
 
         b.Box(Closet, 46.3f, -11.5f, 48.3f, -8.5f, y, y + 2.6f, Shaft, room => Indoors(room) with { Ambient = new Vector3(0.2f, 0.22f, 0.24f), TextureMetres = 2f });
-        b.Doorway(Music, Closet, PanelDoor, 1.6f, 2.4f, Frame, HiddenPanel);
+        b.Doorway(Music, Closet, PanelDoor, BayWide, BayHigh, new RoomLook("wood_polished", "parquet", "wood_polished"), HiddenPanel);
         BuildCar(b, CarTop, Closet, y);
+    }
+
+    /// <summary>One bay of the music room's east wall: how wide and high, how far from the next, and how wide its moulding is.</summary>
+    private const float BayWide = 1.6f, BayHigh = 2.4f, BayApart = 2.2f, MouldingWide = 0.1f;
+
+    /// <summary>
+    /// Panels the music room's east wall in five bays alike, with the way down behind the third. As a panel by itself it was the one thing on
+    /// a plain wall, a shade paler than the damask round it, and was found without any drawing (the review of R55).
+    /// </summary>
+    private static void PanelMusicRoom(LevelBuilder b)
+    {
+        const float wall = 46f, y = VillaY;
+        for (int i = 0; i < 5; i++)
+        {
+            float z = PanelDoor.Y + (i - 2) * BayApart, z0 = z - BayWide / 2f, z1 = z + BayWide / 2f;
+            b.Staged($"music.panel.{i + 1}", Music, new Vector3(wall - 0.02f, y, z0), new Vector3(wall - 0.002f, y + BayHigh, z1), "wall_damask", BayHigh);
+            void Moulding(string part, float low, float high, float from, float to) =>
+                b.Scenery($"music.moulding.{i + 1}.{part}", Music, new Vector3(wall - 0.05f, y + low, from), new Vector3(wall, y + high, to), "wood_polished", 1.2f);
+
+            Moulding("n", 0f, BayHigh, z0 - MouldingWide, z0);
+            Moulding("s", 0f, BayHigh, z1, z1 + MouldingWide);
+            Moulding("top", BayHigh, BayHigh + MouldingWide, z0 - MouldingWide, z1 + MouldingWide);
+        }
     }
 
     /// <summary>

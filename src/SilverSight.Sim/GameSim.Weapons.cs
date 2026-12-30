@@ -226,7 +226,7 @@ public sealed partial class GameSim
             }
 
             float drone = struck ? bodyHit.Distance : reach;
-            if (StrikeDroneGun(origin, direction, gun.DamageAt(travelled + drone) * keeps, ref drone))
+            if (StrikeDroneGun(origin, direction, gun, travelled, keeps, ref drone))
             {
                 _boardHit = true;
                 return travelled + drone;
