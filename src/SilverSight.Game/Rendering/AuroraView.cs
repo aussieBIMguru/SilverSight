@@ -51,11 +51,12 @@ public sealed class AuroraView : IDisposable
             }
 
             _meshes[c] = builder.Upload(device);
+            TriangleCount += _meshes[c].TriangleCount;
         }
     }
 
     /// <summary>Triangles drawn by <see cref="Draw"/>.</summary>
-    public int TriangleCount => _meshes.Sum(mesh => mesh.TriangleCount);
+    public int TriangleCount { get; }
 
     /// <summary>Draws it round the eye, with nothing written to depth. Leaves the world matrix and the tint as they were at the start: none.</summary>
     /// <param name="device">The graphics device.</param>

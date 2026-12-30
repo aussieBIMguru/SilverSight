@@ -29,6 +29,9 @@ public sealed partial class Guards
     /// <summary>How fast a man who has come off slows down along the snow, in metres a second squared.</summary>
     private const float SlidesToStop = 14f;
 
+    /// <summary>Who gets out of a machine's way: how far behind its middle and to the side of its line, in metres; and how hard he goes each step, in metres a second.</summary>
+    private const float AsideBehind = 1.5f, AsideWide = 1.3f, AsideShove = 0.12f;
+
     /// <summary>Puts a hidden man on a machine.</summary>
     internal void BeginRide(int index, RideSeat seat)
     {
@@ -84,9 +87,9 @@ public sealed partial class Guards
             FigureState body = _figures.States[guard.Figure];
             Vector2 to = new(body.Position.X - at.X, body.Position.Z - at.Z);
             float ahead = Vector2.Dot(to, way), side = Vector2.Dot(to, across);
-            if (guard.Ride == RideSeat.None && body.Solid && ahead > -1.5f && ahead < within && MathF.Abs(side) < 1.3f)
+            if (guard.Ride == RideSeat.None && body.Solid && ahead > -AsideBehind && ahead < within && MathF.Abs(side) < AsideWide)
             {
-                guard.Knock += across * ((side < 0f ? -1f : 1f) * 0.12f);
+                guard.Knock += across * ((side < 0f ? -1f : 1f) * AsideShove);
             }
         }
     }

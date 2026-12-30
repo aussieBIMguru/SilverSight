@@ -97,7 +97,9 @@ public static partial class Surface
         Hask("That one is staying to fight. Go for the tanks, or for the pilot if you're sure of the shot.") with { WhenHelicopterFights = SecondHeli, CutsIn = true },
         Hask("This is the last one. Tanks or pilot, and don't be standing on the ice underneath it.") with { WhenHelicopterFights = ThirdHeli, CutsIn = true },
 
-        Quill("The worm is at their front door now. Do stay alive until it opens.") with { WhenDone = ThirdHeli, AfterSeconds = 4f },
+        // Where there is a stand to make; on Agent there is none, and what the stand's end says is said as the doors go.
+        Quill("The worm is at their front door now. Do stay alive until it opens.") with { WhenDone = ThirdHeli, AfterSeconds = 4f, UnlessDone = "stand" },
+        Quill(DoorsOpen) with { WhenDone = ThirdHeli, AfterSeconds = DoorsSoonSeconds, Upto = FromAgent },
         Hask("Whatever they're waiting for, they mean to wait for it in there. In you go, Eaglet.") with { Box = [56f, BunkerFace, 94f, -12f], OnlyAfter = ThirdHeli },
 
         new RadioCueDef("FORTY BERTHS IN HAVEN, ALL IN ONE HAND. TWO CROSSED OUT") { WhenTaken = Berths, Seen = true },

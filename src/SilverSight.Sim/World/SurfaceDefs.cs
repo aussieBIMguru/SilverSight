@@ -51,7 +51,10 @@ public sealed record RopeInDef(string Helicopter)
 /// <param name="Way">The round it goes, as points in plan. A smooth line is drawn through them, and the last joins the first.</param>
 public sealed record SledDef(string Id, string Driver, Vector2[] Way)
 {
-    /// <summary>The id of the guard on the back, who fires; null for nobody. With him gone the machine finishes its round and leaves the way it came.</summary>
+    /// <summary>The fewest places that make a round.</summary>
+    public const int FewestPlaces = 3;
+
+    /// <summary>The id of the guard on the back, who fires; null for nobody. With him gone the machine finishes its round and leaves the way it came, so it needs <see cref="Enters"/>.</summary>
     public string? Passenger { get; init; }
 
     /// <summary>The way in, as points in plan, ending where the round begins.</summary>

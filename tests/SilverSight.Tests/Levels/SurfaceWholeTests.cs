@@ -366,6 +366,10 @@ public sealed class SurfaceWholeTests(ITestOutputHelper output)
         string end = run.Play();
         output.WriteLine(end + "\n" + string.Join("\n", run.Shown.Select(one => $"{one.At,5:0} {one.Line}")));
         Assert.True(end.Contains(": won", StringComparison.Ordinal), end);
+
+        // Told to stay alive only where there is a stand to make; and told of the doors on every clearance, once.
+        Assert.Equal(clearance != "agent", run.Shown.Any(one => one.Line.Contains("DO STAY ALIVE", StringComparison.Ordinal)));
+        Assert.Single(run.Shown, one => one.Line.Contains("DO WIPE YOUR FEET", StringComparison.Ordinal));
     }
 
     private static readonly string[] Orders = ["wes", "ews", "swe", "esw", "wse", "sew"];

@@ -23,7 +23,7 @@ public sealed partial class GameSim
     /// <summary>How fast the player is still going as their boots touch, and how hard they brake, as the men do (Guards.Drop.cs).</summary>
     private const float RopeTouchSpeed = 2f, RopeBraking = 12f;
 
-    /// <summary>How far under the helicopter's belly the hands are as they leave the door, and how long that takes in seconds.</summary>
+    /// <summary>How long it takes to swing out of the door and onto the rope, in seconds.</summary>
     private const float RopeOutSeconds = 0.5f;
 
     private RopeInStage _ropeIn;

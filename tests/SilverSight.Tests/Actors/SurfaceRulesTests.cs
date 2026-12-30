@@ -24,7 +24,7 @@ public sealed class SurfaceRulesTests
         b.Box("hut", 45f, -10f, 55f, -0.3f, 0f, 4f, Look, r => r with { Ambient = Lit });
         b.Doorway("field", "hut", new Vector2(50f, -0.15f), 1.6f, 2.2f, Look, new DoorDef(DoorKind.Slide, "door_wood", Locked: true));
         b.Scenery("heli.body", "field", new Vector3(48.5f, HoverY, 37f), new Vector3(51.5f, HoverY + 2f, 43f), "steel");
-        b.Scenery("ice.1.slab", "field", new Vector3(68f, 0f, 38f), new Vector3(72f, 0.1f, 42f), "steel");
+        b.Shifts("ice.1.slab", "field", new Vector3(68f, 0f, 38f), new Vector3(72f, 0.1f, 42f), "steel", 2f, 0f, solid: false);
         b.Scenery("ice.2.slab", "field", new Vector3(18f, 0f, 38f), new Vector3(22f, 0.1f, 42f), "steel");
         if (wall)
         {
@@ -194,6 +194,10 @@ public sealed class SurfaceRulesTests
         Assert.True(sim.HelicopterAt(0).Y < before - 5f);
         Assert.True(sim.State.PropGone[First("heli.body")]);
         Assert.Single(sim.Events, one => one.Kind == SimEventKind.Geyser);
+
+        // And a grenade beside the hole doesn't take the hole away.
+        sim.Explode(new Vector3(70f, 0.5f, 43f), 5.5f, 150f);
+        Assert.False(sim.State.PropGone[First("ice.1.slab")]);
     }
 
     [Fact]
@@ -284,6 +288,39 @@ public sealed class SurfaceRulesTests
         Assert.Equal(SledStage.Gone, sim.SledAt(0).Stage);
         Assert.True(Body(sim, 0).Absent);
         Assert.True(sim.SledAt(0).At.X < 5f);
+    }
+
+    /// <summary>Shot before the machine had reached its round, the man on the back sent it to the start of the round in one step.</summary>
+    [Fact]
+    public void WithTheManOnTheBackShotOnTheWayIn_ItNeverJumps_AndStillMakesOff()
+    {
+        GameSim sim = At(Field(sled: Sled()), new Vector3(50f, 0f, 78f));
+        Work(sim, "relay.1");
+        RunHealed(sim, () => sim.SledAt(0).At.X > 6f, 12f);
+        Assert.True(sim.SledAt(0).At.X < 12f);
+        sim.Figures.Hurt(sim.Guards.All[1].Figure, 500f, sim.Seconds, sim.Events);
+        for (float t = 0f; t < 45f && sim.SledAt(0).Stage != SledStage.Gone; t += Step)
+        {
+            Vector3 was = sim.SledAt(0).At;
+            sim.Step(PlayerCommand.Idle, Step);
+            Assert.True(Vector3.Distance(was, sim.SledAt(0).At) < 1f, $"From {was} to {sim.SledAt(0).At} in a step.");
+        }
+
+        Assert.Equal(SledStage.Gone, sim.SledAt(0).Stage);
+    }
+
+    /// <summary>Nothing a level file can say about one stops the game: a round of no places is a machine that never comes, and the level check says so.</summary>
+    [Fact]
+    public void ASnowmobileWithNowhereToGo_NeverComes_AndIsReported()
+    {
+        Level level = Field(sled: Sled() with { Way = [], Enters = [] });
+        GameSim sim = At(level, new Vector3(50f, 0f, 78f));
+        Work(sim, "relay.1");
+        Run(sim, 1f);
+        Assert.Equal(SledStage.Gone, sim.SledAt(0).Stage);
+        string[] said = [.. LevelCheck.Problems(level.Def).Select(problem => problem.Text)];
+        Assert.Contains(said, text => text.Contains("three places", StringComparison.Ordinal));
+        Assert.Contains(said, text => text.Contains("no way in", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -49,6 +49,21 @@ public sealed partial class GameSim
     /// <summary>The blast as one crashes or gives out: its reach in metres, and what it does at the middle.</summary>
     public const float SledBlastRadius = 4.5f, SledBlastDamage = 90f;
 
+    /// <summary>How high over the ground that is, in metres; and how much harder than a man a machine takes somebody else's blast.</summary>
+    private const float SledBlastHigh = 0.6f, SledBlastFelt = 2f;
+
+    /// <summary>How far ahead of one men on foot get out of its way, in metres.</summary>
+    private const float SledClearsMetres = 6f;
+
+    /// <summary>The slowest that hurts to be run into, in metres a second; and how near a wreck's middle anybody can stand, in metres.</summary>
+    private const float SledRamSlowest = 3f, SledWreckMetres = 1f;
+
+    /// <summary>With nobody at the bars: how much faster than usual it gets, and how much of its usual quickening it has.</summary>
+    private const float RiderlessFaster = 1.25f, RiderlessQuickens = 0.5f;
+
+    /// <summary>How much of the way to the slope of the ground it tips in a step.</summary>
+    private const float SledTips = 0.25f;
+
     /// <summary>The longest one goes on with nobody at the bars, in seconds.</summary>
     private const float RiderlessMostSeconds = 14f;
 
@@ -121,7 +136,7 @@ public sealed partial class GameSim
             {
                 SeatThem(sled);
                 RamThePlayer(sled);
-                Guards.StandAside(sled.At, sled.Forward * sled.Speed, 6f);
+                Guards.StandAside(sled.At, sled.Forward * sled.Speed, SledClearsMetres);
             }
             else if (sled.Stage == SledStage.Wrecked)
             {
@@ -166,6 +181,12 @@ public sealed partial class GameSim
 
     private void SetOff(int index, Sled sled)
     {
+        if (sled.Def.Way.Length < SledDef.FewestPlaces)
+        {
+            sled.Stage = SledStage.Gone;
+            return;
+        }
+
         sled.Measure();
         Vector2 first = sled.Point(0f), next = sled.Point(1f);
         sled.Room = RoomInPlan(first);
@@ -217,9 +238,8 @@ public sealed partial class GameSim
         float to = sled.Along + sled.Speed * stepSeconds;
         if (sled.Stage == SledStage.Leaving && sled.HasWayIn)
         {
-            // Round to where it joined, and back out along that.
-            bool passes = sled.Along <= sled.LoopStart || to >= sled.WholeMetres;
-            if (!sled.GoingOut && passes)
+            // Round to where it joined, and back out along that. Still on the way in, it goes once round first: to turn there it would have to jump.
+            if (!sled.GoingOut && to >= sled.WholeMetres)
             {
                 (sled.GoingOut, sled.Along, to) = (true, sled.LoopStart, sled.LoopStart);
             }
@@ -264,7 +284,7 @@ public sealed partial class GameSim
         Vector3 forward = sled.Forward;
         Vector2 nose = at + new Vector2(forward.X, forward.Z) * 1.1f, tail = at - new Vector2(forward.X, forward.Z) * 1.1f;
         float rise = MathF.Atan2(FloorNear(sled, nose) - FloorNear(sled, tail), 2.2f);
-        sled.Pitch += (rise - sled.Pitch) * 0.25f;
+        sled.Pitch += (rise - sled.Pitch) * SledTips;
         return true;
     }
 
@@ -277,7 +297,7 @@ public sealed partial class GameSim
     private void GoStraightOn(int index, Sled sled, float stepSeconds)
     {
         // Whoever fell off it had his hand on the throttle.
-        sled.Speed = MathF.Min(sled.Def.Speed * 1.25f, sled.Speed + SledQuickens * 0.5f * stepSeconds);
+        sled.Speed = MathF.Min(sled.Def.Speed * RiderlessFaster, sled.Speed + SledQuickens * RiderlessQuickens * stepSeconds);
         Vector3 forward = sled.Forward;
         Vector2 plan = new(forward.X, forward.Z), to = new Vector2(sled.At.X, sled.At.Z) + plan * (sled.Speed * stepSeconds);
         bool stopped = sled.Clock >= RiderlessMostSeconds;
@@ -302,7 +322,10 @@ public sealed partial class GameSim
     }
 
     /// <summary>It has hit something, or given out: it goes up, and whoever is still on it with it.</summary>
-    private void Crash(int index, Sled sled)
+    /// <param name="index">Which.</param>
+    /// <param name="sled">The same one.</param>
+    /// <param name="byPlayer">Whether the player shot or blew it to pieces: then all it kills is theirs, and otherwise none of it.</param>
+    private void Crash(int index, Sled sled, bool byPlayer = false)
     {
         sled.Speed = 0f;
         TurnSled(index, sled, SledStage.Wrecked);
@@ -311,13 +334,17 @@ public sealed partial class GameSim
             if (OnIt(guard))
             {
                 int figure = Guards.All[guard].Figure;
-                Mission.NoteGuardHit(figure, Tick);
+                if (!byPlayer)
+                {
+                    Mission.NoteGuardHit(figure, Tick);
+                }
+
                 bool died = Figures.Hurt(figure, SledCrashHurt, Seconds, Events);
                 Guards.OnBlast(figure, sled.At, died, Events);
             }
         }
 
-        Explode(sled.At + Vector3.UnitY * 0.6f, SledBlastRadius, SledBlastDamage);
+        Explode(new Blast(sled.At + Vector3.UnitY * SledBlastHigh, sled.Room, SledBlastRadius, SledBlastDamage) { ByGuard = !byPlayer });
     }
 
     private void SeatThem(Sled sled)
@@ -339,7 +366,7 @@ public sealed partial class GameSim
     private void RamThePlayer(Sled sled)
     {
         Vector3 off = Player.Position - sled.At;
-        if (PlayerDead || sled.RamIn > 0f || sled.Speed < 3f || MathF.Abs(off.Y) > 1f)
+        if (PlayerDead || sled.RamIn > 0f || sled.Speed < SledRamSlowest || MathF.Abs(off.Y) > 1f)
         {
             return;
         }
@@ -361,7 +388,7 @@ public sealed partial class GameSim
     {
         Vector3 off = Player.Position - sled.At;
         Vector2 to = new(off.X, off.Z);
-        float clear = 1f + Player.Tuning.Radius, metres = to.Length();
+        float clear = SledWreckMetres + Player.Tuning.Radius, metres = to.Length();
         if (metres < clear && MathF.Abs(off.Y) < 1f)
         {
             Player.Nudge(Level, State, (metres > 0.05f ? to / metres : Vector2.UnitY) * (clear - metres));
@@ -395,17 +422,17 @@ public sealed partial class GameSim
 
         _boardHit = true;
         Events.Add(new SimEvent(SimEventKind.BulletHit, -1, from + direction * reach, reach, -direction, (int)SurfaceKind.Metal));
-        HurtSled(struck, damage);
+        HurtSled(struck, damage, byPlayer: true);
         return true;
     }
 
-    private void HurtSled(int index, float damage)
+    private void HurtSled(int index, float damage, bool byPlayer)
     {
         Sled sled = _sledRuns![index];
         sled.Health -= damage;
         if (sled.Health <= 0f)
         {
-            Crash(index, sled);
+            Crash(index, sled, byPlayer);
         }
     }
 
@@ -416,7 +443,7 @@ public sealed partial class GameSim
             Sled sled = _sledRuns[i];
             if (sled.Stage is SledStage.Running or SledStage.Leaving or SledStage.Riderless && Felt(blast, sled.At + Vector3.UnitY * 0.8f, out float share))
             {
-                HurtSled(i, blast.Damage * share * 2f);
+                HurtSled(i, blast.Damage * share * SledBlastFelt, byPlayer: !blast.ByGuard);
             }
         }
     }

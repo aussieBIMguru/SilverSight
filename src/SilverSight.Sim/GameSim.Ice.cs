@@ -15,6 +15,12 @@ public sealed partial class GameSim
     /// <summary>How far down it goes in that time, in metres.</summary>
     private const float SinkMetres = 7f;
 
+    /// <summary>How far through it drops as it hits, in metres, and how many times a second it could do that.</summary>
+    private const float SettlesMetres = 0.9f, SettlesQuickly = 4f;
+
+    /// <summary>How far past the hole's edge its landing hurts, and the water it throws up, in metres; and how clear of the edge the player is put.</summary>
+    private const float IceHurtsBeyond = 1f, GeyserHurtsBeyond = 2f, IceClearMetres = 0.3f;
+
     /// <summary>Ice nearer the player than this is left for another, in metres: nobody is to have one land on them unawares.</summary>
     public const float IceNearestMetres = 15f;
 
@@ -31,6 +37,24 @@ public sealed partial class GameSim
 
     /// <summary>Whether a helicopter came down on ice, and so leaves no wreck.</summary>
     public bool HelicopterSinks(int index) => _heliCrew?[index].Ice is not null;
+
+    /// <summary>Whether a thing is part of a hole a helicopter makes. No blast shifts that: the water would go, and what keeps people out of it.</summary>
+    private bool IsBrokenIce(string prop)
+    {
+        IReadOnlyList<HelicopterDef> helicopters = Level.Def.Helicopters;
+        for (int h = 0; h < helicopters.Count; h++)
+        {
+            foreach (IceSiteDef site in helicopters[h].Ice)
+            {
+                if (prop.StartsWith(site.Broken, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 
     private void HideTheHoles(HelicopterDef def)
     {
@@ -90,7 +114,7 @@ public sealed partial class GameSim
     private void GoThroughTheIce(int index, IceSiteDef ice)
     {
         _heliHitAt![index] = _heliShift![index];
-        HurtAround(ice.At, ice.Metres + 1f, IceDamage);
+        HurtAround(ice.At, ice.Metres + IceHurtsBeyond, IceDamage);
         ClearOut(ice);
         ShowTheHole(ice, there: true);
         Turn(index, HelicopterStage.Sinking);
@@ -104,7 +128,7 @@ public sealed partial class GameSim
         float clock = _heliClock![index], under = MathF.Min(1f, clock / SinkSeconds);
 
         // It sits for a moment, half through, and then goes all at once.
-        _heliShift![index] = _heliHitAt![index] - Vector3.UnitY * (0.9f * MathF.Min(1f, clock * 4f) + (SinkMetres - 0.9f) * under * under * under);
+        _heliShift![index] = _heliHitAt![index] - Vector3.UnitY * (SettlesMetres * MathF.Min(1f, clock * SettlesQuickly) + (SinkMetres - SettlesMetres) * under * under * under);
         if (under >= 1f && !State.PropGone[_heliBody![index]])
         {
             Show(_heliProps![index], false);
@@ -118,7 +142,7 @@ public sealed partial class GameSim
         Vector3 at = crew.CrashAt;
         Turn(index, HelicopterStage.Down);
         Events.Add(new SimEvent(SimEventKind.Geyser, index, at, crew.Ice!.Metres));
-        HurtAround(at, crew.Ice.Metres + 2f, GeyserDamage);
+        HurtAround(at, crew.Ice.Metres + GeyserHurtsBeyond, GeyserDamage);
         Guards.OnNoise(at, Level.FindRoom(at + Vector3.UnitY * 0.2f), IceNoiseMetres, gunshot: false);
     }
 
@@ -149,7 +173,7 @@ public sealed partial class GameSim
     private void ClearOut(IceSiteDef ice)
     {
         Vector3 off = (Player.Position - ice.At) with { Y = 0f };
-        float clear = ice.Metres + Player.Tuning.Radius + 0.3f, metres = off.Length();
+        float clear = ice.Metres + Player.Tuning.Radius + IceClearMetres, metres = off.Length();
         if (metres < clear)
         {
             Vector3 way = metres > 0.1f ? off / metres : Vector3.UnitZ;

@@ -169,6 +169,11 @@ public sealed partial class GameSim
                 continue;
             }
 
+            if (cue.Upto is string hardest && Mission.RankOf(Difficulty.Name) > Mission.RankOf(hardest))
+            {
+                continue;
+            }
+
             if (cue.InTime is bool wanted && wanted != (Mission.Stats.Seconds <= Level.Def.Mission!.TargetSeconds))
             {
                 continue;

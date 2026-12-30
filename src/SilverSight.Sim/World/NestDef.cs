@@ -214,6 +214,9 @@ public sealed record RadioCueDef(string Line)
     /// <summary>The id of an objective that must still be to do for the line to be said, or null: no orders for what has been done.</summary>
     public string? UnlessDone { get; init; }
 
+    /// <summary>The hardest clearance it is said at, or null for all of them: something only the easier ones see happen (SURFACE's doors, on Agent).</summary>
+    public string? Upto { get; init; }
+
     /// <summary>The id of an item that must still be lying there for the line to be said, or null: no word of a key already in the pocket, or a book gone up with its van.</summary>
     public string? UnlessTaken { get; init; }
 

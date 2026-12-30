@@ -23,9 +23,14 @@ internal static class MachineCheck
                 }
             }
 
-            if (sled.Way.Length < 3)
+            if (sled.Way.Length < SledDef.FewestPlaces)
             {
                 Error($"The snowmobile '{sled.Id}' needs at least three places to go round.");
+            }
+
+            if (sled.Passenger is not null && sled.Enters.Length == 0)
+            {
+                Error($"The snowmobile '{sled.Id}' has no way in, so its driver has no way out once the man on the back is gone.");
             }
 
             foreach (Vector2 at in sled.Enters.Concat(sled.Way))

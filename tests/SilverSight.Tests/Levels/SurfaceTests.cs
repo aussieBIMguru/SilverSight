@@ -1,8 +1,10 @@
 using System.Numerics;
 using SilverSight.Sim;
 using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
 using SilverSight.Sim.Input;
 using SilverSight.Sim.Levels;
+using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Tests.Levels;
@@ -199,6 +201,88 @@ public sealed class SurfaceTests
         }
 
         Assert.True(wrong.Count == 0, string.Join("\n", wrong.Distinct()));
+    }
+
+    /// <summary>A mission on the hardest clearance with the player down and every relay out at once.</summary>
+    private static GameSim AllRelaysOut()
+    {
+        GameSim sim = new(World, Start, 0f, difficulty: Difficulty.Find("covert"));
+        Until(sim, () => sim.Seconds > 1.0 && !sim.RopingIn, 20f);
+        for (int i = 0; i < Def.Devices.Count; i++)
+        {
+            sim.Devices.Status[i].Opened |= Surface.RelayDevices.Contains(Def.Devices[i].Id);
+        }
+
+        return sim;
+    }
+
+    private static void Until(GameSim sim, Func<bool> done, float seconds)
+    {
+        for (float t = 0f; t < seconds && !done(); t += 1f / 60f)
+        {
+            sim.Vitals.Heal(100f);
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+            sim.Events.Clear();
+            sim.Messages.Clear();
+        }
+    }
+
+    /// <summary>What each machine really drives, its way in and a whole round of it, kept clear of everything solid.</summary>
+    [Fact]
+    public void TheSnowmobilesDriveClearOfEverything()
+    {
+        GameSim sim = AllRelaysOut();
+        HashSet<string> wrong = [];
+        float[] driven = new float[Def.Sleds.Count];
+        PropDef[] solid = [.. Solid.Where(prop => !prop.Id.StartsWith("ice.", StringComparison.Ordinal))];
+        Until(sim, () =>
+        {
+            for (int i = 0; i < driven.Length; i++)
+            {
+                SledSeen sled = sim.SledAt(i);
+                if (sled.Stage != SledStage.Running)
+                {
+                    continue;
+                }
+
+                driven[i] += sled.Speed / 60f;
+                foreach (PropDef prop in solid)
+                {
+                    if (Off(prop, new Vector2(sled.At.X, sled.At.Z)) < 1f)
+                    {
+                        wrong.Add($"{Def.Sleds[i].Id} against {prop.Id} at {sled.At:0.0}");
+                    }
+                }
+            }
+
+            return false;
+        }, 60f);
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+        Assert.All(driven, metres => Assert.True(metres > 200f, $"One went only {metres:0} m."));
+    }
+
+    /// <summary>However fast the relays go out, the helicopters come and fight one at a time, and each goes through ice of its own.</summary>
+    [Fact]
+    public void WithEveryRelayOutAtOnce_TheHelicoptersTakeTurns()
+    {
+        GameSim sim = AllRelaysOut();
+        List<Vector3> holes = [];
+        foreach (string id in (string[])[Surface.FirstHeli, Surface.SecondHeli, Surface.ThirdHeli])
+        {
+            int index = Def.Helicopters.ToList().FindIndex(helicopter => helicopter.Id == id);
+            Until(sim, () => sim.HelicopterDoing(index) == HelicopterStage.Attacking, 60f);
+            Assert.Equal(1, Enumerable.Range(0, Def.Helicopters.Count).Count(i => sim.HelicopterDoing(i) == HelicopterStage.Attacking));
+            Assert.Equal(HelicopterStage.Attacking, sim.HelicopterDoing(index));
+            Vector3 tank = sim.HelicopterPoint(index, GameSim.TankPlace), from = sim.HelicopterPoint(index, GameSim.TankPlace + new Vector3(6f, 0f, 0f));
+            float reach = 20f;
+            Assert.True(sim.StrikeHelicopter(from, Vector3.Normalize(tank - from), 2f * Surface.TankHealth, ref reach));
+            Until(sim, () => sim.HelicopterDoing(index) == HelicopterStage.Down, 20f);
+            Assert.Equal(HelicopterStage.Down, sim.HelicopterDoing(index));
+            holes.Add(sim.HelicopterCrash(index));
+        }
+
+        Assert.Equal(3, holes.Distinct().Count());
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("stand"));
     }
 
     private static IEnumerable<PropDef> Solid => Def.Props.Where(prop => !prop.Scenery);
