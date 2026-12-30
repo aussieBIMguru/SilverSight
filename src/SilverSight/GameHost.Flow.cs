@@ -44,7 +44,7 @@ public sealed partial class GameHost
         };
         if (_options.Screen is string screen && !_flow.JumpTo(screen, _options.Bay))
         {
-            Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, story, act2.cases, act2.dossier, act2.story, death, failed, report, ending, ending.escape, ending.office, ending.room, ending.credits, ending.skip, act2.ending, ending.news, ending.workshop, ending.promotion, ending.handshake, ending.table, act2.ending.credits or act2.ending.skip.");
+            Console.WriteLine($"There is no screen '{screen}': credits, spy, title, files, clearance, cases, dossier, story, act2.cases, act2.dossier, act2.story, death, failed, report, ending, ending.escape, ending.office, ending.room, ending.credits, ending.skip, act2.ending, ending.news, ending.workshop, ending.promotion, ending.handshake, ending.table, act2.ending.credits, act2.ending.skip or act2.creditschoice.");
         }
         else if (_options.NoIntro)
         {
@@ -428,7 +428,7 @@ public sealed partial class GameHost
 
         _heardScreen = screen;
         _heardClock = _flow.Clock;
-        bool atTheDesk = screen is FlowScreen.Files or FlowScreen.Shred or FlowScreen.Designer or FlowScreen.Clearance or FlowScreen.Cases or FlowScreen.Dossier or FlowScreen.Story or FlowScreen.Report;
+        bool atTheDesk = screen is FlowScreen.Files or FlowScreen.Shred or FlowScreen.CreditsChoice or FlowScreen.Designer or FlowScreen.Clearance or FlowScreen.Cases or FlowScreen.Dossier or FlowScreen.Story or FlowScreen.Report;
         // The dossier's loop is also the ending's office scene (STORY §8: "clean and warm ... the last office scene").
         bool reading = screen is FlowScreen.Dossier or FlowScreen.Story || _flow.EndingNow is { Music: Music.Dossier };
         _sounds.Desk(atTheDesk && !reading && !Editing, frameSeconds);

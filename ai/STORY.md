@@ -112,7 +112,7 @@ Each lists the turn it adds, the fair clue (**C**), the hidden evidence (**E**),
 
 **5. Embassy.** A party. Photograph Varrick's ledger. No weapons unless it goes wrong.
 - *Turn:* WARDEN is on the Registry's own payroll.
-- **C** WARDEN's payments fall on dates when Ellery was on leave, listed in the staff newsletter from Mission 1. **E** The guest list. **S** A grey-haired guest's cufflink. **He is the Meridian**, and he wishes you good evening.
+- **C** WARDEN's payments fall on dates when Ellery was on leave, listed in the staff newsletter from Mission 1. **E** The guest list. **S** A grey-haired guest's cufflink. **He is the Meridian**, and he wishes you good evening. (He stands inside the front door; put in on 31 Dec 2026.)
 - **Quill's gadget: Opera Glasses.** A camera that also reads lips across a ballroom, badly. The mistranslations are the joke and one of them isn't a mistake.
 - *Marsh:* "Black tie suits you. I had the seams let out where it counts: under the holster."
 

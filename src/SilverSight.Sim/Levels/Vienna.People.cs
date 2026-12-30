@@ -125,7 +125,7 @@ public static partial class Vienna
         [
             new DossierNote("ellery", "I should have preferred it brought straight to me, and I have said so. Since it is not to be, hand it over and come home. Only tell me when it is done. I do worry. E."),
             new DossierNote("Hask", "My choice of man, and I have told nobody at the office where. If it goes wrong there is a house of ours in the old town, and you know the number. H."),
-            new DossierNote("Marsh", "Only one person asked Hask where you were meeting. I typed the answer. M."),
+            new DossierNote("Marsh", "Only one person asked Hask where you were meeting. I typed the answer. O."),
             new DossierNote("Quill", "Your sidearm, and you will not want it: hands empty, walking, and six paces off any policeman. If one comes at you, be somewhere a man might reasonably stand. Roofs are quiet going up. Coming down the quick way is not survivable. Pemberton has the X-rays."),
         ],
         Cues =

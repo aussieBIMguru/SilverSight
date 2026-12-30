@@ -37,9 +37,9 @@ public sealed partial class GameHost
             {
                 _sounds.PrepareCredits(Ending.ActOf(script.Scene));
             }
-            else if (_flow.Screen == FlowScreen.Files && _flow.CreditsEarned)
+            else if (_flow.Screen is FlowScreen.Files or FlowScreen.CreditsChoice && _flow.CreditsEarned)
             {
-                _sounds.PrepareCredits(_flow.DrawerCreditsAct);
+                _sounds.PrepareCredits(_flow.CreditsNextAct);
             }
 
             return;

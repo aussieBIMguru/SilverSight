@@ -51,13 +51,16 @@ public static partial class StoryBook
         {
             Headings = [Typed("E. HASK")],
             Portrait = "hask",
-            Stamps = [Typed("UNDER REVIEW", After(6))],
+            // Until JUNGLE, where it comes out whose work the file was (STORY, "The dossier": stamped for missions 7 and 8).
+            Stamps = [Typed("UNDER REVIEW", new StoryGate(After: 6, Until: 8))],
             Texts =
             [
                 Typed("Control Officer. Sparrow's handler, and the one who trained Sparrow."),
                 Typed("Grumbles about everything except danger."),
                 Typed("Also trained L. Corvane. Does not discuss it.", After(3)),
                 Typed("Named in the WARDEN file.", After(6)),
+                Typed("The file was forged. The review is closed.", After(8)),
+                Typed("Has the Section Chief's chair, and dislikes it.", After(StoryProgress.Missions)),
             ],
         };
 

@@ -41,6 +41,8 @@ public enum FlowScreen
     Ending,
     /// <summary>The closing credits: the reel (R37), cut to its own music.</summary>
     EndCredits,
+    /// <summary>Whose credits to watch: a slip over the drawer, once more than one act's have been earned.</summary>
+    CreditsChoice,
 }
 
 /// <summary>What can be pressed outside a mission.</summary>
@@ -389,6 +391,10 @@ public sealed partial class ScreenFlow
                 PressShred(key);
                 break;
 
+            case FlowScreen.CreditsChoice:
+                PressCreditsChoice(key);
+                break;
+
             case FlowScreen.Designer:
                 return PressDesigner(key);
 
@@ -611,7 +617,7 @@ public sealed partial class ScreenFlow
         }
 
         Go(wanted);
-        if (wanted is FlowScreen.Credits or FlowScreen.Spy or FlowScreen.Title or FlowScreen.Files or FlowScreen.Shred or FlowScreen.Designer)
+        if (wanted is FlowScreen.Credits or FlowScreen.Spy or FlowScreen.Title or FlowScreen.Files or FlowScreen.Shred or FlowScreen.CreditsChoice or FlowScreen.Designer)
         {
             _levels = [.. _custom?.Names() ?? []];
             return true;
@@ -677,7 +683,7 @@ public sealed partial class ScreenFlow
         }
         else if (credits && _picked == DrawerCredits)
         {
-            BeginCredits(fromTheDrawer: true, DrawerCreditsAct);
+            OpenTheDrawersCredits();
         }
         else if (_picked == shred)
         {

@@ -79,7 +79,15 @@ public static partial class StoryBook
             "She warned of a guard before any camera could have shown him.",
             "A matchbook: a time, and a crate number.",
             "A running man drops what is in his hand. Try under the last lamp. O."),
-        null, // 8: JUNGLE
+        // JUNGLE: written 31 Dec 2026, when a read-through found its page blank; for Gavin to read.
+        new("JUNGLE",
+            "Up a river bed to a camp. The gate was blown, and commandos came in by it. The plans were taken.",
+            "The camp fell. Then the commandos turned their guns on Sparrow. The Chief, on the radio, said she was sorry.",
+            "Nobody filed a report. I have pieced this together since. O.", true,
+            "The commandos wore no unit badges, and their sergeant would not give his name.",
+            "A crate manifest, from the lorry at the gate. It is marked \"return to sender\".",
+            "Drivers leave their paperwork lying where they unload. Try behind the lorry, outside the gate. O."),
+
         // No folder went with this one (STORY, mission 9): the account is Marsh's alone, written after.
         new("PRISON",
             "No order was cut. Sparrow was held in a prison that is on nobody's books, staffed by hired men and women in black.",
@@ -142,7 +150,7 @@ public static partial class StoryBook
         // COUNTDOWN: its words are R31's, for Gavin to read.
         new("COUNTDOWN",
             "Down the silo by its three gantries with the count running. The count was stopped. Varrick was in the pit, behind glass.",
-            "He telephoned somebody for more time and was not given it. His floor went, and he with it.",
+            "He telephoned somebody for more time and was not given it. Then the guns in his own booth turned round.",
             "The boat has gone back where I found it. Nobody has asked. O.", true,
             "He was more frightened of the telephone than of Sparrow.",
             "The exchange's slip from his booth. The number he dialled is not a number any exchange admits to.",

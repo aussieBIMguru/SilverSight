@@ -132,8 +132,8 @@ public static partial class Countdown
     [
         "Stopped? Stopped! It is a postponement. I have postponed before. I am very good at it.",
         "This glass was made for a head of state. Shoot it all you like. He never did get to use it.",
-        "Kill him! He is one man with a borrowed gun and a pension. Kill him and I double everything!",
-        "Leave those boxes alone! They are not yours! Somebody stop him touching my boxes!",
+        "Kill Sparrow! One clerk with a borrowed gun and a pension! Do it and I double everything!",
+        "Leave those boxes alone! They are not yours! Somebody get Sparrow away from my boxes!",
         "I can make you rich. I can make you a minister. I have made ministers out of much less.",
         "You are costing me money by the second, Sparrow. I want you to know that I am keeping count.",
     ];

@@ -27,13 +27,73 @@ public sealed partial class ScreenFlow
     private const int DrawerCredits = FileCabinet.Slots + 3;
 
     /// <summary>True once any card in the drawer has closed the last case, or it is pretended: the credits can be watched from the drawer (R37).</summary>
-    public bool CreditsEarned => EndingPretend is not null || _cards.Any(card => card is not null && card.BestOf(LastCaseId) != CaseLadder.Never);
+    public bool CreditsEarned => CreditsActs.Count > 0;
 
     /// <summary>
-    /// The act whose credits the drawer plays: the last one any card in it has finished. There is room on the label for one entry only, and
-    /// Act One's are still there to be seen after its ending, from its story's folder. Never Act Two's in a game that does not show Act Two.
+    /// The acts whose credits can be watched from the drawer, in order: those any card in it has finished, or all of them for a picture that
+    /// pretends to be in Act Two. Never Act Two's in a game that does not show Act Two.
     /// </summary>
-    public int DrawerCreditsAct => (ShowsActTwo || _actTwoPretend) && _cards.Any(card => card is not null && Cases.Finished(card, 2)) ? 2 : 1;
+    public IReadOnlyList<int> CreditsActs
+    {
+        get
+        {
+            List<int> acts = [];
+            if (_actTwoPretend || EndingPretend is not null || AnyCardFinished(1))
+            {
+                acts.Add(1);
+            }
+
+            if (_actTwoPretend || (ShowsActTwo && AnyCardFinished(2)))
+            {
+                acts.Add(2);
+            }
+
+            return acts;
+        }
+    }
+
+    /// <summary>The act whose credits are likely to be wanted next: the one picked where there is a choice, else the last one earned. Its music is written ahead.</summary>
+    public int CreditsNextAct
+    {
+        get
+        {
+            IReadOnlyList<int> acts = CreditsActs;
+            return acts.Count == 0 ? 1 : Screen == FlowScreen.CreditsChoice && _picked < acts.Count ? acts[_picked] : acts[^1];
+        }
+    }
+
+    private bool AnyCardFinished(int act) => _cards.Any(card => card is not null && Cases.Finished(card, act));
+
+    /// <summary>What the slip that asks whose credits says, a line to an act and then the way back.</summary>
+    public IReadOnlyList<string> CreditsChoices => [.. CreditsActs.Select(act => act == 1 ? "Act One" : "Act Two"), "Back to the drawer"];
+
+    /// <summary>"Credits" on the drawer's label: they play, or with more than one act's earned it asks whose, the latest picked (Gavin, 31 Dec 2026).</summary>
+    private void OpenTheDrawersCredits()
+    {
+        IReadOnlyList<int> acts = CreditsActs;
+        if (acts.Count > 1)
+        {
+            Go(FlowScreen.CreditsChoice, acts.Count - 1);
+        }
+        else
+        {
+            BeginCredits(fromTheDrawer: true, acts[0]);
+        }
+    }
+
+    private void PressCreditsChoice(FlowKey key)
+    {
+        IReadOnlyList<int> acts = CreditsActs;
+        Move(key, acts.Count + 1);
+        if (key == FlowKey.Back || (key == FlowKey.Confirm && _picked >= acts.Count))
+        {
+            Go(FlowScreen.Files, DrawerCredits);
+        }
+        else if (key == FlowKey.Confirm)
+        {
+            BeginCredits(fromTheDrawer: true, acts[_picked]);
+        }
+    }
 
     /// <summary>What is written on the drawer's label, under the three cards.</summary>
     public IReadOnlyList<string> DrawerLabels => CreditsEarned
@@ -163,8 +223,11 @@ public sealed partial class ScreenFlow
         _ending = null;
         if (_creditsFromTheDrawer)
         {
+            // Back to where they were asked for: the choice, on the act just watched, or the drawer's label.
             _creditsFromTheDrawer = false;
-            Go(FlowScreen.Files, DrawerCredits);
+            int watched = CreditsActs.ToList().IndexOf(CreditsAct);
+            bool chosen = CreditsActs.Count > 1 && watched >= 0;
+            Go(chosen ? FlowScreen.CreditsChoice : FlowScreen.Files, chosen ? watched : DrawerCredits);
             return;
         }
 

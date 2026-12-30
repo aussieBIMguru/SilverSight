@@ -551,7 +551,12 @@ public static partial class Voices
         {
             if (level.Figures[figure] is { Held.Says: { Length: > 0 } said } who)
             {
-                lines.Add(new VoiceLine(OfFigure(who.Id, who.Outfit, People.SpeakerOf(figure)), said, false));
+                // The councillor says the same two words in EMBASSY as here: one voice, one clip.
+                string voice = OfFigure(who.Id, who.Outfit, People.SpeakerOf(figure));
+                if (!lines.Exists(line => line.Voice == voice && KeyOf(line.Text) == KeyOf(said)))
+                {
+                    lines.Add(new VoiceLine(voice, said, false));
+                }
             }
         }
 

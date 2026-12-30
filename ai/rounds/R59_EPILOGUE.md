@@ -136,6 +136,9 @@ Play-test of finished missions, 31 Dec 2026, while the reviews ran. Gavin's word
 | VIENNA: "the contact should drop the file vs it being at their feet from tehe start"; "maybe its eomewhere else" | The key and the note are carried, and fall when the contact does (D-578) |
 | VIENNA: "we should see the bowler hat look and hat tip from the assasin vs a generic hguy just appear out of nowhere, ideally he strolls by then runs off" | Corvane, in a bowler, strolls the far bank from before you meet the contact, comes to the lamp, fires, tips the hat, and runs. The bank comes out in a landing so that he can be seen (D-579) |
 | VIENNA: "but we need the key to get to the dead drop" | It isn't needed: the gate on the arcade street is open. The locked doors now say so (D-580) |
+| "Is there any updates needed to act 1 credits to say THE STORY CONTINUES IN ACT 2" | They end on it, in any copy that shows Act Two (D-586) |
+| "do we need a simple continuity check on act 1 dialog", then "yes all those fixes" | EMBASSY has the grey-haired man at last, inside the front door, with his "Good evening." JUNGLE's page in the story folder is written. COUNTDOWN's page has Varrick's real end. Six spoken lines no longer call Sparrow a man. Marsh signs a VIENNA note "O.". Hask's card is cleared after JUNGLE (D-587) |
+| "we need a credits selector if we've seen more than one acts credits for rewatch" | CREDITS on the drawer asks whose, once two acts' have been earned (D-588) |
 
 **Not seen moving by Claude:** the stroll, the shot and the run. Stills of each were looked at.
 

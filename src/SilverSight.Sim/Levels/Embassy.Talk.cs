@@ -34,7 +34,7 @@ public static partial class Embassy
         ]),
         new(["guest.f1", "guest.f2", "cards.w", "cards.e"],
         [
-            "Close the door, there's a good fellow. The music carries.",
+            "Close the door, would you? The music carries.",
             "The ambassador does his thinking in this room. After the brandy, mostly.",
             "Thirty years in the service, and they sit me by the fire.",
         ]),
@@ -43,6 +43,7 @@ public static partial class Embassy
             "The soup has been and gone, I'm afraid.",
             "Try the pears. Leave the cheese to braver men.",
         ]),
+        new([GreyMan], ["Good evening."]),
         new(["ambassador"], ["Delighted you could come. Do forgive me, I am wanted everywhere at once."]),
         new(["waiter.buffet", "waiter.dining", "waiter.tray"],
         [

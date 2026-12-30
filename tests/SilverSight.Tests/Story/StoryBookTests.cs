@@ -156,6 +156,29 @@ public sealed class StoryBookTests
         Assert.Contains(Archive(1).Lines, line => line.Text.StartsWith(log, StringComparison.Ordinal));
     }
 
+    /// <summary>JUNGLE's page said "Not yet written up." until 31 Dec 2026.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void EveryClosedCase_HasItsAccount_AndItsClues(int act)
+    {
+        List<StoryPage> pages = StoryBook.Pages(StoryProgress.Through(StoryProgress.Missions, evidence: true), act);
+        for (int mission = 1; mission <= StoryProgress.Missions; mission++)
+        {
+            Assert.True(pages.Single(page => page.Kind == StoryPageKind.Account && page.Mission == mission).Lines.Count >= 4, $"Act {act}'s case {mission} has no account.");
+            Assert.Contains(pages, page => page.Kind == StoryPageKind.Clues && page.Mission == mission);
+        }
+    }
+
+    [Theory]
+    [InlineData(5, "")]
+    [InlineData(6, "UNDER REVIEW")]
+    [InlineData(7, "UNDER REVIEW")]
+    [InlineData(8, "")]
+    [InlineData(16, "")]
+    public void HaskIsUnderReview_OnlyUntilItIsKnownWhoseWorkTheFileWas(int closed, string stamp) =>
+        Assert.Equal(stamp, StoryBook.Pages(StoryProgress.Through(closed, evidence: false)).Single(page => page.Id == "hask").Stamp);
+
     [Fact]
     public void ALetterFoundEarly_NamesItsMan_BeforeHeHasAFace()
     {

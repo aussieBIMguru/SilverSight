@@ -45,7 +45,7 @@ public static partial class PaperScreens
             case FlowScreen.Title:
                 DrawTitle(canvas, flow.Clock);
                 break;
-            case FlowScreen.Files or FlowScreen.Shred:
+            case FlowScreen.Files or FlowScreen.Shred or FlowScreen.CreditsChoice:
                 DrawFiles(canvas, flow);
                 break;
             case FlowScreen.Designer:
@@ -204,7 +204,8 @@ public static partial class PaperScreens
         canvas.Rect(left + 6, 34, ReadWidth - 12, 154, new Color(24, 26, 28));
         Paper.Type(canvas, shredding ? "SHRED WHICH FILE?" : "PERSONNEL", left + 8, 12, Paper.OnDesk);
 
-        bool choosingCard = !shredding || flow.Shredding < 0;
+        bool choosingCredits = flow.Screen == FlowScreen.CreditsChoice;
+        bool choosingCard = !choosingCredits && (!shredding || flow.Shredding < 0);
         for (int slot = 0; slot < FileCabinet.Slots; slot++)
         {
             bool picked = choosingCard && flow.Picked == slot;
@@ -261,6 +262,25 @@ public static partial class PaperScreens
                 }
 
                 Paper.Type(canvas, answers[i], slip.X + 12, slip.Y + 44 + i * 12, i == 1 ? Paper.StampRed : Paper.Ink);
+            }
+        }
+
+        if (choosingCredits)
+        {
+            IReadOnlyList<string> choices = flow.CreditsChoices;
+            Rectangle slip = new(canvas.Width / 2 - 78, 78, 156, 40 + choices.Count * 13);
+            Paper.Page(canvas, slip, Paper.Sheet);
+            Paper.Type(canvas, "Whose credits?", slip.X + 10, slip.Y + 10);
+            canvas.Rect(slip.X + 10, slip.Y + 21, slip.Width - 20, 1, Paper.Faded);
+            for (int i = 0; i < choices.Count; i++)
+            {
+                int y = slip.Y + 30 + i * 13;
+                if (flow.Picked == i)
+                {
+                    Paper.Pick(canvas, slip.X + 12, y, choices[i].Length);
+                }
+
+                Paper.Type(canvas, choices[i], slip.X + 12, y);
             }
         }
 

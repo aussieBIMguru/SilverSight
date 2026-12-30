@@ -283,24 +283,51 @@ public sealed class EndingFlowTests : IDisposable
     }
 
     [Fact]
-    public void TheDrawersCredits_AreActTwos_OnceACardHasFinishedIt()
+    public void TheDrawersCredits_AskWhose_OnceACardHasFinishedActTwo()
     {
         FileCabinet cabinet = new(_folder);
         Assert.True(cabinet.Save(0, new PersonnelFile().WithClosed(ScreenFlow.LastCaseId, 0, 60f), out _));
         ScreenFlow flow = new(cabinet, null) { ShowsActTwo = true };
         Assert.True(flow.JumpTo("files"));
-        Assert.Equal(1, Played(flow));
+        Choose(flow);
+        Assert.Equal((FlowScreen.EndCredits, 1), (flow.Screen, flow.CreditsAct));
 
+        // Two acts' earned: it asks, with the latest picked, and either can be had.
         Assert.True(cabinet.Save(1, new PersonnelFile().WithClosed(ScreenFlow.LastCaseId, 0, 60f).WithClosed(Cases.ActTwo[^1].Id, 0, 60f), out _));
         Assert.True(flow.JumpTo("files"));
-        Assert.Equal(2, Played(flow));
+        Choose(flow);
+        Assert.Equal(FlowScreen.CreditsChoice, flow.Screen);
+        Assert.Equal(["ACT ONE", "ACT TWO", "BACK TO THE DRAWER"], flow.View().Lines);
+        Assert.Equal((1, 2), (flow.Picked, flow.CreditsNextAct));
+        flow.Press(FlowKey.Up);
+        Assert.Equal(1, flow.CreditsNextAct);
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal((FlowScreen.EndCredits, 1), (flow.Screen, flow.CreditsAct));
+
+        // Watched to the end: back at the choice, on the act just watched, and the other is one press away.
+        Wait(flow, CreditsReel.ActOne.Seconds + 0.1f);
+        Assert.Equal((FlowScreen.CreditsChoice, 0), (flow.Screen, flow.Picked));
+        flow.Press(FlowKey.Down);
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal((FlowScreen.EndCredits, 2), (flow.Screen, flow.CreditsAct));
+        Wait(flow, CreditsReel.Of(2).Seconds + 0.1f);
+        Assert.Equal((FlowScreen.CreditsChoice, 1), (flow.Screen, flow.Picked));
+
+        // Both ways out lead to the label it was asked from.
+        flow.Press(FlowKey.Down);
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal((FlowScreen.Files, "CREDITS"), (flow.Screen, flow.View().Lines[flow.Picked]));
+        flow.Press(FlowKey.Confirm);
+        flow.Press(FlowKey.Back);
+        Assert.Equal((FlowScreen.Files, "CREDITS"), (flow.Screen, flow.View().Lines[flow.Picked]));
 
         // A game that does not show Act Two gives nothing of it away, whatever is in its cards.
         ScreenFlow without = new(cabinet, null);
         Assert.True(without.JumpTo("files"));
-        Assert.Equal(1, Played(without));
+        Choose(without);
+        Assert.Equal((FlowScreen.EndCredits, 1), (without.Screen, without.CreditsAct));
 
-        static int Played(ScreenFlow flow)
+        static void Choose(ScreenFlow flow)
         {
             for (int i = 0; i < 12 && flow.View().Lines[flow.Picked] != "CREDITS"; i++)
             {
@@ -308,8 +335,6 @@ public sealed class EndingFlowTests : IDisposable
             }
 
             flow.Press(FlowKey.Confirm);
-            Assert.Equal(FlowScreen.EndCredits, flow.Screen);
-            return flow.CreditsAct;
         }
     }
 
