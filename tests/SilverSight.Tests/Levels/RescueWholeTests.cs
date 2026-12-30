@@ -79,7 +79,7 @@ internal sealed class RescueWholeRun
         _bot = new LairFighter(Sim, BotSkill.All.Single(one => one.Name == skill) with { Strafes = false }, seed)
         {
             PullsTheTrigger = true, AfterStep = After, SidestepsWhenStuck = true, Gait = CommandButtons.Crouch,
-            EngageMetres = skill == "near-perfect" ? 45f : skill == "good" ? 26f : 18f, FightsWhen = () => !_sneaking,
+            EngageMetres = skill == "near-perfect" ? 45f : skill == "good" ? 26f : 18f, FightsWhen = () => !_sneaking || (_seenBy.Length > 0 && !Sim.CellsOpen && Sim.Weapons.Current is not null),
         };
     }
 
@@ -202,6 +202,13 @@ internal sealed class RescueWholeRun
     {
         Next("the court");
         Sim.Guards.Frozen = _frozen;
+        if (Sim.Weapons.SlotOf("halden_s") is >= 0 and int pistol)
+        {
+            // In the hand, in case: whoever is seen has a moment to stop him.
+            Sim.Step(PlayerCommand.Idle with { SelectWeapon = pistol + 1 }, Step);
+            After();
+        }
+
         return _court.All(Cross) && _bot.Hold(1f, () => Done("bundle"));
     }
 

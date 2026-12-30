@@ -176,6 +176,10 @@ public sealed partial class Guards
             {
                 ComeOnBody(index);
             }
+            else if (guard.Def.RunsForAlarmAfter is float after)
+            {
+                BreakOffForAlarm(index, after, stepSeconds);
+            }
         }
 
         switch (guard.Mind)

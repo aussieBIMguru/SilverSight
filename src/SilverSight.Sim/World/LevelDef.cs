@@ -452,6 +452,12 @@ public sealed record GuardDef(
     /// <summary>True for a man who never puts his hands up, however he is caught.</summary>
     public bool NeverYields { get; init; }
 
+    /// <summary>
+    /// Seconds of knowing the player is there after which he breaks off and runs for an alarm button, soldier or not (RESCUE): the time there is to
+    /// stop him, and the time he is running. One man goes at a time; if he is stopped, the next. Null for a man who stays and fights.
+    /// </summary>
+    public float? RunsForAlarmAfter { get; init; }
+
     /// <summary>True for a man with night vision on from the start (FORTRESS): the dark hides nobody from him.</summary>
     public bool NightEyes { get; init; }
 

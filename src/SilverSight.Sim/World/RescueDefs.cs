@@ -127,6 +127,12 @@ public sealed record WitnessDef(Vector2 Door, float DoorY, string[] Rooms)
     /// <inheritdoc cref="AlarmWhy"/>
     public string SeenWhy { get; init; } = "YOU WERE RECOGNISED";
 
+    /// <summary>The id of the room behind the last door: no scene begins in it while anybody still knows them, however the door came to be open, and it isn't locked on somebody inside. Null for none.</summary>
+    public string? Behind { get; init; }
+
+    /// <summary>What is shown as one of them runs for the alarm before the cells are open.</summary>
+    public string RunningMessage { get; init; } = "ONE OF THEM IS RUNNING FOR THE ALARM";
+
     /// <summary>Seconds before the player is told again how many still know them. A first guess.</summary>
     public float TellAgainSeconds { get; init; } = 8f;
 }

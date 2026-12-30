@@ -98,6 +98,12 @@ public sealed partial class GameSim
                 continue;
             }
 
+            // Home, but somebody who knows their face is still about: not over yet.
+            if (Level.Def.Mission?.Witness?.Behind is string behind && Witnesses > 0 && Array.IndexOf(def.Rooms, behind) >= 0)
+            {
+                continue;
+            }
+
             _scenePlayed[i] = true;
             Scene = def;
             SceneSeconds = 0f;

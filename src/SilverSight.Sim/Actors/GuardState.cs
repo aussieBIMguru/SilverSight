@@ -105,6 +105,9 @@ public sealed class GuardState
     /// </summary>
     public bool HasSpotted { get; internal set; }
 
+    /// <summary>Seconds for which that has been so, for a man who will run for the alarm (<see cref="World.GuardDef.RunsForAlarmAfter"/>).</summary>
+    internal float KnownFor { get; set; }
+
     /// <summary>True when he is being held in one moment of a clip for a picture, and does nothing.</summary>
     public bool Posed { get; internal set; }
 

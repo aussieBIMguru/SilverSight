@@ -22,6 +22,7 @@ public sealed partial class GameSim
     private float _runnerHeldFor;
     private bool[]? _witness, _knewBefore;
     private double _tellWitnessesAt;
+    private bool _toldOfRunner;
 
     /// <summary>The figure running for it, while they are out there, or −1.</summary>
     public int WallRunner => _wallRunner >= 0 && !Figures.States[_wallRunner].Absent ? _wallRunner : -1;
@@ -199,7 +200,8 @@ public sealed partial class GameSim
         Vector3 aim = Aim.Direction(Player.Yaw, Player.Pitch);
         foreach (int man in _wallMen[_stretch])
         {
-            if (_wallManNamed[man] || Figures.States[man].IsDown || Vector3.Dot(aim, Vector3.Normalize(MarkChest(man) - ViewEye)) < MathF.Cos(MarkedWithin))
+            if (_wallManNamed[man] || Figures.States[man].IsDown || Vector3.Dot(aim, Vector3.Normalize(MarkChest(man) - ViewEye)) < MathF.Cos(MarkedWithin)
+                || !Level.HasLineOfSight(State, ViewEye, MarkChest(man), Player.Room))
             {
                 continue;
             }
@@ -227,6 +229,39 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>A man who has spotted the player, or is looking down their gun with his hands up, knows their face.</summary>
+    private static bool KnowsThem(GuardState guard) => guard.HasSpotted || guard.Mind == GuardMind.HandsUp;
+
+    /// <summary>Before the cells are open: on the hardest clearance being known is the end, and on any the bell is.</summary>
+    private void StepNotYetKnown(WitnessDef def)
+    {
+        // A box that has been seen ends it by itself, in its own words.
+        if (Guards.AlarmOn && !PushWasSeen)
+        {
+            Mission.EndFailed(def.AlarmWhy);
+            return;
+        }
+
+        bool ends = Mission.RankOf(Difficulty.Name) >= Mission.RankOf("covert"), running = false;
+        for (int i = 0; i < Guards.All.Count; i++)
+        {
+            if (ends && KnowsThem(Guards.All[i]))
+            {
+                Mission.EndFailed(def.SeenWhy);
+                return;
+            }
+
+            running |= Guards.All[i].Mind == GuardMind.RunForAlarm && !Guards.BodyOf(i).IsDown;
+        }
+
+        if (running && !_toldOfRunner)
+        {
+            Messages.Add(def.RunningMessage);
+        }
+
+        _toldOfRunner = running;
+    }
+
     private void StepWitnesses()
     {
         if (Level.Def.Mission?.Witness is not WitnessDef def || PlayerDead)
@@ -236,30 +271,22 @@ public sealed partial class GameSim
 
         if (!CellsOpen)
         {
-            // A box that has been seen ends it by itself, in its own words.
-            if (Guards.AlarmOn && !PushWasSeen)
-            {
-                Mission.EndFailed(def.AlarmWhy);
-            }
-            else if (Mission.RankOf(Difficulty.Name) >= Mission.RankOf("covert") && Guards.All.Any(guard => guard.HasSpotted))
-            {
-                Mission.EndFailed(def.SeenWhy);
-            }
-
+            StepNotYetKnown(def);
             return;
         }
 
         // Whoever had seen the player before that is behind them, and doesn't count unless he sees them again.
         _witness ??= new bool[Guards.All.Count];
-        _knewBefore ??= [.. Guards.All.Select(guard => guard.HasSpotted)];
+        _knewBefore ??= [.. Guards.All.Select(KnowsThem)];
         for (int i = 0; i < _witness.Length; i++)
         {
-            _knewBefore[i] &= Guards.All[i].HasSpotted;
-            _witness[i] |= Guards.All[i].HasSpotted && !_knewBefore[i];
+            bool knows = KnowsThem(Guards.All[i]);
+            _knewBefore[i] &= knows && !Guards.All[i].SeesPlayer;
+            _witness[i] |= knows && !_knewBefore[i];
         }
 
         int left = Witnesses;
-        if (Devices.DoorNear(Level, def.Door, def.DoorY) is >= 0 and int door && !InScene)
+        if (Devices.DoorNear(Level, def.Door, def.DoorY) is >= 0 and int door && !InScene && !(def.Behind is string behind && PlayerIn(behind)))
         {
             State.DoorLocked[door] = left > 0;
         }

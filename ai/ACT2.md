@@ -39,7 +39,7 @@ What Act Two is, what each mission asks for, and what has to be built. The plot 
 | 15 | **SURFACE** ◆ | A wide Arctic snowfield in polar twilight, three outposts round it and the bunker beyond | QUARRY's helicopters, ESCAPE's snow and snowmobile | [R56](rounds/R56_SURFACE.md) |
 | 16 | **HAVEN** ◆ (planned under another name: D-527) | Haven: a deep atrium, three launch cylinders off it, and a chamber at the bottom | COUNTDOWN's stack; new look | [R57](rounds/R57_HAVEN.md) |
 | | **Bonus** | | | |
-| | **RESCUE** ◆ (planned as FLEDGLING) | ESCAPE's castle on the same night, as Sparrow | ESCAPE | Draft: [R58](rounds/R58_RESCUE.md) |
+| | **RESCUE** ◆ (planned as FLEDGLING) | ESCAPE's castle on the same night, as Sparrow | ESCAPE | [R58](rounds/R58_RESCUE.md) |
 
 ### Objectives
 
@@ -63,7 +63,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 | 14 | FORTRESS | Cut the power; clear the way for the assault team; find the way down; hack the main lab; keep the tanks whole; get back to the boat | Take a sealed sample | Free the test prisoners (all Gavin, 30 Dec 2026) |
 | 15 | SURFACE | Put out the three relays, the QuillWorm at the last; bring down the last helicopter; enter the bunker | The last two helicopters; hold out while the worm works; photograph the planes on the runway | All three helicopters; blow up their fuel dump (all Gavin, 30 Dec 2026) |
 | 16 | HAVEN | Put Quill's compound in all three missiles before they launch; open the three blast doors; deal with Stroud; get out of Haven; hold the ramp | The same, harder ◆ | The same, harder ◆ (Gavin, 30 Dec 2026) |
-| ★ | RESCUE (draft ◇) | Collect the radio; break in over the cells; get the box to Eaglet; open the cells; clear the walls; get back to your quarters | Get the rifle from the cache; let nobody reach Eaglet on the walls | Get both guns from the cache; reach the cells unseen |
+| ★ | RESCUE | Collect the radio; break in over the cells; get the radio to Eaglet; open the cells; clear the walls; leave nobody who has seen you; get back to your quarters | Get the rifle from the woodshed; let nobody reach Eaglet | Get the pistol from there too; reach the cells unseen |
 
 **Taking Sparrow alive** (9) can't be failed: nothing kills Sparrow, who goes by the hidden way after three rounds, whatever hits them ◇.
 
@@ -92,7 +92,7 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 
 **16 is the longest mission in the game and has no checkpoint** ◆: die in the escape and you start again. So the escape must be hard to lose by surprise: a generous clock on Agent, nothing that kills without a warning, and the whole mission kept near fifteen minutes. The bot's runs in R57 measure both.
 
-**RESCUE** ◆ (Gavin, 30 Dec 2026; it takes FLEDGLING's place, D-520): ESCAPE through Sparrow's eyes. The Meridian's own table, the castle unseen, a box pushed under a door between one guard's boots and the next, every cell opened, the walls cleared with the Longacre, and a window with a snowmobile going away below it. Its draft brief, what must line up with ESCAPE, and what to settle are in [R58](rounds/R58_RESCUE.md). Opens when HAVEN is closed ◇.
+**RESCUE** ◆ (Gavin, 30 Dec 2026; it takes FLEDGLING's place, D-520): ESCAPE through Sparrow's eyes. The Meridian's own table, the castle unseen, a box pushed under a door between one guard's boots and the next, every cell opened, the walls cleared with the Longacre, and a window with a snowmobile going away below it. Its brief, what lines up with ESCAPE, and Gavin's answers are in [R58](rounds/R58_RESCUE.md). Opens when HAVEN is closed ◆.
 
 ## 3. Weapons and gadgets
 
@@ -230,7 +230,7 @@ People, on top of [`LOOKS.md`](LOOKS.md) ◆ ("more guard and NPC/civilian looks
 - **An act is a tab on the dossier** ◆: ACT TWO to the right of ACT ONE, with room for a third. Left and right go between them. It appears once COUNTDOWN is closed, with its own sixteen folders and bonus ◇.
 - **Its own ladder.** `CaseLadder` already works from any list. SIEGE is open at every clearance.
 - **Ids are `act2.siege` and so on**, never `case.17`: an id is kept in save files and never changes (D-185).
-- **RESCUE** (the desk still says Fledgling until R58) is sealed until HAVEN is closed. PLATFORM stays as it is.
+- **RESCUE** is sealed until HAVEN is closed. PLATFORM stays as it is.
 - **The story folder:** `StoryProgress.Missions` is a constant 16 and every gate is a mission number, so a second act needs an act in the gate or a second book. Settle in R45; a second book is the default ◇.
 - **Act One's saves must open unchanged.** Test it with a file from 1.0.0.
 

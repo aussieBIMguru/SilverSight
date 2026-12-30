@@ -36,7 +36,7 @@ The world is told that the Registry did it, by the man who did. ◆ You come hom
 
 **Eaglet, later Eagle (you).** ◆ Quick, keen, less dry than Sparrow and more easily annoyed. Gavin writes *he*. Never seen: gloved hands, and a dossier photograph with a black bar. **The callsign is Eaglet on every page, radio line and subtitle until the epilogue.** "Eagle" appears nowhere before that.
 
-**Sparrow.** Seen for the first time, and never properly: a mask in UNDERWORKS, a warped voice in ESCAPE (and, once RESCUE is built, a shape hanging upside down in the cell across ◆), a hood and goggles in HAVEN. Still written without "he" or "she", so whoever played Act One keeps their own. Never unmasked, not even once home. ◆
+**Sparrow.** Seen for the first time, and never properly: a mask in UNDERWORKS, a warped voice in ESCAPE and a shape hanging upside down in the cell across ◆, a whisper in RESCUE, where you are Sparrow ◆, a hood and goggles in HAVEN. Still written without "he" or "she", so whoever played Act One keeps their own. Never unmasked, not even once home. ◆
 
 **Edmund Hask, Chief.** Still in the chair he hates. He is your voice on the radio, and he is now the one who keeps something from an agent for that agent's good. It is what Ellery did, and he knows it.
 
@@ -159,10 +159,10 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 
 ### Bonus
 
-**RESCUE.** ◆ ESCAPE's night again, as Sparrow. The Meridian sit at a table in a part of the castle not seen before, talking over Haven, and what is to be got out of Eaglet the next day. Sparrow is excused, and the door shuts. (Gavin's brief, 30 Dec 2026, in [R58](rounds/R58_RESCUE.md), a draft; it replaces FLEDGLING.)
+**RESCUE.** ◆ ESCAPE's night again, as Sparrow. The Meridian sit at a table in a part of the castle not seen before, talking over Haven, and what is to be got out of Eaglet the next day. Sparrow is excused, and the door shuts. (Gavin's brief, 30 Dec 2026, built in [R58](rounds/R58_RESCUE.md); it replaces FLEDGLING.)
 - *Sparrow, under the breath:* "Time to rescue the kid. I can't finish this without him." ◆
 - *Turn:* the box, the voice, the rifle on the walls and the last words on the radio were all this. It ends at a window in Sparrow's quarters, with a snowmobile going away into the snow below. ◆
-- Stroud asks what is happening. In pursuit, says Sparrow, but Eaglet has got ahead. ◆ How Sparrow's cover outlives the night is still to settle: HAVEN needs it to.
+- Stroud asks what is happening. In pursuit, says Sparrow, but Eaglet has got ahead. ◆ Sparrow's cover outlives the night because nobody who saw is left to say so. ◆
 
 ## 5. The ending
 

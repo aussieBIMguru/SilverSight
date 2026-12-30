@@ -311,6 +311,29 @@ public sealed partial class Guards
         return false;
     }
 
+    /// <summary>A man who knows the player is there, and has for long enough, leaves the others to it and goes for the alarm, unless one of them is on his way already.</summary>
+    private void BreakOffForAlarm(int index, float after, float stepSeconds)
+    {
+        GuardState guard = _guards[index];
+        guard.KnownFor = guard.HasSpotted ? guard.KnownFor + stepSeconds : 0f;
+        if (guard.KnownFor < after || AlarmOn || guard.Mind is not (GuardMind.Spotted or GuardMind.Cover or GuardMind.Search))
+        {
+            return;
+        }
+
+        for (int i = 0; i < _guards.Length; i++)
+        {
+            if (_guards[i].Mind == GuardMind.RunForAlarm && !_figures.States[_guards[i].Figure].IsDown)
+            {
+                return;
+            }
+        }
+
+        // With no way to a button he fights on, and thinks of it again as long after.
+        guard.KnownFor = 0f;
+        StartRunForAlarm(index, searchIfNone: false);
+    }
+
     private void ThinkRunForAlarm(int index, List<SimEvent> events)
     {
         GuardState guard = _guards[index];

@@ -137,7 +137,7 @@ public static partial class Rescue
             AlarmAt = new Vector3(35f, CellY, -3f),
         },
         WallRun = Run,
-        Witness = new WitnessDef(QuartersDoor, UpperY, [WestGallery, LastPassage]),
+        Witness = new WitnessDef(QuartersDoor, UpperY, [WestGallery, LastPassage, Quarters]) { Behind = Quarters },
         Parties = [new PartyDef(BehindParty) { Box = [2f, 44f, 7.7f, 68f], Heights = [UpperY - 1f, UpperY + 1f], Call = "MORE OF THEM, BEHIND YOU" }],
         Unlocks =
         [
@@ -157,7 +157,7 @@ public static partial class Rescue
             new ObjectiveDef(Slid, ObjectiveKind.Hold, "Get the radio to Eaglet") { After = "breakin" },
             new ObjectiveDef("cells", ObjectiveKind.Hold, "Open the cells") { After = Slid },
             new ObjectiveDef("walls", ObjectiveKind.Hold, "Clear the walls for Eaglet") { After = "cells" },
-            new ObjectiveDef("runner", ObjectiveKind.Hold, "Let nobody reach Eaglet") { After = "cells", From = FromSecret },
+            new ObjectiveDef("runner", ObjectiveKind.Hold, "Don't let them take Eaglet") { After = "cells", From = FromSecret },
             new ObjectiveDef("witnesses", ObjectiveKind.Hold, "Leave nobody who has seen you") { After = "walls" },
             new ObjectiveDef("quarters", ObjectiveKind.Hold, "Get back to your own quarters") { After = "walls" },
         ],

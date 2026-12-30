@@ -59,12 +59,16 @@ public static partial class Rescue
     /// <summary>One along the front of the stables, one who stays by the fire, one past the tower's door and round the end of the crates; and on the harder clearances one down the west side, and one across the middle.</summary>
     private static void BuildCourtMen(LevelBuilder b)
     {
-        Man(b, CourtMen[0], Court, -21f, -8.6f, FaceEast, null, (-11.8f, -8.6f, FaceSouth));
-        Man(b, CourtMen[1], Court, -18.2f, 0.2f, FaceEast);
-        Man(b, CourtMen[2], Court, -14.6f, 6.4f, FaceWest, null, (-8.5f, 6.4f, FaceNorth), (-8.5f, -2.4f, FaceEast), (-8.5f, 6.4f, FaceWest));
-        Man(b, CourtMen[3], Court, -32.4f, 1.6f, FaceWest, new GuardDef { From = FromSecret }, (-32.4f, -4.4f, FaceWest));
-        Man(b, CourtMen[4], Court, -13f, 4.6f, FaceNorth, new GuardDef { From = FromCovert }, (-21.6f, 4.6f, FaceNorth));
+        GuardDef runs = new() { RunsForAlarmAfter = ShoutsFor };
+        Man(b, CourtMen[0], Court, -21f, -8.6f, FaceEast, runs, (-11.8f, -8.6f, FaceSouth));
+        Man(b, CourtMen[1], Court, -18.2f, 0.2f, FaceEast, runs);
+        Man(b, CourtMen[2], Court, -14.6f, 6.4f, FaceWest, runs, (-8.5f, 6.4f, FaceNorth), (-8.5f, -2.4f, FaceEast), (-8.5f, 6.4f, FaceWest));
+        Man(b, CourtMen[3], Court, -32.4f, 1.6f, FaceWest, runs with { From = FromSecret }, (-32.4f, -4.4f, FaceWest));
+        Man(b, CourtMen[4], Court, -13f, 4.6f, FaceNorth, runs with { From = FromCovert }, (-21.6f, 4.6f, FaceNorth));
     }
+
+    /// <summary>Seconds a man in the court has known them before he runs for a bell: with the run itself, the time there is to silence him. A first guess.</summary>
+    public const float ShoutsFor = 2.5f;
 
     private static void BuildUpperMen(LevelBuilder b)
     {

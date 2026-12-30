@@ -174,6 +174,7 @@ public sealed class RescueScriptTests(ITestOutputHelper output)
         PushDef push = Rescue.Scenes.Single(scene => scene.Id == Rescue.DropScene).Push!;
         GameSim cell = Bays.NewSim(Level.Build(Escape.Build()), Escape.Bay, Difficulty.Agent);
         Run(cell, 25f, null, () => cell.MoverStarted(0));
+        Assert.True(cell.MoverStarted(0));
         bool seen = false;
         Run(cell, push.Seconds, null, null, () => seen |= cell.WouldBeSeen(push));
         Assert.False(seen);
@@ -232,6 +233,127 @@ public sealed class RescueScriptTests(ITestOutputHelper output)
         Assert.True(sim.Mission.StillToDo("bundle") && sim.Mission.StillToDo("rifle") && sim.Mission.StillToDo("pistol"));
         Run(sim, 5f, Press);
         Assert.NotEqual(ObjectiveState.Done, sim.Mission.StateOf("breakin"));
+
+        // From the same spot, with the same press, once there is nothing left to go back for.
+        foreach (string id in (string[])["bundle", "rifle", "pistol"])
+        {
+            sim.Mission.FinishForPicture(id);
+        }
+
+        Run(sim, 0.1f);
+        Run(sim, 5f, Press, () => sim.Mission.StateOf("breakin") == ObjectiveState.Done);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("breakin"));
+    }
+
+    /// <summary>Gavin's answer: "he can be silenced before he raises the alarm; if it rings, the mission is lost". So one of them does go for it, and stopping him, and whoever goes next, is what there is to do.</summary>
+    [Theory]
+    [InlineData("agent")]
+    [InlineData("secret")]
+    public void AManWhoSpotsThem_RunsForTheBell_AndItNeverRings_IfHeIsStopped(string clearance)
+    {
+        Vector3 byTheFire = new(-13f, Escape.CellY, 0.2f);
+        GameSim sim = At(byTheFire, MathF.PI / 2f, clearance);
+        List<string> said = Run(sim, 40f, null, () => sim.Mission.Outcome != MissionOutcome.Playing);
+        output.WriteLine($"{clearance}: the bell at {sim.Seconds:0.0} s");
+        Assert.False(sim.PlayerDead);
+        Assert.Contains(Mission.Witness!.RunningMessage, said);
+        Assert.Equal((MissionOutcome.Failed, Mission.Witness.AlarmWhy), (sim.Mission.Outcome, sim.Mission.EndedBy));
+        Assert.InRange(sim.Seconds, 6.0, 20.0);
+
+        sim = At(byTheFire, MathF.PI / 2f, clearance);
+        int stopped = 0;
+        said = Run(sim, 40f, null, () => sim.PlayerDead, () =>
+        {
+            foreach (GuardState guard in sim.Guards.All.Where(guard => guard.Mind == GuardMind.RunForAlarm && !Of(sim, guard.Id).IsDown))
+            {
+                Of(sim, guard.Id).Health = 0f;
+                stopped++;
+            }
+        });
+        Assert.True(stopped > 0);
+        Assert.False(sim.Guards.AlarmOn);
+        Assert.NotEqual(Mission.Witness.AlarmWhy, sim.Mission.EndedBy);
+    }
+
+    [Fact]
+    public void AManWithHisHandsUp_KnowsTheirFace_AsWellAsAnyone()
+    {
+        GameSim sim = AtTheNest();
+        sim.Guards.All.First(guard => guard.Id == "gallery.1").Mind = GuardMind.HandsUp;
+        Run(sim, Step);
+        Assert.Equal(1, sim.Witnesses);
+
+        sim = At(new Vector3(-28.5f, Escape.CellY, 10.4f), 0f, "covert");
+        Run(sim, 0.2f);
+        sim.Guards.All.First(guard => guard.Id == "court.1").Mind = GuardMind.HandsUp;
+        Run(sim, Step);
+        Assert.Equal((MissionOutcome.Failed, Mission.Witness!.SeenWhy), (sim.Mission.Outcome, sim.Mission.EndedBy));
+    }
+
+    /// <summary>The door may have been opened by one of them, or before he came: it isn't the door that says it is over.</summary>
+    [Fact]
+    public void ThroughAnOpenDoor_WithSomebodyStillAbout_ItIsNotOver()
+    {
+        GameSim sim = AtTheNest();
+        sim.Guards.All.First(guard => guard.Id == "gallery.1").HasSpotted = true;
+        Run(sim, 0.1f);
+        sim.Mission.FinishForPicture("walls");
+        sim.Player.Place(sim.Level, new Vector3(-17f, Rescue.UpperY, 63.5f), 0f);
+        Run(sim, 1f);
+        Assert.False(sim.InScene);
+        Assert.NotEqual(ObjectiveState.Done, sim.Mission.StateOf("witnesses"));
+        Of(sim, "gallery.1").Health = 0f;
+        Run(sim, 0.2f);
+        Assert.Equal(Rescue.QuartersScene, sim.Scene?.Id);
+    }
+
+    [Fact]
+    public void WhoeverKnewThemBeforeTheCellsOpened_CountsOnceHeSeesThemAgain()
+    {
+        GameSim sim = At(new Vector3(57.5f, Rescue.UpperY, 32f), -MathF.PI / 2f);
+        GuardState he = sim.Guards.All.First(guard => guard.Id == "gallery.1");
+        he.HasSpotted = true;
+        Assert.True(sim.WorkForPicture("cells"));
+        Run(sim, 0.2f);
+        Assert.True(he.HasSpotted);
+        Assert.Equal(0, sim.Witnesses);
+        Vector3 before = Of(sim, he.Id).Position;
+        float yaw = Of(sim, he.Id).Yaw;
+        sim.Player.Place(sim.Level, before + new Vector3(-MathF.Sin(yaw), 0f, -MathF.Cos(yaw)) * 3f, yaw + MathF.PI);
+        Run(sim, 0.5f);
+        Assert.Equal(1, sim.Witnesses);
+    }
+
+    /// <summary>The men wait inside the towers: a scope resting on the stone in front of one has not found him.</summary>
+    [Fact]
+    public void AMarkIsOnlyCalled_OnceHeCanBeSeen()
+    {
+        GameSim sim = AtTheNest();
+        int slot = sim.Weapons.SlotOf("longacre_s");
+        sim.Step(PlayerCommand.Idle with { SelectWeapon = slot + 1 }, Step);
+        Run(sim, 0.1f);
+        FigureState him = Of(sim, Escape.Marks[1]);
+        Of(sim, Escape.Marks[0]).Health = 0f;
+        bool Clear() => sim.Level.HasLineOfSight(sim.State, sim.ViewEye, him.Position + Vector3.UnitY * 1.25f, sim.Player.Room);
+        int hidden = 0;
+        for (int i = 0; i < 60 * 25; i++)
+        {
+            Vector3 to = him.Position + Vector3.UnitY * 1.25f - sim.ViewEye;
+            float yaw = MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - sim.Player.Yaw, MathF.Tau), pitch = MathF.Atan2(to.Y, new Vector2(to.X, to.Z).Length()) - sim.Player.Pitch;
+            hidden += sim.Aim.Zoom > 0.9f && !Clear() ? 1 : 0;
+            sim.Step(new PlayerCommand(Vector2.Zero, yaw, pitch, CommandButtons.Aim), Step);
+            if (sim.Messages.Any(line => Escape.MarkLines.Any(mark => line.Contains(mark, StringComparison.OrdinalIgnoreCase))))
+            {
+                output.WriteLine($"called at {i / 60f:0.0} s, after {hidden / 60f:0.0} s on the stone in front of him");
+                Assert.True(Clear());
+                Assert.True(hidden > 0);
+                return;
+            }
+
+            sim.Messages.Clear();
+        }
+
+        Assert.Fail("nobody was called");
     }
 
     [Theory]
