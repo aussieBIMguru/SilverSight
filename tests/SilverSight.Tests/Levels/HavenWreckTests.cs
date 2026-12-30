@@ -1,5 +1,6 @@
 using System.Numerics;
 using SilverSight.Game;
+using SilverSight.Game.Debug;
 using SilverSight.Game.Hud;
 using SilverSight.Sim;
 using SilverSight.Sim.Core;
@@ -106,6 +107,13 @@ public sealed class HavenWreckTests
             Assert.InRange(Haven.In - MathF.Abs((patch.Min.Z + patch.Max.Z) / 2f), 0f, 0.1f);
             Assert.DoesNotContain(open, gap => gap.North == patch.Min.Z < 0f && patch.Max.Y > gap.Y && patch.Min.Y < gap.Y + Haven.High && patch.Max.X > gap.From && patch.Min.X < gap.To);
         });
+    }
+
+    [Fact]
+    public void WhatIsMeasuredForDrawing_IsInTheLevel()
+    {
+        Assert.Same(BenchRun.HavenViews, BenchRun.ViewsOf(Haven.Bay));
+        Assert.All(BenchRun.HavenViews, view => Assert.True(HavenWholeRun.Built.FindRoom(new Vector3(view.Eye.X, view.Eye.Y, view.Eye.Z), -1) >= 0, view.Name));
     }
 
     /// <summary>Whoever waits by the last door leaves the way in clear.</summary>

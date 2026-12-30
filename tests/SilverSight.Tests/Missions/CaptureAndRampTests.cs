@@ -133,7 +133,8 @@ public sealed class CaptureAndRampTests
     {
         GameSim sim = OnTheRamp(clock: 1f);
         RunUntil(sim, () => sim.RampStage == RampStage.Held, 6f);
-        Assert.Equal((RampStage.Held, false), (sim.RampStage, sim.PlayerDead));
+        Assert.Equal((RampStage.Held, false, true), (sim.RampStage, sim.PlayerDead, sim.Mission.CanBeCompleted));
+        Assert.DoesNotContain(sim.Events, one => one.Kind == SimEventKind.ClockRanOut);
         Assert.InRange(sim.ClockLeft("count"), 23.8f, 24.1f);
     }
 

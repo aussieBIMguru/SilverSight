@@ -37,7 +37,7 @@ What Act Two is, what each mission asks for, and what has to be built. The plot 
 | 13 | **ESCAPE** ◆ (planned as CELLS) | An old castle in the Swiss Alps, at night, in a blizzard | PRISON's cells, SUMMIT's snow | [R54](rounds/R54_ESCAPE.md) |
 | 14 | **FORTRESS** ◆ (planned as BASE) | A walled villa on a private Italian island, at night, and the laboratory under it | MANSION, CHAMBERS' dark; new look below | Night vision. [R55](rounds/R55_FORTRESS.md) |
 | 15 | **SURFACE** ◆ | A wide Arctic snowfield in polar twilight, three outposts round it and the bunker beyond | QUARRY's helicopters, ESCAPE's snow and snowmobile | [R56](rounds/R56_SURFACE.md) |
-| 16 | **HAVEN** ◆ (planned under another name: D-527) | Haven: a deep atrium, three launch cylinders off it, and a chamber at the bottom | COUNTDOWN's stack; new look | Draft: [R57](rounds/R57_HAVEN.md) |
+| 16 | **HAVEN** ◆ (planned under another name: D-527) | Haven: a deep atrium, three launch cylinders off it, and a chamber at the bottom | COUNTDOWN's stack; new look | [R57](rounds/R57_HAVEN.md) |
 | | **Bonus** | | | |
 | | **RESCUE** ◆ (planned as FLEDGLING) | ESCAPE's castle on the same night, as Sparrow | ESCAPE | Draft: [R58](rounds/R58_RESCUE.md) |
 
@@ -62,7 +62,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 | 13 | ESCAPE | The earpiece; the parapets; take the haven plans; override the garage doors; find the keys; ride out | Wreck the other snowmobiles | Recover your own gear (all Gavin, 29 Dec 2026) |
 | 14 | FORTRESS | Cut the power; clear the way for the assault team; find the way down; hack the main lab; keep the tanks whole; get back to the boat | Take a sealed sample | Free the test prisoners (all Gavin, 30 Dec 2026) |
 | 15 | SURFACE | Put out the three relays, the QuillWorm at the last; bring down the last helicopter; enter the bunker | The last two helicopters; hold out while the worm works; photograph the planes on the runway | All three helicopters; blow up their fuel dump (all Gavin, 30 Dec 2026) |
-| 16 | HAVEN (draft) | Put Quill's compound in all three missiles before they launch; open the three blast doors; deal with Stroud; get out of Haven; hold the ramp | The same, harder ◆ | The same, harder ◆ (Gavin, 30 Dec 2026) |
+| 16 | HAVEN | Put Quill's compound in all three missiles before they launch; open the three blast doors; deal with Stroud; get out of Haven; hold the ramp | The same, harder ◆ | The same, harder ◆ (Gavin, 30 Dec 2026) |
 | ★ | RESCUE (draft ◇) | Collect the radio; break in over the cells; get the box to Eaglet; open the cells; clear the walls; get back to your quarters | Get the rifle from the cache; let nobody reach Eaglet on the walls | Get both guns from the cache; reach the cells unseen |
 
 **Taking Sparrow alive** (9) can't be failed: nothing kills Sparrow, who goes by the hidden way after three rounds, whatever hits them ◇.
@@ -88,7 +88,7 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 | 13 ESCAPE | Built ([R54](rounds/R54_ESCAPE.md)) to Gavin's own brief of 29 Dec 2026. Nothing for a while, then a box under the door and a voice; every cell open at once; the parapets, with Sparrow's rifle clearing them; down through the castle for the plans, the override and the keys; out on a snowmobile | Settled |
 | 14 FORTRESS | Built ([R55](rounds/R55_FORTRESS.md)) to Gavin's own brief of 30 Dec 2026. Up the terraces past guards and hidden **drone guns** ◆, the power cut, an assault team through the front doors, a hidden lift, a laboratory of glowing tanks that must not be hit, and back out to the boat with the drone guns on our side | Settled. Hask and Quill are on the radio |
 | 15 SURFACE | Built ([R56](rounds/R56_SURFACE.md)) to Gavin's own brief of 30 Dec 2026. Down a rope into a running fight on open ice; three outposts in any order, and each time you come back out there are more men, snowmobiles that hunt you and a helicopter; the second relay opens a missile silo under each outpost; the last helicopter is shot down through the ice, and the bunker's doors open | Settled |
-| 16 HAVEN | Gavin's own brief of 30 Dec 2026. Down the stack against a count, making three missiles harmless; taken at the bottom, until Sparrow turns; three blast doors behind **drone guns** ◆, held while Sparrow opens each; Stroud; back up against a second count; out on the ramp of a plane | Draft: [R57](rounds/R57_HAVEN.md). Three missiles, no checkpoint, and Sparrow can be lost only on Covert ◆ |
+| 16 HAVEN | Built ([R57](rounds/R57_HAVEN.md)) to Gavin's own brief of 30 Dec 2026. Down the stack against a count, making three missiles harmless; taken at the bottom, until Sparrow turns; three blast doors behind **drone guns** ◆, held while Sparrow opens each; Stroud; back up against a second count; out on the ramp of a plane | Settled. Three missiles, no checkpoint, and Sparrow can be lost only on Covert ◆ |
 
 **16 is the longest mission in the game and has no checkpoint** ◆: die in the escape and you start again. So the escape must be hard to lose by surprise: a generous clock on Agent, nothing that kills without a warning, and the whole mission kept near fifteen minutes. The bot's runs in R57 measure both.
 

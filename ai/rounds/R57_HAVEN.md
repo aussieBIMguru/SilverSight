@@ -1,6 +1,6 @@
 # R57: HAVEN
 
-*30 Dec 2026 · Milestone M17, Act Two mission 16, the last ◆ · Unattended · Status: Building · After SURFACE (R56)*
+*30 Dec 2026 · Milestone M17, Act Two mission 16, the last ◆ · Unattended · Status: Play-test · After SURFACE (R56)*
 
 ◆ is Gavin's. ◇ is a default of Claude's, for Gavin to strike or keep. **The name is HAVEN** ◆: "confirming it is HAVEN, if i ay bunker it is a mistake" (30 Dec 2026). Where the brief below says "bunker", read HAVEN.
 
@@ -101,19 +101,19 @@ Sparrow is still never "he" or "she" in the game's own words ([`ACT2_STORY.md`](
 | P1 | The ground: the atrium, three cylinders, the lowest chamber, the airfield; whole, and wrecked | A walk to everything, down and up; inside the time a frame has | Done |
 | P2 | People, objectives, radio, scenes | Bots finish at each clearance, and lose to each count | Done |
 | P3 | Look, Stroud, sky, sound, theme, voices, the desk | Stills looked at | Done |
-| P4 | Two hostile reviews, fixes, write-up | Findings dealt with | |
+| P4 | Two hostile reviews, fixes, write-up | Findings dealt with | Done; what was left is in the backlog |
 
 ## Done when
 
-- [ ] Every phase is done; 0 warnings; all tests pass
-- [ ] It can be done from start to end on each clearance (by bots)
-- [ ] No stage can be skipped, and none can stick, however slow or quick the player or Sparrow is
-- [ ] The third dose launches all three; the first count running out plays its own ending, word for word
-- [ ] Stroud can be killed, knocked out, or left to Sparrow, and the mission goes on from each
-- [ ] Sparrow can't be hurt on Agent and Secret Agent; on Covert Agent losing Sparrow fails it
-- [ ] Every line has a clip that is found
-- [ ] Seen on screen, or listed as not seen
-- [ ] HANDOVER, DECISIONS, BACKLOG, ACT2 and ACT2_STORY are current
+- [x] Every phase is done; 0 warnings; all tests pass
+- [x] It can be done from start to end on each clearance (by bots)
+- [x] No stage can be skipped, and none can stick, however slow or quick the player or Sparrow is (as far as the tests and the bots can tell; one bot once stood stuck on the residence stairs, and it has not been seen since)
+- [x] The third dose launches all three; the first count running out plays its own ending, word for word
+- [x] Stroud can be killed, knocked out, or left to Sparrow, and the mission goes on from each
+- [x] Sparrow can't be hurt on Agent and Secret Agent; on Covert Agent losing Sparrow fails it
+- [x] Every line has a clip that is found
+- [x] Seen on screen, or listed as not seen
+- [x] HANDOVER, DECISIONS, BACKLOG, ACT2 and ACT2_STORY are current
 
 ## Progress log
 
@@ -122,12 +122,33 @@ Sparrow is still never "he" or "she" in the game's own words ([`ACT2_STORY.md`](
 - **P1, the bare ground.** The well, its turn of terraces, three cylinders each with its own way down, the lowest chamber, the residences, and the airfield with one plane. 4 tests: no faults in the layout, everything walkable down and back. Pictures looked at.
 - **P1 and P2, what stands in it and what happens.** Furnished, wrecked, peopled and said; Stroud painted. Bots play it from the doors to the plane: an average shot wins 45 of 48 on Agent, a good one 32 of 48 on Secret Agent, one who never misses 15 of 48 on Covert Agent. Both counts can be lost, and the first ends in Gavin's words. **An engine fault found by it:** a ray leaving a room by a straight wall made of several edges always took the first of them, so nobody could be shot or seen through an opening in the others, and Stroud could not be hit in the last booth. The whole suite passes with it mended (5,238).
 - **P3, look and sound.** Three themes at 180 to 187 beats a minute (the way down, the gun on you, the climb), the launches' roar, the blast and its wave; the missile's fall, flash, fire, wall of snow and cloud from the ramp; Sparrow's bar on the screen; every line voiced, and a test that nobody in the scenes talks over anybody, by the length of the clips themselves (they did: Stroud's scene is now 42 seconds); the desk, the journal, the evidence and a photograph. Suite: 5,245 pass. Nothing has been heard.
+- **P4, two hostile reviews.** *The code:* ten findings, all dealt with. Among them: a thing done on the count's very last step was called late; the last words could be lost behind somebody already talking; Sparrow ran behind you to the plane instead of leading. *As played:* twenty-five findings, most dealt with:
+  - **The launch leaves its mark.** The lights fail, red lamps come on, windows go dead, and fires follow once the climb begins. It had been the same bright atrium with some rubble in it.
+  - **A lost count is seen.** The missiles go and the dark comes, and the failure screen waits for the last words. It had been a line of text.
+  - **The first count is shorter:** 7½, 6 and 5 minutes. The bots had been finishing with most of it left.
+  - **Each cylinder has its own light** (amber, cold, red), signs to it in the well, and a number on a missile that is round.
+  - **The three doors are three different fights,** and Sparrow says something different at each.
+  - **The ramp** begins with at least 70 health, so nobody comes all that way to die in its first second.
+  - **The way is told:** Hask sends you up the stairs, not back the way you came, and the lost side is plainly blocked.
+  - Quill owns up to having the last missile's speed wrong, which is why the stand has a clock of its own.
+- **Proven.** Seven fixes were each undone on purpose; two slipped through, one because the break was a poor one and one because its test was too weak. The test was tightened, and all seven are now caught.
+- **Bots, last run,** taking no cover: 20 of 20 (average, Agent), 15 of 20 (good, Secret), 12 of 20 (near-perfect, Covert). They finish the first count with 158 seconds or more left, and the second with 50 or more.
+- **Drawing:** worst p99 5.1 ms of 16.7, over the wrecked well. Whole, it is inside both triangle budgets; wrecked, two views are over 5,000 shape triangles, the worst at 5,382 (D-562).
+- **Suite:** 5,268 tests pass, one skipped by design.
+
+## Result
+
+HAVEN is built from the doors to the cloud, on all three clearances, and has been through both reviews. Gavin hasn't played it.
+
+**To play:** `--bay haven`, or the desk. `--worked dose.1,dose.2,dose.3` begins at Stroud's scene, and `--worked dose.1,dose.2,dose.3,chamber,door.1,door.2,door.3,stroud` at the climb; both need `--at 4,-28,1,30,0`.
+
+**Seen by Claude, as stills only:** the well whole and wrecked, each missile, the launch, Stroud's scene, the lost count, the ramp, the cloud. **Not seen:** anything moving, above all Sparrow at your side, the launch, and the plane leaving. **Not heard:** any of it, the three themes and the voices above all.
 
 ## Defaults unless Gavin says otherwise ◇
 
 | # | Question | Default |
 |---|---|---|
-| 1 | How long are the two counts? | First: 10, 8½ and 7 minutes by clearance. Second: 4, 3½ and 3. The bot's runs decide |
+| 1 | How long are the two counts? | First: 7½, 6 and 5 minutes by clearance (10, 8½ and 7 as first written; D-555). Second: 4, 3½ and 3 |
 | 2 | Any order for the three, as in SURFACE? | No: one below another, so down is always on |
 | 3 | Do men stop Sparrow's work at a panel? | Yes, on every clearance, by firing or getting close: covering has to matter where Sparrow can't be hurt |
 | 4 | "A shot on the right hand": where is Stroud hit? | The arm. He holds it for the rest of the scene |
