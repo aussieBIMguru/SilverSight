@@ -37,6 +37,12 @@ public sealed record SceneDef(string Id, ViewKey[] Keys)
     /// <summary>A snowmobile seen going away while it plays, or null.</summary>
     public SceneSled? Sled { get; init; }
 
+    /// <summary>
+    /// Seconds into it that the player may go straight to, or 0 for a scene that has to be sat through: whoever lost the mission a minute ago has
+    /// heard it. Any button says how, and Use does it.
+    /// </summary>
+    public float SkipsTo { get; init; }
+
     /// <summary>How long it plays, but for whatever the player has to do at the end of it.</summary>
     public float Seconds => Keys[^1].At;
 }
@@ -135,6 +141,9 @@ public sealed record WitnessDef(Vector2 Door, float DoorY, string[] Rooms)
 /// <param name="Objective">The id of the <see cref="ObjectiveKind.Hold"/> objective that is done when they are across.</param>
 public sealed record WallRunDef(string Who, string[] Rooms, WallStretch[] Stretches, string Objective)
 {
+    /// <summary>The id of the same person before they set off, or null: somebody in a cell, who goes out with the rest. Shot by the player, that is the end too.</summary>
+    public string? WhoBefore { get; init; }
+
     /// <summary>The id of another that is done with it, or null: that nobody reached them.</summary>
     public string? AlsoDone { get; init; }
 
@@ -145,7 +154,7 @@ public sealed record WallRunDef(string Who, string[] Rooms, WallStretch[] Stretc
     public float StopsShort { get; init; } = 20f;
 
     /// <summary>How fast the men come, on each clearance, and seconds from one setting out to the next. First guesses.</summary>
-    public float[] MenSpeed { get; init; } = [1f, 1.25f, 1.55f];
+    public float[] MenSpeed { get; init; } = [0.85f, 1.25f, 1.55f];
 
     /// <inheritdoc cref="MenSpeed"/>
     public float Between { get; init; } = 2.5f;
@@ -154,7 +163,7 @@ public sealed record WallRunDef(string Who, string[] Rooms, WallStretch[] Stretc
     public float ReachMetres { get; init; } = 6f;
 
     /// <inheritdoc cref="ReachMetres"/>
-    public float[] HoldsOut { get; init; } = [5f, 1.5f, 0.6f];
+    public float[] HoldsOut { get; init; } = [9f, 2.5f, 0.8f];
 
     /// <summary>What the player says as the scope first rests on each of them; the last is kept for the last.</summary>
     public string[] Lines { get; init; } = [];

@@ -48,7 +48,7 @@ public static partial class Cases
     ];
 
     /// <summary>Act Two's bonus file: ESCAPE's night again, from the other side of the door (R58).</summary>
-    public static CaseEntry Rescue { get; } = new(RescueId, CaseSource.Campaign, 0, "Rescue", "The same castle, the same night") { Act = 2 };
+    public static CaseEntry Rescue { get; } = new(RescueId, CaseSource.Campaign, 0, "Rescue", "The same castle, the same night") { Act = 2, Level = SilverSight.Sim.Levels.Rescue.Bay };
 
     /// <summary>Act Two's story so far: a folder that is read, not played.</summary>
     public static CaseEntry StoryTwo { get; } = new("act2.story", CaseSource.Story, 0, "The Story", "What is known so far") { Act = 2 };
@@ -67,7 +67,7 @@ public static partial class Cases
     /// <summary>The case, of either act, that is played in a level; null for a level that is no case's.</summary>
     /// <param name="bay">The level's one-word name.</param>
     public static CaseEntry? WithLevel(string? bay) =>
-        bay is null ? null : Campaign.FirstOrDefault(entry => entry.Level == bay) ?? ActTwo.FirstOrDefault(entry => entry.Level == bay);
+        bay is null ? null : Campaign.FirstOrDefault(entry => entry.Level == bay) ?? ActTwo.Append(Rescue).FirstOrDefault(entry => entry.Level == bay);
 
     private static CaseEntry Second(int number, string title, string place) =>
         new("act2." + title.ToLowerInvariant(), CaseSource.Campaign, number, title, place) { Act = 2 };

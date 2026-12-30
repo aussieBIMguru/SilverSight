@@ -316,6 +316,12 @@ public sealed record DeviceDef
     public string WantsPrompt { get; init; } = string.Empty;
 
     /// <summary>
+    /// For a recorder: ids of objectives that must be done before it can be worked, where the clearance has them; <see cref="WantsPrompt"/> says so
+    /// until then (RESCUE: nobody goes up to the gantry without what they came to the courtyard for, since there is no coming back).
+    /// </summary>
+    public string[] WantsDone { get; init; } = [];
+
+    /// <summary>
     /// For a recorder: the name of a set of them that may be worked in any order, or null; and what the last one left is called and how long
     /// it takes, where that is another job (SURFACE: the last relay takes the QuillWorm, whichever it is).
     /// </summary>

@@ -90,6 +90,60 @@ public sealed class VoiceEffectsTests
         Assert.Equal(Voices.SparrowVoice, Voices.OfFigure("anybody", "sparrow_masked", 0));
     }
 
+    /// <summary>
+    /// RESCUE hears Sparrow with nothing between. A whisper has no pitch: how alike the clip is to itself one turn of the voice later, which is what a
+    /// pitch is, all but goes, and the words' rise and fall stays.
+    /// </summary>
+    [Fact]
+    public void Sparrow_WithNothingBetween_IsAWhisper_WithTheSameWordsInIt()
+    {
+        short[] clip = Clip("say_sl_excuse_me"), heard = VoiceEffects.For("say_sl_x", clip, Rate);
+        Assert.Equal(clip.Length, heard.Length);
+        Assert.InRange(Loud(heard, 0, heard.Length), Loud(clip, 0, clip.Length) * 0.85, Loud(clip, 0, clip.Length) * 1.15);
+
+        const int window = Rate / 25;
+        double Voiced(short[] samples)
+        {
+            double sum = 0;
+            int windows = 0;
+            for (int from = 0; from + window * 2 < samples.Length; from += window)
+            {
+                if (Loud(clip, from, from + window) < Loud(clip, 0, clip.Length))
+                {
+                    continue;
+                }
+
+                double best = 0, power = Enumerable.Range(from, window).Sum(i => (double)samples[i] * samples[i]);
+                for (int turn = Rate / 260; turn <= Rate / 70; turn++)
+                {
+                    double alike = 0, later = 0;
+                    for (int i = from; i < from + window; i++)
+                    {
+                        alike += (double)samples[i] * samples[i + turn];
+                        later += (double)samples[i + turn] * samples[i + turn];
+                    }
+
+                    best = Math.Max(best, alike / Math.Sqrt(Math.Max(1, power * later)));
+                }
+
+                sum += best;
+                windows++;
+            }
+
+            return sum / Math.Max(1, windows);
+        }
+
+        double Shape(short[] a, short[] b)
+        {
+            double[] one = [.. Enumerable.Range(0, a.Length / window).Select(i => Loud(a, i * window, (i + 1) * window))], two = [.. Enumerable.Range(0, b.Length / window).Select(i => Loud(b, i * window, (i + 1) * window))];
+            double middle = one.Average(), other = two.Average();
+            return one.Zip(two).Sum(pair => (pair.First - middle) * (pair.Second - other)) / Math.Sqrt(one.Sum(x => (x - middle) * (x - middle)) * two.Sum(x => (x - other) * (x - other)));
+        }
+
+        Assert.True(Voiced(heard) < Voiced(clip) * 0.75, $"{Voiced(heard):0.00} beside {Voiced(clip):0.00}");
+        Assert.True(Shape(clip, heard) > 0.6, $"{Shape(clip, heard):0.00}");
+    }
+
     [Fact]
     public void EveryoneElse_IsLeftAsTheyWere()
     {

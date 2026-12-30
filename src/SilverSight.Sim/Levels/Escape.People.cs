@@ -83,16 +83,22 @@ public static partial class Escape
         b.Pad(CrowdGoes[1], KitchenYard, new Vector3(37.4f, CellY, -7f), FaceNorth);
 
         // On the walls: nowhere until you are on each, and then coming at you out of the turret ahead, or the keep's door.
-        GuardDef Comes(int wave) => new(Wave: wave, Hidden: true) { NeverYields = true, Aim = WallAim };
-        Man(b, Marks[0], TurretNorth, 95f, 4.8f, FaceWest, Comes(NorthParty));
-        Man(b, Marks[1], TurretNorth, 95f, 10.2f, FaceWest, Comes(NorthParty));
-        Man(b, Marks[2], TurretSouth, 95.2f, 53.6f, FaceNorth, Comes(EastParty));
-        Man(b, Marks[3], TurretSouth, 100f, 53.6f, FaceNorth, Comes(EastParty));
-        Man(b, Marks[4], TurretSouth, 100f, 58.4f, FaceNorth, Comes(EastParty));
-        Man(b, Marks[5], GuardRoom, 51.6f, 52f, FaceEast, Comes(SouthParty));
-        Man(b, Marks[6], GuardRoom, 50f, 51.4f, FaceEast, Comes(SouthParty));
-
+        BuildMarks(b, wave => new GuardDef(Wave: wave, Hidden: true) { NeverYields = true, Aim = WallAim });
         BuildGarrison(b);
+    }
+
+    /// <summary>The men who come out onto the walls, each where he waits. The same seven, from the same places, are the player's to shoot in RESCUE.</summary>
+    /// <param name="b">The builder.</param>
+    /// <param name="comes">What sort of guard he is, by the party he is in.</param>
+    internal static void BuildMarks(LevelBuilder b, Func<int, GuardDef> comes)
+    {
+        Man(b, Marks[0], TurretNorth, 95f, 4.8f, FaceWest, comes(NorthParty));
+        Man(b, Marks[1], TurretNorth, 95f, 10.2f, FaceWest, comes(NorthParty));
+        Man(b, Marks[2], TurretSouth, 95.2f, 53.6f, FaceNorth, comes(EastParty));
+        Man(b, Marks[3], TurretSouth, 100f, 53.6f, FaceNorth, comes(EastParty));
+        Man(b, Marks[4], TurretSouth, 100f, 58.4f, FaceNorth, comes(EastParty));
+        Man(b, Marks[5], GuardRoom, 51.6f, 52f, FaceEast, comes(SouthParty));
+        Man(b, Marks[6], GuardRoom, 50f, 51.4f, FaceEast, comes(SouthParty));
     }
 
     /// <summary>The pads the prisoners run for.</summary>

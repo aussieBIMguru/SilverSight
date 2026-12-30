@@ -3534,7 +3534,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -3605,7 +3606,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -3868,7 +3870,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -3915,7 +3918,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -3962,7 +3966,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4201,7 +4206,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4260,7 +4266,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4487,7 +4494,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4582,7 +4590,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4629,7 +4638,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4676,7 +4686,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4723,7 +4734,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4770,7 +4782,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4817,7 +4830,8 @@
           "OneWay": false,
           "Window": true,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4864,7 +4878,8 @@
           "OneWay": false,
           "Window": true,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4911,7 +4926,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -4958,7 +4974,8 @@
           "OneWay": true,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -5005,7 +5022,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -5052,7 +5070,8 @@
           "OneWay": false,
           "Window": false,
           "ShutsOnAlarm": false,
-          "Secret": false
+          "Secret": false,
+          "Slot": false
         },
         "Fence": false,
         "FenceUnseen": false
@@ -8147,6 +8166,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "WantsDone": [],
         "Set": null,
         "LastSays": null,
         "LastUseSeconds": 0,
@@ -8185,6 +8205,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "WantsDone": [],
         "Set": null,
         "LastSays": null,
         "LastUseSeconds": 0,
@@ -8223,6 +8244,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "WantsDone": [],
         "Set": null,
         "LastSays": null,
         "LastUseSeconds": 0,
@@ -8264,6 +8286,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "WantsDone": [],
         "Set": null,
         "LastSays": null,
         "LastUseSeconds": 0,
@@ -8302,6 +8325,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "WantsDone": [],
         "Set": null,
         "LastSays": null,
         "LastUseSeconds": 0,
@@ -8340,6 +8364,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "WantsDone": [],
         "Set": null,
         "LastSays": null,
         "LastUseSeconds": 0,
@@ -8386,6 +8411,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "WantsDone": [],
         "Set": null,
         "LastSays": null,
         "LastUseSeconds": 0,
@@ -8424,6 +8450,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "WantsDone": [],
         "Set": null,
         "LastSays": null,
         "LastUseSeconds": 0,
@@ -8503,6 +8530,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "WantsDone": [],
         "Set": null,
         "LastSays": null,
         "LastUseSeconds": 0,
@@ -8541,6 +8569,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "WantsDone": [],
         "Set": null,
         "LastSays": null,
         "LastUseSeconds": 0,
@@ -8579,6 +8608,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "WantsDone": [],
         "Set": null,
         "LastSays": null,
         "LastUseSeconds": 0,
@@ -8617,6 +8647,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "WantsDone": [],
         "Set": null,
         "LastSays": null,
         "LastUseSeconds": 0,
@@ -8659,6 +8690,7 @@
         "Says": null,
         "Wants": null,
         "WantsPrompt": "",
+        "WantsDone": [],
         "Set": null,
         "LastSays": null,
         "LastUseSeconds": 0,
@@ -9108,7 +9140,11 @@
       "Wireless": null,
       "Jailbreak": null,
       "Overwatch": null,
+      "Hanging": null,
       "RideOut": null,
+      "Scenes": [],
+      "WallRun": null,
+      "Witness": null,
       "Partner": null,
       "Capture": null,
       "Fugitive": null,

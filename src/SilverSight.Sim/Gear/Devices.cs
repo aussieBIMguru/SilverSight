@@ -440,6 +440,20 @@ public sealed partial class Devices
         return false;
     }
 
+    /// <summary>Whether an objective, by id, is one of this clearance's and not done yet. Set by the sim once there is a mission to ask.</summary>
+    internal Func<string, bool>? StillToDo { get; set; }
+
+    private bool AnyStillToDo(string[] objectives)
+    {
+        bool any = false;
+        foreach (string objective in objectives)
+        {
+            any |= StillToDo?.Invoke(objective) == true;
+        }
+
+        return any;
+    }
+
     /// <summary>What Use does to a device now: the words for the prompt, how long it takes, and whether you can.</summary>
     private (string Text, float Seconds, UseAnswer Answer) WhatUseDoes(int index)
     {
@@ -504,7 +518,7 @@ public sealed partial class Devices
 
             case DeviceKind.Recorder:
                 return status.Opened ? (def.Says?.Done ?? "TAPES WIPED", 0f, UseAnswer.Nothing)
-                    : def.Wants is string wanted && !Quest.Contains(wanted) ? (def.WantsPrompt, 0f, UseAnswer.Lacking)
+                    : (def.Wants is string wanted && !Quest.Contains(wanted)) || AnyStillToDo(def.WantsDone) ? (def.WantsPrompt, 0f, UseAnswer.Lacking)
                     : LastOfItsSet(index) && def.LastSays is DeviceWords last ? (last.Prompt, def.LastUseSeconds > 0f ? def.LastUseSeconds : def.UseSeconds, UseAnswer.Possible)
                     : (def.Says?.Prompt ?? "WIPE THE TAPES", def.UseSeconds > 0f ? def.UseSeconds : WipeSeconds, UseAnswer.Possible);
 

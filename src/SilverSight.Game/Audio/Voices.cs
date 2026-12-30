@@ -94,6 +94,9 @@ public static partial class Voices
     /// <summary>Sparrow (UNDERWORKS), in a room and over the radio: a voice put through something, so that it is nobody's (<see cref="VoiceEffects.Warped"/>).</summary>
     public const string SparrowVoice = "sp", SparrowRadio = "spr";
 
+    /// <summary>Sparrow with nothing between (RESCUE), kept down to a whisper, which is nobody's voice either (<see cref="VoiceEffects.Hushed"/>).</summary>
+    public const string SparrowHushed = Rescue.HushedVoice;
+
     /// <summary>
     /// Act Two's ending (R59): the head of the Meridian, unhurried and kindly; whoever reads the news; Quill in a room, as in WORKSHOP; and
     /// Pemberton, of whom three words are heard in the whole game. The councillor has one voice wherever he is met, from CHAMBERS on, since it is
@@ -157,7 +160,7 @@ public static partial class Voices
         NewsVoice => new VoiceCast("en_US-kristin-medium", 0.92f, 1.01f),
         PembertonVoice => new VoiceCast("en_US-bryce-medium", 1.4f, 1.15f),
         BaseVoice => new VoiceCast("en_US-kristin-medium", 1.2f, 0.88f),
-        SparrowVoice or SparrowRadio => new VoiceCast("en_US-norman-medium", 1.06f, 1.08f),
+        SparrowVoice or SparrowRadio or SparrowHushed => new VoiceCast("en_US-norman-medium", 1.06f, 1.08f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
     };
 
@@ -368,6 +371,8 @@ public static partial class Voices
         AddHeld(lines, Haven.Build());
         AddLoudspeaker(lines, Haven.Build());
         AddCaptureAndPartner(lines, Haven.Build());
+        AddHandlerLines(lines, Rescue.Build());
+        AddHeld(lines, Rescue.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.

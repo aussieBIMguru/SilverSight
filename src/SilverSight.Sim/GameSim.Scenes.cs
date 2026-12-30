@@ -22,6 +22,10 @@ public sealed partial class GameSim
     /// <summary>How far over the ground somebody sat on a machine has their feet, in metres. A first guess.</summary>
     private const float SledSeatMetres = 0.2f;
 
+    /// <summary>How long the words that say a scene can be skipped stay up, in seconds. A first guess.</summary>
+    private const float SkipOfferSeconds = 3f;
+
+    private double _skipOfferedUntil = double.NegativeInfinity;
     private bool[]? _scenePlayed;
     private ViewKey _sceneFrom;
     private float _pushedFor = -1f, _boxSeenFor = -1f;
@@ -50,6 +54,36 @@ public sealed partial class GameSim
 
     /// <summary>The snowmobile a scene has sent off, as a prop, or −1 while there is none.</summary>
     public int SceneSledHull { get; private set; } = -1;
+
+    /// <summary>For a sim begun somewhere other than its level's start (a picture, a test): the scene the level opens with is not played.</summary>
+    public void PassOpeningScene()
+    {
+        SceneDef[] scenes = Level.Def.Mission?.Scenes ?? [];
+        _scenePlayed ??= new bool[scenes.Length];
+        for (int i = 0; i < scenes.Length; i++)
+        {
+            _scenePlayed[i] |= scenes[i].Rooms.Length == 0 && scenes[i].After is null;
+        }
+    }
+
+    /// <summary>For a picture: a scene that would have done an objective is over, and so are those before it; if the cells were let go in it, they are let go.</summary>
+    private void PassScenesForPicture(string objective)
+    {
+        SceneDef[] scenes = Level.Def.Mission?.Scenes ?? [];
+        int ended = Array.FindIndex(scenes, scene => scene.DoneAtEnd == objective);
+        if (ended < 0)
+        {
+            return;
+        }
+
+        _scenePlayed ??= new bool[scenes.Length];
+        Array.Fill(_scenePlayed, true, 0, ended + 1);
+        if (Level.Def.Mission?.Jailbreak is JailbreakDef cells && cells.After == scenes[ended].After)
+        {
+            _brokenForPicture = true;
+            Mission.FinishForPicture(cells.After);
+        }
+    }
 
     /// <summary>Starts whichever scene is due. Before anything else in a step, so that one that opens a level is there from its first.</summary>
     private void BeginScenes()
@@ -87,7 +121,7 @@ public sealed partial class GameSim
     {
         PreviousViewRoll = ViewRoll;
         ScenePrompt = UsePrompt.None;
-        bool pressed = command.IsHeld(CommandButtons.Use) && (_sceneButtons & CommandButtons.Use) == 0;
+        bool pressed = command.IsHeld(CommandButtons.Use) && (_sceneButtons & CommandButtons.Use) == 0, any = (command.Buttons & ~_sceneButtons) != CommandButtons.None;
         _sceneButtons = command.Buttons;
         if (Scene is not SceneDef def)
         {
@@ -95,6 +129,7 @@ public sealed partial class GameSim
         }
 
         SceneSeconds += stepSeconds;
+        StepSkip(def, pressed, any);
         ViewKey now = ViewAt(_sceneFrom, def.Keys, SceneSeconds);
         Player.Fly(Level, now.Eye - Player.Eye, belowFloor: SceneBelowFloor, straighten: StraightensSpeed * stepSeconds);
         Player.TurnTowards(now.YawDegrees * MathF.PI / 180f, now.PitchDegrees * MathF.PI / 180f, MathF.Tau);
@@ -111,6 +146,35 @@ public sealed partial class GameSim
         if (SceneSeconds >= def.Seconds && (def.Push is not PushDef push || StepPush(push, pressed, stepSeconds)))
         {
             EndScene(def);
+        }
+    }
+
+    /// <summary>Going straight on to later in a scene: the first press of anything says that it can be done, and Use does it while the words are up.</summary>
+    private void StepSkip(SceneDef def, bool pressed, bool any)
+    {
+        if (SceneSeconds >= def.SkipsTo)
+        {
+            return;
+        }
+
+        if (pressed && Seconds < _skipOfferedUntil)
+        {
+            // What was still to be said on the way there is not said late, over what comes next.
+            SceneSeconds = def.SkipsTo;
+            RadioCueDef[] cues = Level.Def.Mission?.Cues ?? [];
+            _cueSaid ??= new bool[cues.Length];
+            for (int i = 0; i < cues.Length; i++)
+            {
+                _cueSaid[i] |= cues[i].InScene == def.Id && cues[i].AfterSeconds < def.SkipsTo;
+            }
+
+            return;
+        }
+
+        _skipOfferedUntil = any ? Seconds + SkipOfferSeconds : _skipOfferedUntil;
+        if (Seconds < _skipOfferedUntil)
+        {
+            ScenePrompt = new UsePrompt("SKIP THIS", 0f, true);
         }
     }
 

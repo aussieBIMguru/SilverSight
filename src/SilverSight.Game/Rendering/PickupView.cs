@@ -256,6 +256,20 @@ public sealed class PickupView : IDisposable
 
                 Part(_black, 0f, 0.225f, 0f, 0.28f, 0.02f, 0.03f, White);
                 break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("rescue.bundle", StringComparison.Ordinal):
+                // Something in sacking tied both ways with cord, a coil of rope over it, and the end of a small set's aerial sticking out.
+                Part(_tan, 0f, 0f, 0f, 0.4f, 0.17f, 0.26f, Putty);
+                Part(_tan, 0f, 0.09f, 0f, 0.32f, 0.03f, 0.2f, Putty);
+                Part(_black, 0f, 0.005f, 0f, 0.02f, 0.19f, 0.27f, White);
+                Part(_black, 0f, 0.005f, 0f, 0.41f, 0.185f, 0.02f, White);
+                foreach (float side in (ReadOnlySpan<float>)[-1f, 1f])
+                {
+                    Part(_tan, side * 0.1f, 0.125f, 0f, 0.03f, 0.04f, 0.2f, White);
+                    Part(_tan, 0f, 0.125f, side * 0.085f, 0.2f, 0.04f, 0.03f, White);
+                }
+
+                Part(_silver, 0.17f, 0.14f, 0.09f, 0.012f, 0.2f, 0.012f, White);
+                break;
             case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("haven_plans", StringComparison.Ordinal):
                 // Two sheets of blueprint rolled up together, white at the ends, with a band round them.
                 Part(_silver, 0f, 0.035f, 0f, 0.44f, 0.08f, 0.08f, Blueprint);

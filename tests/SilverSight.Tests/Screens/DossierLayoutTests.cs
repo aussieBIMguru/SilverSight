@@ -20,7 +20,7 @@ public sealed class DossierLayoutTests
     /// <summary>The two page widths there are: a wide picture's, and a 4:3 one's.</summary>
     private static readonly int[] PageWidths = [DossierLayout.PageWidthFor(426), DossierLayout.PageWidthFor(320)];
 
-    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Summit.Bay, Prison.Bay, Tower.Bay, Caves.Bay, Workshop.Bay, Freighter.Bay, SilverSight.Sim.Levels.Countdown.Bay, Lair.Bay, Siege.Bay, Streets.Bay, Raid.Bay, Chambers.Bay, Subway.Bay, Trial.Bay, Quarry.Bay, Mansion.Bay, Underworks.Bay, Airport.Bay, SilverSight.Sim.Levels.Plane.Bay, Retreat.Bay, Escape.Bay, Fortress.Bay, Surface.Bay, PlatformRig.Bay, "all"];
+    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Summit.Bay, Prison.Bay, Tower.Bay, Caves.Bay, Workshop.Bay, Freighter.Bay, SilverSight.Sim.Levels.Countdown.Bay, Lair.Bay, Siege.Bay, Streets.Bay, Raid.Bay, Chambers.Bay, Subway.Bay, Trial.Bay, Quarry.Bay, Mansion.Bay, Underworks.Bay, Airport.Bay, SilverSight.Sim.Levels.Plane.Bay, Retreat.Bay, Escape.Bay, Fortress.Bay, Surface.Bay, Haven.Bay, Rescue.Bay, PlatformRig.Bay, "all"];
 
     private static MissionDef MissionOf(string bay)
     {
@@ -105,7 +105,7 @@ public sealed class DossierLayoutTests
         Assert.Equal(Words(mission.Notes.Where(note => note.From.ToLowerInvariant() is "hask" or "ellery").Select(note => note.Text)), Words(pencil));
         Assert.Equal(Words(mission.Notes.Where(note => string.Equals(note.From, "marsh", StringComparison.OrdinalIgnoreCase)).Select(note => note.Text)), Words(marsh));
         Assert.Equal(Words(mission.Notes.Where(note => string.Equals(note.From, "quill", StringComparison.OrdinalIgnoreCase)).Select(note => note.Text)), Words(quill));
-        Assert.Equal(Words(mission.Objectives.Select(objective => objective.Text)), Words(objectives));
+        Assert.Equal(Words(mission.Objectives.Where(objective => !objective.NotInFolder).Select(objective => objective.Text)), Words(objectives));
         _ = clearance;
 
         // The briefing's shape (R35): where things stand first, then a headed section from each person

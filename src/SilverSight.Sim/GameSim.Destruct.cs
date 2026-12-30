@@ -85,6 +85,7 @@ public sealed partial class GameSim
             }
         }
 
+        PassScenesForPicture(device);
         return FinishStationForPicture(device) | Mission.FinishForPicture(device);
     }
 

@@ -64,7 +64,7 @@ public sealed class ActTwoDeskTests : IDisposable
     }
 
     [Fact]
-    public void ActTwo_IsSixteenFoldersABonusAndAStory_WithNamesForIds_AndAllButTheBonusBuilt()
+    public void ActTwo_IsSixteenFoldersABonusAndAStory_WithNamesForIds_AndAllOfItBuilt()
     {
         Assert.Equal(Enumerable.Range(1, 16), Cases.ActTwo.Select(entry => entry.Number));
         Assert.Equal(18, Cases.All(null, 2).Count);
@@ -92,7 +92,8 @@ public sealed class ActTwoDeskTests : IDisposable
         Assert.Equal(Cases.ActTwo[13], Cases.WithLevel(Fortress.Bay));
         Assert.Equal(Cases.ActTwo[14], Cases.WithLevel(Surface.Bay));
         Assert.Equal(Cases.ActTwo[15], Cases.WithLevel(Haven.Bay));
-        Assert.False(Cases.Rescue.Built);
+        Assert.Equal(Cases.Rescue, Cases.WithLevel(Rescue.Bay));
+        Assert.True(Cases.Rescue is { Built: true, Bonus: true });
     }
 
     [Fact]
@@ -325,11 +326,15 @@ public sealed class ActTwoDeskTests : IDisposable
         flow.Press(FlowKey.Confirm);
         Assert.Equal((FlowScreen.Cases, 2, Cases.ActTwo[15].Id), (flow.Screen, flow.Act, flow.JustClosed));
 
-        // The bonus is still a placeholder.
+        // The bonus is open now, and closing it writes nothing in the file: Sparrow asked for it to be kept, and it is.
+        string[] before = [.. StoryBook.Pages(flow.StoryProgress, 2).SelectMany(page => page.Lines).Select(line => line.Text)];
         Pick(flow, Cases.Rescue);
-        Assert.Equal(default, flow.Press(FlowKey.Confirm));
+        Assert.Equal(new FlowRequest(FlowAction.StartMission, Cases.Rescue, "secret"), flow.Press(FlowKey.Start));
+        flow.Completed(400f, ["TIME            6:40"]);
+        Assert.Equal(before, StoryBook.Pages(flow.StoryProgress, 2).SelectMany(page => page.Lines).Select(line => line.Text));
+        Assert.Equal(CaseState.Closed, Cases.StateOf(Cases.Rescue, 1, flow.File));
+        flow.Press(FlowKey.Confirm);
         Assert.Equal(FlowScreen.Cases, flow.Screen);
-        Assert.Contains("ISN'T BUILT", flow.Note, StringComparison.Ordinal);
 
         // Again, with the plan: it is on file, on disk, and it changes nothing of the first act's story.
         Pick(flow, Cases.ActTwo[0]);

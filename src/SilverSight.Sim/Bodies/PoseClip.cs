@@ -691,6 +691,27 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>The player, seen for the first time and not much of them (R59): black fatigues, black gloves, and the same shadow for a face.</summary>
     public static Outfit Eaglet { get; } = new("eaglet", "face_shade", "hair_shade", null, "uniform_black", "cloth_black", "cloth_black", "boot") { Nose = "face_shade" };
 
+    /// <summary>The player as somebody else saw them (RESCUE; Gavin, 31 Dec 2026: "Hooded, far off"): what the castle issues, with its hood up, and a shadow for a face.</summary>
+    public static Outfit EagletPrisoner { get; } = Prisoner with { Name = "eaglet_prisoner", Face = "face_shade", Head = "cloth_orange", Nose = "face_shade", Skin = "cloth_black" };
+
+    /// <summary>
+    /// Those at the Meridian's table (RESCUE; Gavin: "Six, in shadow"): Stroud, the grey-haired man, two more men and a woman, by what they wear and
+    /// the colour of their hair. None of them has a face.
+    /// </summary>
+    public static Outfit StroudShaded { get; } = Stroud with { Name = "stroud_shaded", Face = "face_shade", Nose = "face_shade" };
+
+    /// <inheritdoc cref="StroudShaded"/>
+    public static Outfit MeridianShaded { get; } = MeridianLook with { Name = "meridian_shaded", Face = "face_shade", Nose = "face_shade" };
+
+    /// <inheritdoc cref="StroudShaded"/>
+    public static Outfit GuestShaded { get; } = Guest with { Name = "guest_shaded", Face = "face_shade", Nose = "face_shade" };
+
+    /// <inheritdoc cref="StroudShaded"/>
+    public static Outfit GuestDarkShaded { get; } = GuestDark with { Name = "guest_dark_shaded", Face = "face_shade", Nose = "face_shade" };
+
+    /// <inheritdoc cref="StroudShaded"/>
+    public static Outfit GuestRedShaded { get; } = EveningDressRed with { Name = "guest_red_shaded", Face = "face_shade", Nose = "face_shade" };
+
     /// <summary>Whoever reads the news (R59): a blue jacket over grey, and her hair in a bob.</summary>
     public static Outfit Newsreader { get; } = DeskWoman with { Name = "newsreader", Chest = "coat_sky", Cloth = "cloth_sky" };
 
@@ -714,6 +735,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         AirportSecurity, CustomsOfficer, CustomsWoman, DeskMan, DeskWoman, BaggageHandler, GroundAgent,
         NightGuard, Hazmat,
         PembertonMended, SparrowShaded, Eaglet, Newsreader, CouncillorByDay,
+        EagletPrisoner, StroudShaded, MeridianShaded, GuestShaded, GuestDarkShaded, GuestRedShaded,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

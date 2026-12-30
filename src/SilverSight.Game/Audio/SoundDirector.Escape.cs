@@ -100,9 +100,9 @@ public sealed partial class SoundDirector
 
     /// <summary>
     /// Whether the score is kept silent because the cells have not opened yet (ESCAPE; Gavin: "nothing happens", and then "Alarms go off the
-    /// entire time, and the action music kicks in"). Pure.
+    /// entire time, and the action music kicks in"). Whoever is going to open them has the castle to cross first, and has music for it (RESCUE). Pure.
     /// </summary>
-    public static bool BeforeTheBreakout(GameSim sim) => sim.Level.Def.Mission?.Jailbreak is not null && !sim.CellsOpen;
+    public static bool BeforeTheBreakout(GameSim sim) => sim.Level.Def.Mission is { Jailbreak: not null, WallRun: null } && !sim.CellsOpen;
 
     /// <summary>How loud those let out are to the player, 0 to 1: by the nearest of them still running, and more for there being more. Pure.</summary>
     public static float CrowdNear(GameSim sim)

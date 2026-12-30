@@ -518,7 +518,9 @@ public sealed class DossierLayout
     /// What a mission signs out to you: its weapons with how many, then its gadgets. A mission that issues
     /// nothing in particular (a test level) shows the standard four.
     /// </summary>
-    public static List<(string Count, string Thing)> Issued(MissionDef? mission)
+    /// <param name="mission">The mission; null for a case with none.</param>
+    /// <param name="clearance">The clearance it is opened at: what is left in the level at that clearance is not signed out. Null for everything it could issue.</param>
+    public static List<(string Count, string Thing)> Issued(MissionDef? mission, int? clearance = null)
     {
         if (mission?.StartsUnarmed == true)
         {
@@ -529,7 +531,7 @@ public sealed class DossierLayout
         List<(string, string)> issued = [];
         foreach (LoadoutItem item in mission?.Loadout ?? [])
         {
-            if (SilverSight.Sim.Weapons.Arsenal.Find(item.Weapon) is SilverSight.Sim.Weapons.WeaponDefinition weapon)
+            if ((clearance is null || item.Upto is null || clearance <= Mission.RankOf(item.Upto)) && SilverSight.Sim.Weapons.Arsenal.Find(item.Weapon) is SilverSight.Sim.Weapons.WeaponDefinition weapon)
             {
                 issued.Add((item.Count > 0 ? $"{item.Count}" : "1", weapon.Name));
             }
@@ -538,6 +540,12 @@ public sealed class DossierLayout
         foreach (ItemKind gadget in mission?.Kit ?? [])
         {
             issued.Add(("1", SilverSight.Sim.Gear.Devices.NameOf(gadget, CardLevel.None)));
+        }
+
+        if (issued.Count == 0 && mission?.Loadout.Length > 0)
+        {
+            // All of it is to be found once there (RESCUE on Covert Agent).
+            return [("0", NothingIssued)];
         }
 
         if (issued.Count == 0)

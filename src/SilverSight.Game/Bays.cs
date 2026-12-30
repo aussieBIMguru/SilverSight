@@ -77,6 +77,7 @@ public static class Bays
             : bay == Fortress.Bay ? Fortress.Build(out builderProblems)
             : bay == Surface.Bay ? Surface.Build(out builderProblems)
             : bay == Haven.Bay ? Haven.Build(out builderProblems)
+            : bay == Rescue.Bay ? Rescue.Build(out builderProblems)
             : bay == ArmouryBay.Bay ? ArmouryBay.Build(out builderProblems)
             : bay == TracksBay.Bay ? TracksBay.Build(out builderProblems)
             : bay == BlackoutBay.Bay ? BlackoutBay.Build(out builderProblems)
@@ -136,6 +137,7 @@ public static class Bays
     public static GameSim NewSimAt(Level level, string? bay, Difficulty difficulty, N.Vector3 position, float yaw)
     {
         GameSim sim = new(level, position, yaw, loadout: LoadoutOf(level, difficulty), difficulty: difficulty);
+        sim.PassOpeningScene();
         Equip(sim, bay);
         return sim;
     }
@@ -162,6 +164,11 @@ public static class Bays
         }
 
         issued = [.. issued.Where(item => difficulty is null || item.IssuedAt(difficulty))];
+        if (issued.Length == 0)
+        {
+            // Everything it issues is left in the level at this clearance (RESCUE on Covert Agent): empty hands, and not a test bay's armful.
+            return [];
+        }
 
         List<WeaponDefinition> loadout = [];
         foreach (LoadoutItem item in issued)

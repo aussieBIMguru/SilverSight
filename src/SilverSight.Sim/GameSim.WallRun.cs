@@ -20,7 +20,7 @@ public sealed partial class GameSim
     private bool _onStretch, _runnerHeld;
     private double _stretchSince;
     private float _runnerHeldFor;
-    private bool[]? _witness;
+    private bool[]? _witness, _knewBefore;
     private double _tellWitnessesAt;
 
     /// <summary>The figure running for it, while they are out there, or −1.</summary>
@@ -52,7 +52,7 @@ public sealed partial class GameSim
         }
 
         FigureState runner = Figures.States[_wallRunner];
-        if (runner.IsDown)
+        if (runner.IsDown || (def.WhoBefore is string before && FigureIndex(before) is >= 0 and int earlier && Figures.States[earlier].IsDown))
         {
             Mission.EndFailed(def.ShotWhy);
             return;
@@ -249,10 +249,13 @@ public sealed partial class GameSim
             return;
         }
 
+        // Whoever had seen the player before that is behind them, and doesn't count unless he sees them again.
         _witness ??= new bool[Guards.All.Count];
+        _knewBefore ??= [.. Guards.All.Select(guard => guard.HasSpotted)];
         for (int i = 0; i < _witness.Length; i++)
         {
-            _witness[i] |= Guards.All[i].HasSpotted;
+            _knewBefore[i] &= Guards.All[i].HasSpotted;
+            _witness[i] |= Guards.All[i].HasSpotted && !_knewBefore[i];
         }
 
         int left = Witnesses;

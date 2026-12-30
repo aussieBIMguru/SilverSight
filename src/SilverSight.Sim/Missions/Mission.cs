@@ -390,6 +390,9 @@ public sealed partial class Mission
     /// <summary>Where the objective with an id stands; <see cref="ObjectiveState.Waiting"/> if it isn't in play.</summary>
     public ObjectiveState StateOf(string id) => IndexOf(id) is >= 0 and int index ? _states[index] : ObjectiveState.Waiting;
 
+    /// <summary>Whether an objective, by id, is one this clearance has and isn't done yet.</summary>
+    internal bool StillToDo(string id) => IndexOf(id) is >= 0 and int index && _states[index] != ObjectiveState.Done;
+
     /// <summary>The easiest difficulty is 0. A name that isn't one counts as the easiest, so nothing is hidden by a slip.</summary>
     public static int RankOf(string? difficulty)
     {

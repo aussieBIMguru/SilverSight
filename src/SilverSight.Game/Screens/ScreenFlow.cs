@@ -135,7 +135,7 @@ public sealed partial class ScreenFlow
             if (_dossier is null || wanted != _dossierFor)
             {
                 _dossierFor = wanted;
-                _dossier = new DossierLayout(_mission, Clearance, wanted.Item3, DossierLayout.Issued(_mission));
+                _dossier = new DossierLayout(_mission, Clearance, wanted.Item3, DossierLayout.Issued(_mission, Clearance));
             }
 
             return _dossier;

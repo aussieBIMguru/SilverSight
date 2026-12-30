@@ -12,6 +12,7 @@ public sealed partial class GameSim
     private const float RushAgainSeconds = 0.4f;
 
     private double _breakDue, _rushAgainAt;
+    private bool _brokenForPicture;
     private int[]? _uponGuards;
     private int[][] _uponBy = [];
     private bool[] _uponOver = [];
@@ -31,7 +32,7 @@ public sealed partial class GameSim
 
         if (_uponGuards is null)
         {
-            _breakDue = Seconds + def.AfterSeconds;
+            _breakDue = Seconds + (_brokenForPicture ? 0f : def.AfterSeconds);
             _uponGuards = [.. def.SetUpon.Select(one => FigureIndex(one.Guard))];
             _uponBy = [.. def.SetUpon.Select(one => one.By.Select(FigureIndex).Where(figure => figure >= 0).ToArray())];
             _uponOver = new bool[def.SetUpon.Length];

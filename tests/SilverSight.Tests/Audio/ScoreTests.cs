@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport", "plane", "retreat", "escape", "fortress", "surface", "haven", Music.HavenLastName, Music.HavenClimbName];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport", "plane", "retreat", "escape", "fortress", "surface", "haven", Music.HavenLastName, Music.HavenClimbName, "rescue"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -107,7 +107,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         }
 
         // The stealth missions, as the round settled them, and the two made biggest.
-        Assert.Equal(["train", "embassy", "archive", "prison", "tower", "caves", "chambers", "mansion", Music.HavenLastName], score.Takes.Where(take => take.Theme.StealthCalm).Select(take => take.Theme.Level));
+        Assert.Equal(["train", "embassy", "archive", "prison", "tower", "caves", "chambers", "mansion", Music.HavenLastName, "rescue"], score.Takes.Where(take => take.Theme.StealthCalm).Select(take => take.Theme.Level));
         Assert.Equal(["lair", "countdown", Music.HavenClimbName], score.Takes.Where(take => take.Theme.Finale).Select(take => take.Theme.Level));
     }
 
@@ -342,6 +342,14 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.DoesNotContain(escape.Tempo, score.Takes.Where(take => take.Theme != escape).Select(take => take.Theme.Tempo));
         Assert.False(Music.HasRiff(escape.Riff, Music.Motif) || Music.HasRiff(escape.Riff, Music.EagletMotif));
         Assert.Equal(1f, escapeCalm.DrumBeatShare);
+
+        // RESCUE's is ESCAPE's from the other side: both riffs again, in another key and at another pace, with a hook that goes down where that one goes up.
+        (Music.ScoreTheme rescue, _, _) = score.Takes.Single(take => take.Theme.Level == "rescue");
+        Assert.Equal(Music.RiffOwner.Both, rescue.Whose);
+        Assert.DoesNotContain(rescue.Tempo, score.Takes.Where(take => take.Theme != rescue).Select(take => take.Theme.Tempo));
+        Assert.NotEqual(escape.Melody[0] % 12, rescue.Melody[0] % 12);
+        Assert.False(Music.HasRiff(rescue.Riff, Music.Motif) || Music.HasRiff(rescue.Riff, Music.EagletMotif));
+        Assert.True(escape.Riff[3] > escape.Riff[0] && rescue.Riff[3] < rescue.Riff[0]);
 
         // FORTRESS's is Eaglet's, in a key and at a pace no other theme of the act has, with a drum on every beat of it.
         (Music.ScoreTheme fortress, Music.ScoreTake fortressCalm, _) = score.Takes.Single(take => take.Theme.Level == "fortress");

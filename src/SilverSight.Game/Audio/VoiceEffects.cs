@@ -84,6 +84,7 @@ public static class VoiceEffects
         IsIn(name, Voices.VarrickVoice) ? OverLoudspeakers(clip, rate)
         : IsIn(name, Voices.SparrowVoice) ? Warped(clip, rate)
         : IsIn(name, Voices.SparrowRadio) ? OverRadio(Warped(clip, rate), rate)
+        : IsIn(name, Voices.SparrowHushed) ? Hushed(clip, rate)
         : IsIn(name, Voices.Radio) || IsIn(name, Voices.RadioChief) || IsIn(name, Voices.ChiefRadio) || IsIn(name, Voices.MarshRadio) || IsIn(name, Voices.QuillRadio) || IsIn(name, Voices.WirelessVoice) ? OverRadio(clip, rate)
         : clip;
 
@@ -138,6 +139,65 @@ public static class VoiceEffects
         }
 
         return Finished(mix, rate);
+    }
+
+    /// <summary>
+    /// How a whisper is made: how many bands the words are measured in, the lowest and highest of them, how narrow each is, how quickly it
+    /// follows the words, and how much of the voice itself is left under the breath.
+    /// </summary>
+    public const int HushBands = 16;
+
+    /// <inheritdoc cref="HushBands"/>
+    public const float HushLow = 260f, HushHigh = 4600f, HushNarrow = 5f, HushFollowSeconds = 0.012f, HushVoiced = 0.12f;
+
+    /// <summary>
+    /// A clip whispered (RESCUE, where Sparrow is heard with nothing between): the shape of the words, put on breath in place of a voice. A
+    /// whisper has no pitch, so it says nothing of whose it is. As long and as loud as it was.
+    /// </summary>
+    public static short[] Hushed(short[] clip, int rate)
+    {
+        float[] breath = new float[clip.Length], mix = new float[clip.Length];
+        uint noise = 0x7A3D19C5;
+        for (int i = 0; i < breath.Length; i++)
+        {
+            noise = noise * 1664525u + 1013904223u;
+            breath[i] = (noise >> 8) / 8388608f - 1f;
+        }
+
+        float follow = 1f - MathF.Exp(-1f / (HushFollowSeconds * rate)), high = MathF.Min(HushHigh, rate * 0.45f);
+        for (int band = 0; band < HushBands; band++)
+        {
+            float hertz = HushLow * MathF.Pow(high / HushLow, band / (HushBands - 1f)), turn = MathF.Tau * hertz / rate, alpha = MathF.Sin(turn) / (2f * HushNarrow);
+            float b0 = alpha / (1f + alpha), a1 = -2f * MathF.Cos(turn) / (1f + alpha), a2 = (1f - alpha) / (1f + alpha);
+            float wordOne = 0f, wordTwo = 0f, breathOne = 0f, breathTwo = 0f, loud = 0f;
+            for (int i = 0; i < clip.Length; i++)
+            {
+                // The same narrow band of the words and of the breath: the first says how loud the second is to be.
+                float word = b0 * (Sample(i) - Sample(i - 2)) - a1 * wordOne - a2 * wordTwo;
+                float air = b0 * (breath[i] - (i > 1 ? breath[i - 2] : 0f)) - a1 * breathOne - a2 * breathTwo;
+                (wordTwo, wordOne, breathTwo, breathOne) = (wordOne, word, breathOne, air);
+                loud += (MathF.Abs(word) - loud) * follow;
+
+                // Breath has more top to it than a voice has.
+                mix[i] += air * loud * MathF.Sqrt(hertz / HushLow);
+            }
+        }
+
+        double squares = 0;
+        foreach (float sample in mix)
+        {
+            squares += (double)sample * sample;
+        }
+
+        float gain = Loudness(clip) / MathF.Max(1e-6f, MathF.Sqrt((float)(squares / Math.Max(1, clip.Length))));
+        for (int i = 0; i < mix.Length; i++)
+        {
+            mix[i] = mix[i] * gain + Sample(i) * HushVoiced;
+        }
+
+        return Finished(mix, rate);
+
+        float Sample(int i) => i < 0 ? 0f : clip[i] / 32768f;
     }
 
     /// <summary>One sample of a clip at another pitch and its own pace: two short windows sliding over the words, one fading in as the other fades out.</summary>

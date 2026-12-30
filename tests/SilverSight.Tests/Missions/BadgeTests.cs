@@ -219,7 +219,7 @@ public sealed class BadgeTests : IDisposable
         Assert.True(new FileCabinet(_folder).Load(0, out _)!.HasBadge(barracks.Id, BadgeKind.NeverSeen));
     }
 
-    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Summit.Bay, Prison.Bay, Tower.Bay, Caves.Bay, Workshop.Bay, Freighter.Bay, SilverSight.Sim.Levels.Countdown.Bay, Lair.Bay, PlatformRig.Bay, Siege.Bay, Streets.Bay, Raid.Bay, Chambers.Bay, Subway.Bay, Trial.Bay, Quarry.Bay, Mansion.Bay, Underworks.Bay, Airport.Bay, SilverSight.Sim.Levels.Plane.Bay, Retreat.Bay, Escape.Bay, Fortress.Bay, Surface.Bay];
+    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Summit.Bay, Prison.Bay, Tower.Bay, Caves.Bay, Workshop.Bay, Freighter.Bay, SilverSight.Sim.Levels.Countdown.Bay, Lair.Bay, PlatformRig.Bay, Siege.Bay, Streets.Bay, Raid.Bay, Chambers.Bay, Subway.Bay, Trial.Bay, Quarry.Bay, Mansion.Bay, Underworks.Bay, Airport.Bay, SilverSight.Sim.Levels.Plane.Bay, Retreat.Bay, Escape.Bay, Fortress.Bay, Surface.Bay, Haven.Bay, Rescue.Bay];
 
     /// <summary>
     /// The set each mission was given when all of them were gone through (Gavin, 28 Dec 2026: "remove any
@@ -240,6 +240,9 @@ public sealed class BadgeTests : IDisposable
     // Gavin, 31 Dec 2026: "i question if these are fair or logically possible".
     [InlineData(PlatformRig.Bay, "aht")]
     [InlineData(Mansion.Bay, "aht")]
+
+    // Everybody who has seen Sparrow has to go, and it is Sparrow who rings the bell.
+    [InlineData(Rescue.Bay, "ht")]
     public void AMission_OffersTheBadgesThatSuitIt(string bay, string letters)
     {
         CaseEntry entry = Cases.WithLevel(bay) ?? Cases.Rig;
@@ -277,7 +280,7 @@ public sealed class BadgeTests : IDisposable
     [MemberData(nameof(BuiltLevels))]
     public void AMissionThatRingsItsOwnAlarm_DoesNotOfferNeverSeen(string bay)
     {
-        CaseEntry entry = Cases.Campaign.Concat(Cases.ActTwo).FirstOrDefault(found => found.Level == bay) ?? Cases.Rig;
+        CaseEntry entry = Cases.Campaign.Concat(Cases.ActTwo).Append(Cases.Rescue).FirstOrDefault(found => found.Level == bay) ?? Cases.Rig;
         LevelDef level = Cases.LevelOf(entry, null)!;
         Assert.True(level.Mission!.Hack?.AlarmAfter is null || !Badges.OnOffer(level).Contains(BadgeKind.NeverSeen));
     }
@@ -286,7 +289,7 @@ public sealed class BadgeTests : IDisposable
     [MemberData(nameof(BuiltLevels))]
     public void EveryBuiltCase_ShowsOnlyBadgesItsOwnDataAllows(string bay)
     {
-        CaseEntry entry = Cases.Campaign.Concat(Cases.ActTwo).FirstOrDefault(found => found.Level == bay) ?? Cases.Rig;
+        CaseEntry entry = Cases.Campaign.Concat(Cases.ActTwo).Append(Cases.Rescue).FirstOrDefault(found => found.Level == bay) ?? Cases.Rig;
         LevelDef level = Cases.LevelOf(entry, null)!;
         IReadOnlyList<BadgeKind> offered = Badges.OnOffer(level);
         MissionDef mission = level.Mission!;

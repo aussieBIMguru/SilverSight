@@ -21,7 +21,7 @@ public static partial class Escape
     public static IReadOnlyList<string> OtherSleds { get; } = ["sled.two", "sled.three", "sled.four"];
 
     /// <summary>How long, wide and high one is.</summary>
-    private const float SledLong = 2.8f, SledWide = 1.1f, SledHigh = 1.1f;
+    internal const float SledLong = 2.8f, SledWide = 1.1f, SledHigh = 1.1f;
 
     internal static SnowmobileDef[] Snowmobiles => [.. ((string[])[OwnSled, .. OtherSleds]).Select(hull => new SnowmobileDef(hull, FaceWest))];
 
