@@ -26,6 +26,9 @@ public sealed class ViewShake
     /// <summary>The whole place going (a clock that kills, a missile leaving) jolts at full strength.</summary>
     public const float Whole = 1f;
 
+    /// <summary>HAVEN going, some way behind the plane: felt, before its wave arrives and is felt a good deal more.</summary>
+    public const float LandingJolt = 0.6f;
+
     private float _clock;
 
     /// <summary>How strong the pulse is now, 0 to 1.</summary>
@@ -53,7 +56,8 @@ public sealed class ViewShake
         SimEventKind.PlayerHurt => ForHit(simEvent.Amount),
         SimEventKind.RockFell => ForBlast(N.Vector3.Distance(simEvent.Position, eye), LandingRadius),
         SimEventKind.Rumble => Math.Clamp(simEvent.Amount, 0f, 1f),
-        SimEventKind.ClockRanOut => Whole,
+        SimEventKind.ClockRanOut or SimEventKind.BlastWave => Whole,
+        SimEventKind.MissileLanded => LandingJolt,
         _ => 0f,
     };
 

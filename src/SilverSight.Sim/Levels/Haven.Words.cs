@@ -30,11 +30,12 @@ public static partial class Haven
     [
         // The first count has run out. Gavin's own, word for word: what Hask says, and how it is put right.
         Hask("God save us all. There'll be a lot less of us by morning.") with { WhenClockOut = LaunchClock },
-        Voice("'Fewer', Mr Hask. Farewell, Eaglet. A valiant effort, but the Meridian is inevitable.") with { WhenClockOut = LaunchClock },
+        Voice("'Fewer', Mr Hask.") with { WhenClockOut = LaunchClock },
+        Voice("Farewell, Eaglet. A valiant effort, but the Meridian is inevitable.") with { WhenClockOut = LaunchClock },
 
         // At the door.
         Hask("Quill's worm has found their targets, Eaglet. New York. Beijing. Singapore.") with { Box = Anywhere, NotBefore = 1.5f, UnlessDone = DoseOne },
-        Hask("Every airport in the world is one change from those three. There'd be nobody left but the people in there.") with { Follows = true, UnlessDone = DoseOne },
+        Hask("Every airport in the world is one change from those three. There'd be nobody left but them.") with { Follows = true, UnlessDone = DoseOne },
         Quill("My compound has to go in at the core of each one. There's a hatch in the side. Three doses, three hatches.") with { Follows = true, UnlessDone = DoseOne },
         Quill("They've begun counting, so do please run.") with { Follows = true, UnlessDone = DoseOne },
 
@@ -55,8 +56,8 @@ public static partial class Haven
 
         // The lowest chamber.
         Quill("Eaglet, the doses. I can talk to them. Give me a few minutes and I might turn those things round.") with { WhenDone = Freed, AfterSeconds = 5f },
-        Himself("So Sparrow sings after all. I blame myself. I have always been sentimental about birds.") with { WhenDone = Freed, AfterSeconds = 16f, UnlessDone = DoorOne },
-        Himself("Open what you like. There will be no locks in the new world. There will be nobody to keep out.") with { WhenDone = DoorOne, AfterSeconds = 3f, UnlessDone = DoorTwo },
+        Himself("So Sparrow sings after all. I have always been sentimental about birds.") with { WhenDone = Freed, AfterSeconds = 16f, UnlessDone = DoorOne },
+        Himself("Open what you like. There will be no locks in the new world. Nobody to keep out.") with { WhenDone = DoorOne, AfterSeconds = 3f, UnlessDone = DoorTwo },
         Himself("There will be gardens, and silence. I have so looked forward to the silence.") with { WhenDone = DoorOne, AfterSeconds = 18f, UnlessDone = DoorTwo },
         Himself("You suppose that somebody will thank you for this. Who did you think would be left to do it?") with { WhenDone = DoorTwo, AfterSeconds = 3f, UnlessDone = DoorThree },
 

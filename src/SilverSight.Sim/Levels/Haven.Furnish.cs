@@ -36,6 +36,8 @@ public static partial class Haven
         // Along a side: from and to are along it, and out is away from the wall.
         void Along(int side, float from, float to, float out0, float out1, float y0, float y1, string texture, float metres)
         {
+            // Never flush with the wall itself: there is a stair on the other side of some of it with no thickness between, and the lit windows showed through.
+            out0 = MathF.Max(out0, 0.02f);
             switch (side)
             {
                 case LevelBuilder.North: Show(from, y0, -In + out0, to, y1, -In + out1, texture, metres); break;
@@ -77,7 +79,9 @@ public static partial class Haven
             Show(x - 2.4f, Dome - 0.12f, z - 2.4f, x + 2.4f, Dome - 0.02f, z + 2.4f, "lamp_white_glow", 4.8f);
         }
 
-        b.BareLamp("well.day", Well, new Vector3(0f, Dome - 1.5f, 0f), DayLamp, 22f);
+        // Over the mark on the floor, where Stroud stands to be listened to.
+        b.BareLamp("well.mark", Well, new Vector3(2.9f, Bottom + 3.2f, -2.4f), new Vector3(1.15f, 1.05f, 0.95f), 6f);
+        b.BareLamp("well.day",Well, new Vector3(0f, Dome - 1.5f, 0f), DayLamp, 22f);
 
         // The ring the lamps over the garden are looked after from, on four rods from the roof.
         const float r = RingHalf, w = RingWide / 2f;

@@ -121,6 +121,9 @@ public static partial class Voices
     private static string? SpokenBy(MissionDef? mission, string words) =>
         mission?.Cues.FirstOrDefault(cue => cue.Voice is not null && !cue.Seen && KeyOf(cue.Line) == KeyOf(words))?.Voice;
 
+    /// <summary>Whether a line over a building's loudspeakers is somebody's own words, and not the building's (<see cref="BaseVoice"/>).</summary>
+    public static bool IsSomebody(MissionDef? mission, string words) => SpokenBy(mission, words) is string voice && voice != BaseVoice;
+
     /// <summary>Whether a voice is heard over the radio, and its clips treated so.</summary>
     public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice or StroudRadio or QuillRadio or DrayVoice or SparrowRadio or WirelessVoice;
 
@@ -184,9 +187,9 @@ public static partial class Voices
         : id == SilverSight.Sim.Levels.Countdown.Varrick ? VarrickVoice
         : id == Archive.TheChief || id == Summit.Ellery ? ChiefVoice
         : id == Chambers.Leader ? DrayVoice
-        : id == Plane.VoiceBehind || id == Retreat.Talker ? StroudVoice
+        : id == Plane.VoiceBehind || id == Retreat.Talker || id == Haven.Stroud ? StroudVoice
         : id == Retreat.Behind ? GoodEveningVoice
-        : outfit == SilverSight.Sim.Bodies.Outfit.SparrowMasked.Name ? SparrowVoice
+        : outfit == SilverSight.Sim.Bodies.Outfit.SparrowMasked.Name || outfit == SilverSight.Sim.Bodies.Outfit.SparrowHooded.Name ? SparrowVoice
         : id == Lair.Corvane || id == Lair.CorvaneRiding ? CorvaneVoice
         : SilverSight.Sim.Bodies.Outfit.Find(outfit).Build == SilverSight.Sim.Bodies.BodyBuild.Woman ? Woman
         : OfGuard(speaker);
@@ -354,6 +357,10 @@ public static partial class Voices
         AddHeld(lines, Fortress.Build());
         AddHandlerLines(lines, Surface.Build());
         AddHeld(lines, Surface.Build());
+        AddHandlerLines(lines, Haven.Build());
+        AddHeld(lines, Haven.Build());
+        AddLoudspeaker(lines, Haven.Build());
+        AddCaptureAndPartner(lines, Haven.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.

@@ -53,6 +53,9 @@ public sealed record BlizzardDef
     /// <summary>True where snow is falling the whole time.</summary>
     public bool Snow { get; init; } = true;
 
+    /// <summary>The id of the one room it is seen falling in, for a level with other rooms open to the sky that it doesn't reach (HAVEN's silos); null for all of them.</summary>
+    public string? SnowsIn { get; init; }
+
     /// <summary>
     /// When the whiteout that is on, or the last one to have begun, began, in seconds; negative before the first.
     /// </summary>

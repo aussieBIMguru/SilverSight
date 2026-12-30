@@ -183,6 +183,11 @@ public sealed partial class HudRenderer
             canvas.Text(_text, x, Margin, Ink);
         }
 
+        if (state.Partner is not null && state.PartnerDoes != SilverSight.Sim.PartnerDoing.Nothing && state.Screen == HudScreen.None)
+        {
+            DrawPartner(canvas, state);
+        }
+
         if (state.Message is not null && state.MessageAlpha > 0f)
         {
             _text.Clear().Append(state.Message);

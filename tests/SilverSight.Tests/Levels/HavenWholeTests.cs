@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Text;
 using SilverSight.Game;
+using SilverSight.Game.Audio;
 using SilverSight.Sim;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
@@ -401,9 +402,14 @@ public sealed class HavenWholeTests(ITestOutputHelper output)
         run.Watch = () => heard.AddRange(run.Sim.Messages.Select(line => (run.Sim.Seconds, line)));
         run.Wait(Haven.LaunchSeconds[2] + 30f);
         Assert.Equal(MissionOutcome.Failed, run.Sim.Mission.Outcome);
-        int hask = heard.FindIndex(one => one.Line.Contains("THERE'LL BE A LOT LESS OF US BY MORNING", StringComparison.Ordinal)), stroud = heard.FindIndex(one => one.Line.Contains("'FEWER', MR HASK", StringComparison.Ordinal));
-        Assert.True(hask >= 0 && stroud > hask, string.Join("\n", heard));
-        Assert.True(run.Sim.Seconds - heard[stroud].At > 5.0, $"it ended {run.Sim.Seconds - heard[stroud].At:0.0} s after he began to speak");
+        int hask = heard.FindIndex(one => one.Line.Contains("THERE'LL BE A LOT LESS OF US BY MORNING", StringComparison.Ordinal)), fewer = heard.FindIndex(one => one.Line.Contains("'FEWER', MR HASK", StringComparison.Ordinal)), stroud = heard.FindIndex(one => one.Line.Contains("FAREWELL, EAGLET", StringComparison.Ordinal));
+        Assert.True(hask >= 0 && fewer > hask && stroud > fewer, string.Join("\n", heard));
+
+        // Each is said out before the next begins, by the clips themselves.
+        double Long(string voice, string line) => HavenScriptTests.Seconds(Voices.Name(voice, line));
+        Assert.True(heard[fewer].At - heard[hask].At > Long(Voices.RadioOf(HavenWholeRun.Built.Def.Mission),"God save us all. There'll be a lot less of us by morning."), $"{heard[hask].At:0.0} {heard[fewer].At:0.0}");
+        Assert.True(heard[stroud].At - heard[fewer].At > Long(Chambers.StroudVoice, "'Fewer', Mr Hask."), $"{heard[fewer].At:0.0} {heard[stroud].At:0.0}");
+        Assert.True(run.Sim.Seconds - heard[stroud].At > Long(Chambers.StroudVoice, "Farewell, Eaglet. A valiant effort, but the Meridian is inevitable."),$"it ended {run.Sim.Seconds - heard[stroud].At:0.0} s after he began to speak");
     }
 
     /// <summary>The second count runs out with the player still at the bottom.</summary>

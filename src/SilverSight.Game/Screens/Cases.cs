@@ -222,6 +222,7 @@ public static partial class Cases
         [Escape.Bay] = new(() => Escape.Build()),
         [Fortress.Bay] = new(() => Fortress.Build()),
         [Surface.Bay] = new(() => Surface.Build()),
+        [Haven.Bay] = new(() => Haven.Build()),
     };
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());

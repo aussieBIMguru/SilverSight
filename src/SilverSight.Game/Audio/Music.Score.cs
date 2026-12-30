@@ -101,5 +101,8 @@ public static partial class Music
         new("escape", EscapeCalm, EscapeTense, EscapeTempo, EscapeBeats, false, false, EscapeRiff, EscapeMelody, PerformEscape) { Whose = RiffOwner.Both },
         new("fortress", FortressCalm, FortressTense, FortressTempo, FortressBeats, false, false, FortressRiff, FortressMelody, PerformFortress) { Whose = RiffOwner.Eaglet },
         new("surface", SurfaceCalm, SurfaceTense, SurfaceTempo, SurfaceBeats, false, false, SurfaceRiff, SurfaceMelody, PerformSurface) { Whose = RiffOwner.Eaglet },
+        new("haven", HavenCalm, HavenTense, HavenTempo, HavenBeats, false, false, HavenRiff, HavenMelody, PerformHaven) { Whose = RiffOwner.Eaglet },
+        new(HavenLastName, HavenLastCalm, HavenLastTense, HavenLastTempo, HavenLastBeats, true, false, HavenLastRiff, HavenLastMelody, PerformHavenLast) { Whose = RiffOwner.Both },
+        new(HavenClimbName, HavenClimbCalm, HavenClimbTense, HavenClimbTempo, HavenClimbBeats, false, true, HavenClimbRiff, HavenClimbMelody, PerformHavenClimb) { Whose = RiffOwner.Both },
     ]);
 }

@@ -44,7 +44,7 @@ public static partial class Cases
         Second(13, "Escape", "A Meridian site, whereabouts unknown") with { Level = Escape.Bay },
         Second(14, "Fortress", "The address on the plans") with { Level = Fortress.Bay },
         Second(15, "Surface", "The Arctic, at noon, in the dark") with { Level = Surface.Bay },
-        Second(16, "Haven","The last door"),
+        Second(16, "Haven", "The last door") with { Level = Haven.Bay },
     ];
 
     /// <summary>Act Two's bonus file. Not built.</summary>

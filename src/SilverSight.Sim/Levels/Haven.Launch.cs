@@ -36,7 +36,9 @@ public static partial class Haven
 
             b.Prop($"hatch.stand.{cylinder}", gantry, Low(-0.45f, 0f, rail + s * 0.05f, rail + s * 0.45f), Top(0.45f, 0.95f, rail + s * 0.05f, rail + s * 0.45f), "gun_steel", 1f);
             b.Scenery($"hatch.desk.{cylinder}", gantry, Low(-0.42f, 0.95f, rail + s * 0.05f, rail + s * 0.4f), Top(0.42f, 1.32f, rail + s * 0.05f, rail + s * 0.4f), "console", 0.84f);
-            b.Scenery($"hatch.sign.{cylinder}", gantry, Low(-0.5f, 2.3f, rail + s * 0.02f, rail + s * 0.08f), Top(0.5f, 2.75f, rail + s * 0.02f, rail + s * 0.08f), "sign_danger", 1f);
+
+            // On the console's foot, and not over it: there it stood between the player and the missile.
+            b.Scenery($"hatch.sign.{cylinder}", gantry, Low(-0.4f, 0.3f, rail + s * 0.45f, rail + s * 0.47f), Top(0.4f, 0.75f, rail + s * 0.45f, rail + s * 0.47f), "sign_danger", 0.9f);
 
             // The arm across the gap, and the open hatch it reaches into, with the light on inside.
             b.Staged($"hatch.arm.{cylinder}", shaft, Low(-0.07f, HatchHigh - 0.07f, rail, z + s * 2.2f), Top(0.07f, HatchHigh + 0.07f, rail, z + s * 2.2f), "gun_silver", 0.6f);
@@ -64,12 +66,12 @@ public static partial class Haven
             }
         }
 
-        // Across the last gantry's rail, waiting above it: steel, with a band of thick glass to watch through.
+        // Across the last gantry's rail, waiting above it: thick glass on a steel foot, to watch it go through.
         float line = Cylinders[2].Y + ShaftHalf, high = Bottom + ShieldUp;
         void Leaf(string id, float from, float to, string texture, float metres) => b.Staged(Shield + id, ShaftOf(3), new Vector3(-ShaftHalf, high + from, line - 0.14f), new Vector3(ShaftHalf, high + to, line - 0.02f), texture, metres);
         Leaf("low", 0f, 0.9f, "blast_shield", 0.9f);
-        Leaf("glass", 0.9f, 2.3f, "armoured_glass", 1.4f);
-        Leaf("high", 2.3f, ShieldUp, "gun_steel", 1f);
+        Leaf("glass", 0.9f, ShieldUp - 0.12f, "armoured_glass", 1.4f);
+        Leaf("high", ShieldUp - 0.12f, ShieldUp, "gun_steel", 1f);
     }
 
     /// <summary>All that the third dose sets off.</summary>

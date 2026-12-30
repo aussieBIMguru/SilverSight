@@ -1,0 +1,187 @@
+using System.Numerics;
+using SilverSight.Game;
+using SilverSight.Game.Audio;
+using SilverSight.Game.Hud;
+using SilverSight.Game.Rendering;
+using SilverSight.Sim;
+using SilverSight.Sim.Core;
+using SilverSight.Sim.Input;
+using SilverSight.Sim.Levels;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
+using SilverSight.Tests.Support;
+
+namespace SilverSight.Tests.Levels;
+
+/// <summary>HAVEN's last half as it is seen and heard: the music through the scene at gunpoint, who speaks, what is shown of Sparrow, and what is seen from the plane.</summary>
+public sealed class HavenScriptTests
+{
+    private const float Step = 1f / 60f;
+
+    private static GameSim At(Vector3 where, params string[] worked)
+    {
+        GameSim sim = Bays.NewSim(HavenWholeRun.Built, Haven.Bay, Difficulty.Find("covert"), seed: 5u);
+        foreach (string id in worked)
+        {
+            Assert.True(sim.WorkForPicture(id), id);
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        sim.Player.Place(sim.Level, where, 0f);
+        return sim;
+    }
+
+    private static bool Until(GameSim sim, float seconds, Func<bool> done, Action? each = null)
+    {
+        for (int i = 0; i < seconds * 60f && !done(); i++)
+        {
+            sim.Events.Clear();
+            sim.Messages.Clear();
+            sim.Guards.Spoken.Clear();
+            sim.Step(PlayerCommand.Idle, Step);
+            sim.Vitals.Heal(100f);
+            each?.Invoke();
+        }
+
+        return done();
+    }
+
+    private static readonly string[] Doses = [Haven.DoseOne, Haven.DoseTwo, Haven.DoseThree], Doors = [Haven.DoorOne, Haven.DoorTwo, Haven.DoorThree];
+
+    [Fact]
+    public void TheMusic_IsSparrowsAloneWhileTheGunIsOnThem_AndEverythingFromTheFirstShot()
+    {
+        GameSim sim = At(new Vector3(9f, Haven.Bottom, -8f), Doses[0]);
+        Assert.Equal((Music.HavenCalm, Music.HavenTense), SoundDirector.ThemeNow(sim));
+
+        sim = At(new Vector3(9f, Haven.Bottom, -8f), Doses);
+        Assert.True(Until(sim, 5f, () => sim.Captive));
+        Assert.Equal((Music.HavenLastCalm, Music.HavenLastTense), SoundDirector.ThemeNow(sim));
+        Assert.True(Until(sim, 60f, () => SoundDirector.CaptureBroken(sim), () => Assert.False(sim.Captive && sim.CaptureSeconds < Haven.FirstShotAt - Step && SoundDirector.WideOpen(sim))));
+        Assert.InRange(sim.CaptureSeconds, Haven.FirstShotAt - 0.05f, Haven.FirstShotAt + 0.05f);
+        Assert.True(SoundDirector.WideOpen(sim));
+
+        // And then the way up, which never lets go.
+        sim = At(new Vector3(9f, Haven.Bottom, -8f), [.. Doses, Haven.Freed, .. Doors, Haven.Finished]);
+        Assert.True(Until(sim, 20f, () => sim.DestructRunning));
+        Assert.Equal((Music.HavenClimbCalm, Music.HavenClimbTense), SoundDirector.ThemeNow(sim));
+        Assert.True(SoundDirector.WideOpen(sim));
+
+        // Nobody else's mission has a word to say about any of it.
+        Assert.Null(SoundDirector.ThemeOfTheAct(Bays.NewSim(Bays.BuildRig(Surface.Bay, RigTime.Day, -1, []), Surface.Bay, Difficulty.Find("agent"))));
+    }
+
+    private static int Him(GameSim sim) => sim.Level.Figures.ToList().FindIndex(one => one.Def.Id == Haven.Stroud);
+
+    [Fact]
+    public void KnockedOut_HeIsDealtWith_AndStaysSo()
+    {
+        GameSim sim = At(new Vector3(9f, Haven.Bottom, -8f), Doses);
+        Assert.True(Until(sim, 60f, () => sim.CaptureOver));
+        foreach (string door in Doors)
+        {
+            Assert.True(sim.WorkForPicture(door));
+            Until(sim, 14f, () => false);
+        }
+
+        // By hand, before Sparrow has waited long enough: it is done, nobody says they have waited for it, and the count begins.
+        List<string> said = [];
+        Assert.False(sim.Figures.States[Him(sim)].IsDown);
+        Assert.True(sim.Guards.OnStruck(Him(sim), sim.Player.Position, sim.Seconds, sim.Events, certain: true));
+
+        // A breath in the music as he goes down.
+        Assert.False(SoundDirector.WideOpen(sim));
+        double down = sim.Seconds;
+        Until(sim, 40f, () => false, () => said.AddRange(sim.Guards.Spoken.Select(line => $"{sim.Seconds - down:0.0} {line.Text}")));
+        Assert.True(!said.Exists(line => line.Contains("I've been waiting", StringComparison.Ordinal) || line.Contains("I shall not beg", StringComparison.Ordinal)), string.Join("\n", said));
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf(Haven.Finished));
+        Assert.True(sim.Figures.States[Him(sim)].IsDown && sim.Figures.States[Him(sim)].KnockedOut);
+        Assert.True(sim.DestructRunning && sim.ClockLeft(Haven.ImpactClock) > 0f);
+    }
+
+    [Fact]
+    public void StroudHasTheLoudspeakers_InHisOwnVoice_AndByNameOnceHeHasGivenIt()
+    {
+        MissionDef mission = Haven.Build().Mission!;
+        RadioCueDef[] his = [.. mission.Cues.Where(cue => cue is { Loudspeaker: true, Voice: Chambers.StroudVoice })];
+        Assert.True(his.Length >= 5);
+        Assert.Contains(his, cue => cue.Caption == "VOICE");
+        Assert.Contains(his, cue => cue.Caption == "STROUD");
+        Assert.All(his, cue =>
+        {
+            string shown = cue.Line.ToUpperInvariant();
+            Assert.True(Voices.IsSomebody(mission, shown), shown);
+            Assert.StartsWith(cue.Caption + ": ", HudDirector.Captioned(mission, Mission.SpeakerPrefix + shown), StringComparison.Ordinal);
+            Assert.Contains(Voices.AllLines(), line => Voices.Name(line.Voice, line.Text) == Voices.RadioClip(mission, shown, _ => true));
+        });
+
+        // The building's own counts are the building's.
+        RadioCueDef building = mission.Cues.First(cue => cue is { Loudspeaker: true, Voice: "x" });
+        Assert.False(Voices.IsSomebody(mission, building.Line.ToUpperInvariant()));
+    }
+
+    /// <summary>How long a clip in the repository is, by its own header.</summary>
+    internal static double Seconds(string clip)
+    {
+        byte[] wav = File.ReadAllBytes(Path.Combine(RepoPaths.Root, "assets", "voices", clip + ".wav"));
+        return (wav.Length - 44) / (double)BitConverter.ToInt32(wav, 28);
+    }
+
+    /// <summary>They were timed by guess at first, at half what they are, and he would have talked over himself for the whole of it.</summary>
+    [Fact]
+    public void NobodyInTheScenes_TalksOverAnybody()
+    {
+        MissionDef mission = Haven.Build().Mission!;
+        void SaidInTurn(TakenLine[] lines, double end)
+        {
+            for (int i = 0; i < lines.Length; i++)
+            {
+                VoiceLine spoken = Voices.AllLines().First(line => line.Text == lines[i].Text);
+                double over = lines[i].At + Seconds(Voices.Name(spoken.Voice, spoken.Text)), next = i + 1 < lines.Length ? lines[i + 1].At : end;
+                Assert.True(over <= next, $"'{lines[i].Text}' is said until {over:0.0}, and the next begins at {next:0.0}");
+            }
+        }
+
+        SaidInTurn([.. mission.Capture!.Lines.Where(line => line.At < Haven.FirstShotAt)], Haven.FirstShotAt);
+        SaidInTurn([.. mission.Capture!.Lines.Where(line => line.At > Haven.FirstShotAt)], Haven.FreedAt);
+        SaidInTurn(mission.Fugitive!.Runs[^1].Lines, mission.Partner!.End!.Seconds);
+    }
+
+    [Fact]
+    public void WhatSparrowIsAt_IsShown_AndOnTheHardestClearanceHowMuchMoreOfItTheyCanTake()
+    {
+        GameSim sim = At(new Vector3(9f, Haven.Bottom, -8f), Doses);
+        Assert.True(Until(sim, 60f, () => sim.CaptureOver));
+        Until(sim, 1f, () => false);
+        HudState shown = new HudDirector().Build(sim, Vector2.Zero, false);
+        Assert.Equal(("SPARROW", PartnerDoing.WaitsForGuns, 0f), (shown.Partner, shown.PartnerDoes, shown.PartnerProgress));
+        Assert.Equal(1f, shown.PartnerHealth!.Value, 1);
+        Assert.All(Enum.GetValues<PartnerDoing>().Where(doing => doing != PartnerDoing.Nothing), doing => Assert.StartsWith(": ", HudRenderer.PartnerWords(doing), StringComparison.Ordinal));
+
+        GameSim easy = Bays.NewSim(HavenWholeRun.Built, Haven.Bay, Difficulty.Find("secret"), seed: 5u);
+        Assert.Null(new HudDirector().Build(easy, Vector2.Zero, false).PartnerHealth);
+    }
+
+    [Fact]
+    public void FromTheRamp_ItIsSeenToCome_AndTheSkyLightsUp_AndTheWaveCatchesThePlane()
+    {
+        GameSim sim = At(new Vector3(28f, 0f, -11.6f), [.. Doses, Haven.Freed, .. Doors, Haven.Finished]);
+        Assert.True(Until(sim, 90f, () => sim.RampStage == RampStage.Rolling));
+        Assert.Equal(0f, BlastView.FlashAt(sim.SinceLanding));
+        Assert.True(sim.SinceLanding < -BlastView.SeenBefore);
+        Assert.True(Until(sim, 40f, () => sim.RampStage == RampStage.Landed));
+        Assert.True(BlastView.FlashAt(sim.SinceLanding) > 0.9f);
+        Assert.True(SoundDirector.BlastHasTheAir(sim));
+        Assert.False(SoundDirector.WideOpen(sim));
+
+        // The wave is felt after the light is seen, and while it is still on the screen; and the music is back before the end of it.
+        Assert.True(Until(sim, 12f, () => sim.RampShake > 0.9f));
+        Assert.InRange(sim.SinceLanding!.Value, 1f, 6f);
+        Assert.True(GamePresenter.WaveWhite(sim) > 0.5f);
+        Assert.True(Until(sim, 15f, () => sim.RampStage == RampStage.Over));
+        Assert.False(SoundDirector.BlastHasTheAir(sim));
+        Assert.Equal(0f, GamePresenter.WaveWhite(sim));
+        Assert.Equal(MissionOutcome.Complete, sim.Mission.Outcome);
+        Assert.True(BlastView.GrownAt(4f) > BlastView.GrownAt(1f) && BlastView.GrownAt(60f) <= 1f);
+    }
+}

@@ -71,6 +71,7 @@ public sealed partial class SoundDirector : IDisposable
         LoadEscape();
         LoadFortress();
         LoadSurface();
+        LoadHaven();
 
         // Music is not a short effect: it is loaded beside them, not among them.
         _player.Load(Music.TitleChord, Synth.Render(Music.TitlePreset));
@@ -178,12 +179,14 @@ public sealed partial class SoundDirector : IDisposable
     public static bool WideOpen(GameSim sim) =>
         sim.Lift is LiftStage.Moving or LiftStage.Stopped
         || sim.CellsOpen
+        || ActWideOpen(sim)
         || (sim.DuelBegun && !sim.DuelBeaten && Music.DuelThemeOf(sim.Level.Def.Id) is not null)
         || (sim.Level.Def.Mission?.FullMusicFrom is string from && sim.Mission.StateOf(from) == SilverSight.Sim.Missions.ObjectiveState.Done);
 
-    /// <summary>The pair of loops that should be playing: the level's own, or its duel's from the moment its scene begins to the end. Pure.</summary>
+    /// <summary>The pair of loops that should be playing: the level's own, or its duel's from the moment its scene begins to the end, or whichever of HAVEN's it has come to. Pure.</summary>
     public static (string Calm, string Tense) ThemeNow(GameSim sim) =>
-        (sim.DuelScene || sim.DuelBegun) && Music.DuelThemeOf(sim.Level.Def.Id) is (string, string) duel ? duel : Music.ThemeOf(sim.Level.Def.Id);
+        ThemeOfTheAct(sim) is (string, string) act ? act
+        : (sim.DuelScene || sim.DuelBegun) && Music.DuelThemeOf(sim.Level.Def.Id) is (string, string) duel ? duel : Music.ThemeOf(sim.Level.Def.Id);
 
     /// <summary>
     /// Asks for the level's theme, or for none. Asked for, it starts with the next moment of play: calm,
@@ -223,26 +226,27 @@ public sealed partial class SoundDirector : IDisposable
             _levelMusic = true;
             _tension = 0f;
             _theme = ThemeNow(sim);
-            _duelling = sim.DuelBegun;
+            _duelling = sim.DuelBegun || CaptureBroken(sim);
             _player.Restart(_theme.Calm, LevelVolume);
             _player.Restart(_theme.Tense, 0f);
         }
 
-        // A duel with a theme of its own: calm from the first word of its scene, and at the full from its first note with the first shot.
-        if (_levelMusic && Music.DuelThemeOf(sim.Level.Def.Id) is not null)
+        // A duel with a theme of its own, and HAVEN's scene at gunpoint: calm from the first word, and at the full from its first note with the first shot.
+        if (_levelMusic && (Music.DuelThemeOf(sim.Level.Def.Id) is not null || ThemeOfTheAct(sim) is not null))
         {
             (string Calm, string Tense) wanted = ThemeNow(sim);
-            if (wanted != _theme || (sim.DuelBegun && !_duelling))
+            bool begun = sim.DuelBegun || CaptureBroken(sim);
+            if (wanted != _theme || (begun && !_duelling))
             {
                 _player.Stop(_theme.Calm);
                 _player.Stop(_theme.Tense);
                 _theme = wanted;
-                _tension = sim.DuelBegun && !sim.DuelBeaten ? 1f : 0f;
+                _tension = (sim.DuelBegun && !sim.DuelBeaten) || ActWideOpen(sim) ? 1f : 0f;
                 _player.Restart(_theme.Calm, 0f);
                 _player.Restart(_theme.Tense, 0f);
             }
 
-            _duelling = sim.DuelBegun;
+            _duelling = begun;
         }
 
         if (_levelMusic)
@@ -267,7 +271,13 @@ public sealed partial class SoundDirector : IDisposable
             }
 
             _heldBreath = holding;
-            float heard = MusicOn && !sim.FinaleBegun && !TakenMusic(sim) && !WirelessPlaying(sim) && !holding ? MusicDuckFor(_duck) : 0f;
+            float heard = MusicOn && !sim.FinaleBegun && !TakenMusic(sim) && !WirelessPlaying(sim) && !BlastHasTheAir(sim) && !holding ? MusicDuckFor(_duck) : 0f;
+            if (sim.Captive && !CaptureBroken(sim) && heard > 0f)
+            {
+                // Already thin, and what the words are heard against: it doesn't stand back for them.
+                heard = 1f;
+            }
+
             _player.SetLoop(_theme.Calm, heard * (1f - _tension) * LevelVolume, keepRunning: true);
             _player.SetLoop(_theme.Tense, heard * _tension * TenseVolume, keepRunning: true);
         }
@@ -414,6 +424,7 @@ public sealed partial class SoundDirector : IDisposable
         HushEscape();
         HushFortress();
         HushSurface();
+        HushHaven();
         HushSpeech();
     }
 
@@ -463,6 +474,7 @@ public sealed partial class SoundDirector : IDisposable
         ApplyEscapeEvents(sim);
         ApplyFortressEvents(sim);
         ApplySurfaceEvents(sim);
+        ApplyHavenEvents(sim);
         foreach (SimEvent simEvent in sim.Events)
         {
             switch (simEvent.Kind)
@@ -805,7 +817,17 @@ public sealed partial class SoundDirector : IDisposable
                 // Where the place has a voice of its own for the line (COUNTDOWN's counts), that one.
                 _player.CutSpeech();
                 string said = message[SilverSight.Sim.Missions.Mission.SpeakerPrefix.Length..], own = Voices.Name(Voices.BaseVoice, said);
-                _player.Play(_player.Has(own) ? own : Voices.Name(Voices.RadioOf(sim.Level.Def.Mission), said), 1f);
+                string clip = _player.Has(own) ? own : Voices.RadioClip(sim.Level.Def.Mission, said, _player.Has);
+                if (Voices.IsSomebody(sim.Level.Def.Mission, said))
+                {
+                    // Somebody has the loudspeakers (HAVEN): it is speech, so it can be cut off, and the rest stands back for it.
+                    _player.PlaySpeech(clip, 1f);
+                    SpeechBegins(clip, said.Length);
+                }
+                else
+                {
+                    _player.Play(clip, 1f);
+                }
             }
         }
     }
@@ -850,6 +872,7 @@ public sealed partial class SoundDirector : IDisposable
         HushEscape();
         HushFortress();
         HushSurface();
+        HushHaven();
 
         // A new place: its theme from the top, calm.
         LevelMusic(false);
@@ -877,6 +900,7 @@ public sealed partial class SoundDirector : IDisposable
         UpdateEscape(sim, frameSeconds);
         UpdateFortress(sim, frameSeconds);
         UpdateSurface(sim, frameSeconds);
+        UpdateHaven(sim, frameSeconds);
         UpdateMusicAndGear(sim, frameSeconds);
         UpdateDestruct(sim, frameSeconds);
         if (!_alarmOn)

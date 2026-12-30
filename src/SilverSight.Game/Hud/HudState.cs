@@ -126,6 +126,18 @@ public readonly record struct HudState
     /// <summary>A count kept at the top of the view, in capitals (TRIAL's targets), or null.</summary>
     public string? Tally { get; init; }
 
+    /// <summary>Whoever the player is covering, in capitals, or null; what they are doing; how far they have got, 0 to 1; and what they have left, 0 to 1, where they can be hurt (HAVEN).</summary>
+    public string? Partner { get; init; }
+
+    /// <inheritdoc cref="Partner"/>
+    public PartnerDoing PartnerDoes { get; init; }
+
+    /// <inheritdoc cref="Partner"/>
+    public float PartnerProgress { get; init; }
+
+    /// <inheritdoc cref="Partner"/>
+    public float? PartnerHealth { get; init; }
+
     /// <summary>True while the player's uniform still fools the guards: said at the lower left, with how near one is to seeing through it.</summary>
     public bool Disguised { get; init; }
 
@@ -390,7 +402,8 @@ public sealed class HudDirector
     /// <summary>A radio line as its subtitle: with the name of whoever is speaking, where it isn't the player's own radio (<see cref="RadioCueDef.Caption"/>).</summary>
     public static string Captioned(MissionDef? mission, string message)
     {
-        const string prefix = SilverSight.Sim.Missions.Mission.RadioPrefix;
+        // Over the radio, or over a building's loudspeakers, where somebody has them (HAVEN).
+        string prefix = message.StartsWith(SilverSight.Sim.Missions.Mission.SpeakerPrefix, StringComparison.Ordinal) ? SilverSight.Sim.Missions.Mission.SpeakerPrefix : SilverSight.Sim.Missions.Mission.RadioPrefix;
         foreach (RadioCueDef cue in mission?.Cues ?? [])
         {
             if (cue.Caption is string who && message.StartsWith(prefix, StringComparison.Ordinal) && message.AsSpan(prefix.Length).Equals(cue.Line, StringComparison.OrdinalIgnoreCase))
@@ -399,7 +412,7 @@ public sealed class HudDirector
             }
         }
 
-        return mission?.RadioCaption is string always && message.StartsWith(prefix, StringComparison.Ordinal) ? $"{always}: {message[prefix.Length..]}" : message;
+        return mission?.RadioCaption is string always && prefix == SilverSight.Sim.Missions.Mission.RadioPrefix && message.StartsWith(prefix, StringComparison.Ordinal) ? $"{always}: {message[prefix.Length..]}" : message;
     }
 
     /// <summary>Shows a line of the story as a subtitle: it replaces whatever was there and no guard's talk replaces it.</summary>
@@ -549,6 +562,10 @@ public sealed class HudDirector
             WaitingSeconds = sim.Waiting?.Seconds ?? 0f,
             WaitingChance = sim.Waiting?.Chance,
             Tally = sim.PlayerDead ? null : sim.RoundShown,
+            Partner = !sim.PlayerDead && sim.Level.Def.Mission?.Partner is { Name.Length: > 0 } beside ? beside.Name : null,
+            PartnerDoes = sim.PartnerDoes,
+            PartnerProgress = sim.PartnerProgress,
+            PartnerHealth = sim.PartnerHealth,
             Disguised = sim.Guards.Disguised && !sim.PlayerDead,
             Passenger = !gear.HasUniform && sim.Level.Def.Mission?.PassengerCover == true,
             Seated = sim.PlayerSeated,

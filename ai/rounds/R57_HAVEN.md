@@ -100,7 +100,7 @@ Sparrow is still never "he" or "she" in the game's own words ([`ACT2_STORY.md`](
 | P0 | **The unknowns first:** Sparrow beside you (goes to a panel, works, is interrupted, follows, shoots); being taken and freed; a ramp held on a plane that begins to roll; two counts, and a failure with its own words | Each has a test | Done |
 | P1 | The ground: the atrium, three cylinders, the lowest chamber, the airfield; whole, and wrecked | A walk to everything, down and up; inside the time a frame has | Done |
 | P2 | People, objectives, radio, scenes | Bots finish at each clearance, and lose to each count | Done |
-| P3 | Look, Stroud, sky, sound, theme, voices, the desk | Stills looked at | |
+| P3 | Look, Stroud, sky, sound, theme, voices, the desk | Stills looked at | Done |
 | P4 | Two hostile reviews, fixes, write-up | Findings dealt with | |
 
 ## Done when
@@ -121,6 +121,7 @@ Sparrow is still never "he" or "she" in the game's own words ([`ACT2_STORY.md`](
 - **P0, the unknowns.** Sparrow at a panel, interrupted, followed and shot at (`PartnerDef`, `GameSim.Partner`); taken at gunpoint, and a man who runs from booth to booth (`CaptureDef`, `FugitiveDef`, `GameSim.Capture`); the held ramp (`RampDef`, `GameSim.Ramp`); last words over a count that has run out (`RadioCueDef.WhenClockOut`); drone guns that wake by objective; launches that gather speed (`SceneChangeDef.Quickens`). 18 tests.
 - **P1, the bare ground.** The well, its turn of terraces, three cylinders each with its own way down, the lowest chamber, the residences, and the airfield with one plane. 4 tests: no faults in the layout, everything walkable down and back. Pictures looked at.
 - **P1 and P2, what stands in it and what happens.** Furnished, wrecked, peopled and said; Stroud painted. Bots play it from the doors to the plane: an average shot wins 45 of 48 on Agent, a good one 32 of 48 on Secret Agent, one who never misses 15 of 48 on Covert Agent. Both counts can be lost, and the first ends in Gavin's words. **An engine fault found by it:** a ray leaving a room by a straight wall made of several edges always took the first of them, so nobody could be shot or seen through an opening in the others, and Stroud could not be hit in the last booth. The whole suite passes with it mended (5,238).
+- **P3, look and sound.** Three themes at 180 to 187 beats a minute (the way down, the gun on you, the climb), the launches' roar, the blast and its wave; the missile's fall, flash, fire, wall of snow and cloud from the ramp; Sparrow's bar on the screen; every line voiced, and a test that nobody in the scenes talks over anybody, by the length of the clips themselves (they did: Stroud's scene is now 42 seconds); the desk, the journal, the evidence and a photograph. Suite: 5,245 pass. Nothing has been heard.
 
 ## Defaults unless Gavin says otherwise ◇
 

@@ -74,6 +74,9 @@ public sealed partial class GameSim
     /// <summary>How hard the wave is shaking the plane at this moment, 0 to 1.</summary>
     public float RampShake => _waveCame && SinceLanding is float since ? Math.Clamp(1f - (since - WaveDelay()) / WaveShakesSeconds, 0f, 1f) : 0f;
 
+    /// <summary>True while the plane is moving, with the player in the back of it.</summary>
+    public bool RampMoving => RampStage is RampStage.Rolling or RampStage.Landed or RampStage.Over;
+
     /// <summary>True while the player is carried and does not walk.</summary>
     private bool CarriedOnRamp => RampStage is not (RampStage.None or RampStage.Held);
 

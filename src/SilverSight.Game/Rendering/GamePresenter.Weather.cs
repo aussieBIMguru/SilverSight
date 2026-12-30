@@ -103,6 +103,11 @@ public sealed partial class GamePresenter
     /// </summary>
     private float SkyFlash(GameSim sim)
     {
+        if (BlastView.FlashAt(sim.SinceLanding) is > 0f and float blast)
+        {
+            return Calm ? MathF.Min(CalmSkyFlash, blast) : blast;
+        }
+
         if (sim.Level.Def.Storm is not Sim.World.StormDef storm)
         {
             return 0f;
@@ -146,7 +151,7 @@ public sealed partial class GamePresenter
 
         if (camera.Room < 0 || !sim.Level.Rooms[camera.Room].Def.OpenSky)
         {
-            if (camera.Room >= 0 && sim.Level.Def.Blizzard is { Snow: true })
+            if (camera.Room >= 0 && sim.Level.Def.Blizzard is { Snow: true, SnowsIn: null })
             {
                 AddSnowOutside(sim, camera.Room);
             }
@@ -154,7 +159,8 @@ public sealed partial class GamePresenter
             return;
         }
 
-        if (sim.Level.Def.Blizzard is { Snow: true })
+        // Nor in the open back of a plane that is moving: the flakes keep to the air round the eye, and would be in the hold with it.
+        if (sim.Level.Def.Blizzard is { Snow: true } falling && !sim.RampMoving && (falling.SnowsIn is null || falling.SnowsIn == sim.Level.Rooms[camera.Room].Def.Id))
         {
             AddSnow(sim, eye);
         }

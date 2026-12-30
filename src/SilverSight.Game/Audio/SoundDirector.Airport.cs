@@ -180,7 +180,8 @@ public sealed partial class SoundDirector
 
     private void UpdateAirport(GameSim sim, float frameSeconds)
     {
-        float wanted = MathF.Max(InFlight(sim), PlaneNearness(sim) * PlaneVolume * (_rampShut && sim.Boarded ? PlaneShutIn : 1f));
+        // HAVEN's transport is the same engines, heard from its open back (SoundDirector.Haven.cs).
+        float wanted = MathF.Max(MathF.Max(InFlight(sim), _hold), PlaneNearness(sim) * PlaneVolume * (_rampShut && sim.Boarded ? PlaneShutIn : 1f));
         _plane += (wanted - _plane) * (1f - MathF.Exp(-LoopEase * frameSeconds));
         _player.SetLoop(Sounds.PlaneEngines, _plane * _duck);
     }

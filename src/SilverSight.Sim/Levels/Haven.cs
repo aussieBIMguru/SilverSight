@@ -127,6 +127,7 @@ public static partial class Haven
         {
             // The same noon as SURFACE's: a sun that never quite comes up.
             Sky = new SkyDef(Zenith, Horizon, -0.4f, "snow", built.Sky.SkyTexture) { SeaTint = new Vector3(0.42f, 0.45f, 0.6f), Aurora = new Vector3(0.1f, 0.62f, 0.36f) },
+            Blizzard = new BlizzardDef { FirstSeconds = Prison.NoWhiteout, SnowsIn = Apron },
             RoundsLeave = true,
             WaysRoundSolidFirst = true,
         };

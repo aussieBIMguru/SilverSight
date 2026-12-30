@@ -85,7 +85,12 @@ public sealed class SkyView : IDisposable
     }
 
     /// <summary>Triangles drawn by <see cref="Draw"/>.</summary>
-    public int TriangleCount => _dome.TriangleCount + _sea.TriangleCount + (_aurora?.TriangleCount ?? 0);
+    public int TriangleCount => _dome.TriangleCount + _sea.TriangleCount + (_aurora?.TriangleCount ?? 0) + _blastTriangles;
+
+    /// <summary>What comes down behind the plane at the end of HAVEN; null in any level with no such end. It is this view's to dispose of.</summary>
+    public BlastView? Blast { get; init; }
+
+    private int _blastTriangles;
 
     /// <summary>Draws the sky, then the sea. Leaves the effect's world matrix at identity and its fog changed.</summary>
     /// <param name="world">The world shader, with camera and look already set.</param>
@@ -117,6 +122,12 @@ public sealed class SkyView : IDisposable
         world.SetTexture(_clouds);
         world.Draw(_device, _dome);
         _aurora?.Draw(_device, world, eye, seconds);
+        if (Blast is not null)
+        {
+            world.SetLook(look with { FogEnabled = false });
+            _blastTriangles = Blast.Draw(_device, world, eye);
+        }
+
         _device.DepthStencilState = DepthStencilState.Default;
 
         // The sea slides under the eye in whole texture repeats, so it never seems to move.
@@ -142,6 +153,7 @@ public sealed class SkyView : IDisposable
         _dome.Dispose();
         _sea.Dispose();
         _aurora?.Dispose();
+        Blast?.Dispose();
     }
 
     private static Vector3 OnDome(int side, float elevationDegrees)

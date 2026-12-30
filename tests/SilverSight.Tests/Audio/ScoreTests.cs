@@ -99,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport", "plane", "retreat", "escape", "fortress", "surface"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport", "plane", "retreat", "escape", "fortress", "surface", "haven", Music.HavenLastName, Music.HavenClimbName];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -107,8 +107,8 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         }
 
         // The stealth missions, as the round settled them, and the two made biggest.
-        Assert.Equal(["train", "embassy", "archive", "prison", "tower", "caves", "chambers", "mansion"], score.Takes.Where(take => take.Theme.StealthCalm).Select(take => take.Theme.Level));
-        Assert.Equal(["lair", "countdown"], score.Takes.Where(take => take.Theme.Finale).Select(take => take.Theme.Level));
+        Assert.Equal(["train", "embassy", "archive", "prison", "tower", "caves", "chambers", "mansion", Music.HavenLastName], score.Takes.Where(take => take.Theme.StealthCalm).Select(take => take.Theme.Level));
+        Assert.Equal(["lair", "countdown", Music.HavenClimbName], score.Takes.Where(take => take.Theme.Finale).Select(take => take.Theme.Level));
     }
 
     [Fact]
@@ -359,6 +359,22 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         Assert.DoesNotContain(surface.Tempo, score.Takes.Where(take => take.Theme != surface).Select(take => take.Theme.Tempo));
         Assert.False(Music.HasRiff(surface.Riff, Music.EagletMotif));
         Assert.Equal(1f, surfaceCalm.DrumBeatShare);
+
+        // HAVEN's three: Eaglet's alone on the way down, and both from Sparrow's shot on, each at a pace nothing else has. Down there and
+        // on the climb it never lets up, seen or not; at gunpoint there is hardly a drum in it.
+        (Music.ScoreTheme haven, Music.ScoreTake havenCalm, _) = score.Takes.Single(take => take.Theme.Level == "haven");
+        (Music.ScoreTheme last, Music.ScoreTake lastCalm, _) = score.Takes.Single(take => take.Theme.Level == Music.HavenLastName);
+        (Music.ScoreTheme climb, _, _) = score.Takes.Single(take => take.Theme.Level == Music.HavenClimbName);
+        Assert.Equal((Music.RiffOwner.Eaglet, Music.RiffOwner.Both, Music.RiffOwner.Both), (haven.Whose, last.Whose, climb.Whose));
+        Assert.False(Music.Carries(haven.Melody, Music.RiffOwner.Sparrow));
+        foreach (Music.ScoreTheme theme in (Music.ScoreTheme[])[haven, last, climb])
+        {
+            Assert.DoesNotContain(theme.Tempo, score.Takes.Where(take => take.Theme != theme).Select(take => take.Theme.Tempo));
+            Assert.False(Music.HasRiff(theme.Riff, Music.Motif) || Music.HasRiff(theme.Riff, Music.EagletMotif));
+        }
+
+        Assert.Equal(1f, havenCalm.DrumBeatShare);
+        Assert.True(lastCalm.DrumBeatShare < havenCalm.DrumBeatShare);
         Assert.All((short[][])[Music.RenderRetreatTaken(), Music.RenderRetreatWireless()], loop => Assert.InRange(Level(loop), Music.ScoreStealthLevel * (1 - LevelMargin), Music.ScoreStealthLevel * (1 + LevelMargin)));
     }
 

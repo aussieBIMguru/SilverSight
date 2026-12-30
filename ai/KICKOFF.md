@@ -78,7 +78,8 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R56](rounds/R56_SURFACE.md)** | Act Two 15: SURFACE ◆. A snowfield, three outposts in any order, helicopters through the ice, and the bunker's doors | Opus | Closed 30 Dec 2026: built to Gavin's own brief, reviewed, and passed by Gavin |
 | **[R57](rounds/R57_HAVEN.md)** | Act Two 16, the last: HAVEN ◆. Down to three missiles, Stroud, and out before one comes back | Opus | **Building**, started 30 Dec 2026, unattended |
 | **[R58](rounds/R58_RESCUE.md)** | Act Two's bonus: RESCUE ◆ (planned as FLEDGLING). ESCAPE through Sparrow's eyes | Opus | Draft brief, 30 Dec 2026, from Gavin's own words. Settle its ten questions first |
-| R59 on | The epilogue, the second credits, balance, release 2.0.0 | | |
+| **[R59](rounds/R59_EPILOGUE.md)** | Act Two's ending ◆ (the news, the workshop, the promotion, the table) and the second credits ◆ | Opus | Draft brief, 30 Dec 2026, in Gavin's own words, his questions settled. Ready to start |
+| R60 on | Balance, release 2.0.0 | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 

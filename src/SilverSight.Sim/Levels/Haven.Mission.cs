@@ -31,7 +31,7 @@ public static partial class Haven
     public const float SparrowHealth = 620f;
 
     /// <summary>When in the scene Sparrow fires, and when it is over.</summary>
-    public const float FirstShotAt = 34.6f, FreedAt = 37.4f;
+    public const float FirstShotAt = 38f, FreedAt = 42f;
 
     private static void BuildThings(LevelBuilder b)
     {
@@ -81,7 +81,7 @@ public static partial class Haven
         DroneGuns = guns,
         Clocks =
         [
-            new ClockDef(LaunchClock, "LAUNCH") { StartSeconds = LaunchSeconds, Stops = DoseThree, Fails = DoseThree, Why = "THE MISSILES HAVE GONE", WarnAt = [300f, 120f, 60f, 30f], WarnSay = "Launch in {0}.", EndsAfterSeconds = 15f },
+            new ClockDef(LaunchClock, "LAUNCH") { StartSeconds = LaunchSeconds, Stops = DoseThree, Fails = DoseThree, Why = "THE MISSILES HAVE GONE", WarnAt = [300f, 120f, 60f, 30f], WarnSay = "Launch in {0}.", EndsAfterSeconds = 19f },
             new ClockDef(ImpactClock, "IMPACT") { StartSeconds = ImpactSeconds, After = Finished, AfterSeconds = EvacuateAfter, Fails = WayOut, Why = "THE MISSILE CAME DOWN ON HAVEN", WarnAt = [120f, 60f], WarnSay = "Impact in {0}.", Kills = true },
         ],
         Unlocks =
@@ -130,7 +130,7 @@ public static partial class Haven
         };
         return new PartnerDef(Sparrow, Freed)
         {
-            HurtFrom = FromCovert, LostWhy = "SPARROW IS DEAD", Health = SparrowHealth, Mends = true, GuardHitChance = 0.16f, FollowMetres = 3.2f, CatchUpMetres = 15f,
+            Name = "SPARROW", HurtFrom = FromCovert, LostWhy = "SPARROW IS DEAD", Health = SparrowHealth, Mends = true, GuardHitChance = 0.16f, FollowMetres = 3.2f, CatchUpMetres = 15f,
             Jobs = [Door(1, DoorOne, Freed, "Cover me."), Door(2, DoorTwo, DoorOne, "Next one. Cover me."), Door(3, DoorThree, DoorTwo, "Last one. Cover me.")],
             End = new PartnerEndDef(Stroud, DoorThree) { Seconds = 20f, Pad = "sparrow.end", Line = "I've been waiting a long time to do that." },
         };
@@ -145,20 +145,21 @@ public static partial class Haven
         Box = [-In, -In, 10.4f, In], Stand = new Vector2(3.5f, -3f), Door = FootDoor, EndSeconds = FreedAt,
         Cast =
         [
-            new TakenCast(HoldsOne, new Vector2(5.6f, -1.3f)) { Gun = "krieg" }, new TakenCast(HoldsTwo, new Vector2(1.6f, -5f)) { Gun = "krieg", At = 0.4f },
-            new TakenCast(Stroud, new Vector2(-0.5f, 0.5f)) { At = 2f }, new TakenCast(Sparrow, new Vector2(-2.5f, -3.5f)) { At = 24.2f, Gun = "kolt_varga_74" },
+            new TakenCast(HoldsOne, new Vector2(5.6f, -1.3f)) { Gun = "krieg" }, new TakenCast(HoldsTwo, new Vector2(4.5f, -5.6f)) { Gun = "krieg", At = 0.4f },
+            new TakenCast(Stroud, new Vector2(1.7f, -1.5f)) { At = 2f }, new TakenCast(Sparrow, new Vector2(0.9f, -3.5f)) { At = 26.4f, Gun = "kolt_varga_74" },
         ],
-        Opens = [new CaptureDoor(23.6f, new Vector2(-0.75f, -In - 0.15f))],
-        Looks = [new CaptureLook(0f, HoldsOne), new CaptureLook(2.4f, Stroud), new CaptureLook(24f, Sparrow), new CaptureLook(27.6f, Stroud), new CaptureLook(FirstShotAt - 1.4f, Sparrow), new CaptureLook(FirstShotAt + 1.3f, Stroud)],
+        Opens = [new CaptureDoor(25.8f,new Vector2(-0.75f, -In - 0.15f))],
+        Looks = [new CaptureLook(0f, HoldsOne), new CaptureLook(2.4f, Stroud), new CaptureLook(26.6f, Sparrow), new CaptureLook(30.6f, Stroud), new CaptureLook(FirstShotAt - 1.4f, Sparrow), new CaptureLook(FirstShotAt + 1.3f, Stroud)],
         Lines =
         [
             new TakenLine(0.6f, "That's far enough. Hands.") { Who = HoldsOne },
-            new TakenLine(3.4f, "Good evening, Eaglet. We have spoken so often, and never met. My name is Stroud.") { Who = Stroud },
-            new TakenLine(10.8f, "New York. Beijing. Singapore. By the end of the week, there will be nobody left to miss them.") { Who = Stroud },
-            new TakenLine(18.6f, "And we shall begin again, from here. Quieter, and better kept.") { Who = Stroud },
-            new TakenLine(23.4f, "Sparrow. Come in, would you?") { Who = Stroud },
-            new TakenLine(26.6f, "Put this little bird out of its future misery.") { Who = Stroud },
-            new TakenLine(30.4f, "There is no room in the new world for weakness.") { Who = Stroud },
+            new TakenLine(3.4f, "Good evening, Eaglet. We have spoken so often, and never met.") { Who = Stroud },
+            new TakenLine(11f, "My name is Stroud.") { Who = Stroud },
+            new TakenLine(13.5f, "New York. Beijing. Singapore.") { Who = Stroud },
+            new TakenLine(17.5f, "By the end of the week, there will be nobody left to miss them.") { Who = Stroud },
+            new TakenLine(23.9f, "Sparrow. Come in, would you?") { Who = Stroud },
+            new TakenLine(29.2f,"Put this little bird out of its future misery.") { Who = Stroud },
+            new TakenLine(33.4f, "There is no room in the new world for weakness.") { Who = Stroud },
             new TakenLine(FirstShotAt + 1.9f, "He's hit. Eaglet, with me.") { Who = Sparrow },
         ],
         Shots = [new CaptureShot(FirstShotAt, Sparrow, HoldsOne), new CaptureShot(FirstShotAt + 0.45f, Sparrow, HoldsTwo), new CaptureShot(FirstShotAt + 1.1f, Sparrow, Stroud) { Kills = false }],
@@ -176,7 +177,7 @@ public static partial class Haven
             new FugitiveRun([new(-14.6f, -6.7f)])
             {
                 After = DoorThree, AfterSeconds = 0.5f,
-                Lines = [new TakenLine(1.4f, "A curse on you, Sparrow. I should have left you in that cell.") { Who = Stroud }, new TakenLine(7f, "I shall not beg. Do what you must. It is too late, anyway.") { Who = Stroud }],
+                Lines = [new TakenLine(1.4f, "A curse on you, Sparrow. I should have left you in that cell.") { Who = Stroud }, new TakenLine(7.8f, "I shall not beg. Do what you must. It is too late, anyway.") { Who = Stroud }],
             },
         ],
     };

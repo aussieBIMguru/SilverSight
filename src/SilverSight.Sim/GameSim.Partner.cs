@@ -7,6 +7,21 @@ using SilverSight.Sim.World;
 
 namespace SilverSight.Sim;
 
+/// <summary>What somebody who fights beside the player is doing about the job they have (<see cref="PartnerJobDef"/>).</summary>
+public enum PartnerDoing
+{
+    /// <summary>They have none.</summary>
+    Nothing,
+    /// <summary>There are drone guns to be broken first.</summary>
+    WaitsForGuns,
+    /// <summary>Going to it.</summary>
+    OnTheWay,
+    /// <summary>At it.</summary>
+    Working,
+    /// <summary>There, and shooting.</summary>
+    HeldUp,
+}
+
 // Somebody who fights beside the player (PartnerDef; HAVEN, R57). They come along the way the player came, a few paces behind;
 // they shoot at whoever is nearest; and at a panel they work, and stop when a round finds them or a man gets close. How they
 // walk is People.Allies.cs, as for JUNGLE's commandos, and so is how a guard holds a gun on them (Guards.Allies.cs).
@@ -59,6 +74,12 @@ public sealed partial class GameSim
     /// <inheritdoc cref="PartnerJob"/>
     public bool PartnerWorking { get; private set; }
 
+    /// <summary>What is to be said of the job they are on just now, for the player to see.</summary>
+    public PartnerDoing PartnerDoes { get; private set; }
+
+    /// <summary>What they have left, 0 to 1, on a clearance where they can be hurt; null where nothing hurts them.</summary>
+    public float? PartnerHealth => PartnerIn && Level.Def.Mission!.Partner is PartnerDef def && PartnerCanBeHurt(def) ? Math.Clamp(Figures.States[_partnerFigure].Health / def.Health, 0f, 1f) : null;
+
     /// <summary>How many times the partner has been stopped at the work, and has been brought up from a long way behind.</summary>
     public int PartnerStops { get; private set; }
 
@@ -95,6 +116,7 @@ public sealed partial class GameSim
         }
 
         PartnerWorking = there && job is not null && Seconds >= _partnerStopUntil;
+        PartnerDoes = job is null ? PartnerDoing.Nothing : PartnerWorking ? PartnerDoing.Working : there ? PartnerDoing.HeldUp : post is null ? PartnerDoing.WaitsForGuns : PartnerDoing.OnTheWay;
         People.Pose(_partnerFigure, PartnerWorking ? StoryClips.AtPanel : null);
         SendPartner(def, body, post);
         if (PartnerWorking)
@@ -133,6 +155,7 @@ public sealed partial class GameSim
     {
         _partnerLost = true;
         PartnerWorking = false;
+        PartnerDoes = PartnerDoing.Nothing;
         Messages.Add(def.LostWhy);
         (_failsAt, _failsFor) = (Seconds + PartnerLostSeconds, def.LostWhy);
     }

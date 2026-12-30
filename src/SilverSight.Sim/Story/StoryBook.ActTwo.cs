@@ -161,7 +161,16 @@ public static partial class StoryBook
         {
             NotedAt = (0, "Cut into the ice of a wall, a long way under: a circle, cut by one line."),
         },
-        null,
+        new("HAVEN",
+            "EAGLET went down through the whole of it and put Quill's compound in three missiles. They were fired all the same, with nothing in them but water, and Quill sent them out to sea. All but one, which came back to Haven.",
+            "At the bottom EAGLET was held at gunpoint, and SPARROW was sent for to finish it. SPARROW shot the other two. They came up through the fire together, and left in somebody else's aeroplane.",
+            "I sent Sparrow to them, three years ago. I could tell nobody. I am telling you now. H.", false,
+            "The stamp on Sparrow's file has been crossed out in pencil. Hask did it with a ruler.",
+            "A card from a pillow, printed. GOOD EVENING, it says. WELCOME HOME. There were four hundred of them.",
+            "They had made up every bed in the place, and left a little something on one. How very like an hotel. O.")
+        {
+            NotedAt = (0, "Cut by hand in the rock behind the third missile, older than the paint round it: a circle, cut by one line."),
+        },
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsTwo = new(() =>
@@ -191,6 +200,7 @@ public static partial class StoryBook
         13 => Levels.Escape.Register,
         14 => Levels.Fortress.StandingOrder,
         15 => Levels.Surface.Berths,
+        16 => Levels.Haven.PillowCard,
         _ => null,
     };
 
@@ -213,7 +223,8 @@ public static partial class StoryBook
             Typed("It is three years since Varrick."),
             Typed("The Registry has one word for the people who paid him: MERIDIAN. It has no second word."),
             Typed("SPARROW is missing, and is feared taken by them.", new StoryGate(Until: 9)),
-            Typed("SPARROW is not missing any more.", After(9)),
+            Typed("SPARROW is not missing any more.", new StoryGate(After: 9, Until: 16)),
+            Typed("SPARROW is home.", After(16)),
             Typed("You are EAGLET, the agent who came after."),
             Marsh("Read it while it's quiet. O.", new StoryGate(Until: 1)),
         ],
@@ -241,12 +252,13 @@ public static partial class StoryBook
         Headings = [Typed("PERSONNEL: SPARROW")],
         Portrait = "sparrow",
         PortraitGate = Never,
-        Stamps = [Typed("MISSING"), Typed("DEFECTED", After(9))],
+        Stamps = [Typed("MISSING", new StoryGate(Until: 9)),Typed("DEFECTED", new StoryGate(After: 9, Until: 16))],
         Texts =
         [
             Typed("Codename: SPARROW"),
             Typed("Status: missing", new StoryGate(Until: 9)),
-            Typed("Status: seen under the mansion, in a mask, on the other side", After(9)),
+            Typed("Status: seen under the mansion, in a mask, on the other side", new StoryGate(After: 9, Until: 16)),
+            Typed("Status: active. Three years among them, on the Chief's word and nobody else's", After(16)),
             Bar("Last known position", Never),
             Hask("Don't ask me where. I can't tell you. H."),
             Bar("File wiped at the Chief's order", new StoryGate(After: 1, Clearance: 1)),
@@ -305,7 +317,8 @@ public static partial class StoryBook
             [
                 Typed("Heard on a captured radio during the siege. Gave the orders."),
                 Typed("Soft-spoken. Never hurried, never raised."),
-                Bar("Name", Never),
+                Bar("Name: Stroud", After(16)),
+                Typed("Met once, at the bottom of Haven. He introduced himself first.", After(16)),
             ],
         };
     }

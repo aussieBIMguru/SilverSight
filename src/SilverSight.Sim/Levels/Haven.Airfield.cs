@@ -93,10 +93,13 @@ public static partial class Haven
         Show(HoldBack, HoldFront + 16f, HoldFloor - 0.3f, roof + 0.2f, -HoldHalf - 0.5f, -HoldHalf - 0.1f, "plane_skin", skin);
         Show(HoldBack, HoldFront + 16f, HoldFloor - 0.3f, roof + 0.2f, HoldHalf + 0.1f, HoldHalf + 0.5f, "plane_skin", skin);
         Show(HoldBack - 1f, HoldFront + 16f, roof + 0.1f, roof + 0.9f, -1.9f, 1.9f, "plane_skin", skin);
-        Show(HoldBack - 5f, HoldBack - 1f, roof + 0.3f, roof + 0.9f, -1.5f, 1.5f, "plane_skin", skin);
-        Show(HoldBack - 9f, HoldBack - 5f, roof + 0.5f, roof + 0.95f, -1f, 1f, "plane_skin", skin);
-        Show(HoldBack - 9.4f, HoldBack - 5.4f, roof + 0.9f, roof + 6.4f, -0.16f, 0.16f, "plane_skin", skin);
-        Show(HoldBack - 9.6f, HoldBack - 6.6f, roof + 6.2f, roof + 6.45f, -5.4f, 5.4f, "plane_skin", skin);
+
+        // The tail sweeps up, so that from inside there is sky to be seen under it, and what comes to be in the sky.
+        Show(HoldBack - 3f, HoldBack - 1f, roof + 0.75f, roof + 1.5f, -1.6f, 1.6f, "plane_skin", skin);
+        Show(HoldBack - 6f, HoldBack - 3f, roof + 1.5f, roof + 2.2f, -1.3f, 1.3f, "plane_skin", skin);
+        Show(HoldBack - 9f, HoldBack - 6f, roof + 2.3f, roof + 2.8f, -0.9f, 0.9f, "plane_skin", skin);
+        Show(HoldBack - 9.4f, HoldBack - 5.4f, roof + 2.7f, roof + 7.4f, -0.16f, 0.16f, "plane_skin", skin);
+        Show(HoldBack - 9.6f, HoldBack - 6.6f, roof + 7.2f, roof + 7.45f, -5.4f, 5.4f, "plane_skin", skin);
         Show(HoldFront - 4f, HoldFront + 2f, roof + 0.6f, roof + 1.05f, -19f, 19f, "plane_skin", skin);
         foreach (float z in (float[])[-12.5f, -6.5f, 6.5f, 12.5f])
         {

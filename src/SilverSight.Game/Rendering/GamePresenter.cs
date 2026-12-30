@@ -300,6 +300,8 @@ public sealed partial class GamePresenter : IDisposable
         Smoke(sim, frameSeconds);
         _weapon.Update(sim, frameSeconds, _turnRate);
         _shake.Jolt(TrainView.ShakeAt(sim, sim.Player.Eye));
+        _shake.Jolt(PlaneShake(sim));
+        LaunchSmoke(sim, frameSeconds);
         _shake.Update(frameSeconds);
         _setPieces.Update(sim, _effects, frameSeconds);
     }
@@ -399,10 +401,11 @@ public sealed partial class GamePresenter : IDisposable
         _lights.PlayerTorchSpill = sim.Level.Def.Mission?.Torch is SilverSight.Sim.World.TorchDef carried ? (carried.SpillShare, carried.SpillMetres) : (0f, 0f);
         _level.WaterY = sim.TideY;
         _level.SkyFlash = SkyFlash(sim);
-        _level.Whiteout = sim.WhiteoutStrength;
+        _level.Whiteout = MathF.Max(sim.WhiteoutStrength, WaveWhite(sim));
+        _level.SinceBlast = sim.SinceLanding;
         _level.NightVision = request.FirstPerson ? sim.GogglesDown : 0f;
         DrawFeed(sim, request.Look);
-        _level.WithTheEye = (sim.Jumping || sim.Boarded || sim.RopingIn) && request.FirstPerson ? camera.Eye - sim.ViewEye : N.Vector3.Zero;
+        _level.WithTheEye = (sim.Jumping || sim.Boarded || sim.RopingIn || sim.RampMoving) && request.FirstPerson ? camera.Eye - sim.ViewEye : N.Vector3.Zero;
         _snowmobiles.WithTheEye = _helicopters.WithTheEye = _level.WithTheEye;
         _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown, sim.Weapons);
         int triangles = _level.TriangleCount;

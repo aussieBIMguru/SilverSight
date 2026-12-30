@@ -88,7 +88,11 @@ public sealed class LevelView : IDisposable
         _textures = textures;
         _level = level;
         _state = state;
-        _sky = new SkyView(device, level.Def.Sky, textures) { WhiteoutColour = new Color((level.Def.Blizzard?.White ?? N.Vector3.One).ToXna()) };
+        _sky = new SkyView(device, level.Def.Sky, textures)
+        {
+            WhiteoutColour = new Color((level.Def.Blizzard?.White ?? N.Vector3.One).ToXna()),
+            Blast = level.Def.Mission?.Ramp is SilverSight.Sim.World.RampDef ramp ? new BlastView(device) { Lands = ramp.Lands.ToXna(), WaveSpeed = ramp.WaveSpeed } : null,
+        };
         _figures = new FigureView(device, level, textures);
         _gear = new GearView(device, level, textures);
         _models = new ModelView(device, level, textures);
@@ -633,6 +637,19 @@ public sealed class LevelView : IDisposable
     /// colour, and so does the murk out of doors, so that far things stand out black against it.
     /// </summary>
     public float SkyFlash { get; set; }
+
+    /// <summary>Seconds since what the last count was to came down (HAVEN), below 0 until it does, or null: set before each draw.</summary>
+    public float? SinceBlast
+    {
+        get => _sky.Blast?.Since;
+        set
+        {
+            if (_sky.Blast is BlastView blast)
+            {
+                blast.Since = value;
+            }
+        }
+    }
 
     /// <inheritdoc cref="GearView.WithTheEye"/>
     public N.Vector3 WithTheEye

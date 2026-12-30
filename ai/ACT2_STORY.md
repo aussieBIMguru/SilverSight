@@ -166,6 +166,8 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 
 ## 5. The ending
 
+**Gavin has since written his own (30 Dec 2026): [R59](rounds/R59_EPILOGUE.md), a draft.** Where it differs from 2 and 3 below and from §6 (the last file is HELIOS, the last card is "The Registry will return in Act 3"), it is right and these are old.
+
 1. **The way out.** The missile coming down on Haven, the wave, and the cloud, seen from the ramp of the plane. ◆ It is the end of HAVEN itself; the rest of this is to be designed after it ◆ (Gavin, 30 Dec 2026; it was fumes over the ice, seen from a helicopter).
 2. **The office.** ◆ Hask, Marsh, Quill, and **Sparrow, home**: at the window, back to us, coat still on. ◆ Hask has had the DEFECTED stamp on the file crossed out in pencil. ◇ A commendation nobody is allowed to keep. He strikes one letter off the name on your card: **EAGLET** becomes **EAGLE**.
 3. **The table.** ◆ Fewer people than last time; the man at the head is still there. He strikes out Sparrow's file as he did Varrick's, though Sparrow is alive: written off, not dead. He sighs, and takes out another: **ENDGAME**.

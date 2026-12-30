@@ -35,6 +35,7 @@ public sealed class GearView : IDisposable
     /// <summary>Whether a piece of scenery moves with the player just now: the parachute over them, or the plane they are aboard.</summary>
     private static bool KeepsWithTheEye(MissionDef? mission, string prop) =>
         (mission?.Jump is JumpDef jump && prop.StartsWith(jump.Canopy, StringComparison.Ordinal))
+        || (mission?.Ramp is RampDef ramp && prop.StartsWith(ramp.Hull, StringComparison.Ordinal))
         || (mission?.Boarding is BoardingDef plane && (prop.StartsWith(plane.Plane, StringComparison.Ordinal) || prop.StartsWith(plane.Ramp, StringComparison.Ordinal)));
 
     /// <summary>How bright the land going by a moving level is drawn: moonlight on snow.</summary>

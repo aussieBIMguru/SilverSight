@@ -10,6 +10,9 @@ namespace SilverSight.Sim.World;
 /// <param name="After">The id of the objective from which they are at the player's side.</param>
 public sealed record PartnerDef(string Who, string After)
 {
+    /// <summary>What the player's view calls them, in capitals, over how far they have got with a job; empty and it is not shown.</summary>
+    public string Name { get; init; } = string.Empty;
+
     /// <summary>The id of the gun they carry.</summary>
     public string Gun { get; init; } = "kolt_varga_74";
 
