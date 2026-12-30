@@ -34,7 +34,7 @@ public sealed record SetUponDef(string Guard, string[] By);
 /// fixes on each in succession when we're close enough to each and Sparrow announces point marks on them as he takes them out").
 /// One man at a time: the light settles on him, the friend says so, and he is shot. It can't miss, and it waits for the player to come on.
 /// </summary>
-/// <param name="From">Where the rifle is. It may be anywhere: nothing between it and a mark is asked about.</param>
+/// <param name="From">Where the rifle is. It may be anywhere: nothing between it and a mark is asked about, but for <see cref="NeedsLine"/>.</param>
 /// <param name="Marks">The ids of those to be shot, in the order they are looked at.</param>
 public sealed record OverwatchDef(Vector3 From, string[] Marks)
 {
@@ -52,7 +52,56 @@ public sealed record OverwatchDef(Vector3 From, string[] Marks)
 
     /// <summary>How near the player must have come to a man for it to be his turn, in metres in plan, where he doesn't say otherwise. A first guess.</summary>
     public float NearMetres { get; init; } = 15f;
+
+    /// <summary>
+    /// True where a man is marked only once there is a clear line to him from the rifle, past everything drawn (Gavin, 31 Dec 2026: "hes
+    /// behind the first set of targets i think so that wont work in reality").
+    /// </summary>
+    public bool NeedsLine { get; init; }
+
+    /// <summary>With <see cref="NeedsLine"/>: other places the friend moves to when there is no line from the first.</summary>
+    public Vector3[] OrFrom { get; init; } = [];
 }
+
+/// <summary>
+/// Somebody let down head first on a rope, and drawn up again (ESCAPE; Gavin, 30 Dec 2026: "we need to see sparrow upside down rapelling
+/// through the window of the adjacent cell and the gantry above when we escape"). Nothing points it out: whoever looks, sees it.
+/// Then they are at a board, and once the cells are open they run from it. All of it by the mission's own clock.
+/// </summary>
+/// <param name="Who">The figure's id. It has no role and no guard's mind.</param>
+/// <param name="At">Where the rope hangs, in plan.</param>
+/// <param name="Heights">
+/// How high they are and when, in seconds into the mission, as the height their feet would be at were they standing. They are nowhere before
+/// the first and after the last, so both should be out of sight.
+/// </param>
+public sealed record HangingDef(string Who, Vector2 At, RopeKey[] Heights)
+{
+    /// <summary>The id of the rope: a prop drawn by itself, put where it is while they are at height 0, which goes down and up with them. Null for none.</summary>
+    public string? Rope { get; init; }
+
+    /// <summary>Which way they face on the rope, and at the board, in degrees.</summary>
+    public float YawDegrees { get; init; }
+
+    /// <inheritdoc cref="YawDegrees"/>
+    public float BoardYawDegrees { get; init; }
+
+    /// <summary>Where they stand at the board, from being drawn up until the cells are open.</summary>
+    public Vector3 Board { get; init; }
+
+    /// <summary>The way they run then, in plan, from the board; they are gone at the end of it. And how fast, in metres a second.</summary>
+    public Vector2[] Way { get; init; } = [];
+
+    /// <inheritdoc cref="Way"/>
+    public float RunSpeed { get; init; } = 4.6f;
+
+    /// <summary>Seconds after the cells open before they run: whoever comes out of a cell and looks up has time to. A first guess.</summary>
+    public float RunsAfter { get; init; } = 2.5f;
+}
+
+/// <summary>A height on a rope at a moment (<see cref="HangingDef.Heights"/>). From one to the next they start and stop gently.</summary>
+/// <param name="Seconds">When.</param>
+/// <param name="Y">How high.</param>
+public readonly record struct RopeKey(float Seconds, float Y);
 
 /// <summary>
 /// The way out driven from the player's own eyes (ESCAPE; Gavin, 29 Dec 2026: "finishing the mission from the perspective of us driving

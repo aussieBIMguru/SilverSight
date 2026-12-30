@@ -160,6 +160,9 @@ public sealed record DoorDef(
     /// gave away both FORTRESS's hidden panel and UNDERWORKS' (the review of R55).
     /// </summary>
     public bool Secret { get; init; }
+
+    /// <summary>With <see cref="Window"/>, true for a cell door with a slot at its foot (RESCUE): boots are seen through it, and a box goes under. Eyes and rounds pass it as they pass the window.</summary>
+    public bool Slot { get; init; }
 }
 
 /// <summary>An opening between two rooms along a shared stretch of edge.</summary>

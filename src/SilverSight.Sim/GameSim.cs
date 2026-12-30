@@ -389,6 +389,7 @@ public sealed partial class GameSim
 
         // After the locks, so that whoever is let go looks for a way out through a door that is already open.
         StepJailbreak();
+        StepHanging(stepSeconds);
         StepOverwatch();
         StepAlarmRunsOut(stepSeconds);
         StepReception();

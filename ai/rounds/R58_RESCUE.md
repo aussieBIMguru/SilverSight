@@ -108,6 +108,10 @@ One set of numbers should drive both: rooms from `Escape.cs`, men, marks, lines 
 
 "ask the other 6 as well dont assume": all of the table below has been put to Gavin, and nothing in it is a default any more.
 
+**Said while it was being built, 31 Dec 2026** ◆:
+- "have you included the updates needed to escape to incorporate the parts of rescue into the same scenes where they overlap": they are in this round, below under "What has to line up with ESCAPE".
+- "you may need to review sparrows sniper nest location, hes behind the first set of targets i think so that wont work in reality, might need to relocate the nest location to central to the parapets from a view angle perspective": so it is. The tower at (128, 25, 32) had the north turret between it and the first two men. The nest moves to a parapet high on the keep's own face, midway between the north and south walls and facing the east one, and a test asks for a clear line from it to every man where he is shot.
+
 ## What there was to settle
 
 | # | Question | Default ◇ |

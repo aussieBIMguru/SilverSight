@@ -20,6 +20,7 @@ public sealed partial class GameSim
     private int[]? _markFigures;
     private int _marksCalled;
     private double _markFrom, _markNextAt;
+    private Vector3 _markFromAt;
 
     /// <summary>The man the light is on, as a figure, or −1.</summary>
     public int MarkedFigure { get; private set; } = -1;
@@ -38,7 +39,7 @@ public sealed partial class GameSim
             }
 
             float aim = Math.Clamp((float)(Seconds - _markFrom) / def.SettleSeconds, 0f, 1f);
-            return new NestSight(MarkedFigure, def.From, MarkChest(MarkedFigure), aim);
+            return new NestSight(MarkedFigure, _markFromAt, MarkChest(MarkedFigure), aim);
         }
     }
 
@@ -63,7 +64,7 @@ public sealed partial class GameSim
             }
             else if (Seconds - _markFrom >= def.SettleSeconds)
             {
-                ShootMark(def, MarkedFigure);
+                ShootMark(_markFromAt, MarkedFigure);
                 MarkedFigure = -1;
                 _markNextAt = Seconds + def.BetweenSeconds;
             }
@@ -90,6 +91,12 @@ public sealed partial class GameSim
                 continue;
             }
 
+            if (!FindsLine(def, MarkChest(figure), out Vector3 from))
+            {
+                continue;
+            }
+
+            _markFromAt = from;
             MarkedFigure = figure;
             _markFrom = Seconds;
             Events.Add(new SimEvent(SimEventKind.Marked, figure, MarkChest(figure)));
@@ -101,6 +108,27 @@ public sealed partial class GameSim
             _marksCalled++;
             return;
         }
+    }
+
+    /// <summary>The first of the places the rifle can be that has a clear line to a point.</summary>
+    private bool FindsLine(OverwatchDef def, Vector3 to, out Vector3 from)
+    {
+        from = def.From;
+        if (!def.NeedsLine || InTheWay(def.From, to) < 0)
+        {
+            return true;
+        }
+
+        foreach (Vector3 other in def.OrFrom)
+        {
+            from = other;
+            if (InTheWay(other, to) < 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>How many of them are still on their feet, whether they have come out yet or not.</summary>
@@ -115,6 +143,49 @@ public sealed partial class GameSim
         return left;
     }
 
+    /// <summary>
+    /// The first thing drawn that stands between two points out of doors, as a prop, or −1 for a clear line. Scenery counts: a turret's
+    /// shell is what a man behind it is hidden by, though no round of the player's is ever stopped by it.
+    /// </summary>
+    public int InTheWay(Vector3 from, Vector3 to)
+    {
+        for (int i = 0; i < Level.Props.Count; i++)
+        {
+            PropDef prop = Level.Props[i].Def;
+            if (!State.PropGone[i] && !prop.Glass && SegmentMeets(from, to - from, prop.Min, prop.Max))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>Whether a straight line, all of it, meets a box square to the world.</summary>
+    private static bool SegmentMeets(Vector3 from, Vector3 along, Vector3 min, Vector3 max)
+    {
+        float enter = 0f, leave = 1f;
+        for (int axis = 0; axis < 3; axis++)
+        {
+            float o = from[axis], d = along[axis];
+            if (MathF.Abs(d) < 1e-6f)
+            {
+                if (o < min[axis] || o > max[axis])
+                {
+                    return false;
+                }
+
+                continue;
+            }
+
+            float a = (min[axis] - o) / d, b = (max[axis] - o) / d;
+            enter = MathF.Max(enter, MathF.Min(a, b));
+            leave = MathF.Min(leave, MathF.Max(a, b));
+        }
+
+        return enter <= leave;
+    }
+
     /// <summary>Says something over the radio at once, over whatever is being said on it.</summary>
     private void SayNow(string line)
     {
@@ -122,19 +193,19 @@ public sealed partial class GameSim
         Messages.Add(_cutsIn);
     }
 
-    private void ShootMark(OverwatchDef def, int figure)
+    private void ShootMark(Vector3 rifle, int figure)
     {
-        Vector3 chest = MarkChest(figure), way = Vector3.Normalize(chest - def.From);
+        Vector3 chest = MarkChest(figure), way = Vector3.Normalize(chest - rifle);
         Vector3 from = chest - way * MarkRayMetres;
-        Events.Add(new SimEvent(SimEventKind.MarkShot, figure, def.From, Vector3.Distance(def.From, chest), way));
-        Events.Add(new SimEvent(SimEventKind.Tracer, -1, def.From, Vector3.Distance(def.From, chest), way, Detail: 1));
+        Events.Add(new SimEvent(SimEventKind.MarkShot, figure, rifle, Vector3.Distance(rifle, chest), way));
+        Events.Add(new SimEvent(SimEventKind.Tracer, -1, rifle, Vector3.Distance(rifle, chest), way, Detail: 1));
         Mission.NoteGuardHit(figure, Tick);
         MarksShot++;
         if (Figures.RayCast(from, way, MarkRayMetres * 2f, Seconds, out int struck, out BodyHit hit) && struck == figure)
         {
             Vector3 point = from + way * hit.Distance;
             FigureHit result = Figures.ApplyHit(figure, hit, MarkDamage, way, point, Seconds, Events);
-            Guards.OnShot(figure, result, hit.Part, hit.LocalPoint, way, def.From, MarkDamage, Events, byGuard: true);
+            Guards.OnShot(figure, result, hit.Part, hit.LocalPoint, way, rifle, MarkDamage, Events, byGuard: true);
             Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, hit.Distance, -way, (int)SurfaceKind.Flesh));
         }
 

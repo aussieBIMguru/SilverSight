@@ -128,9 +128,10 @@ public sealed partial class SoundDirector
         {
             if (simEvent.Kind == SimEventKind.MarkShot)
             {
-                // From the side the rifle is on, and as loud wherever that is: it is what the whole of that stretch hangs on.
+                // From the side the rifle is on, and as loud wherever that is: it is what the whole of that stretch hangs on. Quieter than it
+                // was: it is silenced, as RESCUE shows, and what is left is mostly the crack of it going past.
                 N.Vector3 to = N.Vector3.Normalize(simEvent.Position - sim.Player.Eye);
-                _player.Play(Sounds.RifleAcross, 0.9f, to.X * MathF.Cos(sim.Player.Yaw) - to.Z * MathF.Sin(sim.Player.Yaw));
+                _player.Play(Sounds.RifleAcross, 0.5f, to.X * MathF.Cos(sim.Player.Yaw) - to.Z * MathF.Sin(sim.Player.Yaw));
             }
             else if (simEvent.Kind == SimEventKind.RideBegan)
             {

@@ -51,6 +51,18 @@ public static partial class Escape
             return this;
         }
 
+        /// <summary>A lamp let down on a rod from a roof a long way above it.</summary>
+        public Fitter HungLamp(Vector3 colour, float reach, float up, params (float X, float Z)[] at)
+        {
+            foreach ((float x, float z) in at)
+            {
+                Show(x - 0.015f, z - 0.015f, x + 0.015f, z + 0.015f, up + 0.1f, _room.CeilingY - _room.FloorY, "gun_black", 0.5f).Show(x - 0.2f, z - 0.2f, x + 0.2f, z + 0.2f, up + 0.06f, up + 0.12f, "gun_black", 0.5f)
+                    .Show(x - 0.1f, z - 0.1f, x + 0.1f, z + 0.1f, up - 0.1f, up + 0.06f, "lamp_glow", 0.3f).Glow(x, up - 0.15f, z, colour, reach);
+            }
+
+            return this;
+        }
+
         /// <summary>A light with nothing drawn for it: what it shines from is put there by hand.</summary>
         public Fitter Glow(float x, float up, float z, Vector3 colour, float reach)
         {
@@ -128,11 +140,14 @@ public static partial class Escape
             RoomDef cell = b.RoomOf(id)!;
             float x = cell.Outline.Min(point => point.X), z = cell.Outline.Min(point => point.Y);
             bool north = z < 10f;
-            new Fitter(b, id).Solid(x + 4.05f, north ? z + 0.1f : z + 2.6f, x + 4.98f, north ? z + 2.1f : z + 4.6f, 0.42f, "blanket", 1f).Solid(x + 0.2f, north ? z + 0.2f : z + 4.2f, x + 0.55f, north ? z + 0.55f : z + 4.55f, 0.32f, "gun_steel", 0.5f)
+            new Fitter(b, id == CellAcross ? CellAcrossBack : id).Solid(x + 4.05f, north ? z + 0.1f : z + 2.6f, x + 4.98f, north ? z + 2.1f : z + 4.6f, 0.42f, "blanket", 1f).Solid(x + 0.2f, north ? z + 0.2f : z + 4.2f, x + 0.55f, north ? z + 0.55f : z + 4.55f, 0.32f, "gun_steel", 0.5f)
                 .Glow(x + 2.5f, 2.6f, z + 2.4f, new Vector3(0.35f, 0.27f, 0.16f), 5f);
         }
 
-        new Fitter(b, Block).Lamp(OldLamp, 8f, (4f, 12f), (14f, 12f), (24f, 12f)).Beacon(9f, 3.2f, 12f).Beacon(21f, 3.2f, 12f).Solid(28.6f, 10.05f, 29.7f, 10.7f, 0.8f, "oak_beams", 1f).Hang(LevelBuilder.East, 13.5f, 0.6f, 1.3f, 1.9f, "duty_board");
+        // A lamp low at the back of the cell across, so that whoever hangs in front of it is a shape against a lit wall.
+        new Fitter(b, CellAcrossBack).Glow(3.5f, 1.6f, 18.2f, new Vector3(1.25f, 0.9f, 0.5f), 4.5f).Hang(LevelBuilder.South, 2.2f, 0.24f, 2f, 2.3f, "lamp_glow");
+        FurnishGantry(b);
+        new Fitter(b, Block).HungLamp(OldLamp, 8f, 3.25f, (5.2f, 12f), (14f, 12f), (24f, 12f)).Beacon(9f, 3.2f, 12f).Beacon(21f, 3.2f, 12f).Solid(28.6f, 10.05f, 29.7f, 10.7f, 0.8f, "oak_beams", 1f).Hang(LevelBuilder.East, 13.5f, 0.6f, 1.3f, 1.9f, "duty_board");
 
         new Fitter(b, Wash).Lamp(ColdLamp, 9f, (35f, 10f)).Beacon(37.6f, 2.9f, 12.6f).Solid(31f, 14.1f, 39.4f, 14.98f, 0.85f, "wall_tiles", 1f).Show(31.1f, 14.2f, 39.3f, 14.85f, 0.85f, 0.87f, "metal_panel", 1f).Show(31f, 14.9f, 39.4f, 14.98f, 1.2f, 1.3f, "pipes", 1f)
             .Solid(38.8f, 5.05f, 39.9f, 6.9f, 1f, "cloth_white", 1f);
@@ -144,6 +159,19 @@ public static partial class Escape
         new Fitter(b, StairFoot).Glow(48.3f, 2.4f, 6.5f, OldLamp, 6f).Hang(LevelBuilder.North, 48.3f, 0.24f, 2.2f, 2.5f, "lamp_glow");
         new Fitter(b, StairTurn).Glow(49.4f, 2.4f, 14f, OldLamp, 7f).Hang(LevelBuilder.South, 49.4f, 0.24f, 2.2f, 2.5f, "lamp_glow");
         new Fitter(b, StairTop).Glow(51f, 2.4f, 5.5f, OldLamp, 6f).Hang(LevelBuilder.North, 51f, 0.24f, 2.2f, 2.5f, "lamp_glow").Beacon(52.4f, 2.7f, 8.4f);
+    }
+
+    /// <summary>The gantry: its rails, the board that works the cells, and light enough to see who is on it.</summary>
+    private static void FurnishGantry(LevelBuilder b)
+    {
+        new Fitter(b, Gantry).Show(6f, 13.9f, 30f, 14.02f, -0.35f, 0f, "metal_panel", 1f).Solid(BoardAt.X - 0.9f, 14.1f, BoardAt.X + 0.9f, 14.6f, 1f, "console", 1f).Show(BoardAt.X - 0.75f, 14.25f, BoardAt.X - 0.6f, 14.35f, 1f, 1.06f, "lamp_red_glow", 0.4f)
+            .Show(BoardAt.X + 0.6f, 14.25f, BoardAt.X + 0.75f, 14.35f, 1f, 1.06f, "lamp_red_glow", 0.4f).Glow(BoardAt.X, 1.6f, 15.4f, new Vector3(0.55f, 0.75f, 0.6f), 4f).HungLamp(OldLamp, 6.5f, 2.5f, (9f, 16.8f), (21f, 16.8f), (28f, 16.8f))
+            .Solid(17f, 18.2f, 19.4f, 18.98f, 1.9f, "lockers", 1.9f).Solid(24f, 18.3f, 25.2f, 18.98f, 0.9f, "crate_metal", 0.9f);
+        new Fitter(b, GantryWest).Show(1f, WellZ - 0.1f, 6f, WellZ + 0.02f, -0.6f, 0f, "metal_panel", 1f).Solid(1.1f, 17.2f, 1.9f, 18.8f, 1.1f, "crate_metal", 1.1f).HungLamp(OldLamp, 5f, 2.5f, (3.4f, 17.6f));
+        new Fitter(b, GantryOut).HungLamp(OldLamp, 5f, 2.5f, (32f, 16.4f));
+
+        // The rope is put where it is while whoever is on it has no height at all, and is drawn by itself, since it comes and goes.
+        b.Staged(Rope, CellAcross, new Vector3(CellDoor.X - 0.02f, 1.75f, 15.03f), new Vector3(CellDoor.X + 0.02f, 7f, 15.07f), "gun_black", 0.5f);
     }
 
     private static void FurnishWalls(LevelBuilder b)

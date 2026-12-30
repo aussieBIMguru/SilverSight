@@ -56,16 +56,49 @@ public static partial class Escape
             }
         }
 
-        // The one tower that nobody has a light in. That is where it is done from.
-        Block(WallEast, 125f, 29f, 131f, 35f, CloudY, Rifle.Y - 0.6f, "wall_ashlar", 4f);
-        Block(WallEast, 124.6f, 28.6f, 131.4f, 35.4f, Rifle.Y - 0.6f, Rifle.Y - 0.3f, "snow_fresh");
-        Block(WallEast, 125.6f, 29.6f, 130.4f, 34.4f, Rifle.Y + 2f, Rifle.Y + 5f, "roof_slate");
-        foreach ((float x, float z) in ((float, float)[])[(125.6f, 29.6f), (129.8f, 29.6f), (125.6f, 33.8f), (129.8f, 33.8f)])
+        // The parapet nobody has a light on. That is where it is done from.
+        FurnishParapet(b);
+        FurnishRoad(b);
+    }
+
+    /// <summary>Where the parapet runs along the keep's face, and where the middle of it comes further out, along Z.</summary>
+    public const float ParapetNorth = 16f, ParapetSouth = 48f, NestNorth = 29f, NestSouth = 35f;
+
+    /// <summary>How thick the stone round the parapet is, and how high it stands: low enough at the middle to shoot over.</summary>
+    private const float ParapetThick = 0.35f, ParapetHigh = 1.05f;
+
+    /// <summary>The parapet as it is seen from below: its floor, what holds it up, and the stone round it. What stands on it is RESCUE's.</summary>
+    private static void FurnishParapet(LevelBuilder b)
+    {
+        int count = 0;
+        void Stone(float x0, float z0, float x1, float z1, float from, float to, string texture = "wall_ashlar") =>
+            b.Scenery($"parapet.{++count}", WallNorth, new Vector3(x0, NestY + from, z0), new Vector3(x1, NestY + to, z1), texture, 2f);
+
+        Stone(53.26f, ParapetNorth, ParapetX, ParapetSouth, -0.6f, -0.02f);
+        Stone(ParapetX, NestNorth, NestX, NestSouth, -0.6f, -0.02f);
+        foreach ((float z0, float z1) in ((float, float)[])[(ParapetNorth, NestNorth), (NestSouth, ParapetSouth)])
         {
-            Block(WallEast, x, z, x + 0.6f, z + 0.6f, Rifle.Y - 0.3f, Rifle.Y + 2f, "wall_ashlar");
+            Stone(ParapetX, z0, ParapetX + ParapetThick, z1, -0.6f, ParapetHigh);
+            Stone(ParapetX - 0.04f, z0, ParapetX + ParapetThick + 0.04f, z1, ParapetHigh, ParapetHigh + 0.08f, "snow_fresh");
+            for (float z = z0 + 0.6f; z + ToothWide < z1 - 0.3f; z += ToothGap)
+            {
+                Stone(ParapetX, z, ParapetX + ParapetThick, z + ToothWide, ParapetHigh + 0.08f, 1.9f);
+            }
         }
 
-        FurnishRoad(b);
+        Stone(53.26f, ParapetNorth - ParapetThick, ParapetX + ParapetThick, ParapetNorth, -0.6f, 1.9f);
+        Stone(53.26f, ParapetSouth, ParapetX + ParapetThick, ParapetSouth + ParapetThick, -0.6f, 1.9f);
+
+        // The middle, on its corbels, with nothing on its rail to shoot past.
+        Stone(NestX, NestNorth - ParapetThick, NestX + ParapetThick, NestSouth + ParapetThick, -0.6f, ParapetHigh);
+        Stone(ParapetX, NestNorth - ParapetThick, NestX, NestNorth, -0.6f, ParapetHigh);
+        Stone(ParapetX, NestSouth, NestX, NestSouth + ParapetThick, -0.6f, ParapetHigh);
+        for (float z = ParapetNorth + 1f; z < ParapetSouth; z += 3.75f)
+        {
+            float x = z > NestNorth && z < NestSouth ? NestX : ParapetX;
+            Stone(53.26f, z - 0.3f, x - 0.5f, z + 0.3f, -1.4f, -0.6f);
+            Stone(53.26f, z - 0.3f, 53.26f + (x - 53.26f) * 0.5f, z + 0.3f, -2.3f, -1.4f);
+        }
     }
 
     /// <summary>The way out: a lamp over the shed's door, posts with reflectors down both sides, and trees standing in the snow.</summary>

@@ -60,7 +60,15 @@ public sealed class DoorView : IDisposable
             // A vision panel: the leaf is built as four pieces round a hole at head height.
             float left = _width / 2f - DoorRules.WindowHalfWidth, right = _width / 2f + DoorRules.WindowHalfWidth;
             float back = -Thickness / 2f, front = Thickness / 2f;
-            builder.AddBox(new Vector3(0f, 0f, back), new Vector3(_width, DoorRules.WindowBottom, front), Color.White, repeat);
+            float foot = def.Slot ? DoorRules.SlotTop : 0f;
+            builder.AddBox(new Vector3(0f, foot, back), new Vector3(_width, DoorRules.WindowBottom, front), Color.White, repeat);
+            if (def.Slot)
+            {
+                // The two feet either side of the slot under it.
+                builder.AddBox(new Vector3(0f, 0f, back), new Vector3(_width / 2f - DoorRules.SlotHalfWidth, foot, front), Color.White, repeat);
+                builder.AddBox(new Vector3(_width / 2f + DoorRules.SlotHalfWidth, 0f, back), new Vector3(_width, foot, front), Color.White, repeat);
+            }
+
             builder.AddBox(new Vector3(0f, DoorRules.WindowTop, back), new Vector3(_width, _height, front), Color.White, repeat);
             builder.AddBox(new Vector3(0f, DoorRules.WindowBottom, back), new Vector3(left, DoorRules.WindowTop, front), Color.White, repeat);
             builder.AddBox(new Vector3(right, DoorRules.WindowBottom, back), new Vector3(_width, DoorRules.WindowTop, front), Color.White, repeat);

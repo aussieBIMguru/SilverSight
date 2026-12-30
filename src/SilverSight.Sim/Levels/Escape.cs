@@ -28,11 +28,17 @@ public static partial class Escape
     /// <summary>The slit in the player's own wall: a room of its own, too high and too narrow to climb into.</summary>
     public const string Slit = "cell.slit";
 
+    /// <summary>The cell straight across from the player's own, open above to the gantry, and the back of it, which has a roof; and the gantry over the cells on that side.</summary>
+    public const string CellAcross = "cell.s1", CellAcrossBack = "cell.s1.back", GantryWest = "gantry.west", Gantry = "gantry", GantryOut = "gantry.out";
+
+    /// <summary>The gantry's floor, and the roof over it and the passage; and how far back the open part of the cell across goes.</summary>
+    public const float GantryY = 3.9f, GantryHead = 7f, WellZ = 16f;
+
     /// <summary>The three stretches of wall walk, in the order they are crossed.</summary>
     public static IReadOnlyList<string> Walls { get; } = [WallNorth, WallEast, WallSouth];
 
     /// <summary>The other cells: three more on the player's side, and four across from them.</summary>
-    public static IReadOnlyList<string> OtherCells { get; } = ["cell.n2", "cell.n3", "cell.n4", "cell.s1", "cell.s2", "cell.s3", "cell.s4"];
+    public static IReadOnlyList<string> OtherCells { get; } = ["cell.n2", "cell.n3", "cell.n4", CellAcross,"cell.s2", "cell.s3", "cell.s4"];
 
     /// <summary>A point in plan on the doorway of the player's own cell, and on the one door out of the block.</summary>
     public static readonly Vector2 CellDoor = new(3.5f, 9.85f), BlockDoor = new(30.15f, 12f);
@@ -49,6 +55,7 @@ public static partial class Escape
     private static readonly Vector3 SnowAir = new(0.1f, 0.12f, 0.17f), OldLamp = new(1.15f, 0.82f, 0.46f), ColdLamp = new(0.75f, 0.9f, 1.05f), FireLight = new(1.5f, 0.75f, 0.3f);
 
     private static readonly RoomLook Dungeon = new("wall_stone", "cobbles", "wall_stone");
+    private static readonly RoomLook Works = new("wall_stone", "grating", "wall_stone");
     private static readonly RoomLook Tiled = new("wall_tiles", "floor_tiles", "ceiling_plaster");
     private static readonly RoomLook Ashlar = new("wall_ashlar", "cobbles", "oak_beams");
     private static readonly RoomLook Rampart = new("wall_ashlar", "snow_path", "snow_fresh");
@@ -103,14 +110,21 @@ public static partial class Escape
     private static void BuildCells(LevelBuilder b)
     {
         const float y = CellY, head = CellY + 3.2f;
-        b.Box(Block, 0f, 10f, 30f, 14f, y, head + 0.4f, Dungeon, Indoors);
+        b.Box(Block, 0f, 10f, 30f, 14f, y, GantryHead, Dungeon, Indoors);
         for (int i = 0; i < 8; i++)
         {
             float x = 1f + i % 4 * 7f;
             string id = i == 0 ? Cell : OtherCells[i - 1];
-            b.Box(id, x, i < 4 ? 5f : 14.3f, x + 5f, i < 4 ? 9.7f : 19f, y, head, Dungeon, Indoors);
-            b.Doorway(Block, id, CellDoors[i], 1.1f, 2.2f, Frame, Barred);
+
+            // The one straight across from yours has no roof over the front of it: the gantry looks down into it.
+            bool across = id == CellAcross;
+            b.Box(id, x, i < 4 ? 5f : 14.3f, x + 5f, i < 4 ? 9.7f : across ? WellZ : 19f, y, across ? GantryHead : head, Dungeon, Indoors);
+            b.Doorway(Block, id, CellDoors[i], 1.1f, 2.2f, Frame, Barred with { Slot = true });
         }
+
+        b.Box(CellAcrossBack, 1f, WellZ, 6f, 19f, y, head, Dungeon, Indoors);
+        b.Link(CellAcross, CellAcrossBack);
+        BuildGantry(b);
 
         // The slit in your own wall, high up, with the snow going by in the dark outside it.
         const float sill = y + 1.3f;
@@ -145,6 +159,25 @@ public static partial class Escape
         b.Link(round[^1], StairTop);
     }
 
+    /// <summary>
+    /// The gantry over the cells on the south side, open to the passage below it, and to the front of the cell across from yours. Nobody gets up to it
+    /// here. RESCUE is played from it (R58).
+    /// </summary>
+    private static void BuildGantry(LevelBuilder b)
+    {
+        Func<RoomDef, RoomDef> railed = room => Indoors(room) with { RailTexture = "railing", RailHeight = 1.05f };
+        b.Box(GantryWest, 1f, WellZ, 6f, 19f, GantryY, GantryHead, Works, railed);
+        b.Box(Gantry, 6f, 14f, 30f, 19f, GantryY, GantryHead, Works, railed);
+        b.Box(GantryOut, 30.3f, 15.4f, 33.5f, 18.6f, GantryY, GantryHead, Works, Indoors);
+        b.Link(GantryWest, Gantry);
+        b.Doorway(Gantry, GantryOut, new Vector2(30.15f, 17f), 1.6f, 2.3f, Frame);
+
+        // A rail along it: looked and shot over, and not climbed.
+        b.Link(Block, Gantry, fence: true);
+        b.Link(CellAcross, GantryWest, fence: true);
+        b.Link(CellAcross, Gantry, fence: true);
+    }
+
     private static void BuildWalls(LevelBuilder b)
     {
         const float y = WallY;
@@ -174,16 +207,18 @@ public static partial class Escape
                 float along = ToothGap * i + 0.5f;
                 foreach (bool far in (bool[])[false, true])
                 {
+                    // Lower on the side of the yard, or half of what is done from the keep would be done through stone.
+                    float high = far == (wall == WallNorth) ? InnerToothHigh : ToothHigh;
                     Vector3 min = eastWest ? new Vector3(x0 + along, y, far ? z1 : z0 - ToothDeep) : new Vector3(far ? x1 : x0 - ToothDeep, y, z0 + along);
-                    Vector3 size = eastWest ? new Vector3(ToothWide, ToothHigh, ToothDeep) : new Vector3(ToothDeep, ToothHigh, ToothWide);
+                    Vector3 size = eastWest ? new Vector3(ToothWide, high, ToothDeep) : new Vector3(ToothDeep, high, ToothWide);
                     string id = $"{wall}.tooth.{(far ? "b" : "a")}{i}";
                     b.Scenery(id, wall, min, min + size, "wall_ashlar", 2f);
-                    b.Scenery(id + ".snow", wall, min with { Y = y + ToothHigh }, min + size + Vector3.UnitY * 0.1f, "snow_fresh", 2f);
+                    b.Scenery(id + ".snow", wall, min with { Y = y + high }, min + size + Vector3.UnitY * 0.1f, "snow_fresh", 2f);
                 }
             }
         }
     }
 
-    /// <summary>The teeth along the walls: how wide, deep and high, and from the start of one to the next, in metres.</summary>
-    private const float ToothWide = 1.2f, ToothDeep = 0.5f, ToothHigh = 1.85f, ToothGap = 2.5f;
+    /// <summary>The teeth along the walls: how wide, deep and high, and from the start of one to the next, in metres; and how high those on the side of the yard are.</summary>
+    private const float ToothWide = 1.2f, ToothDeep = 0.5f, ToothHigh = 1.85f, ToothGap = 2.5f, InnerToothHigh = 1.4f;
 }

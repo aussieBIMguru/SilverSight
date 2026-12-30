@@ -18,7 +18,7 @@ public static partial class Escape
     public const string Override = "garage.override";
 
     /// <summary>How long nothing happens, and how long the box takes to come in, in seconds (Gavin, 29 Dec 2026: "For about the first 15-20 seconds of the mission nothing happens").</summary>
-    public const float QuietSeconds = 18f, ParcelSeconds = 1.1f;
+    public const float QuietSeconds = 18f, ParcelSeconds = 1.4f;
 
     /// <summary>How long the box lies there before the screen says so, in seconds, for whoever is looking the other way. A first guess.</summary>
     public const float UnseenSeconds = 4f;
@@ -26,8 +26,33 @@ public static partial class Escape
     /// <summary>Seconds from the earpiece going in to the count, and to every door opening as the count ends. Set by the clips, and held to them by a test.</summary>
     public const float CountSeconds = 17f, DoorsSeconds = 20.9f;
 
-    /// <summary>Where Sparrow is: a tower across the yard, from which all three walls can be seen. Never found, and never asked about.</summary>
-    public static readonly Vector3 Rifle = new(128f, 25f, 32f);
+    /// <summary>
+    /// Where Sparrow is: a parapet high on the keep's own face, halfway between the north wall and the south one and looking at the east, from
+    /// which every man on all three can be seen (Gavin, 31 Dec 2026: "central to the parapets from a view angle perspective"). RESCUE stands there.
+    /// </summary>
+    public static readonly Vector3 Rifle = new(NestX - 0.35f, NestY + 1.6f, 32f);
+
+    /// <summary>The floor of that parapet, how far out from the keep the middle of it comes, and how far out the rest of it does.</summary>
+    public const float NestY = 13f, NestX = 58.5f, ParapetX = 56.3f;
+
+    /// <summary>Who is seen upside down in the cell across, and the rope.</summary>
+    public const string OnRope = "sparrow.rope", Rope = "sparrow.rope.line";
+
+    /// <summary>
+    /// Sparrow, let down head first behind the window across from yours for whoever is looking (R58): there first at the height of the window, then down at the
+    /// slot when the box goes under, and drawn up again; at the board over the cells while they are opened; and gone along the gantry.
+    /// </summary>
+    private static HangingDef Hanging => new(OnRope, new Vector2(CellDoor.X, 15.05f), [new(8f, 5f), new(10f, HeadAtWindow), new(14.5f, HeadAtWindow), new(16f, HeadAtSlot), new(QuietSeconds + 0.7f, HeadAtSlot), new(QuietSeconds + 2.7f, 5f)])
+    {
+        Rope = Rope, YawDegrees = FaceNorth, Board = new Vector3(BoardAt.X, GantryY, BoardAt.Y + 0.6f), BoardYawDegrees = FaceNorth,
+        Way = [new(29f, 17f), new(32.2f, 17f), new(32.6f, 18f)],
+    };
+
+    /// <summary>How high up somebody hangs with their face at the windows in the doors, and at the slots under them. Judged from stills.</summary>
+    public const float HeadAtWindow = 1.25f, HeadAtSlot = 0.12f;
+
+    /// <summary>The middle of the board that opens the cells, on the gantry's rail, in plan.</summary>
+    public static readonly Vector2 BoardAt = new(12.5f, 14.4f);
 
     /// <summary>Where the box stops, in the cell.</summary>
     private static readonly Vector3 ParcelAt = new(3.5f, CellY, 8.5f);
@@ -38,7 +63,7 @@ public static partial class Escape
     /// </summary>
     public const float GuardsAimScale = 0.42f, HardestAimScale = 0.54f, WallAim = 0.13f;
 
-    private static MoverDef Parcel => new(Box, ParcelSeconds) { From = new Vector3(0f, 0f, 1.9f), AtSeconds = QuietSeconds, BringsDevices = [Earpiece] };
+    private static MoverDef Parcel => new(Box, ParcelSeconds) { From = new Vector3(0f, 0f, 6.1f), AtSeconds = QuietSeconds, BringsDevices = [Earpiece] };
 
     private static void BuildThings(LevelBuilder b)
     {
@@ -138,7 +163,8 @@ public static partial class Escape
         {
             SetUpon = [new SetUponDef(Jailers[0], ["kept.4a", "kept.1a", "kept.1b"]), new SetUponDef(Jailers[1], ["kept.3a", "kept.3b", "kept.7a"])],
         },
-        Overwatch = new OverwatchDef(Rifle, [.. Marks]) { Lines = MarkLines },
+        Overwatch = new OverwatchDef(Rifle, [.. Marks]) { Lines = MarkLines, NeedsLine = true, OrFrom = [Rifle with { Z = NestNorth + 0.3f }, Rifle with { Z = NestSouth - 0.3f }] },
+        Hanging = Hanging,
         RideOut = new RideOutDef(OwnSled, WayOut) { Lines = [new RideLine(5f, NobodyKnows), new RideLine(10.5f, Secret)] },
         Parties =
         [

@@ -129,6 +129,8 @@ Nobody had played the rig's mission when these were written.
 
 ## Level designer: left out of R11
 
+**To be taken out, in a small round of its own after RESCUE** (Gavin, 31 Dec 2026: "ive been considering phasing out the level builder, thoughts?", and to Claude's advice to do so: "I agree with your take on the level editor systems"). It is shelved (D-130), its panels haven't changed since R12, no mission was built in it, and it can't place most of what missions now use. It is about 5,700 lines and 1,700 of tests (`SilverSight/Design`, `SilverSight.Game/Design`, `SilverSight.Sim/Design`), the `--edit` pages, `DESIGNER.md`, and what README, BRIEF, ENGINE, THIRD-PARTY-NOTICES and `dev.ps1` say of it. Before removing: does any debug panel need ImGui.NET, does any game code or test use `LevelCheck` or `Polygons`, and is `LevelJson` with its level files still wanted? `LevelBuilder`, which writes every mission in code, stays.
+
 Nobody had used the designer when these were written; Gavin's first session will reorder them and add to them.
 
 - **Sound on the plan:** how far a shot or a footstep carries from the pointer, through portals and doors (`SoundPaths` has the answer; only the drawing is missing).

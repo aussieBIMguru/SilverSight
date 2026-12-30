@@ -616,6 +616,9 @@ public sealed record MissionDef(string Title)
     /// <summary>A friend with a rifle who clears the way (ESCAPE). Null for none.</summary>
     public OverwatchDef? Overwatch { get; init; }
 
+    /// <summary>Somebody let down on a rope and drawn up again, for whoever is looking (ESCAPE). Null for nobody.</summary>
+    public HangingDef? Hanging { get; init; }
+
     /// <summary>A machine the player rides out on, from their own eyes, at the end (ESCAPE). Null for none.</summary>
     public RideOutDef? RideOut { get; init; }
 

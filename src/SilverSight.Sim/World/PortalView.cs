@@ -216,10 +216,14 @@ public sealed class PortalView
         if (panelOnly)
         {
             Vector2 middle = (a + b) / 2f, along = Vector2.Normalize(b - a);
-            a = middle - along * DoorRules.WindowHalfWidth;
-            b = middle + along * DoorRules.WindowHalfWidth;
+            bool slot = portal.Def.Door is { Slot: true };
+            float half = slot ? MathF.Max(DoorRules.WindowHalfWidth, DoorRules.SlotHalfWidth) : DoorRules.WindowHalfWidth;
+            a = middle - along * half;
+            b = middle + along * half;
             head = sill + DoorRules.WindowTop;
-            sill += DoorRules.WindowBottom;
+
+            // With a slot as well, one window round the two of them: the leaf itself hides what is between.
+            sill += slot ? 0f : DoorRules.WindowBottom;
         }
 
         // Close to the opening its projection is huge and unstable, and the eye may be in it: show it all.

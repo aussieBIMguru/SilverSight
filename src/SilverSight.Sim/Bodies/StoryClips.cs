@@ -87,8 +87,24 @@ public static class StoryClips
     public static PoseClip TipHat { get; } = new(
         "tip_hat", 2.4f, loops: false, (0f, Poses.Stand), (0.5f, HandToBrim), (0.9f, HatTipped), (1.5f, HatTipped), (1.9f, HandToBrim), (2.4f, Poses.Stand));
 
+    // Head down on a rope (RESCUE): the whole body turned over about the hips, one knee crooked round the rope, and both arms let down past the head.
+    private static readonly Pose HeadDown = new Pose()
+        .Turn(BodyPart.Pelvis, pitch: 180f).Turn(BodyPart.Head, pitch: 14f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 160f, roll: -8f).Turn(BodyPart.LowerArmLeft, pitch: 12f)
+        .Turn(BodyPart.UpperArmRight, pitch: 152f, roll: 8f).Turn(BodyPart.LowerArmRight, pitch: 20f)
+        .Turn(BodyPart.UpperLegRight, pitch: 34f).Turn(BodyPart.LowerLegRight, pitch: -70f);
+
+    private static readonly Pose HeadDownSwung = new Pose()
+        .Turn(BodyPart.Pelvis, pitch: 180f, yaw: 5f).Turn(BodyPart.Head, pitch: 18f, yaw: -6f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 154f, roll: -10f).Turn(BodyPart.LowerArmLeft, pitch: 18f)
+        .Turn(BodyPart.UpperArmRight, pitch: 158f, roll: 6f).Turn(BodyPart.LowerArmRight, pitch: 14f)
+        .Turn(BodyPart.UpperLegRight, pitch: 38f).Turn(BodyPart.LowerLegRight, pitch: -74f);
+
+    /// <summary>Hanging head down from a rope, turning a little on it (ESCAPE, RESCUE). The figure is placed where standing feet would be, so the head is just above that and the boots at the top.</summary>
+    public static PoseClip UpsideDown { get; } = new("upside_down", 3.4f, loops: true, (0f, HeadDown), (1.7f, HeadDownSwung));
+
     /// <summary>Every clip here.</summary>
-    public static IReadOnlyList<PoseClip> All { get; } = [Microphone, Telephone, TelephoneDead, OfferHand, AtPanel, TipHat];
+    public static IReadOnlyList<PoseClip> All { get; } = [Microphone, Telephone, TelephoneDead, OfferHand, AtPanel, TipHat, UpsideDown];
 
     /// <summary>The clip with a name, or null if there is none here.</summary>
     public static PoseClip? Find(string name)

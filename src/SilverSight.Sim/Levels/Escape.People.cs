@@ -47,21 +47,36 @@ public static partial class Escape
         b.Guard(id, room, new Vector3(x, y, z), yaw, def, def.Kind == GuardKind.Officer ? OfficersCoat : Coat);
     }
 
-    private static void BuildPeople(LevelBuilder b)
+    /// <summary>
+    /// The jailers, up and down past the doors. They mind nothing until the doors go, and then it is too late. The box goes across between
+    /// them, so the first has just been past yours, and the second has his back to it, when it does; RESCUE's walk the same round.
+    /// </summary>
+    private static void BuildJailers(LevelBuilder b)
     {
-        // The jailers, up and down past every door. They mind nothing until the doors go, and then it is too late.
         GuardDef jailer = new() { Performs = true, Gun = "wren9" };
         Man(b, Jailers[0], Block, 12f, 11.4f, FaceWest, jailer, (2.4f, 11.4f, FaceEast));
-        Man(b, Jailers[1], Block, 27f, 12.8f, FaceWest, jailer, (6f, 12.8f, FaceEast));
+        Man(b, Jailers[1], Block, 27f, 12.8f, FaceWest, jailer, (14f, 12.8f, FaceEast));
+    }
 
-        // Everybody else's cells: two in each.
+    /// <summary>Everybody else's cells: two in each. Those across from you stand at the back, out of the way of the rope.</summary>
+    private static void BuildKept(LevelBuilder b)
+    {
         for (int i = 0; i < OtherCells.Count; i++)
         {
+            bool across = OtherCells[i] == CellAcross;
             RoomDef cell = b.RoomOf(OtherCells[i])!;
             float x = cell.Outline.Min(point => point.X), z = cell.Outline.Min(point => point.Y);
-            b.Person($"kept.{i + 1}a", OtherCells[i], new Vector3(x + 1.6f, CellY, z + 2.4f), i < 3 ? FaceSouth : FaceNorth, Kept, FigureRole.Civilian);
-            b.Person($"kept.{i + 1}b", OtherCells[i], new Vector3(x + 3.4f, CellY, z + 1.8f), i < 3 ? 150f : 20f, Kept, FigureRole.Civilian);
+            string room = across ? CellAcrossBack : OtherCells[i];
+            b.Person($"kept.{i + 1}a", room, new Vector3(x + (across ? 1.1f : 1.6f), CellY, z + 2.4f), i < 3 ? FaceSouth : FaceNorth, Kept, FigureRole.Civilian);
+            b.Person($"kept.{i + 1}b", room, new Vector3(x + (across ? 3.6f : 3.4f), CellY, z + (across ? 2.6f : 1.8f)), i < 3 ? 150f : 20f, Kept, FigureRole.Civilian);
         }
+    }
+
+    private static void BuildPeople(LevelBuilder b)
+    {
+        BuildJailers(b);
+        BuildKept(b);
+        b.Figure(OnRope, CellAcross, new Vector3(CellDoor.X, 5f, 15.05f), FaceNorth, "upside_down", "sparrow_hooded");
 
         // Where they all run: out through the wash house and across the kitchen yard, while you go up.
         b.Pad(CrowdGoes[0], KitchenYard, new Vector3(33f, CellY, -7f), FaceNorth);

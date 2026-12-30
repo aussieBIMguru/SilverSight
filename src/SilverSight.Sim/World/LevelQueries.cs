@@ -46,17 +46,20 @@ public static class DoorRules
     /// <inheritdoc cref="WindowHalfWidth"/>
     public const float WindowTop = 1.85f;
 
+    /// <summary>The slot at the foot of a cell door that has one (<see cref="DoorDef.Slot"/>): its half-width, and its top above the sill, in metres. First guesses.</summary>
+    public const float SlotHalfWidth = 0.38f, SlotTop = 0.24f;
+
     /// <summary>
-    /// Whether a ray crossing a shut door goes through its vision panel: the door has one, and the ray
+    /// Whether a ray crossing a shut door goes through its vision panel, or the slot at its foot: the door has one, and the ray
     /// crosses within it.
     /// </summary>
     /// <param name="portal">The door's portal.</param>
     /// <param name="fromMiddle">How far along the doorway from its middle the ray crosses, in metres.</param>
     /// <param name="height">The height it crosses at.</param>
     public static bool ThroughWindow(Portal portal, float fromMiddle, float height) =>
-        portal.Def.Door is { Window: true }
-        && MathF.Abs(fromMiddle) <= WindowHalfWidth
-        && height >= portal.Sill + WindowBottom && height <= portal.Sill + WindowTop;
+        portal.Def.Door is { Window: true } door
+        && ((MathF.Abs(fromMiddle) <= WindowHalfWidth && height >= portal.Sill + WindowBottom && height <= portal.Sill + WindowTop)
+            || (door.Slot && MathF.Abs(fromMiddle) <= SlotHalfWidth && height <= portal.Sill + SlotTop));
 }
 
 public sealed partial class Level
