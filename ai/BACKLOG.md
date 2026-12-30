@@ -388,7 +388,6 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 
 - **Guards in crowded rooms, everywhere.** They look for a way round the first 48 things in a room, scenery included, and walk into the rest. `LevelDef.WaysRoundSolidFirst` counts solid things first. It is better, but only SURFACE has it, because it makes UNDERWORKS, AIRPORT and QUARRY harder than they were passed at (D-524). Turning it on elsewhere means balancing those again.
 - **Voice clips are named by a line's first letters.** A line changed after that point keeps the old clip and nothing notices: delete the clip when a line changes.
-- **A checkpoint in SURFACE** after the third relay was the play review's advice. There is none, as elsewhere; Gavin's call.
 - **A real clock for the missiles** in SURFACE, if the spoken count wants teeth (D-534).
 - **Dressing the play review asked for and that was left:** the four corner lanes are bare; the lake's edge is ruler-straight; the control room has no map of the runway.
 - **SURFACE's drawing** is over both triangle budgets (D-526, D-540). If a laptop struggles, plainer planes for far off come first.

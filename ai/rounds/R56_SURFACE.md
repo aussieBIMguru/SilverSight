@@ -1,6 +1,6 @@
 # R56: SURFACE
 
-*Written 30 Dec 2026 · Milestone M17, Act Two mission 15 ◆ · Unattended · Status: Play-test · After R55*
+*Written 30 Dec 2026 · Milestone M17, Act Two mission 15 ◆ · Unattended · Status: Closed, passed by Gavin · After R55*
 
 ## Goal
 
@@ -107,6 +107,8 @@ How the silos are read ◇: "5 minus" is "T minus". The second relay to go out o
 | "Snowmobiules should try to close in on your" | They hunt you over the whole field: at you, past you, round again. Each comes close at least four times in 100 seconds, from five places on the field, and none stands still | Tests |
 | "two snowmobiles in wave 2 vs 1" | Two after the first outpost, and two more after the second | A test |
 | "The planes might need a bit of work" | Drawn afresh: round bodies, swept T-tails, high wings, four covered engines, snow on the wings | Seen, from the window and beside them |
+
+**Gavin, having played the finished mission** ◆: "holy crap that was amazing, yep its all good, all things check out. no checkpoint needed, covert will be hard but thats ok its what its for". Nothing to change.
 
 ### The reviews
 
