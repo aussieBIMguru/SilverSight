@@ -310,6 +310,12 @@ public sealed record RadioCueDef(string Line)
     /// </summary>
     public string? WhenClockOut { get; init; }
 
+    /// <summary>The id of a clock: said once it is running with <see cref="ClockSeconds"/> or less left on it, as soon as the air is clear. Null for none.</summary>
+    public string? WhenClockLeft { get; init; }
+
+    /// <inheritdoc cref="WhenClockLeft"/>
+    public float ClockSeconds { get; init; }
+
     /// <summary>True to say it when the player first harms a bystander (STREETS), wherever they are.</summary>
     public bool WhenHarmed { get; init; }
 

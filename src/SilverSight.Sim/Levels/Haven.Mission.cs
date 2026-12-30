@@ -15,11 +15,14 @@ public static partial class Haven
     /// <summary>The two counts.</summary>
     public const string LaunchClock = "launch", ImpactClock = "impact";
 
-    /// <summary>The seconds on each by clearance, easiest first. The bots are done with the first in about two and a half minutes; nobody has played them.</summary>
-    public static float[] LaunchSeconds => [450f, 360f, 300f];
+    /// <summary>The seconds on each by clearance, easiest first. The first is the same for all of them (Gavin, having played it: "just a flat 5 minutes").</summary>
+    public static float[] LaunchSeconds => [300f, 300f, 300f];
 
     /// <inheritdoc cref="LaunchSeconds"/>
     public static float[] ImpactSeconds => [240f, 210f, 180f];
+
+    /// <summary>What is left on the first when Hask says how close it is; and how long after the run to the plane begins Sparrow asks how to start it, which is as the stand does.</summary>
+    public const float CloseSeconds = 90f, AsksAfter = 14f;
 
     /// <summary>The hidden evidence.</summary>
     public const string PillowCard = "haven.pillow_card";
@@ -31,7 +34,10 @@ public static partial class Haven
     public const float SparrowHealth = 620f;
 
     /// <summary>When in the scene Sparrow fires, and when it is over.</summary>
-    public const float FirstShotAt = 38f, FreedAt = 42f;
+    public const float FirstShotAt = 38f, FreedAt = 42.5f;
+
+    /// <summary>How long after the first the other two are: time to be seen to turn from one to the next. First guesses.</summary>
+    private const float SecondShotAfter = 0.6f, ThirdShotAfter = 1.35f;
 
     private static void BuildThings(LevelBuilder b)
     {
@@ -43,9 +49,9 @@ public static partial class Haven
         b.Button("cartridges.5", Well, new Vector3(In - 0.03f, Bottom + 1.35f, -1.4f), ButtonAction.Ammo, "button_ammo");
         b.Button("cartridges.6", ResidenceLow, new Vector3(-20.03f, Third + 1.35f, -6.2f), ButtonAction.Ammo, "button_ammo");
 
-        // Two vests and no more: one about half way, and one for the climb.
+        // Two vests and no more: one about half way down, and one at the bottom, in the open, for the doors and the climb (Gavin).
         b.Item("home.vest.high", ResidenceHigh, new Vector3(-22.4f, Second, 7.2f), ItemKind.Armour);
-        b.Item("home.vest.low", ResidenceLow, new Vector3(-28.4f, Third, -10.6f), ItemKind.Armour);
+        b.Item("well.vest", Well, new Vector3(-6.5f, Bottom, 1.8f), ItemKind.Armour);
         b.Item(PillowCard, ResidenceHigh, new Vector3(-21f, Second + 0.62f, 9.2f), ItemKind.Quest);
 
         // Their mark, cut by hand into the concrete by somebody who worked there before there was a shelter.
@@ -81,7 +87,7 @@ public static partial class Haven
         DroneGuns = guns,
         Clocks =
         [
-            new ClockDef(LaunchClock, "LAUNCH") { StartSeconds = LaunchSeconds, Stops = DoseThree, Fails = DoseThree, Why = "THE MISSILES HAVE GONE", WarnAt = [300f, 120f, 60f, 30f], WarnSay = "Launch in {0}.", EndsAfterSeconds = 19f },
+            new ClockDef(LaunchClock, "LAUNCH") { StartSeconds = LaunchSeconds, Stops = DoseThree, Fails = DoseThree, Why = "THE MISSILES HAVE GONE", WarnAt = [120f, 60f, 30f], WarnSay = "Launch in {0}.", EndsAfterSeconds = 19f },
             new ClockDef(ImpactClock, "IMPACT") { StartSeconds = ImpactSeconds, After = Finished, AfterSeconds = EvacuateAfter, Fails = WayOut, Why = "THE MISSILE CAME DOWN ON HAVEN", WarnAt = [120f, 60f], WarnSay = "Impact in {0}.", Kills = true },
         ],
         Unlocks =
@@ -152,7 +158,7 @@ public static partial class Haven
             new TakenCast(Stroud, new Vector2(1.7f, -1.5f)) { At = 2f }, new TakenCast(Sparrow, new Vector2(0.9f, -3.5f)) { At = 26.4f, Gun = "kolt_varga_74" },
         ],
         Opens = [new CaptureDoor(0f, FootDoor), new CaptureDoor(25.8f,new Vector2(-0.75f, -In - 0.15f))],
-        Looks = [new CaptureLook(0f, HoldsOne), new CaptureLook(2.4f, Stroud), new CaptureLook(26.6f, Sparrow), new CaptureLook(30.6f, Stroud), new CaptureLook(FirstShotAt - 1.4f, Sparrow), new CaptureLook(FirstShotAt + 1.3f, Stroud)],
+        Looks = [new CaptureLook(0f, HoldsOne), new CaptureLook(2.4f, Stroud), new CaptureLook(26.6f, Sparrow), new CaptureLook(30.6f, Stroud), new CaptureLook(FirstShotAt - 1.4f, Sparrow), new CaptureLook(FirstShotAt + ThirdShotAfter + 0.1f, Stroud)],
         Lines =
         [
             // Once they have been turned to look at whoever is saying it.
@@ -164,9 +170,9 @@ public static partial class Haven
             new TakenLine(23.9f, "Sparrow. Come in, would you?") { Who = Stroud },
             new TakenLine(29.2f,"Put this little bird out of its future misery.") { Who = Stroud },
             new TakenLine(33.4f, "There is no room in the new world for weakness.") { Who = Stroud },
-            new TakenLine(FirstShotAt + 1.9f, "He's hit. Eaglet, with me.") { Who = Sparrow },
+            new TakenLine(FirstShotAt + ThirdShotAfter + 0.8f, "He's hit. Eaglet, with me.") { Who = Sparrow },
         ],
-        Shots = [new CaptureShot(FirstShotAt, Sparrow, HoldsOne), new CaptureShot(FirstShotAt + 0.45f, Sparrow, HoldsTwo), new CaptureShot(FirstShotAt + 1.1f, Sparrow, Stroud) { Kills = false }],
+        Shots = [new CaptureShot(FirstShotAt, Sparrow, HoldsOne), new CaptureShot(FirstShotAt + SecondShotAfter, Sparrow, HoldsTwo), new CaptureShot(FirstShotAt + ThirdShotAfter, Sparrow, Stroud) { Kills = false }],
     };
 
     /// <summary>Stroud, from booth to booth round the back, and nowhere to go from the last.</summary>
@@ -175,7 +181,7 @@ public static partial class Haven
         HurtAfter = DoorThree,
         Runs =
         [
-            new FugitiveRun([new(11.4f, 6.5f), new(14.2f, 6.7f), new(16.2f, 11.6f), new(16.2f, 6.7f)]) { AfterSeconds = FirstShotAt + 1.5f, Shuts = BlastDoors[0] },
+            new FugitiveRun([new(11.4f, 6.5f), new(14.2f, 6.7f), new(16.2f, 11.6f), new(16.2f, 6.7f)]) { AfterSeconds = FirstShotAt + ThirdShotAfter + 0.4f, Shuts = BlastDoors[0] },
             new FugitiveRun([new(16.2f, 15.8f), new(-6.7f, 16.2f)]) { After = DoorOne, AfterSeconds = 2.2f },
             new FugitiveRun([new(-16.2f, 16f), new(-16.2f, -3f), new(-15f, -6.7f)]) { After = DoorTwo, AfterSeconds = 2.2f },
             new FugitiveRun([new(-14.6f, -6.7f)])
@@ -191,6 +197,7 @@ public static partial class Haven
     {
         Way = [new(28f, 0f, -11.6f), new(40f, 0f, -11.4f), new(57f, 0f, PlaneZ), new(RampFoot, 0f, PlaneZ), new(HoldBack, HoldFloor, PlaneZ), new(71.5f, HoldFloor, PlaneZ)],
         RunLines = [new TakenLine(1.6f, "I know how to fly this, so you lay down cover fire.") { Who = Sparrow }],
+        Through = [new(HoldFront + 0.8f, HoldFloor, PlaneZ), new(HoldFront + 0.8f, HoldFloor, PlaneZ - 1.4f)], Door = HullDoor, DoorSlides = new Vector3(0f, 0f, DoorHalf * 2f + 0.1f),
         LooksAt = new Vector3(30f, 1.4f, PlaneZ), StandLine = HoldThem, RollLine = Rolling, LeastHealth = 70f,
         Hold = [HoldBack + 0.5f, PlaneZ - HoldHalf + 0.4f, HoldFront - 0.8f, PlaneZ + HoldHalf - 0.4f],
         Waves = [new RampWave(0.8f, FieldWaves), new RampWave(4f, FieldWaves + 1), new RampWave(9f, FieldWaves + 2), new RampWave(15f, FieldWaves + 3)],

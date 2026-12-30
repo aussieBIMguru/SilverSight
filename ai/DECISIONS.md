@@ -568,3 +568,7 @@ Judgement calls, newest at the bottom. To change one, add a new row and mark the
 | D-560 | 30 Dec 2026 | R57 | Why does Beijing's dose take 2 seconds longer? | So that the second missile is the one that has to be held | From the play review: three errands alike | Claude ◇ |
 | D-561 | 30 Dec 2026 | R57 | Should Stroud's scene be made skippable, as the play review asked? | No. D-550 stands | It is met once, and changing its length means timing every voice in it again. Gavin to say, after playing | Claude ◇ |
 | D-562 | 30 Dec 2026 | R57 | HAVEN wrecked is over the shape budget in two views | Left: 5,382 at worst, of 5,000 | The worst p99 is 5.1 ms of the 16.7 a frame has | Claude ◇ |
+| D-563 | 30 Dec 2026 | R57 | How long is HAVEN's first count? (supersedes D-555) | A flat 5 minutes on every clearance | Gavin had 3 minutes left at the third missile on Agent and Secret, and offered this or two minutes off each | Gavin ◆ |
+| D-564 | 30 Dec 2026 | R57 | "A line from Hask after 1 minute and 30 seconds": gone, or left? | Left. It is said as the clock passes 1:30 | "Cutting it close" is not true with 3½ minutes in hand | Claude ◇ |
+| D-565 | 30 Dec 2026 | R57 | Where is HAVEN's second vest? | On the open floor at the bottom of the well, for the three doors | "Pace them out a bit": they were both in the residences | Gavin ◆ |
+| D-566 | 30 Dec 2026 | R57 | How does Sparrow leave the stand at the ramp? | Through a door to the front, which you see; then they ask Quill over the radio how to start the plane | Gavin's idea. The lines are Claude's | Gavin ◆ |

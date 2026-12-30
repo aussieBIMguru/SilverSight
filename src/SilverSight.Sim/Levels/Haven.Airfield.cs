@@ -27,6 +27,12 @@ public static partial class Haven
     /// <inheritdoc cref="Hull"/>
     public const float HullAbove = 40f;
 
+    /// <summary>The leaf of the door to the front of the plane, which Sparrow goes through to fly it (Gavin); and half the door's width, and its height.</summary>
+    public const string HullDoor = Hull + "door";
+
+    /// <inheritdoc cref="HullDoor"/>
+    public const float DoorHalf = 0.5f, DoorHigh = 2.1f;
+
     /// <summary>What the ids of the plane's solid parts start with, which stay behind when it goes.</summary>
     public const string HullStops = "hold.";
 
@@ -78,7 +84,7 @@ public static partial class Haven
         Show(HoldBack, HoldFront, HoldFloor, roof, -HoldHalf - 0.1f, -HoldHalf, "hold_ribs", HoldHigh);
         Show(HoldBack, HoldFront, HoldFloor, roof, HoldHalf, HoldHalf + 0.1f, "hold_ribs", HoldHigh);
         Show(HoldBack, HoldFront, roof, roof + 0.1f, -HoldHalf, HoldHalf, "hold_ribs", HoldHigh);
-        Show(HoldFront - 0.2f, HoldFront, HoldFloor, roof, -HoldHalf, HoldHalf, "metal_panel");
+        BuildWayForward();
         for (int i = 0; i < 4; i++)
         {
             float x = HoldBack + 1.6f + i * 3f;
@@ -109,7 +115,7 @@ public static partial class Haven
             Show(HoldFront - 3.6f, HoldFront + 4f, roof - 0.7f, roof + 0.7f, z - 0.65f, z + 0.65f, "plane_skin", skin);
         }
 
-        // The ramp, in slats, each a hand lower than the last; and its two rams.
+        // The ramp, in slats, each a hand lower than the last. What works it is underneath, and isn't seen (Gavin).
         const int slats = 14;
         for (int i = 0; i < slats; i++)
         {
@@ -117,22 +123,31 @@ public static partial class Haven
             Show(x0, x1, y - 0.12f, y, -HoldHalf + 0.1f, HoldHalf - 0.1f, "hold_floor");
         }
 
-        foreach (float z in (float[])[-HoldHalf, HoldHalf - 0.14f])
-        {
-            // Slanting, from the top of the opening down to the edge of the ramp, in short lengths.
-            const int lengths = 9;
-            for (int i = 0; i < lengths; i++)
-            {
-                float x = HoldBack - 0.1f - i * 0.36f, top = roof - 0.05f - i * 0.32f;
-                Show(x - 0.4f, x, top - 0.36f, top, z, z + 0.14f, "gun_steel");
-            }
-        }
-
         // The wheels, under the hold.
         foreach (float x in (float[])[70f, 72.2f, 94f])
         {
             Show(x, x + 1.1f, 0f, 1.1f, -1.9f, -1.3f, "rubber_tyre", 1.1f);
             Show(x, x + 1.1f, 0f, 1.1f, 1.3f, 1.9f, "rubber_tyre", 1.1f);
+        }
+
+        // The bulkhead round the door, its frame and its leaf, which slides across this side of it; and as much of what is past it as is seen from the hold.
+        void BuildWayForward()
+        {
+            const float face = HoldFront - 0.2f, lintel = HoldFloor + DoorHigh, past = HoldFront + 1.7f, trim = 0.1f;
+            Show(face, HoldFront, HoldFloor, roof, -HoldHalf, -DoorHalf, "metal_panel");
+            Show(face, HoldFront, HoldFloor, roof, DoorHalf, HoldHalf, "metal_panel");
+            Show(face, HoldFront, lintel, roof, -DoorHalf, DoorHalf, "metal_panel");
+            Show(face - 0.03f, face, HoldFloor, lintel + trim, -DoorHalf - trim, -DoorHalf, "gun_steel");
+            Show(face - 0.03f, face, HoldFloor, lintel + trim, DoorHalf, DoorHalf + trim, "gun_steel");
+            Show(face - 0.03f, face, lintel, lintel + trim, -DoorHalf, DoorHalf, "gun_steel");
+            b.Scenery(HullDoor, Apron, new Vector3(face - 0.1f, HullAbove + HoldFloor, PlaneZ - DoorHalf - 0.04f), new Vector3(face - 0.04f, HullAbove + lintel + 0.04f, PlaneZ + DoorHalf + 0.04f), "door_side", 2.1f, 180f);
+
+            Show(HoldFront, past, HoldFloor - 0.12f, HoldFloor, -HoldHalf, HoldHalf, "hold_floor");
+            Show(HoldFront, past, roof, roof + 0.1f, -HoldHalf, HoldHalf, "cockpit_shell");
+            Show(past, past + 0.1f, HoldFloor, roof, -HoldHalf, HoldHalf, "cockpit_shell");
+            Show(HoldFront, past, HoldFloor, roof, -HoldHalf - 0.1f, -HoldHalf, "cockpit_shell");
+            Show(HoldFront, past, HoldFloor, roof, HoldHalf, HoldHalf + 0.1f, "cockpit_shell");
+            Show(past - 0.03f, past, HoldFloor + 1f, HoldFloor + 1.7f, -0.35f, 0.35f, "cockpit_switches_glow", 0.7f);
         }
     }
 }

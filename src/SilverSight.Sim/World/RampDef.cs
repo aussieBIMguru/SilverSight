@@ -24,6 +24,18 @@ public sealed record RampDef(string Room, string After, string Objective, string
     /// <inheritdoc cref="RunSpeed"/>
     public float AheadMetres { get; init; } = 3f;
 
+    /// <summary>
+    /// Where whoever is with them goes on to from the end of the way, feet on the ground: through the door to the front of the plane, and
+    /// out of sight past it. The player watches them through it before turning round. Empty for somebody who is simply gone.
+    /// </summary>
+    public Vector3[] Through { get; init; } = [];
+
+    /// <summary>What the ids of the leaf of that door begin with, among the <see cref="Hull"/>'s; empty for none; and how far it slides to be open.</summary>
+    public string Door { get; init; } = string.Empty;
+
+    /// <inheritdoc cref="Door"/>
+    public Vector3 DoorSlides { get; init; }
+
     /// <summary>What is said on the run; the times are from its beginning.</summary>
     public TakenLine[] RunLines { get; init; } = [];
 

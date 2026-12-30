@@ -24,7 +24,11 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
 
     private FighterBot? _made;
 
-    private FighterBot _fighter => _made ??= new(sim, skill, seed, weapon) { LeavesAlone = LeavesAlone };
+    private FighterBot _fighter => _made ??= new(sim, skill, seed, weapon) { LeavesAlone = LeavesAlone, AimsAfreshSeconds = AimsAfreshSeconds };
+
+    /// <inheritdoc cref="FighterBot.AimsAfreshSeconds"/>
+    public float AimsAfreshSeconds { get; init; } = float.MaxValue;
+
     private readonly RoutePath _path = new();
     private long _steps;
 

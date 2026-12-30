@@ -107,7 +107,7 @@ Sparrow is still never "he" or "she" in the game's own words ([`ACT2_STORY.md`](
 
 - [x] Every phase is done; 0 warnings; all tests pass
 - [x] It can be done from start to end on each clearance (by bots)
-- [x] No stage can be skipped, and none can stick, however slow or quick the player or Sparrow is (as far as the tests and the bots can tell; one bot once stood stuck on the residence stairs, and it has not been seen since)
+- [x] No stage can be skipped, and none can stick, however slow or quick the player or Sparrow is (as far as the tests and the bots can tell; one bot once stood stuck on the residence stairs; a later one, traced, was the bot's own fault: see "Feedback")
 - [x] The third dose launches all three; the first count running out plays its own ending, word for word
 - [x] Stroud can be killed, knocked out, or left to Sparrow, and the mission goes on from each
 - [x] Sparrow can't be hurt on Agent and Secret Agent; on Covert Agent losing Sparrow fails it
@@ -136,9 +136,32 @@ Sparrow is still never "he" or "she" in the game's own words ([`ACT2_STORY.md`](
 - **Drawing:** worst p99 5.1 ms of 16.7, over the wrecked well. Whole, it is inside both triangle budgets; wrecked, two views are over 5,000 shape triangles, the worst at 5,382 (D-562).
 - **Suite:** 5,268 tests pass, one skipped by design.
 
+- **After Gavin's first play:** his five points dealt with (under "Feedback"). Bots now win 20, 13 and 12 of 20. Suite: 5,273 pass, one skipped by design.
+
+## Feedback
+
+**Gavin, 30 Dec 2026, having played it** ◆: "awesome ... otherwise, perfect, a nice tense final mission and haven itself looks great"
+
+| His words | What was done |
+|---|---|
+| "on agent and secret i had at least 3 minutes by the time i got to third rocket, can probably cut it by 2 minutes generally, or just a flat 5 minutes on all difficulties" | 7½, 6 and 5 minutes → **5 on every clearance**, so Covert is unchanged (D-563). Bots reach the third missile with 98 to 178 seconds left on Agent, 134 to 175 on Secret, and 201 or more on Covert |
+| "We need a line from hask after 1 minute and 30 seconds letting us know were cvutting it close" | Read as 1:30 **left**. "A minute and a half, Eaglet. We're cutting it close." (D-564). The loudspeaker still counts at 2:00, 1:00 and 0:30 |
+| "when sparrow shoots stroud, he doesnt really aim at him" | *Bug.* The execution never told Sparrow to aim: the shot turned them round itself, in one step. Now the gun is on Stroud while they wait, and nothing is fired until it is |
+| "and when he saves us he instantly snaps to shots, should just move fast but not instantly" | The same cause. They swing at 4.5 radians a second and settle before each shot, so the shots are a little further apart: 0.45 and 1.1 → 0.6 and 1.35 seconds after the first |
+| "put vest 2 in the central atrium at the bottom, pace them out a bit" | Moved from the lower residence to the open floor at the bottom of the well (D-565). The first stays in the upper residence |
+| "the chains on the plane back can be removed, its just hydraulic lifted from mechanisms udnerneath that we dont see" | Gone |
+| "Add a door to the back that sparrow goes through story wise to get the plane started" | A sliding door at the front of the hold, with a dark way forward and lit switches behind it. Sparrow runs through as you arrive, you see them go, and it shuts (D-566) |
+| "and maybe he calls in Quill for asistance whilst were hoilding down at the end" | Sparrow: "Quill. I can fly it. How do I start it?" Quill: "Pumps on, then the starters over your head, left to right. There are four." "There are five." "Then don't touch the fifth!" It is over before the plane rolls, by the length of the clips |
+
+**Found on the way:** a bot stood in the last climb until its time ran out. It was the bot, not the level: it never corrected its aim, and put a hundred rounds into the same furniture. HAVEN's bots now aim afresh every two seconds.
+
+**Proven:** the fixes for the count's line, Sparrow's aim, the swing, the door and the talk with Quill were each undone, and a test caught each.
+
+**Seen, as stills:** the bare ramp, the door shut and open with Sparrow at it, the vest, the first of the freeing shots. **Not seen:** Sparrow shooting Stroud at the last door, and anything moving. **Not heard:** the five new lines.
+
 ## Result
 
-HAVEN is built from the doors to the cloud, on all three clearances, and has been through both reviews. Gavin hasn't played it.
+HAVEN is built from the doors to the cloud, on all three clearances, has been through both reviews, and Gavin has played it ("otherwise, perfect"). He hasn't played his five points' changes.
 
 **To play:** `--bay haven`, or the desk. `--worked dose.1,dose.2,dose.3` begins at Stroud's scene, and `--worked dose.1,dose.2,dose.3,chamber,door.1,door.2,door.3,stroud` at the climb; both need `--at 4,-28,1,30,0`.
 
@@ -148,7 +171,7 @@ HAVEN is built from the doors to the cloud, on all three clearances, and has bee
 
 | # | Question | Default |
 |---|---|---|
-| 1 | How long are the two counts? | First: 7½, 6 and 5 minutes by clearance (10, 8½ and 7 as first written; D-555). Second: 4, 3½ and 3 |
+| 1 | How long are the two counts? | First: 5 minutes for everybody ◆ (D-563; 7½, 6 and 5 when he played it). Second: 4, 3½ and 3 |
 | 2 | Any order for the three, as in SURFACE? | No: one below another, so down is always on |
 | 3 | Do men stop Sparrow's work at a panel? | Yes, on every clearance, by firing or getting close: covering has to matter where Sparrow can't be hurt |
 | 4 | "A shot on the right hand": where is Stroud hit? | The arm. He holds it for the rest of the scene |

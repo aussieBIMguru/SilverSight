@@ -48,6 +48,9 @@ public static partial class Haven
         Voice("You do keep on. I had thought that somebody would have told you it was over.") with { Rooms = [HallThree] },
         Quill("Singapore's. The way down is through the concrete, on the far side.") with { Rooms = [Gantry(3, "w")], UnlessDone = DoseThree },
 
+        // Gavin's: how close it is being cut.
+        Hask("A minute and a half, Eaglet. We're cutting it close.") with { WhenClockLeft = LaunchClock, ClockSeconds = CloseSeconds },
+
         // All three fly. It is Quill who has to say what that means.
         Computer("Launch authorised. All silos.") with { WhenDone = DoseThree, AfterSeconds = 2.2f },
         Hask("They've fired all three. Quill, is that nothing?") with { WhenDone = DoseThree, AfterSeconds = 7f },
@@ -72,6 +75,12 @@ public static partial class Haven
 
         // The stand is as long as it is whatever was on the clock, and this is why it has changed.
         Quill("I had its speed wrong, Eaglet. A minute at the most.") with { WhenDone = WayOut, AfterSeconds = 5f, CutsIn = true },
+
+        // Gavin's idea: Sparrow, through the door to the front, has to ask. It is over before the plane rolls.
+        Bird("Quill. I can fly it. How do I start it?") with { WhenDone = WayOut, AfterSeconds = AsksAfter },
+        Quill("Pumps on, then the starters over your head, left to right. There are four.") with { Follows = true, CutsIn = true },
+        Bird("There are five.") with { Follows = true, CutsIn = true },
+        Quill("Then don't touch the fifth!") with { Follows = true, CutsIn = true },
 
         new RadioCueDef("A CARD ON THE PILLOW: 'GOOD EVENING. WELCOME HOME.'") { WhenTaken = PillowCard, Seen = true },
 

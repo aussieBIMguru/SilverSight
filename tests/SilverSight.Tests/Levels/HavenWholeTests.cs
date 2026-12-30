@@ -42,7 +42,7 @@ internal sealed class HavenWholeRun
         _skill = BotSkill.All.Single(one => one.Name == skill) with { Strafes = false };
         _bot = new LairFighter(Sim, _skill, seed)
         {
-            PullsTheTrigger = true, SidestepsWhenStuck = true, AfterStep = After, AlsoFights = AtTheGuns, FightsWhen = () => !Dry, EngageMetres = skill == "near-perfect" ? 40f : skill == "good" ? 28f : 20f,
+            PullsTheTrigger = true, SidestepsWhenStuck = true, AimsAfreshSeconds = 2f, AfterStep = After, AlsoFights = AtTheGuns, FightsWhen = () => !Dry, EngageMetres = skill == "near-perfect" ? 40f : skill == "good" ? 28f : 20f,
         };
     }
 

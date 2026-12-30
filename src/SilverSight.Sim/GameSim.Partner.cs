@@ -47,6 +47,9 @@ public sealed partial class GameSim
     /// <summary>Seconds after the partner is lost that the mission ends.</summary>
     private const float PartnerLostSeconds = 3f;
 
+    /// <summary>How long before they finish somebody off (<see cref="PartnerDef.End"/>) the partner has eyes for nobody else, in seconds; and how nearly the gun must be on them, in radians. First guesses.</summary>
+    private const float PartnerEndAimsSeconds = 1.5f, PartnerEndOnTargetRadians = 0.06f;
+
     private readonly List<Vector3> _trail = new(TrailPoints + 1);
     private readonly HashSet<string> _heldOutByScene = new(StringComparer.Ordinal);
     private Person? _partner;
@@ -463,22 +466,31 @@ public sealed partial class GameSim
         PartnerEndDef end = def.End!;
         _partnerEndAt = _partnerEndAt == double.MaxValue ? Seconds + end.Seconds : _partnerEndAt;
 
-        // At the pad it is done on the second; kept from it somehow, a little after, from wherever they are.
-        if (Seconds < _partnerEndAt + (there ? 0.0 : PartnerPressSeconds * 2.0))
+        // At the pad the gun is on them all the while, but for anybody else who has to be seen to; and near the end, whoever else there is.
+        int who = FigureIndex(end.Who);
+        FigureState body = Figures.States[_partnerFigure], him = Figures.States[who];
+        bool due = Seconds >= _partnerEndAt, late = Seconds >= _partnerEndAt + PartnerPressSeconds * 2.0;
+        if ((there && _partnerTarget < 0) || Seconds >= _partnerEndAt - PartnerEndAimsSeconds)
+        {
+            People.AimAlly(_partner!, him.Position, Seconds + AllyHoldSeconds);
+        }
+
+        // Done on the second if they are there with the gun on them; kept from it somehow, a little after, from wherever they are.
+        bool on = MathF.Abs(MathF.IEEERemainder(YawTo(body.Position, him.Position) - body.Yaw, MathF.Tau)) < PartnerEndOnTargetRadians;
+        if (!due || (!late && !(there && on)))
         {
             return;
         }
 
         _partnerEnded = true;
-        SureShot(_partnerFigure, FigureIndex(end.Who), kills: true);
+        SureShot(_partnerFigure, who, kills: true);
         PartnerSays(end.Line);
     }
 
-    /// <summary>A shot of the story's: it does not miss, and it is on nobody's record.</summary>
+    /// <summary>A shot of the story's: it does not miss, and it is on nobody's record. Whoever fires it is to have been turned to them by then: it used to turn them itself, all at once.</summary>
     private void SureShot(int by, int at, bool kills)
     {
         FigureState shooter = Figures.States[by], him = Figures.States[at];
-        Figures.Place(by, shooter.Position, YawTo(shooter.Position, him.Position), shooter.Room);
         Vector3 from = shooter.Position + Vector3.UnitY * AllyMuzzleHeight, chest = him.Position + Vector3.UnitY * AllyChestHeight;
         Vector3 way = Vector3.Normalize(chest - from);
         from += way * 0.45f;

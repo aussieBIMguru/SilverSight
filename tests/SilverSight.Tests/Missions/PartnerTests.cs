@@ -187,9 +187,22 @@ public sealed class PartnerTests
         PartnerDef partner = new("friend", "begun") { End = new PartnerEndDef("him", "begun") { Seconds = 5f, Pad = "panel", Line = "Done." } };
         GameSim sim = At(partner, new Vector3(8f, 0f, 5f), b => b.Figure("him", "hall", new Vector3(20f, 0f, 3f), 0f, "idle", "guard"));
         Run(sim, 4.5f);
-        Assert.False(sim.Figures.States[Who(sim, "him")].IsDown);
-        Run(sim, 6f);
-        Assert.True(sim.Figures.States[Who(sim, "him")].IsDown);
+        FigureState him = sim.Figures.States[Who(sim, "him")];
+        Assert.False(him.IsDown);
+
+        // Turned to them with the gun up before it is fired, and not in one step (Gavin: "he doesnt really aim at him").
+        float most = 0f, yaw = Friend(sim).Yaw, off = 0f;
+        RunUntil(sim, () =>
+        {
+            most = MathF.Max(most, MathF.Abs(MathF.IEEERemainder(Friend(sim).Yaw - yaw, MathF.Tau)));
+            yaw = Friend(sim).Yaw;
+            Vector3 to = him.Position - Friend(sim).Position;
+            off = MathF.Abs(MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - yaw, MathF.Tau));
+            return him.IsDown;
+        }, 6f);
+        Assert.True(him.IsDown);
+        Assert.True(most < 0.3f, $"turned {most:0.00} radians in a step");
+        Assert.True(off < 0.1f, $"fired {off:0.00} radians off");
         Assert.Contains(sim.Guards.Spoken, line => line.Text == "Done.");
     }
 

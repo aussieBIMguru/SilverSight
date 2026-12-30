@@ -87,6 +87,14 @@ internal sealed class FighterBot
     /// <summary>Anybody it is not to shoot at yet, whatever they do.</summary>
     public Func<GuardState, bool>? LeavesAlone { get; init; }
 
+    /// <summary>
+    /// If given, it aims afresh when it has fired at the same man for so many seconds, as anybody does who sees their rounds going wide. Without
+    /// it an ordinary player misses by the same amount for as long as he stands there. The older missions' numbers were measured without.
+    /// </summary>
+    public float AimsAfreshSeconds { get; init; } = float.MaxValue;
+
+    private float _sameAimFor;
+
     /// <summary>True when a guard who could fight is in plain sight at this moment.</summary>
     public bool SeesSomeone => NearestVisible() >= 0;
 
@@ -177,6 +185,12 @@ internal sealed class FighterBot
         if (_reactionLeft <= 0f && _restLeft <= 0f && gunReady && off < FireWithinDegrees)
         {
             buttons |= CommandButtons.Fire;
+            _sameAimFor += Step;
+            if (_sameAimFor >= AimsAfreshSeconds)
+            {
+                NewError();
+            }
+
             if (skill.BurstShots > 0 && ++_burst >= skill.BurstShots * 6)
             {
                 // About six steps a round at ten rounds a second: let the spread settle, and aim afresh.
@@ -193,6 +207,7 @@ internal sealed class FighterBot
     {
         float radians = skill.AimErrorDegrees * MathF.PI / 180f;
         _error = _random.NextInDisc() * radians;
+        _sameAimFor = 0f;
     }
 
     /// <summary>The look needed this step to swing towards a point, no faster than the bot can turn, and how far off it still is.</summary>

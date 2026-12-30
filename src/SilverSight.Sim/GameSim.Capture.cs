@@ -19,6 +19,12 @@ public sealed partial class GameSim
     /// <summary>How fast the player is turned to whoever matters, in degrees a second. A first guess.</summary>
     private const float CaptureTurnDegreesPerSecond = 160f;
 
+    /// <summary>How fast whoever does the shooting swings from one to the next, in radians a second: quick, and still to be seen. And how long before the first shot they begin to, in seconds. First guesses.</summary>
+    public const float CaptureAimTurnSpeed = 4.5f;
+
+    /// <inheritdoc cref="CaptureAimTurnSpeed"/>
+    private const float CaptureAimsBefore = 0.35f;
+
     /// <summary>For how long a door that is to open in the scene is tried, in seconds, should it be shutting just then.</summary>
     private const float CaptureDoorTriesSeconds = 1f;
 
@@ -111,8 +117,13 @@ public sealed partial class GameSim
             float yaw = YawTo(Figures.States[figure].Position, Player.Position);
             _captureThere[i] = _captureThere[i] || WalkToMark(figure, one.Mark, CastWalkSpeed, one.Gun is null ? null : yaw, stepSeconds);
 
-            // Once the shooting has begun, whoever is doing it has something better to look at than the player.
-            if (_captureThere[i] && _captureShot == 0)
+            // Once the shooting has begun, whoever is doing it has something better to look at than the player: the next they are to hit, or the last.
+            int aim = AimsFor(def, one.Who);
+            if (_captureThere[i] && aim >= 0)
+            {
+                TurnFigure(figure, YawTo(Figures.States[figure].Position, Figures.States[aim].Position), stepSeconds, CaptureAimTurnSpeed);
+            }
+            else if (_captureThere[i] && _captureShot == 0)
             {
                 TurnFigure(figure, yaw, stepSeconds);
             }
@@ -163,6 +174,29 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>The figure somebody in the scene is turning a gun on: their next to shoot, once it is nearly time or they have begun; then the last they shot. −1 for nobody yet.</summary>
+    private int AimsFor(CaptureDef def, string who)
+    {
+        int last = -1;
+        for (int i = 0; i < def.Shots.Length; i++)
+        {
+            CaptureShot shot = def.Shots[i];
+            if (shot.By != who)
+            {
+                continue;
+            }
+
+            if (i >= _captureShot)
+            {
+                return last >= 0 || CaptureSeconds >= shot.At - CaptureAimsBefore ? FigureIndex(shot.Hits) : -1;
+            }
+
+            last = FigureIndex(shot.Hits);
+        }
+
+        return last;
+    }
+
     /// <summary>Somebody who has neither a guard's mind nor a person's has nobody else to note where they were a step ago.</summary>
     private void RememberStill(int figure)
     {
@@ -195,10 +229,10 @@ public sealed partial class GameSim
         return false;
     }
 
-    private void TurnFigure(int figure, float yaw, float stepSeconds)
+    private void TurnFigure(int figure, float yaw, float stepSeconds, float speed = CastTurnSpeed)
     {
         FigureState body = Figures.States[figure];
-        float turn = MathF.IEEERemainder(yaw - body.Yaw, MathF.Tau), most = CastTurnSpeed * stepSeconds;
+        float turn = MathF.IEEERemainder(yaw - body.Yaw, MathF.Tau), most = speed * stepSeconds;
         Figures.Place(figure, body.Position, body.Yaw + Math.Clamp(turn, -most, most), body.Room);
     }
 

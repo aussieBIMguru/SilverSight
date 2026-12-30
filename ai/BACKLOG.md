@@ -388,7 +388,7 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 
 - **Stroud's scene can't be skipped** (42 seconds; D-550, D-561). If it grates on a second try, let a key end it, but only once it has been seen through.
 - **From the play review, left:** the runway is a plain slab from the air; the airfield's other planes stand on empty ground; more steam and men about while Singapore's dose goes in; the stripe on the stairs breaks at the landings; the flames have hard edges.
-- **A bot once stood stuck on the residence stairs** (`home.stair.25`). Not seen since, and never explained.
+- **A bot once stood stuck on the residence stairs** (`home.stair.25`), never explained. A later one, on the south stairs, was traced: it never corrected its aim and shot at the same furniture until its time ran out. Probably the same. Only HAVEN's bots aim afresh (`FighterBot.AimsAfreshSeconds`); the older missions' numbers were measured without.
 - **Unnamed numbers** in `GameSim.Partner.cs` and `GameSim.Ramp.cs`: name them when they are tuned. `GameSim.cs` is 587 lines and wants splitting.
 - **Bots on Covert Agent mostly die to the drone guns at the second and third doors.** If Gavin does too, those are the guns to thin.
 

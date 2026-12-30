@@ -45,9 +45,13 @@ public sealed partial class GameSim
     /// <summary>How long the wave that catches the plane shakes it, in seconds. A first guess.</summary>
     public const float WaveShakesSeconds = 5f;
 
+    /// <summary>How near the door to the front of the plane somebody is when it opens for them, in metres, and how long it takes to slide, in seconds. First guesses.</summary>
+    private const float RampDoorOpensMetres = 3.4f, RampDoorSeconds = 0.35f;
+
     private int[]? _rampHull;
-    private float _rampAlong, _rampPressIn, _rampRise;
-    private int _rampLine, _rampWaves;
+    private int[] _rampDoorLeaf = [];
+    private float _rampAlong, _rampPressIn, _rampRise, _rampDoorOpen;
+    private int _rampLine, _rampWaves, _rampThrough;
     private bool _clockHeld, _waveCame;
 
     /// <summary>Where it has got to.</summary>
@@ -102,10 +106,12 @@ public sealed partial class GameSim
         if (_rampHull is null)
         {
             _rampHull = PropsNamed(def.Hull);
+            _rampDoorLeaf = def.Door.Length > 0 ? PropsNamed(def.Door) : [];
             DrawHull(def);
         }
 
         RampSeconds += stepSeconds;
+        SlideRampDoor(def, stepSeconds);
         switch (RampStage)
         {
             case RampStage.None:
@@ -168,6 +174,13 @@ public sealed partial class GameSim
             return;
         }
 
+        if (def.Through.Length > 0 && PartnerFigure >= 0 && Figures.States[PartnerFigure] is { IsDown: false, Absent: false })
+        {
+            // Whoever is to fly it is seen through the door first.
+            TurnPlayerTo(def.Through[0] + Vector3.UnitY * CastMouth, RampTurnDegreesPerSecond, stepSeconds);
+            return;
+        }
+
         // There: round to face out, and then it is theirs to hold.
         _rampRise = before < whole ? 0f : _rampRise + stepSeconds;
         TurnPlayerTo(def.LooksAt, RampTurnDegreesPerSecond, stepSeconds);
@@ -200,7 +213,16 @@ public sealed partial class GameSim
         float at = _rampAlong + def.AheadMetres;
         if (at >= whole)
         {
-            body.Absent = true;
+            if (_rampThrough >= def.Through.Length)
+            {
+                body.Absent = true;
+                return;
+            }
+
+            Vector3 on = def.Through[_rampThrough] - body.Position;
+            float stride = def.RunSpeed * stepSeconds;
+            _rampThrough += on.Length() <= stride ? 1 : 0;
+            RunPartnerTo(def, body, on.Length() <= stride ? body.Position + on : body.Position + Vector3.Normalize(on) * stride, on);
             return;
         }
 
@@ -219,6 +241,12 @@ public sealed partial class GameSim
             next = new Vector3(Player.Position.X + aside.X, next.Y, Player.Position.Z + aside.Y);
         }
 
+        RunPartnerTo(def, body, next, to);
+    }
+
+    /// <summary>One step of the partner's run, facing the way they are going.</summary>
+    private void RunPartnerTo(RampDef def, FigureState body, Vector3 next, Vector3 to)
+    {
         Figures.Place(PartnerFigure, next, to.X * to.X + to.Z * to.Z > 1e-6f ? MathF.Atan2(-to.X, -to.Z) : body.Yaw, Level.FindRoom(next + Vector3.UnitY * 0.5f, body.Room));
         Figures.SetArms(PartnerFigure, null);
         Figures.Play(PartnerFigure, GuardClips.Run.Clip, CastStepOffBlend, restart: false);
@@ -348,12 +376,34 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>The door to the front of the plane: open while the partner is by it, and shut behind them.</summary>
+    private void SlideRampDoor(RampDef def, float stepSeconds)
+    {
+        if (_rampDoorLeaf.Length == 0 || def.Through.Length == 0)
+        {
+            return;
+        }
+
+        bool open = RampStage == RampStage.Running && PartnerFigure >= 0 && Figures.States[PartnerFigure] is { Absent: false } body && Vector3.Distance(body.Position, def.Through[0]) < RampDoorOpensMetres;
+        float to = Math.Clamp(_rampDoorOpen + (open ? stepSeconds : -stepSeconds) / RampDoorSeconds, 0f, 1f);
+        if (to != _rampDoorOpen)
+        {
+            _rampDoorOpen = to;
+            DrawHull(def);
+        }
+    }
+
     private void DrawHull(RampDef def)
     {
         Vector3 shift = RampOffset - Vector3.UnitY * def.BuiltAbove;
         foreach (int prop in _rampHull!)
         {
             State.PropShift[prop] = shift;
+        }
+
+        foreach (int leaf in _rampDoorLeaf)
+        {
+            State.PropShift[leaf] = shift + def.DoorSlides * _rampDoorOpen;
         }
     }
 }
