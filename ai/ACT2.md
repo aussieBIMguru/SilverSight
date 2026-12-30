@@ -36,7 +36,7 @@ What Act Two is, what each mission asks for, and what has to be built. The plot 
 | 12 | **RETREAT** ◆ | A tropical island, a few years ago | JUNGLE's plants, CAVES' yard | Coconut. [R53](rounds/R53_RETREAT.md) |
 | 13 | **ESCAPE** ◆ (planned as CELLS) | An old castle in the Swiss Alps, at night, in a blizzard | PRISON's cells, SUMMIT's snow | [R54](rounds/R54_ESCAPE.md) |
 | 14 | **FORTRESS** ◆ (planned as BASE) | A walled villa on a private Italian island, at night, and the laboratory under it | MANSION, CHAMBERS' dark; new look below | Night vision. [R55](rounds/R55_FORTRESS.md) |
-| 15 | **SURFACE** ◆ | Arctic ravines in a storm | SUMMIT, JUNGLE's shape | |
+| 15 | **SURFACE** ◆ | A wide Arctic snowfield in polar twilight, three outposts round it and the bunker beyond | QUARRY's helicopters, ESCAPE's snow and snowmobile | [R56](rounds/R56_SURFACE.md) |
 | 16 | **BUNKER** ◆ (likely to be called **HAVEN**: Gavin, 30 Dec 2026) | A sleek modern shelter, down to master control | COUNTDOWN's stack; new look | |
 | | **Bonus** | | | |
 | | **FLEDGLING** ◆ (name ◇) | A jungle training course, years earlier | JUNGLE | |
@@ -61,7 +61,7 @@ Each column adds to the ones before it. The tasks are Gavin's; which clearance e
 | 12 | RETREAT | The wireless and the chair; arm yourself at the cabin; reach the safe house; free the three who keep it; the long room | Blow up their two landing boats | Bring down the mast that jams the radio (all Gavin, 29 Dec 2026) |
 | 13 | ESCAPE | The earpiece; the parapets; take the haven plans; override the garage doors; find the keys; ride out | Wreck the other snowmobiles | Recover your own gear (all Gavin, 29 Dec 2026) |
 | 14 | FORTRESS | Cut the power; clear the way for the assault team; find the way down; hack the main lab; keep the tanks whole; get back to the boat | Take a sealed sample | Free the test prisoners (all Gavin, 30 Dec 2026) |
-| 15 | SURFACE | Disable the three relays; enter the bunker | Destroy the helicopters' fuel | No alarm at the last relay |
+| 15 | SURFACE | Put out the three relays, the QuillWorm at the last; bring down the last helicopter; enter the bunker | The last two helicopters; hold out while the worm works; photograph the planes on the runway | All three helicopters; blow up their fuel dump (all Gavin, 30 Dec 2026) |
 | 16 | BUNKER | Protect the device; neutralise the weapons; turn the missiles; escape | Wipe the shelter's register | Save every city: no missile lands |
 | ★ | FLEDGLING | Steal the pretend intel; finish undetected (caught twice at most) | Hit every target; caught once at most | Never seen, and nobody knocked out |
 
@@ -87,7 +87,7 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 | 12 RETREAT | Built ([R53](rounds/R53_RETREAT.md)) to Gavin's own brief of 29 Dec 2026. A deck chair and a wireless; the run home unarmed; Sparrow's Wren and two of Quill's coconuts; falls, a rope bridge, caves; three helicopters that put men down and go; the house behind the water and the rooms in it; an offer at gunpoint | Settled: the holiday lasts until the music breaks up |
 | 13 ESCAPE | Built ([R54](rounds/R54_ESCAPE.md)) to Gavin's own brief of 29 Dec 2026. Nothing for a while, then a box under the door and a voice; every cell open at once; the parapets, with Sparrow's rifle clearing them; down through the castle for the plans, the override and the keys; out on a snowmobile | Settled |
 | 14 FORTRESS | Built ([R55](rounds/R55_FORTRESS.md)) to Gavin's own brief of 30 Dec 2026. Up the terraces past guards and hidden **drone guns** ◆, the power cut, an assault team through the front doors, a hidden lift, a laboratory of glowing tanks that must not be hit, and back out to the boat with the drone guns on our side | Settled. Hask and Quill are on the radio |
-| 15 SURFACE | Ravines, whiteouts, patrols, men roping in; a relay at each stage; the bunker door | Longer than SUMMIT? A vehicle to hide behind? |
+| 15 SURFACE | Down a rope into a running fight on open ice; three outposts in any order, and each time you come back out there are more men, snowmobiles and a helicopter; the last one is shot down through the ice, and the bunker's doors open | Settled: [R56](rounds/R56_SURFACE.md) |
 | 16 BUNKER | Down the stack, past **drone guns** ◆ in groups, each with a panel ◇; hold master control at three doors while a device works; make the canisters inert; back up to turn each missile; the stand-off; a run out against a self-destruct clock | Missiles: three or five? |
 
 **16 is the longest mission in the game and has no checkpoint** ◆: die in the escape and you start again. So the escape must be hard to lose by surprise: a generous clock on Agent, nothing that kills without a warning, and the whole mission kept near fifteen minutes. The bot's runs in R57 measure both.

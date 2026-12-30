@@ -146,8 +146,8 @@ As Act One: the dossier, the radio, short scenes, things lying about. What chang
 - *Stroud, on the radio, captioned only VOICE* ◆*:* "Clever little bird, but we're one step ahead of you as always." ◆ Nobody names him.
 - As Quill's worm goes in, the place shuts on Eaglet: red light, shields down over the tanks, and a door that holds until Quill gets the better of it. ◆
 
-**15. SURFACE.** ◆ The Arctic. The base you have left is behind you; across the ravines is the bunker. Three relays hold its doors shut.
-- *Turn:* aircraft are landing, not leaving. They are going in to stay. ◇
+**15. SURFACE.** ◆ The Arctic, in polar twilight. Down a rope into a fight; a great bunker on the horizon, shut, and three outposts round it whose relays hold its doors. (Gavin's brief, 30 Dec 2026, in [R56](rounds/R56_SURFACE.md).)
+- *Turn:* from one outpost you see their runway. Planes have landed, and none is leaving. ◆ *Hask:* "Eaglet, it looks like Haven is where Meridian will wait out the virus. We don't yet know where they are targeting, but this is looking like high stakes already." ◆
 
 **16. BUNKER** (likely to be called **HAVEN**: Gavin, 30 Dec 2026). ◆ Down through the shelter to master control. Hold it while the device works. Make the plague inert. The missiles fly anyway, so turn each one away. Then Stroud, with a squad, and Sparrow with a gun on you.
 - *Stroud:* "Ah, our Sparrow. A fitting end for the agency's new plaything, don't you agree?"
