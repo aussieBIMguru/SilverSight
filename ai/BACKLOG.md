@@ -240,7 +240,7 @@ Each level's round file has the table of what was done ("Feedback"). What was no
 
 Planned in `ACT2.md`; its open questions are in §8 there. Kept here so they aren't lost:
 
-- Act One's last credits line changes from "SPARROW WILL BE BACK, TOKENS PERMITTING." to "ACT 2 UNLOCKED" (Gavin). Only when Act Two ships (R45's constant).
+- Act One's last credits line changes from "SPARROW WILL BE BACK, TOKENS PERMITTING." to "THE STORY CONTINUES IN ACT 2" (Gavin). Built; a release shows it, and Act Two, only once `Cases.ActTwoReady` is turned on (R45's constant).
 - HAVEN has no checkpoint (Gavin, 27 Dec 2026). If playing it says otherwise, COUNTDOWN's escape wants the same rule ("Left by R36").
 - Guards who throw flashbangs, and guards who spot a trip bomb on Covert: not in R40.
 - A third act is what Act Two's last scene sets up, with a file marked HELIOS (Gavin, 30 Dec 2026; it was to be ENDGAME): see below.
@@ -383,6 +383,17 @@ Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
 - **LAIR:** the whole stretch comes to the first shot; the works car kills some of the garrison; a strafing player can fall into the lava; the tubes' roof is stepped; Corvane says "on the sideboard" of a letter on a small table; Quill's note does not mention vests or padlocks; the duel is lenient for a good player who arrives fresh.
 - **COUNTDOWN:** the count on the walls is a still picture (03:59, while Agent starts at 3:00); no men seen on other gantries (needs an opening through a floor); the missile leaves without flame; falling roof has no dust; a grenade over a rail lies in the air; the three 14 s waits at gates want playing.
 - **Engine:** a railed room edge with an opening is drawn as a wall; one stretch of a room's side holds only one opening (no window over a door).
+
+## Act One against Act Two: what the read-through found (31 Dec 2026)
+
+Asked for by Gavin ("a simple continuity check on act 1 dialog"). **Nothing below is changed yet: waiting for Gavin's word.**
+
+- **EMBASSY has no grey-haired man.** STORY has him there, wishing you good evening, with the cufflink. Nobody in the level says it and nobody wears his look, so "Good evening" in CHAMBERS and RETREAT points back at nothing.
+- **JUNGLE's page in the story folder is blank** ("Not yet written up."), though it is the mission in which Ellery turns.
+- **COUNTDOWN's page has the old end:** "His floor went, and he with it." In the game his own guns turn on him (D-203).
+- **Sparrow is called a man, aloud:** ARCHIVE, Marsh ("the look of a man", "He is with me, and he is late"); PRISON, Ellery ("He has his things"); COUNTDOWN, Varrick ("Kill him! He is one man", "stop him touching my boxes"). EMBASSY, a guest ("there's a good fellow"). Each needs its clip said again. The guards' own shouts ("Lost him.") are every level's, and are guesses by people who don't know who it is: leave.
+- **VIENNA, Marsh signs "M."** and everywhere else "O.".
+- **Hask's card in Act One's folder says UNDER REVIEW to the end,** though Ellery is known to be WARDEN from JUNGLE on, and he is Chief by the last scene.
 
 ## From R59 (EPILOGUE)
 

@@ -111,8 +111,8 @@ public sealed partial class CreditsReel
     /// <summary>What is said under <see cref="Thanks"/>, so that nobody takes the homage for a licence.</summary>
     public static IReadOnlyList<string> NotAffiliated { get; } = ["SILVERSIGHT IS NOT AFFILIATED", "WITH OR ENDORSED BY ANY OF THEM"];
 
-    /// <summary>What Act One's says under the name where there is an Act Two to play (Gavin, 27 Dec 2026).</summary>
-    public const string ActTwoLine = "ACT 2 UNLOCKED";
+    /// <summary>What Act One's says under the name where there is an Act Two to play (Gavin, 31 Dec 2026; "ACT 2 UNLOCKED" before that).</summary>
+    public const string ActTwoLine = "THE STORY CONTINUES IN ACT 2";
 
     /// <summary>The scenes that say what the game is a homage to, and the ones with its name on: one of each to a reel.</summary>
     public static bool IsName(ReelScene scene) => scene is ReelScene.Name or ReelScene.Return;

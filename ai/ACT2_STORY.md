@@ -200,7 +200,7 @@ A second reel, built in [R59](rounds/R59_EPILOGUE.md) as the first was ([`rounds
 | Dawn | What the game is a homage to, as in Act One ◆, over the plane going home |
 | The name | The same last picture as the first reel: "THE REGISTRY WILL RETURN IN ACT 3" ◆ |
 
-**Act One's own last line** ("SPARROW WILL BE BACK, TOKENS PERMITTING.") becomes **"ACT 2 UNLOCKED"**. ◆ Change it when Act Two ships and not before.
+**Act One's own last line** ("SPARROW WILL BE BACK, TOKENS PERMITTING.") becomes **"THE STORY CONTINUES IN ACT 2"**. ◆ (Gavin, 31 Dec 2026; "ACT 2 UNLOCKED" until then.) Change it when Act Two ships and not before.
 
 ## 7. Music: two riffs ◆
 
