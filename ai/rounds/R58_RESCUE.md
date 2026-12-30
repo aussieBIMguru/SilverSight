@@ -1,6 +1,6 @@
 # R58: RESCUE
 
-*Draft, 30 Dec 2026 · Act Two's bonus mission ◆ (planned as FLEDGLING) · Status: Draft brief, not started · After HAVEN (R57)*
+*Draft, 30 Dec 2026 · Act Two's bonus mission ◆ (planned as FLEDGLING) · Status: **Building, unattended**, since 31 Dec 2026 · After HAVEN (R57)*
 
 ◆ is Gavin's. ◇ is a default of Claude's, for him to strike or keep. Nothing here is built. Settle "To settle" before the round starts.
 
@@ -85,7 +85,30 @@ Every other change should be one its player hardly notices.
 
 One set of numbers should drive both: rooms from `Escape.cs`, men, marks, lines and times. A test should fail if either mission moves without the other.
 
-## To settle with Gavin
+## Settled with Gavin, 31 Dec 2026
+
+"brilliant, lets move on to RESCUE as teh bonus mission, fledgling is out, it wasnt going to be very fun and i prefer showing how sparrow rescued eaglet, noting some changes to ESCAPE needed to lijne up with it as well. Aask any queries then you go unattended"
+
+**Unattended, with two reviews.** These answers come before anything below or above that says otherwise.
+
+| Question | Answer |
+|---|---|
+| A guard spots you before the cells open? | **Depends on level** ◆. Agent and Secret Agent: he can be silenced before he raises the alarm; if it rings, the mission is lost. Covert Agent: being recognised at all loses it |
+| How does Sparrow's cover survive the shooting? | **No witnesses** ◆. Everyone who sees you in the upper rooms has to be put down before you reach your quarters. It is an objective. No mask |
+| Can Eaglet be lost on the walls? | **Yes** ◆. Eaglet keeps running, and a guard left too long gets them. Agent is generous, Covert Agent tight |
+| A checkpoint? | **None** ◆. The way to the box is kept short on every level, to be fair |
+
+| Who is at the table, and are faces seen? | **Six, in shadow** ◆: Stroud, the grey-haired man and four others, by firelight |
+| How is Stroud captioned? | **STROUD** ◆ |
+| How does Eaglet look? | **Hooded, far off** ◆: prison clothes, hood up, no clear face even through the scope |
+| Must the walls be shot in ESCAPE's order? | **Any order** ◆: same men, same places, stretch by stretch |
+| Which pistol? | **The silenced Halden** ◆ |
+| Hidden evidence? | **None** ◆. One Meridian mark |
+| When does it open? | **After HAVEN** ◆ |
+
+"ask the other 6 as well dont assume": all of the table below has been put to Gavin, and nothing in it is a default any more.
+
+## What there was to settle
 
 | # | Question | Default ◇ |
 |---|---|---|
