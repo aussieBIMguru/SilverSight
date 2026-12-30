@@ -78,8 +78,8 @@ public static partial class Escape
     /// <summary>Where the parapet runs along the keep's face, and where the middle of it comes further out, along Z.</summary>
     public const float ParapetNorth = 16f, ParapetSouth = 48f, NestNorth = 29f, NestSouth = 35f;
 
-    /// <summary>How thick the stone round the parapet is, and how high it stands: low enough at the middle to shoot over.</summary>
-    internal const float ParapetThick = 0.35f, ParapetHigh = 1.05f;
+    /// <summary>How thick the stone round the parapet is, and how high it stands: lower at the middle, so that the whole of the walls is seen over it.</summary>
+    internal const float ParapetThick = 0.35f, ParapetHigh = 1.05f, NestHigh = 0.86f;
 
     /// <summary>The parapet as it is seen from below: its floor, what holds it up, and the stone round it. What stands on it is RESCUE's.</summary>
     internal static void FurnishParapet(LevelBuilder b)
@@ -104,9 +104,9 @@ public static partial class Escape
         Stone(53.26f, ParapetSouth, ParapetX + ParapetThick, ParapetSouth + ParapetThick, -0.6f, 1.9f);
 
         // The middle, on its corbels, with nothing on its rail to shoot past.
-        Stone(NestX, NestNorth - ParapetThick, NestX + ParapetThick, NestSouth + ParapetThick, -0.6f, ParapetHigh);
-        Stone(ParapetX, NestNorth - ParapetThick, NestX, NestNorth, -0.6f, ParapetHigh);
-        Stone(ParapetX, NestSouth, NestX, NestSouth + ParapetThick, -0.6f, ParapetHigh);
+        Stone(NestX, NestNorth - ParapetThick, NestX + ParapetThick, NestSouth + ParapetThick, -0.6f, NestHigh);
+        Stone(ParapetX, NestNorth - ParapetThick, NestX, NestNorth, -0.6f, NestHigh);
+        Stone(ParapetX, NestSouth, NestX, NestSouth + ParapetThick, -0.6f, NestHigh);
         for (float z = ParapetNorth + 1f; z < ParapetSouth; z += 3.75f)
         {
             float x = z > NestNorth && z < NestSouth ? NestX : ParapetX;

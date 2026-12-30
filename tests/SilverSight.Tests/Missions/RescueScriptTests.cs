@@ -84,6 +84,33 @@ public sealed class RescueScriptTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>The view turns to whoever is speaking, and goes out when Sparrow does: words that wait their turn come up to five seconds after the picture they belong to.</summary>
+    [Fact]
+    public void EveryLineAtTheTable_IsSaidAtItsOwnSecond()
+    {
+        GameSim sim = Start();
+        Dictionary<string, float> said = [];
+        for (int i = 0; i < 60 * 60 && (sim.InScene || i < 60); i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+            foreach (string message in sim.Messages)
+            {
+                said.TryAdd(message, sim.SceneSeconds);
+            }
+
+            sim.Messages.Clear();
+        }
+
+        foreach (RadioCueDef cue in Rescue.TheCues.Where(cue => cue.InScene == Rescue.TableScene))
+        {
+            float at = said.Single(one => one.Key.EndsWith(cue.Line, StringComparison.OrdinalIgnoreCase)).Value;
+            Assert.InRange(at - cue.AfterSeconds, -0.05f, 0.25f);
+        }
+
+        // And as the controls come back, where to go is on the screen.
+        Assert.Contains(Mission.Scenes[0].LeavesSaying!, said.Keys);
+    }
+
     [Fact]
     public void ASceneHeardBefore_CanBeSkipped_ByAskingTwice_AndNothingInItIsMissed()
     {
@@ -162,9 +189,30 @@ public sealed class RescueScriptTests(ITestOutputHelper output)
         Run(sim, 60f, null, () => sim.WouldBeSeen(push));
         List<string> said = Run(sim, 5f, Press, () => sim.Mission.Outcome != MissionOutcome.Playing);
         Assert.Contains(push.SeenMessage, said);
+
+        // It is the last thing on the screen: not that the box is done and the cells are next.
+        Assert.True(said.IndexOf(push.SeenMessage) > said.FindIndex(line => line.StartsWith("NEW OBJECTIVE", StringComparison.Ordinal)), string.Join(" | ", said));
         Assert.Equal((MissionOutcome.Failed, push.Why), (sim.Mission.Outcome, sim.Mission.EndedBy));
         Assert.True(sim.Guards.AlarmOn);
         Assert.False(sim.CellsOpen);
+    }
+
+    /// <summary>What can be seen through the slot is all there is to judge by: nobody whose boots are nowhere near it may be the one who sees.</summary>
+    [Fact]
+    public void NobodySeesTheBox_WhoseBootsCannotBeSeen()
+    {
+        GameSim sim = OnTheRope();
+        PushDef push = Rescue.Scenes.Single(scene => scene.Id == Rescue.DropScene).Push!;
+        int seen = 0;
+        Run(sim, 60f, null, null, () =>
+        {
+            if (sim.WouldBeSeen(push))
+            {
+                seen++;
+                Assert.Contains(push.Guards, id => MathF.Abs(Of(sim, id).Position.X - push.From.X) <= 3f);
+            }
+        });
+        Assert.True(seen > 0);
     }
 
     /// <summary>Both missions are one night: the box ESCAPE sees come under its door comes at a moment when this one would let it.</summary>
@@ -423,6 +471,46 @@ public sealed class RescueScriptTests(ITestOutputHelper output)
         Assert.All(clear, one => Assert.True(one.Value >= 90, one.Key));
         Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("walls"));
+    }
+
+    /// <summary>
+    /// Wherever Eaglet stops for them to be shot, he is seen from the middle of the nest, over its own stone: the first place he stood was hidden by it, so
+    /// that whoever was to be protected could not be seen.
+    /// </summary>
+    [Fact]
+    public void WhereEagletWaits_HeIsSeenOverTheParapet()
+    {
+        GameSim sim = AtTheNest();
+        Vector3 eye = sim.Player.Eye with { X = 57.8f }, last = default;
+        List<string> hidden = [];
+        int stood = 0, stops = 0;
+        Run(sim, 200f, null, () => sim.WallStretchNow >= Mission.WallRun!.Stretches.Length || sim.Mission.Outcome != MissionOutcome.Playing, () =>
+        {
+            Vector3 at = Of(sim, Rescue.OnWalls).Position;
+            stood = Vector3.Distance(at, last) < 0.001f ? stood + 1 : 0;
+            last = at;
+            if (stood != 60)
+            {
+                return;
+            }
+
+            stops++;
+            Vector3 chest = at + Vector3.UnitY * 1.25f, way = chest - eye;
+            float over = (Escape.NestX + Escape.ParapetThick - eye.X) / way.X, clears = eye.Y + way.Y * over - (Escape.NestY + Escape.NestHigh);
+            output.WriteLine($"at {at.X:0.0}, {at.Z:0.0}: clears the stone by {clears:0.00} m");
+            if (clears < 0.05f || !sim.Level.HasLineOfSight(sim.State, eye, chest, sim.Player.Room))
+            {
+                hidden.Add($"{at.X:0.0}, {at.Z:0.0}");
+            }
+
+            // On to the next.
+            foreach (string id in Mission.WallRun!.Stretches[sim.WallStretchNow].Men)
+            {
+                Of(sim, id).Health = 0f;
+            }
+        });
+        Assert.True(stops > 0);
+        Assert.Empty(hidden);
     }
 
     /// <summary>The rifle holds fewer rounds than a poor shot needs for seven men, and a mission nobody can finish is not a hard one: there are more by the nest.</summary>

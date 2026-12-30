@@ -681,6 +681,7 @@
           "Aim": 1,
           "Watcher": false,
           "NeverYields": false,
+          "RunsForAlarmAfter": null,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false

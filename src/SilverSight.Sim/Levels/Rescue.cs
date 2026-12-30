@@ -109,7 +109,7 @@ public static partial class Rescue
         b.Box(TowerTop, -5.7f, 12f, -0.3f, 19f, GantryY, GantryHead, Ashlar, Indoors);
         b.Link(TowerFoot, up[0]);
         b.Link(up[^1], TowerTop);
-        b.Doorway(TowerTop, GantryWest, GantryIn, GantryInWide, 2.2f, Frame, Oak with { Locked = true });
+        b.Doorway(TowerTop, GantryWest, GantryIn, GantryInWide, 2.2f, Frame, Oak with { Locked = true, Kind = DoorKind.Slide }); // The wall is thicker than the door is wide: swung open, it stood through the stone.
     }
 
     /// <summary>Out of the far end of the gantry, and up inside the keep in two flights to the parapet's door.</summary>

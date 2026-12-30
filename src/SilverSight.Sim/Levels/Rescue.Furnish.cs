@@ -35,7 +35,7 @@ public static partial class Rescue
         }
 
         // The man at the head of it, and your own chair.
-        room.Solid(-30.1f, 29.7f, -29.5f, 30.3f, 0.45f, "carpet_red", 0.6f).Show(-30.16f, 29.68f, -30.1f, 30.32f, 0f, 1.4f, "wood_polished", 0.8f).Solid(-20.5f, 29.74f, -20f, 30.26f, 0.45f, "carpet_red", 0.6f);
+        room.Solid(-30.1f, 29.7f, -29.5f, 30.3f, 0.45f, "carpet_red", 0.6f).Show(-30.16f, 29.74f, -30.1f, 30.26f, 0f, 0.92f, "wood_polished", 0.8f).Solid(-20.5f, 29.74f, -20f, 30.26f, 0.45f, "carpet_red", 0.6f);
         Vector3 wash = new(1.5f, 1.15f, 0.95f);
         foreach (float x in (float[])[-29f, -25f, -21f])
         {
@@ -61,7 +61,10 @@ public static partial class Rescue
     /// <summary>The court: a fire in the middle of it, a lamp over each door, and enough standing about to go from one shadow to the next.</summary>
     private static void FurnishCourt(LevelBuilder b)
     {
-        Fitter court = new Fitter(b, Court).Brazier(-17f, 0.2f).Glow(-28.5f, 2.9f, 8.3f, OldLamp, 5f).Hang(LevelBuilder.South, -28.5f, 0.3f, 2.75f, 3f, "lamp_glow").Glow(-22.4f, 3f, -11.2f, OldLamp * 0.7f, 3.4f).Hang(LevelBuilder.North, -22.4f, 0.3f, 2.85f, 3.1f, "lamp_glow")
+        Fitter court = new Fitter(b, Court).Brazier(-17f, 0.2f).Glow(-28.5f, 2.9f, 8.3f, OldLamp, 5f).Hang(LevelBuilder.South, -28.5f, 0.3f, 2.75f, 3f, "lamp_glow")
+            // The two on the north side are nearly out: enough to say where the doors are, and not enough to be caught in.
+            .Glow(-16f, 3f, -11.4f, OldLamp * 0.4f, 2.4f).Hang(LevelBuilder.North, -16f, 0.3f, 2.85f, 3.1f, "lamp_glow").Glow(-30.5f, 2.8f, -11.4f, OldLamp * 0.4f, 2.4f).Hang(LevelBuilder.North, -30.5f, 0.3f, 2.6f, 2.85f, "lamp_glow")
+
             .Glow(-6.8f, 2.9f, 4f, OldLamp, 4.6f).Hang(LevelBuilder.East, 4f, 0.3f, 2.75f, 3f, "lamp_glow");
 
         // The well, with its roof; two wagons; what is stacked against the walls; and snow that has been shovelled into heaps.

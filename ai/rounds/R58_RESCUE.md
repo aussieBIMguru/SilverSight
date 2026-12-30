@@ -1,8 +1,8 @@
 # R58: RESCUE
 
-*Draft, 30 Dec 2026 · Act Two's bonus mission ◆ (planned as FLEDGLING) · Status: **Building, unattended**, since 31 Dec 2026 · After HAVEN (R57)*
+*Draft, 30 Dec 2026 · Act Two's bonus mission ◆ (planned as FLEDGLING) · Status: **Built and reviewed twice, unattended**, 31 Dec 2026; not yet played by Gavin · After HAVEN (R57)*
 
-◆ is Gavin's. ◇ is a default of Claude's, for him to strike or keep. Nothing here is built. Settle "To settle" before the round starts.
+◆ is Gavin's. ◇ is a default of Claude's, for Gavin to strike or keep. What was built, and how it went, is under "Progress" and "Result" at the end.
 
 ## Goal
 
@@ -50,7 +50,7 @@ So on Covert the first part is done with empty hands: the strike, and not being 
 
 | Agent | + Secret Agent | + Covert Agent |
 |---|---|---|
-| Collect the bundle · Break in over the cells · Get the box to Eaglet · Open the cells · Clear the walls · Get back to your quarters | Get the rifle from the cache · Let nobody reach Eaglet on the walls | Get both guns from the cache · Reach the cells without being seen |
+| Collect the bundle · Break in over the cells · Get the radio to Eaglet · Open the cells · Clear the walls · Leave nobody who has seen you ◆ · Get back to your own quarters | Collect the rifle from the woodshed · Don't let them take Eaglet | Collect the pistol from there too · Reach the cells without being seen |
 
 ## The words
 
@@ -147,4 +147,60 @@ Sparrow is still never "he" or "she" in the game's own words ([`ACT2_STORY.md`](
 
 ## First job of the round
 
-Rename the desk's sealed folder, which still says "Fledgling, Before any of it": `Cases.Fledgling`, `FledglingId`, its uses in `Cases.cs` and `ActTwoDeskTests`, and a comment in `Music.Eaglet.cs`.
+Rename the desk's sealed folder, which still says "Fledgling, Before any of it": `Cases.Fledgling`, `FledglingId`, its uses in `Cases.cs` and `ActTwoDeskTests`, and a comment in `Music.Eaglet.cs`. **Done.**
+
+## Progress
+
+| Phase | What | State |
+|---|---|---|
+| 1 | ESCAPE's half: the gantry, slots, Sparrow on the rope, the nest moved, the quieter rifle | Done, `d5c324e` |
+| 2 | The engine: scenes from the player's eyes, the push, the wall run, witnesses; Fledgling becomes Rescue | Done, `4cd0003` |
+| 3 | The mission: rooms, people, words, voices, whisper, theme, desk, photograph, bots | Done, `27b3331` |
+| 4 | Review of the code, and its fixes | Done, `5066f90` |
+| 5 | Review as played, and its fixes | Done |
+
+**What the code review found, all mended:** nobody in the court ever ran for the bell (D-604); the last door standing open let you finish with a witness alive; a man with his hands up didn't count as having seen you; one who knew you before the cells opened might never count again; a mark could be called through a tower's wall; "Let nobody reach Eaglet" was ticked though somebody had (now "Don't let them take Eaglet", which is what it means); and three tests that proved less than they said.
+
+**What the review as played found, and what was done:**
+
+| Found | Now |
+|---|---|
+| The box could lose the mission with no boots in sight | A guard has to be about as near as his boots can be seen (7 m became 2.8, D-605). It is safe for 24 seconds in 40, where it was 17 |
+| The screen said PUSH with boots standing there | "ONCE THE BOOTS HAVE PASSED: PUSH THE BOX" |
+| "HE HAS SEEN THE BOX" was covered at once by a new objective | It comes a moment after, and stays |
+| The talk at the table ran up to 5 seconds behind the picture | Each line is said at its own second, and a test holds it |
+| "There's a shed at the bottom" was easily never said | It follows Eaglet inside, wherever you are |
+| After the walls, the new objective was covered by "EAGLET IS INSIDE" | One message says both |
+| No word on where to go first; a lamp over bare wall, none over the stables | "THE BUNDLE IS IN THE STABLES, ACROSS THE COURT", and a weak lamp over each of the two doors |
+| It was 0130 here and 0210 in ESCAPE | 0206 here (D-606) |
+| Eaglet was hidden by the nest's own stone at two of his three stops | The stone at the nest is lower, in ESCAPE too, and he stops a little further on. A test measures it |
+| Sparrow named a man before saying "I can see you" | Those lines wait for it |
+| Stroud read as a black square | A lower chair back: head, shoulders and the fire behind |
+| The snowmobile was gone before the last line | It goes slower, and is in sight until the end |
+| The gantry's door swung through stone | It slides |
+| A second of blank wall on the rope, down and up | The view looks down into the cell |
+
+## Result
+
+Everything in the plan is built. Played by bots that never take cover, in one life: 20 times in 24 (average, Agent), 20 in 24 (good, Secret) and 20 in 32 (near-perfect, Covert). The court is crossed unseen 11, 12 and 9 times in 12. A run takes five to six and a half minutes, 49 seconds of it the table, which can be skipped by asking twice.
+
+**Not seen by Claude:** anything moving; all of it was judged from stills. **Not heard:** any of it, the theme, the voices and the whisper above all.
+
+**For Gavin to judge first:** whether the court is fair on Covert, the box, how long Eaglet holds out on the walls, and how fast the snowmobile goes.
+
+## Try it
+
+`--bay rescue`, or the desk once HAVEN is closed. `--bay rescue --at -28.5,0,10.4,0,0` skips the table. `--bay rescue --worked cells --at 57.5,13,32,-90,-8 --difficulty agent --weapon 2` begins at the nest as Eaglet sets out.
+
+## Words Claude wrote ◇
+
+Everything at the table but Sparrow's last line, which is Gavin's:
+- *Stroud:* "Haven is ready. The doors were tried this morning, and they hold."
+- *The councillor:* "And who have we agreed to let in?"
+- *Stroud:* "It is whom, Councillor. The list is closed. Nobody else is to know there was one."
+- *The councillor:* "Good. Which leaves only your guest downstairs."
+- *Stroud:* "Eaglet goes to Haven in the morning, and will be asked there, properly, until there is an answer."
+- *Sparrow:* "Excuse me. I walk the walls at this hour."
+- *The councillor:* "Of course, Sparrow. Do wrap up. It's a filthy night."
+
+And the dossier: "Nobody has ordered this, and nobody is to hear of it. The boy is in the cells, under Departures, for tomorrow. They think I'm one of theirs. After tonight they still have to."

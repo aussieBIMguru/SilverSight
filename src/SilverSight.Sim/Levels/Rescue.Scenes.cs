@@ -26,6 +26,9 @@ public static partial class Rescue
     /// <summary>Sparrow's eye: at the table, standing, and at the slot under the door.</summary>
     private const float SatEye = 1.2f, StoodEye = 1.65f, SlotEye = 0.16f;
 
+    /// <summary>How far down the view is on the rope between one opening and the next, in degrees: at the cell, and not at a hand's breadth of wall.</summary>
+    private const float LooksDown = -48f;
+
     private static readonly Vector2 HangsAt = new(CellDoor.X, 15.05f);
 
     private static ViewKey Table(float at, float yaw, float pitch = -4f) => new(at, new Vector3(-20.35f, CouncilY + SatEye, 30f), yaw, pitch);
@@ -46,12 +49,13 @@ public static partial class Rescue
         {
             Doors = [new SceneDoor(DoorOpensAt, ChamberDoor, CouncilY, Opens: true), new SceneDoor(DoorShutsAt, ChamberDoor, CouncilY, Opens: false)],
             LeavesAt = new Vector3(ChamberDoor.X, CouncilY, 22.4f), LeavesYaw = FaceWest, SkipsTo = UnderBreathAt - 0.2f,
+            LeavesSaying = "THE BUNDLE IS IN THE STABLES, ACROSS THE COURT",
         },
 
         // Over the rail and down head first, past the window in the cell's door, to the slot under it.
         new SceneDef(DropScene,
         [
-            Stood(1.4f, HangsAt.X, 16.6f, GantryY, FaceNorth, -40f), new(2.8f, new Vector3(HangsAt.X, GantryY + 1.2f, 15.5f), FaceNorth, -70f), new(4.4f, new Vector3(HangsAt.X, GantryY - 0.6f, HangsAt.Y), FaceNorth, 0f, 180f),
+            Stood(1.4f, HangsAt.X, 16.6f, GantryY, FaceNorth, -40f), new(2.8f, new Vector3(HangsAt.X, GantryY + 1.2f, 15.5f), FaceNorth, -70f), new(4.4f, new Vector3(HangsAt.X, GantryY - 0.6f, HangsAt.Y), FaceNorth, LooksDown, 180f),
             Hung(6.2f, HeadAtWindow), Hung(8.4f, HeadAtWindow), Hung(9.8f, SlotEye), Hung(10.2f, SlotEye),
         ])
         {
@@ -62,7 +66,7 @@ public static partial class Rescue
         // Up, and along to the board while the words are said; and what comes of it, looked down on.
         new SceneDef(BoardScene,
         [
-            Hung(1f, SlotEye), Hung(3f, GantryY + 0.4f), Stood(4.6f, HangsAt.X, 16.7f, GantryY, FaceNorth, -20f), Stood(5.6f, HangsAt.X + 0.6f, 16.7f, GantryY, FaceEast), Stood(9f, BoardAt.X - 0.8f, 15.8f, GantryY, FaceEast, -6f),
+            Hung(1f, SlotEye), Hung(2f, HeadAtWindow, LooksDown), Hung(3.2f, GantryY + 0.4f, LooksDown), Stood(4.6f, HangsAt.X, 16.7f, GantryY, FaceNorth, -20f), Stood(5.6f, HangsAt.X + 0.6f, 16.7f, GantryY, FaceEast), Stood(9f, BoardAt.X - 0.8f, 15.8f, GantryY, FaceEast, -6f),
             Stood(10.4f, BoardAt.X, 15.2f, GantryY, FaceNorth, -44f), Stood(14f, BoardAt.X, 15.2f, GantryY, 40f, -26f), Stood(17f, BoardAt.X, 15.2f, GantryY, 40f, -26f), Stood(18.6f, BoardAt.X, 15.2f, GantryY, FaceNorth, -50f),
             Stood(DoorsGo - Across, BoardAt.X, 15.2f, GantryY, FaceNorth, -46f), Stood(DoorsGo - Across + 1.4f, BoardAt.X, 15.1f, GantryY, 24f, -34f), Stood(DoorsGo - Across + 3.6f, BoardAt.X, 15.2f, GantryY, -10f, -30f),
         ])
@@ -73,12 +77,14 @@ public static partial class Rescue
         // Your own room, the door shut, and somebody going away below it.
         new SceneDef(QuartersScene,
         [
-            Stood(1.2f, -15.4f, 63.4f, UpperY, FaceWest), Stood(3.6f, -25.2f, 63f, UpperY, 110f, -12f), AtWindow(4.8f, -37f, 87.4f), AtWindow(7.4f, -48f, 89f), AtWindow(10.6f, -86f, 86f), AtWindow(14.4f, -138f, 90f), AtWindow(19f, -200f, 86f), AtWindow(21.5f, -210f, 86f),
+            Stood(1.2f, -15.4f, 63.4f, UpperY, FaceWest), Stood(3.6f, -25.2f, 63f, UpperY, 110f, -12f), AtWindow(4.8f, -30f, 87f), AtWindow(7.4f, -42f, 88f), AtWindow(10.6f, -58f, 87f), AtWindow(14.4f, -77f, 85f), AtWindow(16.8f, -89f, 85.5f),
         ])
         {
             Rooms = [Quarters], DoneAtStart = "witnesses", DoneAtEnd = "quarters", LeavesAt = new Vector3(-24.6f, UpperY, 63f), LeavesYaw = FaceWest,
             Doors = [new SceneDoor(1f, QuartersDoor, UpperY, Opens: false)],
-            Sled = new SceneSled(OwnSled, WayOut[1..], 2.6f, OnSled),
+
+            // Slower than ESCAPE rides it: its lamp is to be in sight for as long as anybody is talking.
+            Sled = new SceneSled(OwnSled, WayOut[1..], 2.6f, OnSled) { Speed = 5f },
         },
     ];
 

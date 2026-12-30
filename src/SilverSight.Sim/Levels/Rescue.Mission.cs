@@ -51,7 +51,8 @@ public static partial class Rescue
         b.Add(new PropDef(OwnSled, Forecourt, new Vector3(-22f - SledLong / 2f, ShedY, 86f - SledWide / 2f), new Vector3(-22f + SledLong / 2f, ShedY + SledHigh, 86f + SledWide / 2f), "plant_yellow"));
     }
 
-    private static RadioCueDef AtTheTable(float seconds, string voice, string caption, string line) => new(line) { InScene = TableScene, AfterSeconds = seconds, Voice = voice, Caption = caption };
+    /// <summary>At its own second, whatever the radio's idea of taking turns: the times are the clips' own, and the view turns by them.</summary>
+    private static RadioCueDef AtTheTable(float seconds, string voice, string caption, string line) => new(line) { InScene = TableScene, AfterSeconds = seconds, Voice = voice, Caption = caption, CutsIn = true };
 
     private static RadioCueDef StroudSays(float seconds, string line) => AtTheTable(seconds, StroudInRoom, "STROUD", line);
 
@@ -73,7 +74,7 @@ public static partial class Rescue
         StroudSays(11f, "It is whom, Councillor. The list is closed. Nobody else is to know there was one."),
         CouncillorSays(18.7f, "Good. Which leaves only your guest downstairs."),
         StroudSays(24.6f, "Eaglet goes to Haven in the morning, and will be asked there, properly, until there is an answer."),
-        Aloud("Excuse me. I walk the walls at this hour.") with { InScene = TableScene, AfterSeconds = 33.4f },
+        Aloud("Excuse me. I walk the walls at this hour.") with { InScene = TableScene, AfterSeconds = 33.4f, CutsIn = true },
         CouncillorSays(36.9f, "Of course, Sparrow. Do wrap up. It's a filthy night."),
         Aloud("Time to rescue the kid. I can't finish this without him.") with { InScene = TableScene, AfterSeconds = UnderBreathAt, CutsIn = true },
 
@@ -83,16 +84,18 @@ public static partial class Rescue
         ToEaglet(11.4f, "All of them, in fact. When they open, go left, and don't stop for anybody."),
         ToEaglet(CountSeconds, "Five, four, three, two, one."),
         Sparrow("Through the wash house and up the stair. It comes out on the wall.") with { WhenDone = "cells", AfterSeconds = 1f },
-        Sparrow("I can see you. Keep moving, and I'll clear the way.") with { Rooms = [Nest], OnlyAfter = "cells" },
+        Sparrow(CanSeeYou) with { Rooms = [Nest], OnlyAfter = "cells" },
         Sparrow("That's as far as I can see. You take it from here.") with { WhenDone = "walls", AfterSeconds = 0.6f, CutsIn = true },
         new RadioCueDef("What is happening down there?") { WhenDone = "walls", AfterSeconds = 5f, Voice = Chambers.StroudVoice, Caption = "STROUD" },
         Aloud("I'm on it. In pursuit, but Eaglet's got ahead of me.") with { WhenDone = "walls", AfterSeconds = 7.6f },
-        Inside(Landing, "There's a shed at the bottom with snowmobiles in it. The doors work from their control room. The keys are where the guards sleep.") with { AfterSeconds = 11f },
+
+        // Wherever they have got to by then: what comes after makes no sense without it.
+        Sparrow("There's a shed at the bottom with snowmobiles in it. The doors work from their control room. The keys are where the guards sleep.") with { WhenDone = "walls", AfterSeconds = 11.4f },
         Inside(Trophies, PlansTaken),
         Inside(Library, DoorsUp),
         Inside(WestGallery, SledsDone) with { From = FromSecret },
-        Sparrow(NobodyKnows) with { InScene = QuartersScene, AfterSeconds = 7f },
-        Sparrow(Secret) with { InScene = QuartersScene, AfterSeconds = 13.4f },
+        Sparrow(NobodyKnows) with { InScene = QuartersScene, AfterSeconds = 5.6f, CutsIn = true },
+        Sparrow(Secret) with { InScene = QuartersScene, AfterSeconds = 11f, CutsIn = true },
 
         // Said by code as the scope finds each of them. Listed for whose voice and name they have.
         .. MarkLines.Select(Sparrow),
@@ -105,13 +108,16 @@ public static partial class Rescue
         new WallStretch([new(97.6f, 56f), new(92.5f, 56f), new(54f, 56f)], [.. Marks.Skip(5)], new Vector2(52.4f, 56f)),
     ], "walls")
     {
-        WhoBefore = InCell, AlsoDone = "runner", Lines = MarkLines,
+        WhoBefore = InCell, AlsoDone = "runner", Lines = MarkLines, LinesAfter = CanSeeYou, StopsShort = 17f,
     };
+
+    /// <summary>What Sparrow says from the nest before anything else.</summary>
+    private const string CanSeeYou = "I can see you. Keep moving, and I'll clear the way.";
 
     internal static MissionDef Mission() => new("Rescue")
     {
         Place = "The same castle",
-        When = "The same night. 0130 hours",
+        When = "The same night. 0206 hours",
         Briefing =
         [
             "Nobody has ordered this, and nobody is to hear of it.",
@@ -144,7 +150,7 @@ public static partial class Rescue
             new UnlockDef("breakin", GantryIn, GantryY) { Opens = true },
             .. CellDoors.Select(door => new UnlockDef(Slid, door, CellY) { AfterSeconds = DoorsGo, Opens = true }),
             new UnlockDef("cells", KeepDoor, WallY) { Opens = true },
-            new UnlockDef("walls", ParapetOut, UpperY) { Opens = true, Message = "EAGLET IS INSIDE" },
+            new UnlockDef("walls", ParapetOut, UpperY) { Opens = true, Message = "EAGLET IS INSIDE. LEAVE NOBODY WHO HAS SEEN YOU" },
         ],
         Cues = TheCues,
         Objectives =

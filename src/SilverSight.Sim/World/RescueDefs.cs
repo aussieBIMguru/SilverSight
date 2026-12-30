@@ -28,6 +28,9 @@ public sealed record SceneDef(string Id, ViewKey[] Keys)
     /// <summary>With <see cref="LeavesAt"/>: which way they face, in degrees. Without one they are left where the view is, for the next scene to go on from.</summary>
     public float LeavesYaw { get; init; }
 
+    /// <summary>What the screen says as the controls are given back, or null: where to go first.</summary>
+    public string? LeavesSaying { get; init; }
+
     /// <summary>Doors that are opened, or shut and locked, as it goes.</summary>
     public SceneDoor[] Doors { get; init; } = [];
 
@@ -86,14 +89,17 @@ public sealed record SceneSled(string Hull, Vector3[] Way, float At, string Ride
 /// <param name="Guards">The ids of those who must not see it.</param>
 public sealed record PushDef(string Objective, Vector2 From, Vector2 To, string[] Guards)
 {
-    /// <summary>What the screen says to do.</summary>
-    public string Prompt { get; init; } = "PUSH THE BOX ACROSS";
+    /// <summary>What the screen says to do, and when: it is the one press in the mission that can lose all of it.</summary>
+    public string Prompt { get; init; } = "ONCE THE BOOTS HAVE PASSED: PUSH THE BOX";
 
     /// <summary>How near its way a guard sees it whichever way he faces, in metres. A first guess.</summary>
     public float NearMetres { get; init; } = 1.6f;
 
-    /// <summary>How far off he sees it if it is ahead of him, and how far to the side counts as ahead, as a cosine. First guesses.</summary>
-    public float SeesMetres { get; init; } = 7f;
+    /// <summary>
+    /// How far off he sees it if it is ahead of him, and how far to the side counts as ahead, as a cosine. Little further than his boots can be
+    /// seen through the slot: at 7 m an empty passage could lose the mission. First guesses.
+    /// </summary>
+    public float SeesMetres { get; init; } = 2.8f;
 
     /// <inheritdoc cref="SeesMetres"/>
     public float SeesCosine { get; init; } = 0.3f;
@@ -173,6 +179,9 @@ public sealed record WallRunDef(string Who, string[] Rooms, WallStretch[] Stretc
 
     /// <summary>What the player says as the scope first rests on each of them; the last is kept for the last.</summary>
     public string[] Lines { get; init; } = [];
+
+    /// <summary>The cue that has to have been said before any of those, by its line, or null.</summary>
+    public string? LinesAfter { get; init; }
 
     /// <summary>What the screen says as somebody gets there; why the mission was lost then; and why, if the player shot the runner.</summary>
     public string ReachedMessage { get; init; } = "ONE OF THEM IS ON EAGLET";

@@ -189,10 +189,25 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>Whether one of the mission's lines has been given, and has left the queue for the air.</summary>
+    private bool CueWasSaid(string line)
+    {
+        RadioCueDef[] cues = Level.Def.Mission?.Cues ?? [];
+        for (int i = 0; i < cues.Length; i++)
+        {
+            if (cues[i].Line == line)
+            {
+                return _cueSaid is not null && _cueSaid[i] && _radioWaiting is not { Count: > 0 };
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>A word over the radio as the scope first rests on each of them: what whoever is out there hears before the shot.</summary>
     private void NameMarks(WallRunDef def)
     {
-        if (def.Lines.Length == 0 || Aim.Zoom < MarkedZoom)
+        if (def.Lines.Length == 0 || Aim.Zoom < MarkedZoom || (def.LinesAfter is string first && !CueWasSaid(first)))
         {
             return;
         }

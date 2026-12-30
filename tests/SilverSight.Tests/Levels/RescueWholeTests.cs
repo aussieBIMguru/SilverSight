@@ -366,9 +366,11 @@ internal sealed class RescueWholeRun
                 return false;
             }
 
-            foreach (LooseGun gun in Sim.Guards.LooseGuns.ToArray().Where(gun => gun.There && MathF.Abs(gun.Position.Y - Rescue.UpperY) < 1.2f && Vector3.Distance(gun.Position, Sim.Player.Position) < 7f).Take(2))
+            // Only what is in sight, and back again: it walks in straight lines, and one behind a bookcase kept it there.
+            foreach (LooseGun gun in Sim.Guards.LooseGuns.ToArray().Where(gun => gun.There && MathF.Abs(gun.Position.Y - Rescue.UpperY) < 1.2f && Vector3.Distance(gun.Position, Sim.Player.Position) < 7f
+                && Built.HasLineOfSight(Sim.State, Sim.ViewEye, gun.Position + Vector3.UnitY * 0.3f, Sim.Player.Room)).Take(2))
             {
-                _ = _bot.GoTo(gun.Position.X, gun.Position.Z, 6f, Rescue.UpperY);
+                _ = _bot.GoTo(gun.Position.X, gun.Position.Z, 6f, Rescue.UpperY) && _bot.GoTo(x, z, 6f, Rescue.UpperY);
             }
         }
 
@@ -443,6 +445,15 @@ public sealed class RescueWholeTests(ITestOutputHelper output)
         string end = run.Play();
         output.WriteLine(end + "\n" + string.Join("\n", run.Shown));
         Assert.True(end.StartsWith("won", StringComparison.Ordinal), end);
+
+        // Nothing there is to say goes unsaid, but for what somebody who runs through the upper rooms with nobody in the way is ahead of; and what
+        // the scope finds waits for Sparrow to have said they can see.
+        string[] outrun = [Rescue.Trophies, Rescue.Library, Rescue.WestGallery];
+        int Heard(string line) => run.Shown.FindIndex(shown => shown.EndsWith(line, StringComparison.OrdinalIgnoreCase));
+        int rank = Mission.RankOf(clearance);
+        Assert.All(Rescue.TheCues.Where(cue => Mission.RankOf(cue.From) <= rank && !Escape.MarkLines.Contains(cue.Line) && !cue.Rooms.Any(outrun.Contains)), cue => Assert.True(Heard(cue.Line) >= 0, cue.Line));
+        int first = run.Shown.FindIndex(shown => Escape.MarkLines.Any(line => shown.EndsWith(line, StringComparison.OrdinalIgnoreCase)));
+        Assert.True(first > Heard("I can see you. Keep moving, and I'll clear the way."), $"{first}");
     }
 
     /// <summary>With everybody awake, on each clearance, by somebody who shoots as well as whoever plays it might.</summary>

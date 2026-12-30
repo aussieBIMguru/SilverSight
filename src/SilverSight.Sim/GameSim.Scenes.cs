@@ -25,6 +25,9 @@ public sealed partial class GameSim
     /// <summary>How long the words that say a scene can be skipped stay up, in seconds. A first guess.</summary>
     private const float SkipOfferSeconds = 3f;
 
+    /// <summary>Seconds from a pushed box being seen to the screen saying so.</summary>
+    private const float TellsSeenAfter = 0.1f;
+
     private double _skipOfferedUntil = double.NegativeInfinity;
     private bool[]? _scenePlayed;
     private ViewKey _sceneFrom;
@@ -197,6 +200,10 @@ public sealed partial class GameSim
             ViewRoll = PreviousViewRoll = 0f;
             Player.Place(Level, at, def.LeavesYaw * MathF.PI / 180f);
             Weapons.DrawAgain();
+            if (def.LeavesSaying is string says)
+            {
+                Messages.Add(says);
+            }
         }
         else
         {
@@ -224,7 +231,14 @@ public sealed partial class GameSim
         _pushedFor += stepSeconds;
         if (_boxSeenFor >= 0f)
         {
+            // Said a moment after, or the next objective, which the push itself has opened, is what is left on the screen.
+            bool told = _boxSeenFor >= TellsSeenAfter;
             _boxSeenFor += stepSeconds;
+            if (!told && _boxSeenFor >= TellsSeenAfter)
+            {
+                Messages.Add(push.SeenMessage);
+            }
+
             if (_boxSeenFor >= push.LostSeconds)
             {
                 Mission.EndFailed(push.Why);
@@ -236,7 +250,6 @@ public sealed partial class GameSim
         if (WouldBeSeen(push))
         {
             _boxSeenFor = 0f;
-            Messages.Add(push.SeenMessage);
             Guards.RaiseAlarmAt(Player.Position, Player.Room, Events);
             return false;
         }
