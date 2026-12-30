@@ -58,6 +58,22 @@ public sealed class PartnerTests
         Assert.InRange(Vector3.Distance(Friend(sim).Position, sim.Player.Position), 3f, 10f);
     }
 
+    /// <summary>Looked at, they come on their own feet however far it is.</summary>
+    [Fact]
+    public void LeftFarBehind_ButWatched_TheyAreNotMoved()
+    {
+        GameSim sim = At(new PartnerDef("friend", "begun") { CatchUpMetres = 10f }, new Vector3(8f, 0f, 5f));
+        Run(sim, 0.5f);
+        for (int i = 0; i < 20; i++)
+        {
+            sim.Player.Place(sim.Level, new Vector3(9f + i * 1.4f, 0f, 5f), MathF.PI / 2f);
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Run(sim, 0.5f);
+        Assert.Equal(0, sim.PartnerBroughtUp);
+    }
+
     [Fact]
     public void AtThePanel_TheWorkTakesItsSeconds_AndTheObjectiveIsDone()
     {
@@ -92,12 +108,17 @@ public sealed class PartnerTests
     [Fact]
     public void TheyDoNotGoNearIt_UntilItsDroneGunIsBroken()
     {
-        DroneGunDef gun = new("gun", "hall", new Vector3(30f, 2f, 9.5f)) { RestYawDegrees = 90f, Damage = 0f, WakesAfter = "door" };
+        DroneGunDef gun = new("gun", "hall", new Vector3(30f, 2f, 9.5f)) { RestYawDegrees = 90f, Damage = 0f, RangeMetres = 40f, ArcDegrees = 180f };
         GameSim sim = At(new PartnerDef("friend", "begun") { Jobs = [Job with { DroneGuns = ["gun"] }] }, new Vector3(8f, 0f, 5f),
             b => b.Mission = b.Mission! with { DroneGuns = [gun] });
         Run(sim, 8f);
         Assert.Equal((false, 0f, 0), (sim.PartnerWorking, sim.PartnerProgress, sim.PartnerJob));
         Assert.True(Vector3.Distance(Friend(sim).Position, sim.Player.Position) < 8f);
+        Assert.Equal(PartnerDoing.WaitsForGuns, sim.PartnerDoes);
+
+        // And with it broken, they do.
+        sim.Explode(sim.DroneGunAt(0), 2f, 10000f);
+        Assert.True(RunUntil(sim, () => sim.PartnerWorking, 10f) > 0f);
     }
 
     [Fact]

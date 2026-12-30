@@ -454,6 +454,11 @@ public sealed class DossierLayout
         Side(0);
         foreach (ObjectiveDef objective in mission?.Objectives ?? [])
         {
+            if (objective.NotInFolder)
+            {
+                continue;
+            }
+
             bool cleared = Mission.RankOf(objective.From) <= clearance;
             List<string> wrapped = Paper.Wrap(objective.Text, Letters - 2);
             int start = at % 2 == 0 ? HeadedTop : Top;

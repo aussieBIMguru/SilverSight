@@ -24,6 +24,12 @@ public sealed record PowerCutDef(string Id)
     /// <summary>The id of an objective that cuts it when done. Null for none.</summary>
     public string? After { get; init; }
 
+    /// <summary>Seconds after that objective, or that clock.</summary>
+    public float AfterSeconds { get; init; }
+
+    /// <summary>The id of a clock whose running out cuts it as well (<see cref="SceneChangeDef.WhenClockOut"/>). Null for none.</summary>
+    public string? WhenClockOut { get; init; }
+
     /// <summary>What the screen says as it goes; empty says nothing.</summary>
     public string Message { get; init; } = string.Empty;
 

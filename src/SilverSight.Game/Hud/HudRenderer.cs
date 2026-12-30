@@ -42,6 +42,7 @@ public sealed partial class HudRenderer
     private static readonly Color Unlit = new(34, 38, 42, 150);
     private static readonly Color CrosshairColour = new(255, 70, 48);
     private static readonly Color HitColour = new(220, 30, 24);
+    private static readonly Color LateColour = new(255, 96, 72);
     private static readonly Color Brass = new(214, 170, 70);
     private static readonly Color BulletTip = new(196, 120, 80);
 
@@ -171,8 +172,14 @@ public sealed partial class HudRenderer
             // A chance is green while it is open and plain until then: red is for time running out.
             bool late = whole <= WaitingLateSeconds && state.WaitingChance is null;
             float beat = late && !state.Calm ? 0.7f + 0.3f * MathF.Sin(state.Seconds * 8f) : 1f;
+            if (late)
+            {
+                // On a dark plate, and brighter: dark red was lost against a red lamp just when it mattered most.
+                canvas.Rect(x - 3, Margin - 2, width + 5, PixelFont.GlyphHeight + 4, Shadow);
+            }
+
             canvas.Text(_text, x + 1, Margin + 1, Shadow);
-            canvas.Text(_text, x, Margin, (late ? HitColour : state.WaitingChance == true ? GoColour : Ink) * beat);
+            canvas.Text(_text, x, Margin, (late ? LateColour : state.WaitingChance == true ? GoColour : Ink) * beat);
         }
 
         if (state.Tally is not null && state.Waiting is null && state.Screen == HudScreen.None)

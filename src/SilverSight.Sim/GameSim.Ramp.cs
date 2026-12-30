@@ -33,6 +33,9 @@ public sealed partial class GameSim
     /// <summary>How fast the view is turned on the run, in degrees a second; seconds at the end of it to turn round and face out; and how far down the way it looks, in metres. First guesses.</summary>
     private const float RampTurnDegreesPerSecond = 230f, RampTurnRoundSeconds = 0.9f, RampLooksAheadMetres = 3f;
 
+    /// <summary>How much faster than the player whoever is with them runs to get in front, and how far to one side they pass, in metres. First guesses.</summary>
+    private const float RampCatchesUp = 1.6f, RampPassesByMetres = 0.9f;
+
     /// <summary>Seconds into the roll after which nothing reaches them. A first guess.</summary>
     private const float RampSafeSeconds = 4f;
 
@@ -139,6 +142,12 @@ public sealed partial class GameSim
         MeasureWay([Player.Position, .. def.Way]);
         Devices.LeaveScreen();
         Weapons.StartHolstered();
+        if (PartnerFigure >= 0)
+        {
+            // The scene's from here, and no more to be hurt in it than the player is.
+            _partner!.Led = true;
+            Figures.States[PartnerFigure].Unhurt = true;
+        }
     }
 
     private void RampRun(RampDef def, float stepSeconds)
@@ -151,7 +160,7 @@ public sealed partial class GameSim
         float whole = _wayMetres[^1], before = _rampAlong;
         _rampAlong = MathF.Min(whole, _rampAlong + def.RunSpeed * stepSeconds);
         Player.Fly(Level, AlongWay(_rampAlong) - Player.Position, belowFloor: 1.5f, straighten: StraightensSpeed * stepSeconds);
-        RunAhead(def, whole);
+        RunAhead(def, whole, stepSeconds);
         if (_rampAlong < whole)
         {
             Vector3 ahead = AlongWay(MathF.Min(whole, _rampAlong + RampLooksAheadMetres)) - AlongWay(MathF.Max(0f, whole < _rampAlong + 0.5f ? whole - 0.5f : _rampAlong));
@@ -173,6 +182,7 @@ public sealed partial class GameSim
         _clockHeld = false;
         PutClock(def.Clock, Math.Clamp(ClockLeft(def.Clock), def.LeastSeconds, def.MostSeconds));
         Weapons.DrawAgain();
+        Vitals.Heal(def.LeastHealth - Vitals.Health);
         if (def.StandLine.Length > 0)
         {
             SayNow(def.StandLine);
@@ -180,7 +190,7 @@ public sealed partial class GameSim
     }
 
     /// <summary>Whoever is with the player runs in front of them, and at the end is through to the front of the plane.</summary>
-    private void RunAhead(RampDef def, float whole)
+    private void RunAhead(RampDef def, float whole, float stepSeconds)
     {
         if (PartnerFigure < 0 || Figures.States[PartnerFigure] is not { IsDown: false, Absent: false } body)
         {
@@ -194,10 +204,21 @@ public sealed partial class GameSim
             return;
         }
 
-        // From wherever they were, up to their place in a second or so and no faster than somebody can run.
-        Vector3 next = AlongWay(at), to = next - body.Position;
-        float most = def.RunSpeed * 1.5f / 60f;
+        // From wherever they were, up to their place in a second or two, past the player's shoulder and not through their eyes.
+        Vector3 next = AlongWay(at), ahead = next - Player.Position;
+        float behind = Math.Clamp(Vector3.Distance(next, body.Position) / def.AheadMetres, 0f, 1f);
+        next += Vector3.Normalize(new Vector3(-ahead.Z, 0f, ahead.X) + Vector3.UnitX * 1e-4f) * (behind * RampPassesByMetres);
+        Vector3 to = next - body.Position;
+        float most = def.RunSpeed * RampCatchesUp * stepSeconds;
         next = to.Length() > most ? body.Position + Vector3.Normalize(to) * most : next;
+        Vector2 clear = Flat(next) - Flat(Player.Position);
+        if (clear.Length() < RampPassesByMetres)
+        {
+            // They may have been standing right against the player as it began.
+            Vector2 aside = Vector2.Normalize(clear + new Vector2(-ahead.Z, ahead.X) * 0.1f + Vector2.UnitY * 1e-4f) * RampPassesByMetres;
+            next = new Vector3(Player.Position.X + aside.X, next.Y, Player.Position.Z + aside.Y);
+        }
+
         Figures.Place(PartnerFigure, next, to.X * to.X + to.Z * to.Z > 1e-6f ? MathF.Atan2(-to.X, -to.Z) : body.Yaw, Level.FindRoom(next + Vector3.UnitY * 0.5f, body.Room));
         Figures.SetArms(PartnerFigure, null);
         Figures.Play(PartnerFigure, GuardClips.Run.Clip, CastStepOffBlend, restart: false);

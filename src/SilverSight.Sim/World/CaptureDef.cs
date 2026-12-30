@@ -22,6 +22,9 @@ public sealed record CaptureDef(string Room, string After, string Objective)
     /// <summary>A door shut and locked behind them, in plan.</summary>
     public Vector2 Door { get; init; }
 
+    /// <summary>When that is: late enough for whoever comes in by it to be through.</summary>
+    public float DoorShutsAt { get; init; }
+
     /// <summary>Those who are in it, not there until then.</summary>
     public TakenCast[] Cast { get; init; } = [];
 

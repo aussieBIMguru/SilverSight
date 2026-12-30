@@ -13,6 +13,9 @@ public static partial class Haven
     /// <summary>Seconds of holding Use for a dose; from the third to the engines; and how long a missile takes to be out of sight. First guesses.</summary>
     public const float DoseSeconds = 3.5f, FiresAfter = 4.5f, GoneSeconds = 8f;
 
+    /// <summary>Seconds more that the second takes, with men on the ladders and nothing to stand behind. A first guess.</summary>
+    private const float StiffHatchSeconds = 2f;
+
     /// <summary>Seconds after the third dose that the shield is down and the way on is open: long enough to have watched it go.</summary>
     public const float WayOnAfter = 11f;
 
@@ -50,7 +53,7 @@ public static partial class Haven
 
             b.Device(new DeviceDef
             {
-                Id = Hatches[i], Room = gantry, Position = new Vector3(x, y + HatchHigh, rail + s * 0.42f), Kind = DeviceKind.Recorder, UseSeconds = DoseSeconds, Armoured = true, Needed = true,
+                Id = Hatches[i], Room = gantry, Position = new Vector3(x, y + HatchHigh, rail + s * 0.42f), Kind = DeviceKind.Recorder, UseSeconds = DoseSeconds + (i == 1 ? StiffHatchSeconds : 0f), Armoured = true, Needed = true,
                 Says = new DeviceWords($"PUT THE COMPOUND IN: {cities[i]}", $"{cities[i]}: COMPOUND IN", "COMPOUND IN"),
             });
 
@@ -78,7 +81,9 @@ public static partial class Haven
     private static SceneChangeDef[] Launches(LevelBuilder b)
     {
         string[] Named(string start) => [.. Enumerable.Range(1, 3).SelectMany(n => b.PropsOf(ShaftOf(n))).Select(prop => prop.Id).Where(id => id.StartsWith(start, StringComparison.Ordinal))];
-        SceneChangeDef then = new(DoseThree) { AfterSeconds = FiresAfter };
+
+        // Whether the third dose was in or the count ran out first, they go, and it is seen, heard and felt.
+        SceneChangeDef then = new(DoseThree) { AfterSeconds = FiresAfter, WhenClockOut = LaunchClock };
         string[] missiles = [.. Named("missile.1."), .. Named("missile.2."), .. Named("missile.3.")], flames = Named("flame.");
         return
         [

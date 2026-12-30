@@ -82,7 +82,10 @@ public static partial class Haven
         for (int i = 0; i < 4; i++)
         {
             float x = HoldBack + 1.6f + i * 3f;
-            Show(x, x + 1.2f, roof - 0.08f, roof, -0.2f, 0.2f, "lamp_red_glow", 0.6f);
+
+            // To one side and the other: down the middle, the first was behind the last ten seconds of the count.
+            float lamp = i % 2 == 0 ? 1.5f : -1.5f;
+            Show(x, x + 1.2f, roof - 0.08f, roof, lamp - 0.2f, lamp + 0.2f, "lamp_red_glow", 0.6f);
             Show(x, x + 1.8f, HoldFloor + 0.4f, HoldFloor + 1.3f, -HoldHalf, -HoldHalf + 0.18f, "cloth_red", 1f);
             Show(x, x + 1.8f, HoldFloor + 0.4f, HoldFloor + 1.3f, HoldHalf - 0.18f, HoldHalf, "cloth_red", 1f);
         }
@@ -116,7 +119,13 @@ public static partial class Haven
 
         foreach (float z in (float[])[-HoldHalf, HoldHalf - 0.14f])
         {
-            Show(HoldBack - 2f, HoldBack - 1.86f, HoldFloor * 0.7f, roof, z, z + 0.14f, "gun_steel");
+            // Slanting, from the top of the opening down to the edge of the ramp, in short lengths.
+            const int lengths = 9;
+            for (int i = 0; i < lengths; i++)
+            {
+                float x = HoldBack - 0.1f - i * 0.36f, top = roof - 0.05f - i * 0.32f;
+                Show(x - 0.4f, x, top - 0.36f, top, z, z + 0.14f, "gun_steel");
+            }
         }
 
         // The wheels, under the hold.

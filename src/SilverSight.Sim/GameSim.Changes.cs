@@ -104,7 +104,7 @@ public sealed partial class GameSim
     {
         if (change.AfterCount <= 0)
         {
-            return ObjectiveDoneFor(change.After, change.AfterSeconds);
+            return ObjectiveDoneFor(change.After, change.AfterSeconds) || (change.WhenClockOut is string clock && ClockOutFor(clock, change.AfterSeconds));
         }
 
         if (!HasReached(change.After, change.AfterCount))

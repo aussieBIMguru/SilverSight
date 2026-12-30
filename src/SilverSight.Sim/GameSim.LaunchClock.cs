@@ -86,7 +86,7 @@ public sealed partial class GameSim
     }
 
     /// <summary>Whether a clock with last words of its own (<see cref="RadioCueDef.WhenClockOut"/>) has run out: all that is left is to hear them.</summary>
-    private bool LastWordsBeingSaid
+    public bool LastWordsBeingSaid
     {
         get
         {
@@ -101,6 +101,27 @@ public sealed partial class GameSim
 
             return false;
         }
+    }
+
+    /// <summary>Seconds after the last of a clock's last words has been said that the mission is lost. A first guess.</summary>
+    private const float LastWordsBreathSeconds = 2f;
+
+    private bool _lastWordsBegun;
+
+    /// <summary>
+    /// Whether a clock's last words may be said now. Whatever was waiting to be said is dropped as they begin, once, and whoever is speaking is
+    /// cut in on; after that each waits for the one before it to have been heard. (They used to clear the air each time, and so lost the first of themselves.)
+    /// </summary>
+    private bool LastWordsMayBeSaid()
+    {
+        if (!_lastWordsBegun)
+        {
+            _lastWordsBegun = true;
+            _radioWaiting?.Clear();
+            _airClearAt = Math.Min(_airClearAt, Math.Max(Seconds, _cutInAt));
+        }
+
+        return _radioWaiting is not { Count: > 0 };
     }
 
     private int ClockIndex(string id)
@@ -267,7 +288,8 @@ public sealed partial class GameSim
                 Messages.Add(clock.WarnLine(warned) is { Length: > 0 } aloud ? Mission.SpeakerPrefix + aloud.ToUpperInvariant() : $"{clock.Label}: {warned:0} SECONDS");
             }
 
-            if (_clockLeft[i] > 0f)
+            // On the very step it reaches nothing the mission has still to judge what was finished in it: a last dose given then is in time.
+            if (_clockLeft[i] > stepSeconds * -0.5f)
             {
                 continue;
             }
@@ -299,7 +321,13 @@ public sealed partial class GameSim
             if (clock.EndsAfterSeconds > 0f)
             {
                 (_failsAt, _failsFor) = (Seconds + clock.EndsAfterSeconds, clock.Why);
+                if (LastWordsBeingSaid)
+                {
+                    // All the screen says until they have been said: what the mission failed for is told when it is over.
+                    Messages.Add(clock.Why);
+                }
             }
+
             if (clock.Kills)
             {
                 // The place goes up with whoever is still in it (R36). R31 let the player walk on so

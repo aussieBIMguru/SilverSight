@@ -103,9 +103,22 @@ public static partial class Haven
             Id = ShaftOf(cylinder),
             Outline = [.. new Vector2[] { new(-ShaftHalf, -ShaftHalf), new(ShaftHalf, -ShaftHalf), new(ShaftHalf, -0.6f), new(ShaftHalf, ShaftHalf), new(0.6f, ShaftHalf), new(-ShaftHalf, ShaftHalf), new(-ShaftHalf, 0.6f) }.Select(point => at + point)],
             FloorY = hatch - ShaftUnder, CeilingY = ShaftTop, OpenSky = true, Look = new RoomLook("silo_wall", "trench_floor", "silo_wall"), FloorAnchor = at,
-        }) with { LightCell = 2f, SceneryInside = false, Echo = 0.9f, Fog = new FogDef(new Vector3(0.1f, 0.1f, 0.13f), 24f, 120f) });
+        }) with { LightCell = 2f, SceneryInside = false, Echo = 0.9f, Ambient = new Vector3(0.36f, 0.36f, 0.39f), Fog = new FogDef(new Vector3(0.1f, 0.1f, 0.13f), 30f, 140f) });
 
-        // What stops a bullet is one box; what is seen is eight-sided, in two boxes at each height, turned.
+        // Floodlit from the corners, every storey or so, and each shaft in a colour of its own: amber, cold and red.
+        Vector3 flood = cylinder switch { 1 => WorkLamp, 2 => ColdLamp, _ => new Vector3(1.25f, 0.5f, 0.4f) } * 1.25f;
+        for (int i = 0; i < 4; i++)
+        {
+            float up = hatch - 4f + i * 5.5f, side = i % 2 == 0 ? 1f : -1f, corner = ShaftHalf - 0.35f;
+            foreach (float s in (float[])[1f, -1f])
+            {
+                Vector3 lamp = new(at.X + corner * s, up, at.Y + corner * s * side);
+                b.Scenery($"silo.{cylinder}.flood.{i + 1}.{(s > 0f ? "a" : "b")}", ShaftOf(cylinder), lamp - new Vector3(0.22f, 0.16f, 0.22f), lamp + new Vector3(0.22f, 0.16f, 0.22f), "lamp_white_glow", 0.5f);
+                b.BareLamp($"silo.{cylinder}.flood.{i + 1}.{(s > 0f ? "a" : "b")}.light", ShaftOf(cylinder), new Vector3(at.X + 2.3f * s, up, at.Y + 2.3f * s * side), flood, 9f);
+            }
+        }
+
+        // What stops a bullet is one box; what is seen is eight-sided.
         b.Add(new PropDef(MissileStops(cylinder) + "body", ShaftOf(cylinder), new Vector3(at.X - 1.3f, foot, at.Y - 1.3f), new Vector3(at.X + 1.3f, foot + 16f, at.Y + 1.3f), "missile_skin", 3.2f) { Model = PropModels.Unseen });
         (float From, float To, float Half, string Skin)[] parts =
         [
@@ -113,12 +126,28 @@ public static partial class Haven
         ];
         for (int i = 0; i < parts.Length; i++)
         {
-            foreach (float yaw in (float[])[90f, 45f])
+            (float from, float to, float half, string skin) = parts[i];
+            Round($"{i + 1}", foot + from, foot + to, half, skin, skin == "hazard_stripes" ? 1f : 2.4f);
+        }
+
+        // Eight-sided: four boxes through each other, each as wide as one face. (Two square ones made a star, with an edge towards the player.)
+        void Round(string id, float from, float to, float half, string skin, float metres)
+        {
+            float face = half * MathF.Tan(MathF.PI / 8f);
+            foreach (float yaw in (float[])[0f, 45f, 90f, 135f])
             {
-                (float from, float to, float half, string skin) = parts[i];
-                b.Shifts($"{MissileOf(cylinder)}{i + 1}.{yaw:0}", ShaftOf(cylinder), new Vector3(at.X - half, foot + from, at.Y - half), new Vector3(at.X + half, foot + to, at.Y + half), skin, skin == "hazard_stripes" ? 1f : 3.2f, yaw, solid: false);
+                b.Shifts($"{MissileOf(cylinder)}{id}.{yaw:0}", ShaftOf(cylinder), new Vector3(at.X - face, from, at.Y - half), new Vector3(at.X + face, to, at.Y + half), skin, metres, yaw, solid: false);
             }
         }
+
+        // Its number, over the hatch and on the other side, and a red band above it.
+        foreach (float s in (float[])[-1f, 1f])
+        {
+            float face = at.Y + s * (MissileHalf + 0.01f);
+            b.Staged($"{MissileOf(cylinder)}number.{(s < 0f ? "n" : "s")}", ShaftOf(cylinder), new Vector3(at.X - 0.6f, hatch + 2.5f, face - 0.01f), new Vector3(at.X + 0.6f, hatch + 3.7f, face + 0.01f), $"sign_outpost_{cylinder}", 1.2f);
+        }
+
+        Round("band", hatch + 4.2f, hatch + 4.8f, MissileHalf + 0.02f, "cloth_red", 1f);
 
         // The table it stands on, and the light under it.
         b.Scenery($"silo.{cylinder}.table", ShaftOf(cylinder), new Vector3(at.X - 2.2f, foot - 1.5f, at.Y - 2.2f), new Vector3(at.X + 2.2f, foot - 1.1f, at.Y + 2.2f), "crane_steel", 2f);
@@ -132,6 +161,13 @@ public static partial class Haven
     {
         Vector2 at = Cylinders[cylinder - 1];
         return b.Box(Gantry(cylinder, side), at.X + x0, at.Y + z0, at.X + x1, at.Y + z1, y, top, Steel, Railed);
+    }
+
+    /// <summary>The gantry a hatch is reached from, open all the way up as the shaft is: the whole of the missile is seen from it, and seen to go.</summary>
+    private static string Hatchway(LevelBuilder b, int cylinder, string side, float z0, float z1, float y)
+    {
+        Vector2 at = Cylinders[cylinder - 1];
+        return b.Box(Gantry(cylinder, side), at.X - ShaftHalf, at.Y + z0, at.X + ShaftHalf, at.Y + z1, y, ShaftTop, Steel, room => Railed(room) with { OpenSky = true, Ambient = new Vector3(0.3f, 0.3f, 0.33f) });
     }
 
     /// <summary>Steps along one side of a cylinder, from its middle.</summary>
@@ -154,7 +190,7 @@ public static partial class Haven
         y -= 12 * Rise;
         string southWest = Deck(b, 1, "sw", -c, a, -a, c, y, y + High), west = Deck(b, 1, "w", -c, flat, -a, a, y, y + High);
         IReadOnlyList<string> third = Down(b, 1, "w.step", new Vector2(-c, flat), -Vector2.UnitY, Vector2.UnitX, 11, y);
-        string north = Deck(b, 1, "n", -a, -c, a, -a, Second, Second + High), northWest = Deck(b, 1, "nw", -c, -c, -a, -a + 0.3f, Second, Second + High);
+        string north = Hatchway(b, 1, "n", -c, -a, Second),northWest = Deck(b, 1, "nw", -c, -c, -a, -a + 0.3f, Second, Second + High);
 
         foreach ((string one, string other) in ((string, string)[])
             [(east, first[0]), (first[^1], southEast), (southEast, south), (south, second[0]), (second[^1], southWest), (southWest, west), (west, third[0]), (third[^1], northWest), (northWest, north)])
@@ -177,7 +213,7 @@ public static partial class Haven
         string shaft = ShaftOf(2);
         string south = Deck(b, 2, "s", -a, a, a, c, Second, Second + High), southWest = Deck(b, 2, "sw", -c, a, -a, c, Second, Second + High);
         string west = Deck(b, 2, "w", -c, -a, -a, a, half, Second + High), northWest = Deck(b, 2, "nw", -c, -c, -a, -a, half, half + High);
-        string north = Deck(b, 2, "n", -a, -c, a, -a, Third, half + High), northEast = Deck(b, 2, "ne", a, -c, c, -a, Third, Third + High);
+        string north = Hatchway(b, 2, "n", -c, -a, Third),northEast = Deck(b, 2, "ne", a, -c, c, -a, Third, Third + High);
         b.Doorway(StubTwo, south, new Vector2(-45f, 5.75f), 2f, 2.4f, Frame, Slides);
         foreach ((string one, string other) in ((string, string)[])[(south, southWest), (southWest, west), (west, northWest), (northWest, north), (north, northEast)])
         {
@@ -208,7 +244,7 @@ public static partial class Haven
         b.Doorway(northEast, TunnelTop, new Vector2(5.75f, -49.3f), 1.6f, 2.3f, Frame);
         IReadOnlyList<string> down = b.Steps("three.tunnel", new Vector2(5.9f, -47.6f), Vector2.UnitY, Vector2.UnitX, 3f, Risers, Tread, Third, -Rise, Third + 3f, Raw, Rough);
         b.Box(TunnelFoot, 3f, -37.1f, 8.9f, -34f, Bottom, Bottom + 3f, Raw, Rough);
-        string southEast = Deck(b, 3, "se", a, a, c, at.Y * 0f + 7.9f, Bottom, Bottom + 3f), south = Deck(b, 3, "s", -a, a, a, c, Bottom, Bottom + 3f);
+        string southEast = Deck(b, 3, "se", a, a, c, at.Y * 0f + 7.9f, Bottom, Bottom + 3f), south = Hatchway(b, 3, "s", a, c, Bottom);
         b.Lamp("three.tunnel.lamp.1", down[7], new Vector3(7.4f, Third + 2.85f, -45.4f), RedLamp, 8f);
         b.Lamp("three.tunnel.lamp.2", down[25], new Vector3(7.4f, Third + 2.85f, -40f), RedLamp, 10f);
         foreach ((string one, string other) in ((string, string)[])[(west, northWest), (northWest, north), (north, northEast), (TunnelTop, down[0]), (down[^1], TunnelFoot), (TunnelFoot, southEast), (southEast, south)])

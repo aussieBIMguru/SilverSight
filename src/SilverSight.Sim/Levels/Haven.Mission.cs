@@ -15,8 +15,8 @@ public static partial class Haven
     /// <summary>The two counts.</summary>
     public const string LaunchClock = "launch", ImpactClock = "impact";
 
-    /// <summary>The seconds on each by clearance, easiest first. The bots' runs decide these; nobody has played them.</summary>
-    public static float[] LaunchSeconds => [600f, 510f, 420f];
+    /// <summary>The seconds on each by clearance, easiest first. The bots are done with the first in about two and a half minutes; nobody has played them.</summary>
+    public static float[] LaunchSeconds => [450f, 360f, 300f];
 
     /// <inheritdoc cref="LaunchSeconds"/>
     public static float[] ImpactSeconds => [240f, 210f, 180f];
@@ -57,7 +57,7 @@ public static partial class Haven
     private static MissionDef Mission(LevelBuilder b, DroneGunDef[] guns) => new("Haven")
     {
         Place = "Haven. Inside the Arctic Circle",
-        When = "Present day. The same afternoon",
+        When = "Present day. The same evening",
         Agent = "EAGLET",
         SignedBy = "E. Hask",
         SignedAs = "Chief",
@@ -91,6 +91,7 @@ public static partial class Haven
             Opens(Finished, FootDoor, Bottom, EvacuateAfter), Opens(Finished, ShutterNorth, Third, EvacuateAfter), Opens(Finished, HomeLowDoor, Third, EvacuateAfter), Opens(Finished, HomeStairDoor, Second, EvacuateAfter), Opens(Finished, ShutterSouth, First, EvacuateAfter), Opens(Finished, FrontDoors, 0f, EvacuateAfter),
         ],
         Changes = Launches(b),
+        PowerCuts = LightsOut(b),
         Destruct = ComingApart(),
         Falls = RoofFalls(),
         Reinforcements = [new ReinforcementsDef(Finished, ClimbWaveList) { UntilRooms = [Lock], FirstSeconds = EvacuateAfter + 1f, EverySeconds = 6f, Together = 3, MostUp = 4, NearestMetres = 6f, FurthestMetres = 34f }],
@@ -105,29 +106,31 @@ public static partial class Haven
             new ObjectiveDef(DoseTwo, ObjectiveKind.Use, "Put the compound in the missile for Beijing") { Targets = [Hatches[1]], After = DoseOne, Radio = TwoIn },
             new ObjectiveDef(DoseThree, ObjectiveKind.Use, "Put the compound in the missile for Singapore") { Targets = [Hatches[2]], After = DoseTwo, Radio = ThreeIn },
             new ObjectiveDef(Freed, ObjectiveKind.Hold, "Get to the lowest chamber") { After = DoseThree },
-            new ObjectiveDef(DoorOne, ObjectiveKind.Hold, "Cover Sparrow at the first blast door") { After = Freed },
-            new ObjectiveDef(DoorTwo, ObjectiveKind.Hold, "Cover Sparrow at the second blast door") { After = DoorOne },
-            new ObjectiveDef(DoorThree, ObjectiveKind.Hold, "Cover Sparrow at the third blast door") { After = DoorTwo },
-            new ObjectiveDef(Finished, ObjectiveKind.Eliminate, "Deal with Stroud") { Targets = [Stroud], After = DoorThree, DownWillDo = true },
+            new ObjectiveDef(DoorOne, ObjectiveKind.Hold, "Cover Sparrow at the first blast door") { After = Freed, NotInFolder = true },
+            new ObjectiveDef(DoorTwo, ObjectiveKind.Hold, "Cover Sparrow at the second blast door") { After = DoorOne, NotInFolder = true },
+            new ObjectiveDef(DoorThree, ObjectiveKind.Hold, "Cover Sparrow at the third blast door") { After = DoorTwo, NotInFolder = true },
+            new ObjectiveDef(Finished, ObjectiveKind.Eliminate, "Deal with Stroud") { Targets = [Stroud], After = DoorThree, DownWillDo = true, NotInFolder = true },
             new ObjectiveDef(WayOut, ObjectiveKind.Hold, "Get back up and out of Haven") { After = Finished },
-            new ObjectiveDef(OnRamp, ObjectiveKind.Board, "Hold the ramp") { After = WayOut },
+            new ObjectiveDef(OnRamp, ObjectiveKind.Board, "Hold the ramp") { After = WayOut, NotInFolder = true },
         ],
     };
 
     /// <summary>Sparrow, from the first shot to the plane.</summary>
     private static PartnerDef Beside()
     {
-        string[] stopped = ["Get them off me!", "Not now!", "I need both hands for this."];
-        PartnerJobDef Door(int door, string objective, string after, string call) => new(objective, $"sparrow.panel.{door}")
+        string[][] stopped = [["Get them off me!", "Not now!"], ["I need both hands for this.", "Behind me, Eaglet!"], ["Not again.", "I am trying to work."]];
+
+        // Each door's three lots, as shares of the work: at the first they come one after another; at the second the side door goes first and
+        // everything comes down the ropes on top of it; at the third both lots are down the ropes at once, and the last come in late.
+        (float Down, float Side, float DownAgain)[] times = [(0.04f, 0.38f, 0.68f), (0.4f, 0.03f, 0.58f), (0.03f, 0.62f, 0.14f)];
+        PartnerJobDef Door(int door, string objective, string after, string call)
         {
-            After = after, DroneGuns = GunsOf(door), Seconds = [18f, 21f, 22f], Call = call, Stopped = stopped,
-            Waves =
-            [
-                new PartnerWaveDef(0.04f, DoorWaves + (door - 1) * 3) { Ropes = Ropes(door - 1) },
-                new PartnerWaveDef(0.38f, DoorWaves + (door - 1) * 3 + 1),
-                new PartnerWaveDef(0.68f, DoorWaves + (door - 1) * 3 + 2) { Ropes = Ropes(door + 1) },
-            ],
-        };
+            int first = DoorWaves + (door - 1) * 3;
+            (float down, float side, float again) = times[door - 1];
+            PartnerWaveDef[] waves = [new PartnerWaveDef(down, first) { Ropes = Ropes(door - 1) }, new PartnerWaveDef(side, first + 1), new PartnerWaveDef(again, first + 2) { Ropes = Ropes(door + 1) }];
+            return new(objective, $"sparrow.panel.{door}") { After = after, DroneGuns = GunsOf(door), Seconds = [18f, 21f, 22f], Call = call, Stopped = stopped[door - 1], Waves = [.. waves.OrderBy(wave => wave.Share)] };
+        }
+
         return new PartnerDef(Sparrow, Freed)
         {
             Name = "SPARROW", HurtFrom = FromCovert, LostWhy = "SPARROW IS DEAD", Health = SparrowHealth, Mends = true, GuardHitChance = 0.16f, FollowMetres = 3.2f, CatchUpMetres = 15f,
@@ -142,17 +145,18 @@ public static partial class Haven
     /// </summary>
     private static CaptureDef Held() => new(Well, DoseThree, Freed)
     {
-        Box = [-In, -In, 10.4f, In], Stand = new Vector2(3.5f, -3f), Door = FootDoor, EndSeconds = FreedAt,
+        Box = [-In, -In, 10.4f, In], Stand = new Vector2(3.5f, -3f), Door = FootDoor, DoorShutsAt = 3f, EndSeconds = FreedAt,
         Cast =
         [
             new TakenCast(HoldsOne, new Vector2(5.6f, -1.3f)) { Gun = "krieg" }, new TakenCast(HoldsTwo, new Vector2(4.5f, -5.6f)) { Gun = "krieg", At = 0.4f },
             new TakenCast(Stroud, new Vector2(1.7f, -1.5f)) { At = 2f }, new TakenCast(Sparrow, new Vector2(0.9f, -3.5f)) { At = 26.4f, Gun = "kolt_varga_74" },
         ],
-        Opens = [new CaptureDoor(25.8f,new Vector2(-0.75f, -In - 0.15f))],
+        Opens = [new CaptureDoor(0f, FootDoor), new CaptureDoor(25.8f,new Vector2(-0.75f, -In - 0.15f))],
         Looks = [new CaptureLook(0f, HoldsOne), new CaptureLook(2.4f, Stroud), new CaptureLook(26.6f, Sparrow), new CaptureLook(30.6f, Stroud), new CaptureLook(FirstShotAt - 1.4f, Sparrow), new CaptureLook(FirstShotAt + 1.3f, Stroud)],
         Lines =
         [
-            new TakenLine(0.6f, "That's far enough. Hands.") { Who = HoldsOne },
+            // Once they have been turned to look at whoever is saying it.
+            new TakenLine(1.1f, "That's far enough. Hands.") { Who = HoldsOne },
             new TakenLine(3.4f, "Good evening, Eaglet. We have spoken so often, and never met.") { Who = Stroud },
             new TakenLine(11f, "My name is Stroud.") { Who = Stroud },
             new TakenLine(13.5f, "New York. Beijing. Singapore.") { Who = Stroud },
@@ -187,7 +191,7 @@ public static partial class Haven
     {
         Way = [new(28f, 0f, -11.6f), new(40f, 0f, -11.4f), new(57f, 0f, PlaneZ), new(RampFoot, 0f, PlaneZ), new(HoldBack, HoldFloor, PlaneZ), new(71.5f, HoldFloor, PlaneZ)],
         RunLines = [new TakenLine(1.6f, "I know how to fly this, so you lay down cover fire.") { Who = Sparrow }],
-        LooksAt = new Vector3(30f, 1.4f, PlaneZ), StandLine = HoldThem, RollLine = Rolling,
+        LooksAt = new Vector3(30f, 1.4f, PlaneZ), StandLine = HoldThem, RollLine = Rolling, LeastHealth = 70f,
         Hold = [HoldBack + 0.5f, PlaneZ - HoldHalf + 0.4f, HoldFront - 0.8f, PlaneZ + HoldHalf - 0.4f],
         Waves = [new RampWave(0.8f, FieldWaves), new RampWave(4f, FieldWaves + 1), new RampWave(9f, FieldWaves + 2), new RampWave(15f, FieldWaves + 3)],
         Hull = Hull, BuiltAbove = HullAbove, Stops = HullStops, Quickens = 1.5f, TopSpeed = 40f, LiftSeconds = 15f, ClimbSpeed = 3f, Lands = Vector3.Zero, EndSeconds = 15f,

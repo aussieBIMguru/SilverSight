@@ -13,6 +13,9 @@ public static partial class Haven
     /// <summary>What the ids of what has come down start with, and of what burns.</summary>
     private const string Heap = "wreck.", Blaze = "blaze.";
 
+    /// <summary>How far off the wall of the well its soot is, in metres: clear of the windows, and no further.</summary>
+    private const float SootOut = 0.075f;
+
     // Heaps, as west, north, east, south, how high, and how they are turned. The first five shut a way that is not wanted any more.
     private static readonly (string Room, float X0, float Z0, float X1, float Z1, float High, float Yaw)[] Heaps =
     [
@@ -59,8 +62,12 @@ public static partial class Haven
         for (int i = 0; i < Heaps.Length; i++)
         {
             (string room, float x0, float z0, float x1, float z1, float high, float yaw) = Heaps[i];
-            b.Shifts($"{Heap}heap.{i + 1}", room, new Vector3(x0, Floor(room), z0), new Vector3(x1, Floor(room) + high, z1), "trench_rubble", 1.6f, yaw, solid: true);
+            Pile(b, $"{Heap}heap.{i + 1}", room, x0, z0, x1, z1, high, yaw);
         }
+
+        // The way the player came in by, which they have still to come in by when the launches go: this only falls once the way out is up.
+        Pile(b, Late + "heap", BackThreeB, 12.5f, -20.4f, 16.5f, -18.7f, 2.95f, 0f);
+        BuildLostSide(b);
 
         for (int i = 0; i < Walkways.Length; i++)
         {
@@ -68,16 +75,19 @@ public static partial class Haven
             b.Shifts($"{Heap}walk.{i + 1}", room, new Vector3(x0, Floor(room) + from, z0), new Vector3(x1, Floor(room) + to, z1), "crane_steel", 1.2f, yaw, solid: false);
         }
 
-        // Soot up the sides of the well, and the ring's lamps hanging by a wire.
-        int soot = 0;
-        foreach (float y in (float[])[First, Second, Third])
+        // Soot up the sides of the well, on the wall itself between one storey's green and the next: never over a terrace, where there is no wall.
+        (bool North, float At, float Y)[] soot = [(true, -6f, First), (true, 5.6f, First), (true, -6f, Second), (true, 5.6f, Second), (true, 5.6f, Third), (false, 8.8f, First), (false, -6f, First), (false, -6f, Second), (false, 5.6f, Second), (false, -6f, Third), (false, 5.6f, Third)];
+        for (int i = 0; i < soot.Length; i++)
         {
-            foreach (float at in (float[])[-6f, 5.6f])
-            {
-                b.Shifts($"{Heap}soot.{++soot}", Well, new Vector3(at - 2.4f, y - 2.2f, -In + 0.66f), new Vector3(at + 2.4f, y + 2.6f, -In + 0.68f), "scorch", 4.8f, 0f, solid: false);
-                b.Shifts($"{Heap}soot.{++soot}", Well, new Vector3(at - 2.4f, y - 2.2f, In - 0.68f), new Vector3(at + 2.4f, y + 2.6f, In - 0.66f), "scorch", 4.8f, 0f, solid: false);
-            }
+            (bool north, float at, float y) = soot[i];
+            float z = north ? -In + SootOut : In - SootOut;
+            b.Shifts($"{Heap}soot.{i + 1}", Well, new Vector3(at - 2.4f, y + 0.5f, z - 0.005f), new Vector3(at + 2.4f, y + 5.3f, z + 0.005f), "scorch", 4.8f, 0f, solid: false);
         }
+
+        // The lit windows that hang in the terraces go dark with those of the well.
+        b.Shifts(Heap + "pane.n", TerraceNorth, new Vector3(-10f, Third + 0.6f, -Out + 0.055f), new Vector3(-5f, Third + 2.6f, -Out + 0.07f), "glass_dark", 2f, 0f, solid: false);
+        b.Shifts(Heap + "pane.s", TerraceSouthEnd, new Vector3(7f, First + 0.6f, Out - 0.07f), new Vector3(10f, First + 2.6f, Out - 0.055f), "glass_dark", 2f, 0f, solid: false);
+        BuildDark(b);
 
         for (int i = 0; i < Blazes.Length; i++)
         {
@@ -112,8 +122,9 @@ public static partial class Haven
         string[] Named(string start) => [.. b.RoomIds.SelectMany(b.PropsOf).Select(prop => prop.Id).Where(id => id.StartsWith(start, StringComparison.Ordinal))];
         return
         [
-            new SceneChangeDef(DoseThree) { AfterSeconds = FiresAfter + 1.5f, Shows = Named(Heap) },
-            new SceneChangeDef(Finished) { AfterSeconds = EvacuateAfter, Shows = Named(Blaze), Rumble = 0.8f },
+            new SceneChangeDef(DoseThree) { WhenClockOut = LaunchClock, AfterSeconds = FiresAfter + 1.5f, Shows = Named(Heap), Hides = Named(Whole) },
+            new SceneChangeDef(Finished) { AfterSeconds = EvacuateAfter, Shows = [.. Named(Blaze), .. Named(Late)], Rumble = 0.8f },
+            .. RingFalls(Named),
         ];
     }
 

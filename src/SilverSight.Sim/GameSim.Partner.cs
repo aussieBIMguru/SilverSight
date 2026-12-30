@@ -207,7 +207,7 @@ public sealed partial class GameSim
 
             if (PartnerJob != i)
             {
-                (PartnerJob, PartnerProgress, _partnerWorked, _partnerWaves) = (i, 0f, 0f, 0);
+                (PartnerJob, PartnerProgress, _partnerWorked, _partnerWaves, _partnerStopSaid) = (i, 0f, 0f, 0, 0);
             }
 
             return job;
@@ -250,10 +250,11 @@ public sealed partial class GameSim
         if (PartnerWorking && job is not null)
         {
             PartnerStops++;
-            if (job.Stopped.Length > 0 && Seconds >= _partnerSaysAt)
+            if (_partnerStopSaid < job.Stopped.Length && Seconds >= _partnerSaysAt)
             {
+                // Each once: after that they have said what they had to say about it.
                 _partnerSaysAt = Seconds + PartnerSaysEverySeconds;
-                PartnerSays(job.Stopped[_partnerStopSaid++ % job.Stopped.Length]);
+                PartnerSays(job.Stopped[_partnerStopSaid++]);
             }
         }
 
@@ -389,7 +390,7 @@ public sealed partial class GameSim
         {
             _guardAtPartnerIn[g] -= stepSeconds;
             FigureState him = Guards.BodyOf(g);
-            bool first = job is not null && g % 2 == 0 && Array.Exists(job.Waves, wave => wave.Wave == Guards.All[g].Wave)
+            bool first = job is not null && g % 2 == 0 && CameFor(job, Guards.All[g].Wave)
                 && Vector3.DistanceSquared(him.Position, Player.Position) > PartnerLeftForMetres * PartnerLeftForMetres;
             Guards.SetAllyFirst(g, first);
             if (!Guards.CanFight(g) || (Guards.All[g].SeesPlayer && !first))
@@ -420,6 +421,19 @@ public sealed partial class GameSim
                 Events.Add(new SimEvent(SimEventKind.GuardFired, Guards.All[g].Figure, muzzle, 0f, aim, Guards.All[g].Def.Kind != GuardKind.Officer ? 1 : 0));
             }
         }
+    }
+
+    private static bool CameFor(PartnerJobDef job, int wave)
+    {
+        for (int w = 0; w < job.Waves.Length; w++)
+        {
+            if (job.Waves[w].Wave == wave)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>A round or a blast that is not the player's has reached a figure: whether it is the partner's, and does them no harm. It stops them at their work whether it hurts or not.</summary>

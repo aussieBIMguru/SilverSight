@@ -3,6 +3,7 @@ using SilverSight.Game;
 using SilverSight.Game.Audio;
 using SilverSight.Game.Hud;
 using SilverSight.Game.Rendering;
+using SilverSight.Game.Screens;
 using SilverSight.Sim;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Input;
@@ -18,9 +19,11 @@ public sealed class HavenScriptTests
 {
     private const float Step = 1f / 60f;
 
-    private static GameSim At(Vector3 where, params string[] worked)
+    private static GameSim At(Vector3 where, params string[] worked) => At(where, "covert", worked);
+
+    private static GameSim At(Vector3 where, string clearance, string[] worked)
     {
-        GameSim sim = Bays.NewSim(HavenWholeRun.Built, Haven.Bay, Difficulty.Find("covert"), seed: 5u);
+        GameSim sim = Bays.NewSim(HavenWholeRun.Built, Haven.Bay, Difficulty.Find(clearance), seed: 5u);
         foreach (string id in worked)
         {
             Assert.True(sim.WorkForPicture(id), id);
@@ -158,8 +161,62 @@ public sealed class HavenScriptTests
         Assert.Equal(1f, shown.PartnerHealth!.Value, 1);
         Assert.All(Enum.GetValues<PartnerDoing>().Where(doing => doing != PartnerDoing.Nothing), doing => Assert.StartsWith(": ", HudRenderer.PartnerWords(doing), StringComparison.Ordinal));
 
-        GameSim easy = Bays.NewSim(HavenWholeRun.Built, Haven.Bay, Difficulty.Find("secret"), seed: 5u);
-        Assert.Null(new HudDirector().Build(easy, Vector2.Zero, false).PartnerHealth);
+        GameSim easy = At(new Vector3(9f, Haven.Bottom, -8f), "secret", Doses);
+        Assert.True(Until(easy, 60f, () => easy.CaptureOver));
+        Until(easy, 1f, () => false);
+        shown = new HudDirector().Build(easy, Vector2.Zero, false);
+        Assert.Equal("SPARROW", shown.Partner);
+        Assert.Null(shown.PartnerHealth);
+    }
+
+    /// <summary>Whoever holds the player comes in by a door that is open, and it shuts behind them.</summary>
+    [Fact]
+    public void TheDoorShutsBehindThoseWhoHoldThem_AndNotOnThem()
+    {
+        GameSim sim = At(new Vector3(9f, Haven.Bottom, -8f), Doses);
+        int door = SilverSight.Sim.Gear.Devices.DoorNear(sim.Level, new Vector2(Haven.In, -9.75f), Haven.Bottom);
+        int[] both = [.. new[] { Haven.HoldsOne, Haven.HoldsTwo }.Select(id => sim.Level.Figures.ToList().FindIndex(one => one.Def.Id == id))];
+        Assert.True(Until(sim, 5f, () => sim.Captive));
+        Assert.True(Until(sim, 5f, () => sim.Doors.Phase(door) != DoorPhase.Open));
+        Assert.All(both, figure => Assert.True(sim.Figures.States[figure].Position.X < Haven.In - 0.5f, $"{sim.Figures.States[figure].Position}"));
+        Assert.True(Until(sim, 5f, () => sim.Doors.Phase(door) == DoorPhase.Closed));
+    }
+
+    /// <summary>The folder says neither his name, which he has still to give, nor whose side Sparrow is on.</summary>
+    [Fact]
+    public void TheFolder_GivesNothingAway()
+    {
+        MissionDef mission = Haven.Build().Mission!;
+        DossierLayout layout = new(mission, 2, DossierLayout.PageWidthFor(426), DossierLayout.Issued(mission));
+        string all = string.Join(" ", layout.Spreads.SelectMany(spread => spread.Left.Lines.Concat(spread.Right.Lines)).Select(line => line.Text));
+        Assert.Contains("New York", all, StringComparison.Ordinal);
+        Assert.DoesNotContain("Stroud", all, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Sparrow", all, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>"I know how to fly this": Sparrow is in front of the player well before the plane. They were being walked back the way they had come.</summary>
+    [Fact]
+    public void OnTheRunToThePlane_SparrowLeads()
+    {
+        GameSim sim = At(new Vector3(28f, 0f, -11.6f), [.. Doses, Haven.Freed, .. Doors, Haven.Finished]);
+        Assert.True(Until(sim, 30f, () => sim.RampStage == RampStage.Running));
+        Assert.True(sim.PartnerFigure >= 0);
+        FigureTrack(sim, out float least, out float most);
+        Assert.True(most > 2f, $"never more than {most:0.0} m in front");
+        Assert.True(least > 0.35f, $"came within {least:0.00} m of the player's eyes");
+    }
+
+    /// <summary>How near Sparrow comes to the player on the run, and how far in front they get.</summary>
+    private static void FigureTrack(GameSim sim, out float least, out float most)
+    {
+        float near = float.MaxValue, front = float.MinValue;
+        Until(sim, 15f, () => sim.RampStage != RampStage.Running || sim.Figures.States[sim.PartnerFigure].Absent, () =>
+        {
+            Vector3 to = sim.Figures.States[sim.PartnerFigure].Position - sim.Player.Position;
+            near = MathF.Min(near, new Vector2(to.X, to.Z).Length());
+            front = MathF.Max(front, to.X);
+        });
+        (least, most) = (near, front);
     }
 
     [Fact]

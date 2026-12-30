@@ -193,7 +193,7 @@ public sealed partial class GameSim
             }
 
             // A loudspeaker doesn't wait for everything there is to be said, but it does let whoever is speaking finish.
-            if (cue.Loudspeaker ? SomebodyIsSpeaking(cues) : Seconds < _cueQuietUntil && !cue.CutsIn && !cue.Follows)
+            if ((lastWord && !LastWordsMayBeSaid()) || (cue.Loudspeaker ? SomebodyIsSpeaking(cues) : Seconds < _cueQuietUntil && !cue.CutsIn && !cue.Follows && !lastWord))
             {
                 continue;
             }
@@ -208,7 +208,8 @@ public sealed partial class GameSim
             _cueSaid[i] = true;
             if (lastWord)
             {
-                _radioWaiting?.Clear();
+                // However late they began, it is not lost before they have been heard out.
+                _failsAt = Math.Max(_failsAt, Seconds + AirSeconds(cue.Line.Length) + LastWordsBreathSeconds);
             }
 
             if (cue.LosesRadio)

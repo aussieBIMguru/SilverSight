@@ -201,9 +201,14 @@ public sealed partial class ScreenFlow
             default:
                 heading = "OBJECTIVES";
 
-                // Every objective is listed. Those above this clearance are blacked out.
+                // Every objective that could be ordered is listed. Those above this clearance are blacked out.
                 foreach (ObjectiveDef objective in _mission?.Objectives ?? [])
                 {
+                    if (objective.NotInFolder)
+                    {
+                        continue;
+                    }
+
                     bool cleared = Sim.Missions.Mission.RankOf(objective.From) <= Clearance;
                     lines.Add("- " + (cleared ? objective.Text.ToUpperInvariant() : Bar(objective.Text.Length)));
                 }

@@ -94,7 +94,7 @@ public sealed class CaptureAndRampTests
     private static readonly RampDef Ramp = new("hall", "begun", "out", "count")
     {
         Way = [new Vector3(14f, 0f, 5f)], LooksAt = new Vector3(0f, 1.5f, 5f), Hold = [12f, 2f, 16f, 8f], Hull = "plane-", BuiltAbove = 0f, StandLine = "Hold them.", RollLine = "Going.",
-        LeastSeconds = 24f, MostSeconds = 25f, Lands = new Vector3(-300f, 0f, 5f), EndSeconds = 5f, LiftSeconds = 100f, TopSpeed = 1f, Waves = [new RampWave(1f, 4)],
+        LeastSeconds = 24f, MostSeconds = 25f, LeastHealth = 70f, Lands = new Vector3(-300f, 0f, 5f), EndSeconds = 5f, LiftSeconds = 100f, TopSpeed = 1f, Waves = [new RampWave(1f, 4)],
     };
 
     private static GameSim OnTheRamp(float clock = 60f) => new(Hall(b =>
@@ -137,6 +137,18 @@ public sealed class CaptureAndRampTests
         Assert.InRange(sim.ClockLeft("count"), 23.8f, 24.1f);
     }
 
+    /// <summary>Whoever gets there on their last legs is given enough of them to stand on, and nobody is given more than that.</summary>
+    [Theory]
+    [InlineData(90f, 70f)]
+    [InlineData(10f, 90f)]
+    public void TheStandIsBegun_WithHealthEnoughForOne(float hurt, float has)
+    {
+        GameSim sim = OnTheRamp();
+        sim.Vitals.Hurt(hurt, Vector3.UnitX, sim.Player.Position);
+        RunUntil(sim, () => sim.RampStage == RampStage.Held, 6f);
+        Assert.Equal(has, sim.Vitals.Health);
+    }
+
     [Fact]
     public void ItRolls_ItLands_TheWaveComes_AndTheMissionIsWon()
     {
@@ -156,6 +168,33 @@ public sealed class CaptureAndRampTests
         Assert.Equal(1, sim.Events.Count(one => one.Kind == SimEventKind.BlastWave));
         RunUntil(sim, () => sim.Mission.Outcome != MissionOutcome.Playing, 8f);
         Assert.Equal((MissionOutcome.Complete, RampStage.Over), (sim.Mission.Outcome, sim.RampStage));
+    }
+
+    /// <summary>Finished on the very step the clock reaches nothing, it is in time.</summary>
+    [Fact]
+    public void DoneOnTheLastStepOfTheClock_IsInTime()
+    {
+        GameSim sim = new(Hall(b =>
+        {
+            b.Figure("him", "hall", new Vector3(20f, 0f, 3f), 0f, "idle", "guard");
+            b.Mission = new MissionDef("Clock")
+            {
+                Objectives = [Begun, new("stop", ObjectiveKind.Eliminate, "Stop him") { Targets = ["him"] }],
+                Clocks = [new ClockDef("count", "LAUNCH") { StartSeconds = [2f], Stops = "stop", Fails = "stop", Why = "GONE" }],
+            };
+        }), new Vector3(8f, 0f, 5f), 0f, guardTuning: Quiet);
+        sim.Step(PlayerCommand.Idle, Step);
+        while (sim.ClockLeft("count") > Step * 1.01f)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        sim.Figures.Hurt(Who(sim, "him"), 10000f, sim.Seconds, sim.Events);
+        Run(sim, 0.5f);
+
+        // It was the last thing to do, so the mission is over on that step and the clock is not looked at again.
+        Assert.Equal((ObjectiveState.Done, MissionOutcome.Complete), (sim.Mission.StateOf("stop"), sim.Mission.Outcome));
+        Assert.DoesNotContain(sim.Events, one => one.Kind == SimEventKind.ClockRanOut);
     }
 
     /// <summary>Out of time, the last words are heard to the end, by somebody nothing can hurt, and then it is lost.</summary>

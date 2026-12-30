@@ -36,6 +36,9 @@ public sealed record RampDef(string Room, string After, string Objective, string
     /// <inheritdoc cref="LeastSeconds"/>
     public float MostSeconds { get; init; } = 60f;
 
+    /// <summary>The health the stand is begun with at the least: a mission of a quarter of an hour is not to be lost to the first round at the end of it.</summary>
+    public float LeastHealth { get; init; }
+
     /// <summary>What is said as the stand begins, over the radio, and as it rolls.</summary>
     public string StandLine { get; init; } = string.Empty;
 

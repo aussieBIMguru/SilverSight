@@ -99,6 +99,9 @@ public sealed class Person
     // How fast an ally goes there, and which way they face once they have, if it matters.
     internal float AllySpeed = People.RunSpeed;
     internal float? AllyFacing;
+
+    // True while a scene moves them (GameSim.Ramp.cs), and they go nowhere of themselves.
+    internal bool Led;
     internal readonly RoutePath Path = new();
 }
 

@@ -132,7 +132,7 @@ Sparrow is still never "he" or "she" in the game's own words ([`ACT2_STORY.md`](
 | 3 | Do men stop Sparrow's work at a panel? | Yes, on every clearance, by firing or getting close: covering has to matter where Sparrow can't be hurt |
 | 4 | "A shot on the right hand": where is Stroud hit? | The arm. He holds it for the rest of the scene |
 | 5 | Does knocking Stroud out leave him to the missile? | Yes, and nobody remarks on it |
-| 6 | Does Stroud's scene take your guns? | Yes, and Sparrow kicks one back to you |
+| 6 | Does Stroud's scene take your guns? | It holsters them, and they are drawn again as Stroud runs (D-549, in place of Sparrow kicking one back) |
 | 7 | How does Sparrow come to be trusted here, after ESCAPE? | The mask in RESCUE ([R58](R58_RESCUE.md), question 1) |
 | 8 | The hidden evidence and the mark | One of each, on the way down, as everywhere |
 

@@ -35,9 +35,9 @@ public static partial class Haven
 
         // At the door.
         Hask("Quill's worm has found their targets, Eaglet. New York. Beijing. Singapore.") with { Box = Anywhere, NotBefore = 1.5f, UnlessDone = DoseOne },
-        Hask("Every airport in the world is one change from those three. There'd be nobody left but them.") with { Follows = true, UnlessDone = DoseOne },
-        Quill("My compound has to go in at the core of each one. There's a hatch in the side. Three doses, three hatches.") with { Follows = true, UnlessDone = DoseOne },
         Quill("They've begun counting, so do please run.") with { Follows = true, UnlessDone = DoseOne },
+        Quill("My compound has to go in at the core of each one. There's a hatch in the side. Three doses, three hatches.") with { Follows = true, UnlessDone = DoseOne },
+        Hask("Every airport in the world is one change from those three. There'd be nobody left but them.") with { Follows = true, UnlessDone = DoseOne },
 
         // Down. Stroud's first is Gavin's in substance.
         Voice("You are too late. The Meridian remembers its enemies.") with { Rooms = [HallOne] },
@@ -65,10 +65,13 @@ public static partial class Haven
         Quill("I've done it! All three, turned round. They're bound for the middle of the ocean.") with { WhenDone = Finished, AfterSeconds = 2.6f },
         Computer("Operation cleanup triggered. Evacuate.") with { WhenDone = Finished, AfterSeconds = EvacuateAfter },
         Quill("One of them has locked on to somewhere new, and I've lost it. Eaglet, it's Haven. It's coming to you.") with { Follows = true },
-        Hask("Out of there, both of you. Back the way you came, and don't stop.") with { Follows = true },
-        Bird("That side's gone. Through the bedrooms, on the left.") with { Rooms = [CornerThree], OnlyAfter = Finished },
-        Bird("Two more floors. Keep up, Eaglet.") with { Rooms = [CornerTwo], OnlyAfter = Finished },
-        Bird("Front doors. There's a plane out there with its tail down.") with { Rooms = [TerraceEast], OnlyAfter = Finished },
+        Hask("Not the way you came. That's burning. Up the stairs, both of you, and don't stop.") with { Follows = true, UnlessDone = WayOut },
+        Bird("That side's gone. Through the bedrooms, on the left.") with { Rooms = [CornerThree], OnlyAfter = Finished, CutsIn = true },
+        Bird("Two more floors. Keep up, Eaglet.") with { Rooms = [CornerTwo], OnlyAfter = Finished, CutsIn = true },
+        Bird("Front doors. There's a plane out there with its tail down.") with { Rooms = [TerraceEast], OnlyAfter = Finished, CutsIn = true },
+
+        // The stand is as long as it is whatever was on the clock, and this is why it has changed.
+        Quill("I had its speed wrong, Eaglet. A minute at the most.") with { WhenDone = WayOut, AfterSeconds = 5f, CutsIn = true },
 
         new RadioCueDef("A CARD ON THE PILLOW: 'GOOD EVENING. WELCOME HOME.'") { WhenTaken = PillowCard, Seen = true },
 

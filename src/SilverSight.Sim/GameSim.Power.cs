@@ -130,7 +130,8 @@ public sealed partial class GameSim
             }
 
             _afterCut ??= new bool[cuts.Length];
-            if (cut.After is string after && !_afterCut[i] && Mission.StateOf(after) == ObjectiveState.Done)
+            if (!_afterCut[i] && ((cut.After is string after && (cut.AfterSeconds > 0f ? ObjectiveDoneFor(after, cut.AfterSeconds) : Mission.StateOf(after) == ObjectiveState.Done))
+                || (cut.WhenClockOut is string clock && ClockOutFor(clock, cut.AfterSeconds))))
             {
                 _afterCut[i] = true;
                 SetPower(cut.Id, on: false);

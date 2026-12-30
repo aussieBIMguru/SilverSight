@@ -225,6 +225,9 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
     /// <summary>The id of an objective that must be done before this one is given, or null. Until then it isn't shown.</summary>
     public string? After { get; init; }
 
+    /// <summary>True for one that nobody could have ordered beforehand, or that would give the story away: it is not in the mission's folder, and is first read when it is given.</summary>
+    public bool NotInFolder { get; init; }
+
     /// <summary>With <see cref="After"/>, for one about several devices: it is given once this many are dealt with (SURFACE's helicopters, one for each outpost). 0 waits for all of it.</summary>
     public int AfterCount { get; init; }
 

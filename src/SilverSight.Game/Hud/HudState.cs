@@ -556,7 +556,7 @@ public sealed class HudDirector
             WhiteOut = sim.WhiteOut,
             HitFlash = _hitLeft / HitFlashSeconds,
             HitAngle = _hitAngle,
-            MissionFailed = sim.Mission.Def is not null && !sim.Mission.CanBeCompleted && !sim.PlayerDead,
+            MissionFailed = sim.Mission.Def is not null && !sim.Mission.CanBeCompleted && !sim.PlayerDead && !sim.LastWordsBeingSaid,
             MissionFailedWhy = sim.Mission.Def is not null && !sim.PlayerDead ? sim.Mission.FailedBecause : null,
             Waiting = sim.PlayerDead ? null : sim.Waiting?.Label,
             WaitingSeconds = sim.Waiting?.Seconds ?? 0f,

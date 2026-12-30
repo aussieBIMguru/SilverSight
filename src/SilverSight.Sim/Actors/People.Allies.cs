@@ -81,7 +81,7 @@ public sealed partial class People
 
     private void StepAlly(Person person, FigureState body, float stepSeconds, double seconds, List<SimEvent> events)
     {
-        if (!AlliesIn || body.Absent)
+        if (!AlliesIn || body.Absent || person.Led)
         {
             return;
         }

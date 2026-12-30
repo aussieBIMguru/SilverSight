@@ -25,13 +25,49 @@ public static partial class Haven
         FurnishThird(In);
         FurnishBacks(In);
         FurnishField(b, In);
+        HangSigns(b);
+    }
+
+    /// <summary>Which way the next missile is: a lit sign at the end of every corridor to one, beside the door to it, and where the corridor begins.</summary>
+    private static void HangSigns(LevelBuilder b)
+    {
+        const float wide = 1.6f, low = 2.42f, high = low + wide * 25f / 64f, thick = 0.05f;
+        void Sign(string room, int wall, float at, int silo)
+        {
+            RoomDef of = b.RoomOf(room)!;
+            Vector2 near = of.Outline[0], far = of.Outline[2];
+            bool across = wall is LevelBuilder.North or LevelBuilder.South;
+            float face = wall switch { LevelBuilder.North => near.Y, LevelBuilder.South => far.Y - thick, LevelBuilder.West => near.X, _ => far.X - thick };
+            Vector3 min = across ? new(at - wide / 2f, of.FloorY + low, face) : new(face, of.FloorY + low, at - wide / 2f);
+            b.Scenery($"{room}.silo", room, min, min + (across ? new Vector3(wide, high - low, thick) : new Vector3(thick, high - low, wide)), $"sign_silo_{silo}_glow", wide);
+        }
+
+        Sign(CornerOne, LevelBuilder.South, 14.5f, 1);
+        Sign(HallOne, LevelBuilder.South, 14.5f, 1);
+        Sign(StubOne, LevelBuilder.West, 42.5f, 1);
+        Sign(CornerTwo, LevelBuilder.West, 14.5f, 2);
+        Sign(HallTwo, LevelBuilder.West, 14.5f, 2);
+        Sign(StubTwo, LevelBuilder.North, -45f, 2);
+        Sign(CornerThree, LevelBuilder.North, -14.5f, 3);
+        Sign(HallThree, LevelBuilder.North, -14.5f, 3);
+        Sign(StubThree, LevelBuilder.East, -45f, 3);
     }
 
     /// <summary>The sides of the well: a trough of green under a row of lit windows at every storey, but where a terrace is open there.</summary>
     private static void DressWell(LevelBuilder b)
     {
-        int count = 0;
-        void Show(float x0, float y0, float z0, float x1, float y1, float z1, string texture, float metres) => b.Scenery($"well.side.{++count}", Well, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1), texture, metres);
+        int count = 0, dead = 0;
+        string? staged = null;
+        void Show(float x0, float y0, float z0, float x1, float y1, float z1, string texture, float metres)
+        {
+            if (staged is string part)
+            {
+                b.Staged($"{part}{++dead}", Well, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1), texture, metres);
+                return;
+            }
+
+            b.Scenery($"well.side.{++count}", Well, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1), texture, metres);
+        }
 
         // Along a side: from and to are along it, and out is away from the wall.
         void Along(int side, float from, float to, float out0, float out1, float y0, float y1, string texture, float metres)
@@ -47,6 +83,7 @@ public static partial class Haven
             }
         }
 
+        int window = 0;
         (int Side, float Y, float From, float To)[] open = [(LevelBuilder.East, 0f, -7.5f, 1.5f), (LevelBuilder.South, First, -1.5f, 5f), (LevelBuilder.West, Second, -1.5f, 5f), (LevelBuilder.North, Third, -In, -3f)];
         foreach (float y in (float[])[0f, First, Second, Third])
         {
@@ -54,6 +91,15 @@ public static partial class Haven
             {
                 Along(side, -In, In, 0f, 0.6f, y - 0.4f, y - 0.06f, "lab_panel", 3f);
                 Along(side, -In, In, 0.6f, 0.64f, y - 0.34f, y - 0.28f, "lamp_white_glow", 6f);
+
+                // What goes dark in front of it all when the launches take the power: every strip but one, and most of the windows.
+                staged = Heap + "dead.";
+                if (side != LevelBuilder.West || y != Second)
+                {
+                    Along(side, -In, In, 0.64f, 0.65f, y - 0.35f, y - 0.27f, "gun_black", 1f);
+                }
+
+                staged = null;
                 foreach (float middle in (float[])[-8.6f, -2.9f, 2.9f, 8.6f])
                 {
                     if (Array.Exists(open, gap => gap.Side == side && gap.Y == y && middle + 2f > gap.From && middle - 2f < gap.To))
@@ -62,6 +108,13 @@ public static partial class Haven
                     }
 
                     Along(side, middle - 1.7f, middle + 1.7f, 0f, 0.05f, y + 0.5f, y + 2.8f, "window_glow", 2.3f);
+                    if (++window % 6 != 0)
+                    {
+                        staged = Heap + "dead.";
+                        Along(side, middle - 1.72f, middle + 1.72f, 0.05f, 0.06f, y + 0.48f, y + 2.82f, "glass_dark", 2.3f);
+                        staged = null;
+                    }
+
                     Along(side, middle - 2.2f, middle + 2.2f, 0.08f, 0.5f, y - 0.06f, y + 0.4f, "hedge", 1.4f);
                     Along(side, middle - 2f, middle + 2f, 0.61f, 0.63f, y - 1.9f, y - 0.1f, "liana", 1.8f);
                 }
@@ -77,6 +130,12 @@ public static partial class Haven
         {
             float x = (i % 3 - 1) * 7f, z = (i / 3 - 1) * 7f;
             Show(x - 2.4f, Dome - 0.12f, z - 2.4f, x + 2.4f, Dome - 0.02f, z + 2.4f, "lamp_white_glow", 4.8f);
+            if (i != 6)
+            {
+                staged = Heap + "dead.";
+                Show(x - 2.42f, Dome - 0.14f, z - 2.42f, x + 2.42f, Dome - 0.12f, z + 2.42f, "glass_dark", 2.4f);
+                staged = null;
+            }
         }
 
         // Over the mark on the floor, where Stroud stands to be listened to.
@@ -87,9 +146,13 @@ public static partial class Haven
         const float r = RingHalf, w = RingWide / 2f;
         foreach (float s in (float[])[-1f, 1f])
         {
-            Show(-r - w, RingY, s * r - w, r + w, RingY + 0.25f, s * r + w, "crane_steel", 2f);
-            Show(s * r - w, RingY, -r + w, s * r + w, RingY + 0.25f, r - w, "crane_steel", 2f);
-            Show(-r - w, RingY + 0.95f, s * (r + w) - 0.03f, r + w, RingY + 1.02f, s * (r + w) + 0.03f, "gun_steel", 1f);
+            // The south side is a piece of its own, between the corners: it comes down (RingFalls).
+            staged = s > 0f ? RingSide : null;
+            float end = s > 0f ? r - w : r + w;
+            Show(-end, RingY, s * r - w, end, RingY + 0.25f, s * r + w, "crane_steel", 2f);
+            Show(-end, RingY + 0.95f, s * (r + w) - 0.03f, end, RingY + 1.02f, s * (r + w) + 0.03f, "gun_steel", 1f);
+            staged = null;
+            Show(s * r - w, RingY, -r + w, s * r + w, RingY + 0.25f, r + w, "crane_steel", 2f);
             Show(s * (r + w) - 0.03f, RingY + 0.95f, -r - w, s * (r + w) + 0.03f, RingY + 1.02f, r + w, "gun_steel", 1f);
             foreach (float t in (float[])[-1f, 1f])
             {
@@ -101,7 +164,9 @@ public static partial class Haven
 
         foreach (Vector2 at in Landings)
         {
+            staged = at.Y >= RingHalf ? RingSide : null;
             Show(at.X - 0.5f, RingY - 0.03f, at.Y - 0.5f, at.X + 0.5f, RingY + 0.01f, at.Y + 0.5f, "gun_black", 1f);
+            staged = null;
         }
     }
 
@@ -134,9 +199,11 @@ public static partial class Haven
             }
         }
 
-        // A stone lantern by the way in, and one across from it.
-        well.Solid(9.2f, -3f, 9.9f, -2.3f, 1.3f, "lab_panel", 1f).Show(9.25f, -2.95f, 9.85f, -2.35f, 1.3f, 1.55f, "lamp_glow", 0.6f).Glow(9.5f, 1.9f, -2.6f, WarmLamp, 7f);
-        well.Solid(-10.4f, 1.4f, -9.7f, 2.1f, 1.3f, "lab_panel", 1f).Show(-10.35f, 1.45f, -9.75f, 2.05f, 1.3f, 1.55f, "lamp_glow", 0.6f).Glow(-10f, 1.9f, 1.8f, WarmLamp, 7f);
+        // A stone lantern by the way in, against the wall, where it isn't between anybody and Stroud's scene; and one across from it.
+        well.Solid(11.1f, -3f, 11.8f, -2.3f, 1.3f, "lab_panel", 1f).Show(11.15f, -2.95f, 11.75f, -2.35f, 1.3f, 1.55f, "lamp_glow", 0.6f);
+        well.Solid(-10.4f, 1.4f, -9.7f, 2.1f, 1.3f, "lab_panel", 1f).Show(-10.35f, 1.45f, -9.75f, 2.05f, 1.3f, 1.55f, "lamp_glow", 0.6f);
+        b.BareLamp("well.lantern.1", Well, new Vector3(11.1f, Bottom + 1.9f, -2.6f), WarmLamp, 7f);
+        b.BareLamp("well.lantern.2", Well, new Vector3(-10f, Bottom + 1.9f, 1.8f), WarmLamp, 7f);
         well.Beacon(11.7f, 3.4f, 6.7f).Beacon(-6.7f, 3.4f, 11.7f).Beacon(-11.7f, 3.4f, -6.7f);
 
         // The booths: a desk with its back to the glass, and what their guns lie in.

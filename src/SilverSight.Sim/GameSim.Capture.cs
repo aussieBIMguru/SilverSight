@@ -19,6 +19,9 @@ public sealed partial class GameSim
     /// <summary>How fast the player is turned to whoever matters, in degrees a second. A first guess.</summary>
     private const float CaptureTurnDegreesPerSecond = 160f;
 
+    /// <summary>For how long a door that is to open in the scene is tried, in seconds, should it be shutting just then.</summary>
+    private const float CaptureDoorTriesSeconds = 1f;
+
     private int[]? _captureCast;
     private bool[] _captureThere = [];
     private int _captureLine, _captureShot, _fugitive = -2, _fugitiveRun, _fugitiveLeg, _fugitiveLine;
@@ -90,7 +93,11 @@ public sealed partial class GameSim
         }
 
         CaptureSeconds += stepSeconds;
-        ShutAndLock(def.Door);
+        if (CaptureSeconds >= def.DoorShutsAt)
+        {
+            ShutAndLock(def.Door);
+        }
+
         for (int i = 0; i < _captureCast.Length; i++)
         {
             int figure = _captureCast[i];
@@ -113,13 +120,18 @@ public sealed partial class GameSim
 
         foreach (CaptureDoor one in def.Opens)
         {
-            if (CaptureSeconds >= one.At && CaptureSeconds < one.At + 1f && Gear.Devices.DoorNear(Level, one.Door, Player.Position.Y) is >= 0 and int door && Doors.Phase(door) == DoorPhase.Closed)
+            if (CaptureSeconds >= one.At && CaptureSeconds < one.At + CaptureDoorTriesSeconds && Gear.Devices.DoorNear(Level, one.Door, Player.Position.Y) is >= 0 and int door && Doors.Phase(door) == DoorPhase.Closed)
             {
                 Doors.Use(door, Events);
             }
         }
 
-        int look = Array.FindLastIndex(def.Looks, one => CaptureSeconds >= one.At);
+        int look = def.Looks.Length - 1;
+        while (look >= 0 && CaptureSeconds < def.Looks[look].At)
+        {
+            look--;
+        }
+
         if (look >= 0 && FigureIndex(def.Looks[look].Who) is >= 0 and int whom)
         {
             TurnPlayerTo(Figures.States[whom].Position + Vector3.UnitY * CastMouth, CaptureTurnDegreesPerSecond, stepSeconds);

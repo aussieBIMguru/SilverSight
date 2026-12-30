@@ -393,13 +393,25 @@ public sealed class HavenWholeTests(ITestOutputHelper output)
         Assert.True(done >= 0 && wrong > done, string.Join("\n", run.Shown));
     }
 
-    /// <summary>The first count runs out: Hask, and then the man himself putting him right, and only then is it over.</summary>
-    [Fact]
-    public void WhenTheMissilesGo_TheLastWordsAreHeard()
+    /// <summary>
+    /// The first count runs out: Hask, and then the man himself putting him right, and only then is it over. Whoever happened to be
+    /// speaking as it did: Hask's line used to be lost behind anything on the air, and Stroud corrected a slip nobody had heard.
+    /// </summary>
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(1f)]
+    [InlineData(4f)]
+    public void WhenTheMissilesGo_TheLastWordsAreHeard(float speaksBefore)
     {
         HavenWholeRun run = new("covert", "average", 1u, unhurt: true);
         List<(double At, string Line)> heard = [];
         run.Watch = () => heard.AddRange(run.Sim.Messages.Select(line => (run.Sim.Seconds, line)));
+        if (speaksBefore > 0f)
+        {
+            run.Wait(Haven.LaunchSeconds[2] - speaksBefore);
+            Assert.True(run.Sim.WorkForPicture(Haven.DoseOne));
+        }
+
         run.Wait(Haven.LaunchSeconds[2] + 30f);
         Assert.Equal(MissionOutcome.Failed, run.Sim.Mission.Outcome);
         int hask = heard.FindIndex(one => one.Line.Contains("THERE'LL BE A LOT LESS OF US BY MORNING", StringComparison.Ordinal)), fewer = heard.FindIndex(one => one.Line.Contains("'FEWER', MR HASK", StringComparison.Ordinal)), stroud = heard.FindIndex(one => one.Line.Contains("FAREWELL, EAGLET", StringComparison.Ordinal));

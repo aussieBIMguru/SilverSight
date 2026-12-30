@@ -96,14 +96,16 @@ public static partial class Haven
         }
 
         // The scene: two who hold you, the man himself, and Sparrow.
-        b.Figure(HoldsOne, Foot, new Vector3(13f, Bottom, -8.6f), FaceWest, "idle", Plated);
+        b.Figure(HoldsOne, Foot, new Vector3(13f, Bottom, -9.7f), FaceWest, "idle", Plated);
         b.Figure(HoldsTwo, Foot, new Vector3(13f, Bottom, -11f), FaceWest, "idle", Plated);
         b.Figure(Stroud, BoothOne, new Vector3(14f, Bottom, 6.7f), FaceWest, "idle", "stroud");
         b.Ally(Sparrow, ReadyNorth, new Vector3(-0.75f, Bottom, -13.7f), FaceSouth, "sparrow_hooded");
         b.Pad("sparrow.panel.1", Well, new Vector3(11.3f, Bottom, 9.3f), FaceEast);
         b.Pad("sparrow.panel.2", Well, new Vector3(-9.3f, Bottom, 11.3f), FaceSouth);
         b.Pad("sparrow.panel.3", Well, new Vector3(-11.3f, Bottom, -4.1f), FaceWest);
-        b.Pad("sparrow.end", Well, new Vector3(-10.6f, Bottom, -5.8f), FaceWest);
+
+        // Beside the last door and not in it, with a line past its edge to him.
+        b.Pad("sparrow.end", Well, new Vector3(-10.2f, Bottom, -4.3f), FaceWest);
         for (int i = 0; i < Landings.Count; i++)
         {
             b.Pad($"rope.{i + 1}", Well, new Vector3(Landings[i].X, Bottom, Landings[i].Y), FaceNorth);
