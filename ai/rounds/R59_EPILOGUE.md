@@ -63,6 +63,10 @@ From the back of the plane to the last title card: a news report that blames us,
 | How much of Sparrow is seen at the handshake? | **The face kept in shadow** ◆: hood down and mask off, turned from the light, still a mystery for Act Three |
 | How is the councillor seen at the table? | **His face shown, and he speaks** ◆: he leans into the light, passes HELIOS across and has one quiet line. Stroud's chair is empty beside him |
 | The music for the credits? | **A new piece on both riffs** ◆: Eaglet's and Sparrow's trade places and end up played together, about as long as Act One's |
+| What colours are the credits? | **Ice, then fire** ◆: black, white and icy blue, then red and orange when the nuke goes off behind the plane |
+| Anybody new to credit? | "same credits, but maybe for the sillier ones customize them to suit the act vs redoing them, e.g. stunt coordinator and onwards can change. The pretty much everything by claude can change to LITERALLY EVERYTHING maybe" ◆ |
+| What do the silly ones lean on? | **All four** ◆: things from the missions, Quill and Pemberton, Stroud's grammar, the henchmen's complaints |
+| How long is the reel? | **About 2 minutes** ◆, as Act One's. His four new scenes get the room; the weaker of the earlier ideas are merged or dropped |
 
 ## Defaults, unless Gavin says otherwise
 
