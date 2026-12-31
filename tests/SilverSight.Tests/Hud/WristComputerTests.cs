@@ -77,6 +77,13 @@ public sealed class WristComputerTests
         int at = wrist.Lines.ToList().FindIndex(line => line.StartsWith("(+) COME BACK", StringComparison.Ordinal));
         Assert.True(at >= 0);
         Assert.StartsWith("    ", wrist.Lines[at + 1], StringComparison.Ordinal);
+
+        // Its later rows are coloured as its first is (Gavin, 1 Jan 2027), and nothing else is.
+        Assert.Equal('+', WristComputer.StandingOf(wrist.Lines, at));
+        Assert.Equal('+', WristComputer.StandingOf(wrist.Lines, at + 1));
+        Assert.Equal('X', WristComputer.StandingOf(wrist.Lines, wrist.Lines.ToList().IndexOf("(X) RAISE NO ALARM")));
+        Assert.Equal(' ', WristComputer.StandingOf(wrist.Lines, wrist.Lines.ToList().IndexOf("( ) LEAVE BY THE EAST DOOR")));
+        Assert.Equal(' ', WristComputer.StandingOf(wrist.Lines, wrist.Lines.Count - 1));
         Assert.All(wrist.Lines, line => Assert.True(line.Length <= WristComputer.LineWidth, line));
         Assert.Equal("THE MISSION HAS FAILED. START AGAIN.", wrist.Lines[^1]);
     }

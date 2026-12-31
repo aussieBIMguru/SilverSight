@@ -65,17 +65,23 @@ public sealed partial class EffectsView : IDisposable
     };
 
     /// <summary>Leaves a mark where a bullet struck the world, lit like the surface it is on.</summary>
-    public void AddMark(Level level, LevelState state, N.Vector3 position, N.Vector3 normal, SurfaceKind kind, float halfSize = MarkHalfSize)
+    /// <param name="level">The level.</param>
+    /// <param name="state">Its state.</param>
+    /// <param name="position">Where it struck.</param>
+    /// <param name="normal">The way the surface faces.</param>
+    /// <param name="kind">What it is made of.</param>
+    /// <param name="halfSize">Half the mark's width, in metres.</param>
+    /// <param name="prop">The prop it is on, which it goes with; −1 for a wall or a floor. Nothing is left on what is never still (<see cref="SilverSight.Sim.Core.SimEvent.OnTheMove"/>).</param>
+    public void AddMark(Level level, LevelState state, N.Vector3 position, N.Vector3 normal, SurfaceKind kind, float halfSize = MarkHalfSize, int prop = -1)
     {
-        if (kind == SurfaceKind.Flesh)
+        if (kind == SurfaceKind.Flesh || prop == SilverSight.Sim.Core.SimEvent.OnTheMove)
         {
             return;
         }
 
         int room = level.FindRoom(position + normal * 0.05f);
         Color light = room >= 0 ? LightSampler.At(level, state, position, normal, room).ToColour() : Color.Gray;
-        (Vector3 a, Vector3 b, Vector3 c, Vector3 d) = MarkCorners(position.ToXna(), normal.ToXna(), halfSize);
-        _marks[(int)kind].AddQuad(a, b, c, d, light);
+        Leave(level, state, (int)kind, room, prop, position.ToXna(), normal.ToXna(), halfSize, light);
     }
 
     /// <summary>Moves the marks in a room up with whoever is in it: a lift that is a car to each stop (RAID).</summary>
@@ -84,9 +90,10 @@ public sealed partial class EffectsView : IDisposable
         const float skin = 0.2f;
         float[] xs = [.. room.Def.Outline.Select(point => point.X)], zs = [.. room.Def.Outline.Select(point => point.Y)];
         BoundingBox box = new(new Vector3(xs.Min() - skin, room.Def.FloorY - skin, zs.Min() - skin), new Vector3(xs.Max() + skin, room.Def.CeilingY + skin, zs.Max() + skin));
-        foreach (DynamicMesh pool in _marks)
+        for (int pool = 0; pool < _marks.Length; pool++)
         {
-            pool.Shift(box, Vector3.UnitY * up);
+            LetGo(pool, box);
+            _marks[pool].Shift(box, Vector3.UnitY * up);
         }
     }
 
@@ -105,8 +112,7 @@ public sealed partial class EffectsView : IDisposable
             return;
         }
 
-        (Vector3 a, Vector3 b, Vector3 c, Vector3 d) = MarkCorners(hit.Point.ToXna(), hit.Normal.ToXna(), radius * ScorchShare);
-        _marks[(int)SurfaceKind.Concrete].AddQuad(a, b, c, d, new Color(26, 22, 20));
+        Leave(level, state, (int)SurfaceKind.Concrete, hit.Room, hit.Kind == RayHitKind.Prop ? hit.Index : -1, hit.Point.ToXna(), hit.Normal.ToXna(), radius * ScorchShare, new Color(26, 22, 20));
     }
 
     /// <summary>
@@ -145,8 +151,9 @@ public sealed partial class EffectsView : IDisposable
     }
 
     /// <summary>Draws the bullet marks. The effect's camera, look and fog must be set. Returns the triangles drawn.</summary>
-    public int DrawMarks(GraphicsDevice device, WorldEffect world)
+    public int DrawMarks(GraphicsDevice device, WorldEffect world, Level level, LevelState state)
     {
+        MoveMarks(level, state);
         int triangles = 0;
         world.SetWorld(Matrix.Identity);
         world.SetTint(Vector3.One);

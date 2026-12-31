@@ -122,7 +122,7 @@ public sealed partial class GamePresenter : IDisposable
                     break;
 
                 case SimEventKind.PaneStarred:
-                    _effects.AddMark(sim.Level, sim.State, simEvent.Position, simEvent.Direction, SurfaceKind.Glass, simEvent.Amount);
+                    _effects.AddMark(sim.Level, sim.State, simEvent.Position, simEvent.Direction, SurfaceKind.Glass, simEvent.Amount, simEvent.Subject);
                     break;
 
                 case SimEventKind.GasVented:
@@ -189,14 +189,14 @@ public sealed partial class GamePresenter : IDisposable
                     break;
 
                 case SimEventKind.BulletHit:
-                    // A door moves, so a mark on one belongs to the door; everything else is marked in the world.
+                    // A door moves, so a mark on one belongs to the door; a mark on a prop goes with it (EffectsView.Marks.cs).
                     if (simEvent.Door >= 0)
                     {
                         _level.AddDoorMark(simEvent.Door, simEvent.Position, simEvent.Direction, (SurfaceKind)simEvent.Detail);
                     }
                     else
                     {
-                        _effects.AddMark(sim.Level, sim.State, simEvent.Position, simEvent.Direction, (SurfaceKind)simEvent.Detail);
+                        _effects.AddMark(sim.Level, sim.State, simEvent.Position, simEvent.Direction, (SurfaceKind)simEvent.Detail, prop: simEvent.Prop);
                     }
 
                     break;

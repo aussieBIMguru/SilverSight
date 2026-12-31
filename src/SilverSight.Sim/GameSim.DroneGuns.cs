@@ -387,7 +387,7 @@ public sealed partial class GameSim
             return false;
         }
 
-        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, from + direction * reach, reach, -direction, (int)SurfaceKind.Metal));
+        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, from + direction * reach, reach, -direction, (int)SurfaceKind.Metal, Prop: SimEvent.OnTheMove));
         HurtDroneGun(struck, gun.DamageAt(travelled + reach) * keeps);
         return true;
     }

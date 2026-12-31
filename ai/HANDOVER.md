@@ -11,7 +11,7 @@
 - **What was put off** is in [`BACKLOG.md`](BACKLOG.md), all of it on purpose (D-617). 
 - **Act Three has a plan and isn't started:** [`ACT3.md`](ACT3.md), from Gavin's brief of 31 Dec 2026, and his answers the same day. What is still open is in its §6, and what to build first in §4. Gavin is playing both acts through on Secret Agent first.
 - **The names were swept** for 2.0.0: no copied words, tunes, people or places were found, and Gavin has settled what was worth a choice (D-619).
-- **State:** 0 warnings, 5,549 tests pass and one measurement is skipped by design (about 6 minutes in Release, in three parts at once; far longer in Debug). Work is committed on `develop`; Claude never pushes.
+- **State:** 0 warnings, 5,591 tests pass and one measurement is skipped by design (about 6 minutes in Release, in three parts at once; far longer in Debug). Work is committed on `develop`; Claude never pushes.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
 
 ## Not seen or heard by Claude
@@ -23,7 +23,8 @@ Claude sees stills and hears nothing. So nobody but Gavin has judged anything th
 - the black bars that lift in the story folder (D-609);
 - the evidence in SAFEHOUSE, EMBASSY and ARCHIVE (D-629);
 - dropped guns and quest items as themselves (D-630, D-631);
-- Gavin's five small ones of 31 Dec: FREIGHTER's pair out of the house, COUNTDOWN's fuel, Hask's new line and the pause before it, HAVEN's missile trails and whether the two stutters are gone, and HAVEN coming apart by degrees (D-632 to D-635).
+- Gavin's five small ones of 31 Dec: FREIGHTER's pair out of the house, COUNTDOWN's fuel, Hask's new line and the pause before it, HAVEN's missile trails and whether the two stutters are gone, and HAVEN coming apart by degrees (D-632 to D-635);
+- Stroud cut off in the middle of a line and Sparrow's remark on it, a new clip (D-639), and bullet holes that move with what they are in (D-640: proven by tests, not seen in the game by Claude).
 
 ## The missions
 

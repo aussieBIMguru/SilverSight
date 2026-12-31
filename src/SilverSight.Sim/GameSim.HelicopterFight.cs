@@ -388,7 +388,7 @@ public sealed partial class GameSim
             {
                 reach = tank;
                 _boardHit = true;
-                Events.Add(new SimEvent(SimEventKind.BulletHit, -1, from + direction * tank, tank, -direction, (int)SurfaceKind.Metal));
+                Events.Add(new SimEvent(SimEventKind.BulletHit, -1, from + direction * tank, tank, -direction, (int)SurfaceKind.Metal, Prop: SimEvent.OnTheMove));
                 HurtTank(h, which, damage);
                 return true;
             }
@@ -396,7 +396,7 @@ public sealed partial class GameSim
             if (met)
             {
                 reach = hull;
-                Events.Add(new SimEvent(SimEventKind.BulletHit, -1, from + direction * hull, hull, -direction, (int)SurfaceKind.Metal));
+                Events.Add(new SimEvent(SimEventKind.BulletHit, -1, from + direction * hull, hull, -direction, (int)SurfaceKind.Metal, Prop: SimEvent.OnTheMove));
                 return true;
             }
         }

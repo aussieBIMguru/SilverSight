@@ -566,6 +566,7 @@ public sealed partial class SoundDirector : IDisposable
                     break;
 
                 case SimEventKind.FigureDown or SimEventKind.FigureKnockedOut:
+                    SilenceFallen(sim, simEvent.Subject);
                     Placed(sim, Sounds.BodyFall, simEvent.Position, SmallSoundMetres);
                     Cried(sim, simEvent.Kind == SimEventKind.FigureDown ? Sounds.DeathOf(_cries++) : Sounds.KnockOutOf(_cries++), simEvent.Subject, simEvent.Position);
                     break;

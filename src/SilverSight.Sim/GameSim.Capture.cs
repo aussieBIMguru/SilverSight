@@ -301,6 +301,7 @@ public sealed partial class GameSim
         FigureState body = Figures.States[_fugitive];
         if (body.IsDown)
         {
+            RemarkOnTheSilence();
             return;
         }
 
@@ -340,7 +341,42 @@ public sealed partial class GameSim
         TakenLine[] lines = def.Runs[_fugitiveRun - 1].Lines;
         while (_fugitiveLine < lines.Length && Seconds - _fugitiveSince >= lines[_fugitiveLine].At)
         {
+            // Until the last of them has been said he is in the middle of it, breaths and all.
+            string words = lines[_fugitiveLine].Text;
+            _fugitiveTalksUntil = _fugitiveLine + 1 < lines.Length ? double.MaxValue : Seconds + words.Length / CutInLettersPerSecond;
             SayTaken(lines[_fugitiveLine++]);
+        }
+    }
+
+    /// <summary>Seconds from the fugitive being put down in the middle of what they were saying to the partner's word on it: long enough for the silence. A first guess.</summary>
+    private const float SilenceSeconds = 0.5f;
+
+    private double _fugitiveTalksUntil, _remarkAt = double.MaxValue;
+    private bool _fugitiveFell;
+
+    /// <summary>
+    /// Whoever runs is down. If the player did it while they were talking, the partner has something to say about it
+    /// (<see cref="PartnerEndDef.CutShort"/>; Gavin, 1 Jan 2027), and the radio waits for that. Their own words stop with them: the game sees to it.
+    /// </summary>
+    private void RemarkOnTheSilence()
+    {
+        if (!_fugitiveFell)
+        {
+            _fugitiveFell = true;
+            _remarkAt = Seconds < _fugitiveTalksUntil && !_partnerEnded && PartnerFigure >= 0 ? Seconds + SilenceSeconds : double.MaxValue;
+        }
+
+        if (Seconds < _remarkAt)
+        {
+            return;
+        }
+
+        _remarkAt = double.MaxValue;
+        string remark = Level.Def.Mission?.Partner?.End?.CutShort ?? string.Empty;
+        if (remark.Length > 0 && !IsDown(Level.Def.Mission!.Partner!.Who))
+        {
+            PartnerSays(remark);
+            _airClearAt = Math.Max(_airClearAt, Seconds + remark.Length / CutInLettersPerSecond);
         }
     }
 

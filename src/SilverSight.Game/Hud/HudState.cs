@@ -337,6 +337,16 @@ public sealed class HudDirector
                     _hitAngle = MathF.Atan2(-N.Vector3.Dot(simEvent.Direction, right), N.Vector3.Dot(simEvent.Direction, forward));
                     break;
 
+                case SimEventKind.FigureDown or SimEventKind.FigureKnockedOut:
+                    if (_fugitiveSaid is not null && _subtitle == _fugitiveSaid && Audio.SoundDirector.IsFugitives(sim.Level, SilverSight.Sim.Actors.People.SpeakerOf(simEvent.Subject)))
+                    {
+                        // Put down in the middle of it: the words go as the voice does.
+                        _subtitleLeft = 0f;
+                        _subtitle = null;
+                    }
+
+                    break;
+
                 case SimEventKind.WeaponSwitched or SimEventKind.FormChanged:
                     if (sim.Weapons.Phase != WeaponPhase.Holstered && sim.Weapons.Current is WeaponSlot slot)
                     {
@@ -375,6 +385,7 @@ public sealed class HudDirector
             if (line.Story)
             {
                 ShowStory(line.Text);
+                _fugitiveSaid = Audio.SoundDirector.IsFugitives(sim.Level, line.Guard) ? _subtitle : _fugitiveSaid;
                 continue;
             }
 
@@ -438,6 +449,9 @@ public sealed class HudDirector
 
     /// <summary>How much further the words of a shout can be made out than other guards react to it.</summary>
     public const float ShoutCarries = 1.4f;
+
+    /// <summary>What the man who runs (<see cref="FugitiveDef"/>) was last shown saying.</summary>
+    private string? _fugitiveSaid;
 
     private string? _subtitle;
     private float _subtitleLeft;

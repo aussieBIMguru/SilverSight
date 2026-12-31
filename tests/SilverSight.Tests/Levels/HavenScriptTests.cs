@@ -102,6 +102,88 @@ public sealed class HavenScriptTests
         Assert.True(sim.DestructRunning && sim.ClockLeft(Haven.ImpactClock) > 0f);
     }
 
+    /// <summary>
+    /// Gavin, 1 Jan 2027: "we need his talking to be cut off immediately if we kill him mid lecture, and if we do Sparrow says, 'well, that's
+    /// one way to shut him up.'" Put down before he has begun, there is nothing to remark on.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PutDownInTheMiddleOfIt_HeStops_AndSparrowRemarksOnIt(bool talking)
+    {
+        const string remark = "Well, that's one way to shut him up.";
+        GameSim sim = At(new Vector3(9f, Haven.Bottom, -8f), Doses);
+        Assert.True(Until(sim, 60f, () => sim.CaptureOver));
+        foreach (string door in Doors[..2])
+        {
+            Assert.True(sim.WorkForPicture(door));
+            Until(sim, 14f, () => false);
+        }
+
+        HudDirector hud = new();
+        Assert.True(sim.WorkForPicture(Haven.DoorThree));
+        if (talking)
+        {
+            Assert.True(Until(sim, 20f, () => sim.Guards.Spoken.Exists(line => line.Text.StartsWith("A curse on you", StringComparison.Ordinal)), () => hud.ApplyEvents(sim)));
+            Until(sim, 1.5f, () => false, () => hud.ApplyEvents(sim));
+            Assert.StartsWith("A CURSE ON YOU", hud.Build(sim, Vector2.Zero, false).Subtitle, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.True(Until(sim, 5f, () => !sim.Figures.States[Him(sim)].Unhurt));
+        }
+
+        sim.Events.Clear();
+        sim.Messages.Clear();
+        sim.Guards.Spoken.Clear();
+        Assert.True(sim.Guards.OnStruck(Him(sim), sim.Player.Position, sim.Seconds, sim.Events, certain: true));
+        hud.ApplyEvents(sim);
+        Assert.Null(hud.Build(sim, Vector2.Zero, false).Subtitle);
+
+        double down = sim.Seconds;
+        List<(double At, string Line)> said = [];
+        Until(sim, 12f, () => false, () => said.AddRange([.. sim.Guards.Spoken.Select(line => (sim.Seconds - down, line.Text)), .. sim.Messages.Select(line => (sim.Seconds - down, line))]));
+        Assert.DoesNotContain(said, one => one.Line.Contains("I shall not beg", StringComparison.Ordinal));
+        Assert.Equal(talking, said.Exists(one => one.Line == remark));
+        if (talking)
+        {
+            double at = said.First(one => one.Line == remark).At, over = at + Seconds(Voices.Name(Voices.AllLines().First(line => line.Text == remark).Voice, remark));
+            Assert.InRange(at, 0.2, 1.0);
+            Assert.True(over <= said.First(one => one.Line.Contains("I'VE DONE IT", StringComparison.Ordinal)).At, "Quill talks over it.");
+        }
+    }
+
+    /// <summary>Gavin, 1 Jan 2027: on the way out some of what Stroud says in the corridors on the way down was heard, "hes dead lol".</summary>
+    [Theory]
+    [InlineData(Haven.HallOne, "REMEMBERS ITS ENEMIES")]
+    [InlineData(Haven.HallTwo, "FOUR HUNDRED BEDS")]
+    [InlineData(Haven.HallThree, "YOU DO KEEP ON")]
+    public void WhatStroudSaysInTheCorridors_IsForTheWayDown(string hall, string words)
+    {
+        List<string> all = [];
+        bool Said(params string[] worked)
+        {
+            GameSim sim = At(new Vector3(9f, Haven.Bottom, -8f), worked);
+            RoomDef room = sim.Level.Rooms.First(one => one.Def.Id == hall).Def;
+            Vector3 middle = new(room.Outline.Average(point => point.X), room.FloorY, room.Outline.Average(point => point.Y));
+            sim.Player.Place(sim.Level, middle, 0f);
+            sim.Guards.Frozen = true;
+            bool heard = false;
+            all.Clear();
+            // Long enough for the briefing at the door to be over: he waits for it, which is how he came to be run past.
+            Until(sim, 90f, () => heard, () =>
+            {
+                heard |= sim.Messages.Exists(line => line.Contains(words, StringComparison.Ordinal));
+                all.AddRange(sim.Messages.Select(line => $"{sim.Seconds:0.0} {(sim.Player.Room < 0 ? "nowhere" : sim.Level.Rooms[sim.Player.Room].Def.Id)}: {line}"));
+            });
+            Assert.False(sim.PlayerDead, string.Join("\n", all));
+            return heard;
+        }
+
+        Assert.True(Said(hall == Haven.HallOne ? [] : hall == Haven.HallTwo ? Doses[..1] : Doses[..2]), "Not said on the way down.\n" + string.Join("\n", all));
+        Assert.False(Said([.. Doses, Haven.Freed, .. Doors, Haven.Finished]), "Said by a dead man.");
+    }
+
     [Fact]
     public void StroudHasTheLoudspeakers_InHisOwnVoice_AndByNameOnceHeHasGivenIt()
     {

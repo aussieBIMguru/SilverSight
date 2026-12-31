@@ -421,7 +421,7 @@ public sealed partial class GameSim
         }
 
         _boardHit = true;
-        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, from + direction * reach, reach, -direction, (int)SurfaceKind.Metal));
+        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, from + direction * reach, reach, -direction, (int)SurfaceKind.Metal, Prop: SimEvent.OnTheMove));
         HurtSled(struck, damage, byPlayer: true);
         return true;
     }

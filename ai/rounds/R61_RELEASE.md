@@ -124,6 +124,16 @@ Seen in stills: the outro, the plume, the smoke after it, the fuel's end, fires 
 - **Ways in on a roof** were walls seen only from inside. RAID's stair, and TOWER's and SAFEHOUSE's, which were built the same, have outsides and a lid (`RoofHeads`). ARCHIVE's lift door stood alone at the roof's edge: it has a housing, and SIEGE's roof has it too, with the welded door full height.
 - ARCHIVE's and SIEGE's chimneys had house windows on them: plain render now.
 
+**1 Jan 2027,** after playing the campaign through: "i got through the campaign pretty cleanly", and some small ones
+
+- **HAVEN, a dead man on the loudspeakers:** what Stroud says in the three corridors was held over if you ran past it on the way down, and said on the way up. Each line now lapses once that floor's dose is in.
+- **HAVEN, killed mid lecture** ◆: his voice and his words on the screen stop at once, and half a second later Sparrow says "Well, that's one way to shut him up." (D-639). A new clip.
+- **MANSION had no photograph** in its dossier. It has one: the front of the house at night. The test only looked at Act One; it covers both acts and RESCUE now.
+- **Bullet holes left hanging in the air** when what was shot moved, shut or broke: a mark belongs to the thing it is on, moves with it, and goes when it does (D-640).
+- **The pause menu's long objectives** were coloured on their first row only. Every row is, now.
+- **Doors that guards and bullets pass through while open:** asked, and put to him (D-641, `BACKLOG.md`).
+- **HELIOS** stays the job's name, and the weapon is the Eye of Ra (D-642, `ACT3.md`). Nothing in the game changes.
+
 ## Result: for Gavin to decide
 
 **Answered the same day (D-619):** 1 stays; 4 is the KLT-VARGA 74 now; 2 and 3 stay, as homage; 6 is deleted; 7 is mended. 5 was left as it is. The README has action from Act Two in place of the train carriage, the jungle and the freighter's deck: SURFACE's helicopter, QUARRY's ropes, a train through SUBWAY and a rope in UNDERWORKS' caverns. The installer was built again after this. **Gavin is playing both acts through on Secret Agent.**

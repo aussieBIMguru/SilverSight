@@ -200,7 +200,13 @@ public sealed partial class GameSim
         }
 
         Vector3 point = origin + direction * reach;
-        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, point, reach, -direction, (int)SurfaceKind.Wood));
+        // Flat on whichever face of the board it is nearest, and it goes with the board (Gavin: "the bullet impact holes stay floating").
+        int struck = _boardProps[hit][piece];
+        PropDef painted = Level.Props[struck].Def;
+        Vector3 half = (painted.Max - painted.Min) / 2f, off = (point - State.PropShift[struck] - (painted.Min + painted.Max) / 2f) / half;
+        Vector3 size = Vector3.Abs(off);
+        Vector3 face = size.Z >= size.X && size.Z >= size.Y ? new Vector3(0f, 0f, MathF.Sign(off.Z)) : size.X >= size.Y ? new Vector3(MathF.Sign(off.X), 0f, 0f) : new Vector3(0f, MathF.Sign(off.Y), 0f);
+        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, point, reach, face, (int)SurfaceKind.Wood, Prop: struck));
         _boardHit = true;
         if (piece == 1)
         {

@@ -34,7 +34,7 @@ public static partial class Voices
 
         if (mission?.Partner is PartnerDef partner)
         {
-            Add(partner.Who, partner.Jobs.SelectMany(job => job.Stopped.Append(job.Call)).Append(partner.End?.Line ?? string.Empty));
+            Add(partner.Who, partner.Jobs.SelectMany(job => job.Stopped.Append(job.Call)).Append(partner.End?.Line ?? string.Empty).Append(partner.End?.CutShort ?? string.Empty));
         }
     }
 

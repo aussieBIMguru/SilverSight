@@ -8,6 +8,7 @@ Starting a round picks from here; closing one and play-testing add to it. Delete
 
 - **Fights across open water.** A guard on one gantry may not see or hit the player on another across the gap, and the player's shots may stop at the rail (suspected since R15, not checked).
 - **Guards in crowded rooms.** They look for a way round the first 48 things in a room, scenery included, and walk into the rest. `LevelDef.WaysRoundSolidFirst` mends it and only SURFACE has it, since it makes UNDERWORKS, AIRPORT and QUARRY harder than they were passed at (D-524).
+- **An open door is only a picture** (Gavin, 1 Jan 2027, D-641): guards walk through the swung leaf and are shot through it, and it opens through the player. Three steps, each worth having without the next: (1) it swings away from whoever opens it, which is small; (2) the leaf stops bullets and sight, which is contained but changes what guards can see and hit everywhere, so the bots must be run over every mission; (3) it stops people, which is the messy one, since guards and the player would wedge in doorways. Do 1, perhaps 2, not 3.
 - **A screen for changing keys.** Movement and look are not in `bindings.json`.
 - **The gamepad has never been plugged in.** Stick speeds, the curve, auto-aim's 7° and every vibration strength are guesses. The README says so.
 - **Act One's times to beat** are mostly guesses, kept by Gavin's choice. A list of theirs, as for Act Two, would set them.

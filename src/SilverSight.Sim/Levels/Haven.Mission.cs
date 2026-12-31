@@ -141,7 +141,7 @@ public static partial class Haven
         {
             Name = "SPARROW", HurtFrom = FromCovert, LostWhy = "SPARROW IS DEAD", Health = SparrowHealth, Mends = true, GuardHitChance = 0.16f, FollowMetres = 3.2f, CatchUpMetres = 15f,
             Jobs = [Door(1, DoorOne, Freed, "Cover me."), Door(2, DoorTwo, DoorOne, "Next one. Cover me."), Door(3, DoorThree, DoorTwo, "Last one. Cover me.")],
-            End = new PartnerEndDef(Stroud, DoorThree) { Seconds = 20f, Pad = "sparrow.end", Line = "I've been waiting a long time to do that." },
+            End = new PartnerEndDef(Stroud, DoorThree) { Seconds = 20f, Pad = "sparrow.end", Line = "I've been waiting a long time to do that.", CutShort = "Well, that's one way to shut him up." },
         };
     }
 

@@ -230,6 +230,23 @@ public sealed class WristComputer
         _ => "( )",
     };
 
+    /// <summary>What an objective's second and later rows start with, which puts them under its words and not its mark.</summary>
+    private const string UnderTheWords = "    ";
+
+    /// <summary>
+    /// How the objective a row belongs to stands: '+' done, 'X' failed, or a space for anything else. A row that carries on from the
+    /// one above stands as that one does, so that the whole of a long objective is coloured and not only its first row.
+    /// </summary>
+    public static char StandingOf(IReadOnlyList<string> lines, int row)
+    {
+        while (row > 0 && lines[row].StartsWith(UnderTheWords, StringComparison.Ordinal))
+        {
+            row--;
+        }
+
+        return lines[row].StartsWith("(+)", StringComparison.Ordinal) ? '+' : lines[row].StartsWith("(X)", StringComparison.Ordinal) ? 'X' : ' ';
+    }
+
     /// <summary>Breaks a line at spaces so no piece is wider than the screen.</summary>
     public static void Wrap(string text, List<string> into, int width = LineWidth, string indent = "")
     {
@@ -266,7 +283,7 @@ public sealed class WristComputer
             ObjectiveState state = mission.StateOf(i);
             if (state != ObjectiveState.Waiting)
             {
-                Wrap($"{MarkOf(state)} {mission.Objectives[i].Text.ToUpperInvariant()}", _lines, LineWidth, "    ");
+                Wrap($"{MarkOf(state)} {mission.Objectives[i].Text.ToUpperInvariant()}", _lines, LineWidth, UnderTheWords);
             }
         }
 

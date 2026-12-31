@@ -39,13 +39,14 @@ public static partial class Haven
         Quill("My compound has to go in at the core of each one. There's a hatch in the side. Three doses, three hatches.") with { Follows = true, UnlessDone = DoseOne },
         Hask("Every airport in the world is one change from those three. There'd be nobody left but them.") with { Follows = true, UnlessDone = DoseOne },
 
-        // Down. Stroud's first is Gavin's in substance.
-        Voice("You are too late. The Meridian remembers its enemies.") with { Rooms = [HallOne] },
-        Voice("It will remember them with great care in the new world. Should you dare to live in it.") with { Follows = true },
+        // Down. Stroud's first is Gavin's in substance. The way up is through these halls as well, and whatever was run past on the way down
+        // is not to be said there by a dead man. (Each goes by its own hall's dose: one not given yet counts as no longer to be done.)
+        Voice("You are too late. The Meridian remembers its enemies.") with { Rooms = [HallOne], UnlessDone = DoseOne },
+        Voice("It will remember them with great care in the new world. Should you dare to live in it.") with { Follows = true, UnlessDone = DoseOne },
         Quill("There it is. That one is for New York. The hatch is at the bottom of the stair.") with { Rooms = [Gantry(1, "e")], UnlessDone = DoseOne },
-        Voice("There are four hundred beds in this house, Eaglet. None of them was ever meant for you.") with { Rooms = [HallTwo] },
+        Voice("There are four hundred beds in this house, Eaglet. None of them was ever meant for you.") with { Rooms = [HallTwo], UnlessDone = DoseTwo },
         Quill("Beijing's. Two ladders, and mind the gap in the middle.") with { Rooms = [Gantry(2, "s")], UnlessDone = DoseTwo },
-        Voice("You do keep on. I had thought that somebody would have told you it was over.") with { Rooms = [HallThree] },
+        Voice("You do keep on. I had thought that somebody would have told you it was over.") with { Rooms = [HallThree], UnlessDone = DoseThree },
         Quill("Singapore's. The way down is through the concrete, on the far side.") with { Rooms = [Gantry(3, "w")], UnlessDone = DoseThree },
 
         // Gavin's: how close it is being cut.

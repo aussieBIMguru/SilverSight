@@ -126,7 +126,8 @@ public sealed partial class GameSim
     {
         SurfaceKind surface = Surfaces.FromTexture(Level.TextureAt(hit));
         int door = hit.Kind == RayHitKind.Door ? hit.Index : -1;
-        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, hit.Point, hit.Distance, hit.Normal, (int)surface, door));
+        int prop = hit.Kind == RayHitKind.Prop ? hit.Index : hit.Kind == RayHitKind.Train ? SimEvent.OnTheMove : -1;
+        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, hit.Point, hit.Distance, hit.Normal, (int)surface, door, prop));
 
         int lamp = NearestLitLamp(hit.Point, LampHitRadius);
         if (lamp >= 0)

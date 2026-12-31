@@ -108,14 +108,50 @@ public sealed partial class SoundDirector
         return false;
     }
 
+    /// <summary>The clip the man who runs (<see cref="FugitiveDef"/>) was last heard in.</summary>
+    private string? _fugitiveSpeech;
+
+    /// <summary>
+    /// Whether a speaker, by the number their lines go under, is the one who runs from the player: what they are saying stops when they are
+    /// put down, heard and written (Gavin, 1 Jan 2027, of Stroud: "his talking to be cut off immediately if we kill him mid lecture").
+    /// </summary>
+    public static bool IsFugitives(Level level, int speaker)
+    {
+        if (level.Def.Mission?.Fugitive is not FugitiveDef runs)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < level.Figures.Count; i++)
+        {
+            if (level.Figures[i].Def.Id == runs.Who)
+            {
+                return speaker == People.SpeakerOf(i);
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Somebody has gone down: if it is the one who runs, and it is their words that are being heard, they stop there.</summary>
+    private void SilenceFallen(GameSim sim, int figure)
+    {
+        if (_fugitiveSpeech is not null && _player.Speech == _fugitiveSpeech && IsFugitives(sim.Level, People.SpeakerOf(figure)))
+        {
+            _player.CutSpeech();
+            _speechLeft = 0f;
+        }
+    }
+
     /// <summary>Plays a spoken line, and has the place's loops stand back for it if it is one of the story's.</summary>
     private void PlaySpoken(GameSim sim, string sound, in SpokenLine line, float pitch)
     {
         SoundPlacement placement = PlaceSpoken(sim.Level, sim.State, line, sim.Player.Eye, sim.Level.FindRoom(sim.Player.Eye, sim.Player.Room), sim.Player.Yaw);
-        if (IsOnTheLoudspeakers(sim.Level, line) || (sim.Captive && sim.CaptureSeenBefore && line.Story))
+        if (IsOnTheLoudspeakers(sim.Level, line) || IsFugitives(sim.Level, line.Guard) || (sim.Captive && sim.CaptureSeenBefore && line.Story))
         {
             // In a scene that can be skipped, too: what is being said as it is gives way to what is said next.
             _player.PlaySpeech(sound, placement.Volume, placement.Pan, pitch);
+            _fugitiveSpeech = IsFugitives(sim.Level, line.Guard) ? sound : _fugitiveSpeech;
         }
         else
         {

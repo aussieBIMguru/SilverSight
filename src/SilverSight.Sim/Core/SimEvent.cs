@@ -310,9 +310,17 @@ public enum SimEventKind
 /// For a bullet strike, the door it landed on, or −1. A door moves, so anything left on it has to be fixed
 /// to the door, not to the world.
 /// </param>
+/// <param name="Prop">
+/// For a bullet strike, the prop it landed on, or −1. A prop may be moved, broken or taken away, and what is left on it goes with
+/// it. <see cref="OnTheMove"/> for something with no place in the level at all, which keeps no mark.
+/// </param>
 public readonly record struct SimEvent(
     SimEventKind Kind, int Subject, Vector3 Position, float Amount = 0f, Vector3 Direction = default, int Detail = 0,
-    int Door = -1);
+    int Door = -1, int Prop = -1)
+{
+    /// <summary>As a strike's <see cref="Prop"/>: it landed on something that is never still (a helicopter, a snowmobile, a train, a drone gun on its mount).</summary>
+    public const int OnTheMove = -2;
+}
 
 /// <summary>
 /// The sim's own random numbers: a small generator seeded once, so a run can be replayed exactly. Nothing in

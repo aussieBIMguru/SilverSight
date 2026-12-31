@@ -105,4 +105,7 @@ public sealed record PartnerEndDef(string Who, string After)
 
     /// <summary>What they say when it is done.</summary>
     public string Line { get; init; } = string.Empty;
+
+    /// <summary>What they say if the player does it instead, while whoever it is (a <see cref="FugitiveDef"/>) is in the middle of talking.</summary>
+    public string CutShort { get; init; } = string.Empty;
 }
