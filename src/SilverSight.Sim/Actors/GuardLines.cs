@@ -35,10 +35,14 @@ public static class GuardLines
     public static readonly string[] Body = ["Man down!", "Over here! He's down!", "We've a man down!", "Somebody's got to him!", "One of ours is down!"];
 
     /// <summary>
-    /// Now and then, the last thing somebody says as they are shot (Gavin, 1 Jan 2027: "Nothing too grim, or too comedic, not too often").
-    /// <see cref="Guards.LastWordsEvery"/> says how often.
+    /// Now and then, the last thing somebody says as they are shot (Gavin, 1 Jan 2027: some dry, and "a few other more intense ones").
+    /// Short: they are on their knees for about a second. <see cref="Guards.LastWordsEvery"/> says how often.
     /// </summary>
-    public static readonly string[] LastWords = ["He got me.", "Why me?", "I'm hit. I'm hit.", "That's me, then.", "Of all the days.", "Oh, no."];
+    public static readonly string[] LastWords =
+    [
+        "He got me.", "I'm... dying...", "Why me?", "Damnit...", "I'm hit. I'm hit.", "Oh god...", "That's me, then.", "Mother fu...",
+        "Not like this...", "Of all the days.", "No... no, no...", "Help me...", "Oh, no.", "It hurts...", "I don't want to die...",
+    ];
 
     /// <summary>Held at gunpoint.</summary>
     public static readonly string[] HandsUp = ["All right. All right.", "Easy. Don't shoot.", "Steady. I'm not moving."];

@@ -244,6 +244,15 @@ public static partial class Voices
     /// <summary>The name a line's clip is played by, and its file's name without ".wav".</summary>
     public static string Name(string voice, string text) => $"say_{voice}_{KeyOf(text)}";
 
+    /// <summary>A line as the speech program is given it: spelled as it sounds, where the program would misread what is written on screen.</summary>
+    public static string SpokenAs(string text) => text switch
+    {
+        "Mother fu..." => "Mother fuh.",
+        "Damnit..." => "Damn it.",
+        "I'm... dying..." => "I'm. Dying.",
+        _ => text,
+    };
+
     /// <summary>
     /// The longest a line's clip may be, in seconds, before it is taken that the speech program babbled after the words: slow speech,
     /// a lead in and out, and a breath at every stop.

@@ -145,7 +145,8 @@ internal static class VoiceMaker
 
         // The words go in as plain UTF-8 with no mark in front: it reads a line and speaks it. A full stop is where a babble begins, so
         // an even take is read with a breath at each instead.
-        string words = steady ? line.Text.TrimEnd('.', '!').Replace(". ", ", ", StringComparison.Ordinal).Replace("! ", ", ", StringComparison.Ordinal) : line.Text;
+        string spoken = Voices.SpokenAs(line.Text);
+        string words = steady ? spoken.TrimEnd('.', '!').Replace(". ", ", ", StringComparison.Ordinal).Replace("! ", ", ", StringComparison.Ordinal) : spoken;
         run.StandardInput.BaseStream.Write(new UTF8Encoding(false).GetBytes(words + "\n"));
         run.StandardInput.Close();
         run.StandardError.ReadToEnd();
