@@ -146,7 +146,7 @@ public static partial class Siege
         // The hatches of the book lift, welded: at the roof, the Chief's office, Hask's old one and the duty room.
         void Welded(string id, string room, float z, float y, float height) =>
             b.Prop("welded." + id, room, new Vector3(30f - thick, y, z - 0.45f), new Vector3(30f, y + height, z + 0.45f), "door_metal", height);
-        Welded("roof", RoofNorth, 8f, RoofY, ParapetHeight);
+        Welded("roof", RoofNorth, 8f, RoofY, 2f);
         Welded("chief", Chief, 6.8f, SecondY, 1.2f);
         Welded("hask", HaskRoom, 5.6f, FirstY, 1.2f);
         Welded("duty", Duty, 3.2f, BelowY, 1.2f);

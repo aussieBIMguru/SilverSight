@@ -436,6 +436,7 @@ public static partial class Tower
             b.Link(gallery, RoofMain);
             b.Link(top, RoofMain);
             b.Link(top, "roof.west");
+            RoofHeads.OverStair(b, gallery, Landing(Roof, west), FlightWidth, LandingZ1, flightZ1, up, up + Ceiling, "concrete_wall");
         }
 
         for (int lamp = 0; lamp < (risers > 20 ? 2 : 1); lamp++)

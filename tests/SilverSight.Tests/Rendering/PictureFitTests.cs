@@ -114,7 +114,8 @@ public sealed class PictureFitTests
             Assert.Equal(1f, face.Max(v => v.TextureCoordinate.Y), 3);
             Assert.All(face, v =>
             {
-                Assert.Equal((side > 0f ? v.Position.X : wide - v.Position.X) / wide, v.TextureCoordinate.X, 3);
+                // From the hinge on both sides, so the handle is at the edge that opens (Gavin, 31 Dec 2026: "usually one side works the other doesn't").
+                Assert.Equal(v.Position.X / wide, v.TextureCoordinate.X, 3);
                 Assert.Equal((high - v.Position.Y) / high, v.TextureCoordinate.Y, 3);
             });
         }
@@ -122,6 +123,60 @@ public sealed class PictureFitTests
         // A hidden door, the same as its wall, keeps its bricks square.
         VertexPositionColorTexture[] secret = [.. DoorView.BuildLeaf(new DoorDef(DoorKind.Slide, "limestone"), wide, high).Vertices];
         Assert.Equal(wide / high, secret.Max(v => v.TextureCoordinate.X), 3);
+    }
+
+    [Fact]
+    public void AHatchWithANumber_ReadsTheRightWayOnBothSides()
+    {
+        VertexPositionColorTexture[] leaf = [.. DoorView.BuildLeaf(new DoorDef(DoorKind.Slide, "hatch_steel"), 1f, 2f).Vertices];
+        Assert.All(leaf.Chunk(3).Where(corners => corners.All(v => v.Position.Z < 0f)).SelectMany(corners => corners), v => Assert.Equal(1f - v.Position.X, v.TextureCoordinate.X, 3));
+    }
+
+    /// <summary>One window was stretched up the whole of each house over the way (Gavin, 31 Dec 2026).</summary>
+    [Fact]
+    public void SafehousesNeighbours_HaveAWindowToEachStorey()
+    {
+        Level level = Level.Build(Safehouse.Build());
+        foreach (string id in (string[])[Safehouse.Street, Safehouse.Yard])
+        {
+            Room room = level.Rooms[level.RoomIndex(id)];
+            VertexPositionColorTexture[] front = [.. RoomMeshBuilder.Build(level, null, room).Lit["tenement"].Vertices];
+            foreach (VertexPositionColorTexture[] corners in front.Chunk(3))
+            {
+                float up = corners.Max(v => v.Position.Y) - corners.Min(v => v.Position.Y);
+                float down = corners.Max(v => v.TextureCoordinate.Y) - corners.Min(v => v.TextureCoordinate.Y);
+                Assert.Equal(up / Safehouse.Storey, down, 2);
+            }
+        }
+    }
+
+    /// <summary>A stair or a lift that stands up through a roof was seen straight through from the roof (Gavin, 31 Dec 2026).</summary>
+    [Fact]
+    public void WaysInOnARoof_HaveOutsides()
+    {
+        // From the roof, level with a standing man's eyes, at the side of each; and the scenery is clear of the rooms it goes round.
+        Check(Raid.Build(), "stairhead.", Raid.FloorY(Raid.Roof), new N.Vector2(9f, 8.7f), new N.Vector2(0.85f, 8.7f), "stair.13");
+        Check(Tower.Build(), "stairhead.", Tower.FloorY(Tower.Roof), new N.Vector2(9f, 8f), new N.Vector2(0.85f, 8f), "stair.w4");
+        Check(Safehouse.Build(), "stairhead.", Safehouse.FloorY(Safehouse.Roof), new N.Vector2(9f, 8f), new N.Vector2(0.85f, 8f), "stair.w3");
+        Check(Archive.Build(), "roof.lifthead.", Archive.RoofY, new N.Vector2(26f, 6.8f), new N.Vector2(30.9f, 6.8f), "lift.");
+        Check(Siege.Build(), "roof.lifthead.", Archive.RoofY, new N.Vector2(26f, 6.8f), new N.Vector2(30.9f, 6.8f), "lift.");
+
+        static void Check(LevelDef def, string walls, float roofY, N.Vector2 from, N.Vector2 to, string within)
+        {
+            PropDef[] skins = [.. def.Props.Where(prop => prop.Id.StartsWith(walls, StringComparison.Ordinal))];
+            foreach (float up in (float[])[1.2f, 1.7f, 2.4f])
+            {
+                N.Vector3 eye = new(from.X, roofY + up, from.Y), way = new N.Vector3(to.X, roofY + up, to.Y) - eye;
+                Assert.Contains(skins, skin => Enumerable.Range(0, 1001).Any(i => eye + way * (i / 1000f) is N.Vector3 p
+                    && p.X >= skin.Min.X && p.X <= skin.Max.X && p.Y >= skin.Min.Y && p.Y <= skin.Max.Y && p.Z >= skin.Min.Z && p.Z <= skin.Max.Z));
+            }
+
+            foreach (Room room in Level.Build(def).Rooms.Where(room => room.Def.Id.StartsWith(within, StringComparison.Ordinal) && !room.Def.OpenSky))
+            {
+                float x0 = room.Def.Outline.Min(p => p.X), x1 = room.Def.Outline.Max(p => p.X), z0 = room.Def.Outline.Min(p => p.Y), z1 = room.Def.Outline.Max(p => p.Y);
+                Assert.DoesNotContain(skins, skin => skin.Max.X > x0 + 0.001f && skin.Min.X < x1 - 0.001f && skin.Max.Z > z0 + 0.001f && skin.Min.Z < z1 - 0.001f && skin.Min.Y < room.Def.CeilingY - 0.001f && skin.Max.Y > room.FloorMin);
+            }
+        }
     }
 
     /// <summary>The three found pointing away from the way out, and one that was right: the doorway each speaks of is on the side its arrow points to.</summary>

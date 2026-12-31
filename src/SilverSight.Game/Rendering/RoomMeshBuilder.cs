@@ -293,7 +293,8 @@ public static class RoomMeshBuilder
             float f0 = FloorAlong(0f), f1 = FloorAlong(edge.Length);
             List<N.Vector2> shape = [new(0f, f0), new(edge.Length, f1), new(edge.Length, f1 + railHeight), new(0f, f0 + railHeight)];
             MeshBuilder rail = For(meshes.Lit, room.Def.RailTexture);
-            Vector2 RailUv(N.Vector2 p) => new(p.X / railHeight, 1f - (p.Y - FloorAlong(p.X)) / railHeight);
+            float railMetres = room.Def.RailMetres ?? railHeight;
+            Vector2 RailUv(N.Vector2 p) => new(p.X / railMetres, 1f - (p.Y - FloorAlong(p.X)) / railMetres);
             AddSplit(rail, shape, along, up, World, RailUv, inward);
             AddSplit(rail, shape, along, up, World, RailUv, -inward);
             return;

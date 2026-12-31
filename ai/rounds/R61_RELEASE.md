@@ -117,6 +117,13 @@ Seen in stills: the outro, the plume, the smoke after it, the fuel's end, fires 
 - ARCHIVE's corridor runners repeat every 2 m, not 6, and a few very wide exit signs are narrower.
 - Proven in `PictureFitTests`, over every level. All the pictures were looked at laid flat, and a sample of them in the game.
 
+**31 Dec 2026,** "the doors that swing should ideally texture towards the handle not the hinge", "in safehouse there's some massive stretched textures outside on the buildings", "on the roof of agency and siege the ways in aren't solid from outside"
+
+- **Doors:** the picture runs from the hinge on both sides, so the handle is at the edge that opens (D-638). One side had it at the hinge.
+- **SAFEHOUSE:** the houses over the street and the yard had one window stretched up their whole height. They have one to a storey (`RoomDef.RailMetres`).
+- **Ways in on a roof** were walls seen only from inside. RAID's stair, and TOWER's and SAFEHOUSE's, which were built the same, have outsides and a lid (`RoofHeads`). ARCHIVE's lift door stood alone at the roof's edge: it has a housing, and SIEGE's roof has it too, with the welded door full height.
+- ARCHIVE's and SIEGE's chimneys had house windows on them: plain render now.
+
 ## Result: for Gavin to decide
 
 **Answered the same day (D-619):** 1 stays; 4 is the KLT-VARGA 74 now; 2 and 3 stay, as homage; 6 is deleted; 7 is mended. 5 was left as it is. The README has action from Act Two in place of the train carriage, the jungle and the freighter's deck: SURFACE's helicopter, QUARRY's ropes, a train through SUBWAY and a rope in UNDERWORKS' caverns. The installer was built again after this. **Gavin is playing both acts through on Secret Agent.**

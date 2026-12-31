@@ -260,6 +260,7 @@ public static partial class Safehouse
         {
             b.Link(gallery, RoofMain);
             b.Link(top, RoofMain);
+            RoofHeads.OverStair(b, gallery, Landing(Roof, west), FlightWidth, LandingZ1, FlightZ1, up, up + Ceiling, "concrete_wall");
         }
         else
         {
@@ -327,11 +328,11 @@ public static partial class Safehouse
         // windows cannot each open onto one room's edge. See the round file.)
         string street = b.Box(Street, -6f, -9f, Width + 6f, -Wall, 0f, high, Outside, room => Open(room) with
         {
-            RailEdges = [LevelBuilder.North], RailHeight = high, RailTexture = "tenement", EdgeTextures = [null, null, "stucco", null],
+            RailEdges = [LevelBuilder.North], RailHeight = high, RailTexture = "tenement", RailMetres = Storey, EdgeTextures = [null, null, "stucco", null],
         });
         string yard = b.Box(Yard, 0f, Depth + Wall, Width, Depth + 8f, 0f, high, Outside, room => Open(room) with
         {
-            RailEdges = [LevelBuilder.South], RailHeight = high, RailTexture = "tenement", EdgeTextures = ["stucco", null, null, null],
+            RailEdges = [LevelBuilder.South], RailHeight = high, RailTexture = "tenement", RailMetres = Storey, EdgeTextures = ["stucco", null, null, null],
         });
         b.Doorway(Room(Ground, "a.front"), street, StreetDoor, 1.3f, 2.2f, Frame, Heavy);
         b.Doorway(Room(Ground, "a.back"), yard, YardDoor, 1.1f, 2.1f, Frame, Heavy);

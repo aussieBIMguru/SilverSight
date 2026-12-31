@@ -403,6 +403,9 @@ public static partial class Archive
 
         string roof = b.Box(Roof, 0f, 0f, 30f, 18f, RoofY, RoofY + 1.1f, Leads, room => Open(room) with { RailEdges = [North, South, West] });
         plan.OffLimits.Add(roof);
-        b.Lamp("roof.lamp.hatch", roof, new Vector3(29.85f, RoofY + 2.3f, 8f), CoolLamp, 7f);
+
+        // Round the shaft's two top cells: the last ladder's stands beside the one with the door. SIEGE's roof has it from here.
+        RoofHeads.OverShaft(b, roof, (30f, 5.9f, 31.8f, 8.9f), (7.55f, 8.45f), RoofY + 2f, RoofY - 1.5f, RoofY, RoofY + 2.6f, "wall_stone");
+        b.Lamp("roof.lamp.hatch", roof, new Vector3(29.75f, RoofY + 2.3f, 8f), CoolLamp, 7f);
     }
 }

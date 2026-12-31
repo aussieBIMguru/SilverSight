@@ -75,6 +75,12 @@ public sealed record RoomDef
     /// <summary>Texture name for this room's rails.</summary>
     public string RailTexture { get; init; } = "railing";
 
+    /// <summary>
+    /// Metres one repeat of the rail's texture covers. Null fits one to the rail's height, as a handrail or a wire fence is painted to be;
+    /// a house front standing in for a rail gives its storey, or one window is stretched over the whole house.
+    /// </summary>
+    public float? RailMetres { get; init; }
+
     /// <summary>True for a floor thin enough that feet on it are heard in the room beneath, as a carriage roof is.</summary>
     public bool HeardBelow { get; init; }
 

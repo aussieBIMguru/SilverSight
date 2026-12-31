@@ -22,6 +22,9 @@ public sealed class DoorView : IDisposable
     /// <summary>How far a swing door opens, in degrees.</summary>
     public const float SwingDegrees = 100f;
 
+    /// <summary>Doors with a number or an arrow on them, and their handle in the middle or none: they are never drawn the other way round.</summary>
+    private static readonly string[] ReadsOneWay = ["hatch_steel", "ticket_gate"];
+
     private readonly Mesh _mesh;
     private readonly Texture2D _texture;
     private readonly DoorKind _kind;
@@ -91,15 +94,18 @@ public sealed class DoorView : IDisposable
     {
         MeshBuilder builder = new();
         float back = -Thickness / 2f, front = Thickness / 2f, most = MathF.Max(width, height);
-        Vector2 metres = WholePictures.Is(def.Texture) ? new Vector2(width, height) : new Vector2(most);
+        bool picture = WholePictures.Is(def.Texture), fromHinge = picture && !ReadsOneWay.Contains(def.Texture);
+        Vector2 metres = picture ? new Vector2(width, height) : new Vector2(most);
 
         void Piece(float x0, float y0, float x1, float y1)
         {
-            // Each side reads from its own left; both have the top of the leaf at the top of the texture.
+            // Both have the top of the leaf at the top of the texture. Across, a door's picture starts at the hinge on either side,
+            // so its handle, painted on the right, is at the edge that opens; anything else reads from its own left.
             Vector3 min = new(x0, y0, back), max = new(x1, y1, front);
+            (float farLeft, float farRight) = fromHinge ? (x1, x0) : (width - x1, width - x0);
             float top = (height - y1) / metres.Y, bottom = (height - y0) / metres.Y, edge = Thickness / most;
             builder.AddBoxFace(min, max, BoxSide.Back, new Vector2(x0 / metres.X, top), new Vector2(x1 / metres.X, bottom))
-                .AddBoxFace(min, max, BoxSide.Front, new Vector2((width - x1) / metres.X, top), new Vector2((width - x0) / metres.X, bottom))
+                .AddBoxFace(min, max, BoxSide.Front, new Vector2(farLeft / metres.X, top), new Vector2(farRight / metres.X, bottom))
                 .AddBoxFace(min, max, BoxSide.Left, new Vector2(0f, top), new Vector2(edge, bottom))
                 .AddBoxFace(min, max, BoxSide.Right, new Vector2(0f, top), new Vector2(edge, bottom))
                 .AddBoxFace(min, max, BoxSide.Top, new Vector2(x0 / metres.X, 0f), new Vector2(x1 / metres.X, edge))

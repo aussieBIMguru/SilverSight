@@ -313,7 +313,7 @@ public static partial class Archive
         Hang(b, Roof, "vent_grille", new Vector3(27.14f, r + 0.9f, 10.4f), new Vector3(27.2f, r + 1.9f, 11.6f), 1.2f);
         foreach ((int n, float x, float z) in ((int, float, float)[])[(1, 11.5f, 8.2f), (2, 19.6f, 13.2f), (3, 14.6f, 1.2f)])
         {
-            b.Prop($"roof.stack.{n}", Roof, new Vector3(x, r, z), new Vector3(x + 1.6f, r + 2.4f, z + 1.1f), "tenement", 2.4f);
+            b.Prop($"roof.stack.{n}", Roof, new Vector3(x, r, z), new Vector3(x + 1.6f, r + 2.4f, z + 1.1f), "stucco", 2.4f);
             b.Prop($"roof.stack.{n}.cap", Roof, new Vector3(x - 0.1f, r + 2.4f, z - 0.1f), new Vector3(x + 1.7f, r + 2.55f, z + 1.2f), "wall_stone", 1f);
             b.Prop($"roof.stack.{n}.pot.a", Roof, new Vector3(x + 0.2f, r + 2.55f, z + 0.35f), new Vector3(x + 0.6f, r + 3.1f, z + 0.75f), "hull_rust", 0.6f);
             b.Prop($"roof.stack.{n}.pot.b", Roof, new Vector3(x + 1f, r + 2.55f, z + 0.35f), new Vector3(x + 1.4f, r + 3.1f, z + 0.75f), "hull_rust", 0.6f);
