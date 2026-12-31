@@ -8,7 +8,7 @@ namespace SilverSight.Sim.Actors;
 public static class GuardLines
 {
     /// <summary>Notice 0.35: something caught his eye.</summary>
-    public static readonly string[] Curious = ["Hm?", "What was that?", "Eh?"];
+    public static readonly string[] Curious = ["Hm?", "What was that?", "Something moved."];
 
     /// <summary>Notice 0.7: he is coming to look.</summary>
     public static readonly string[] Suspicious = ["Who's there?", "Show yourself.", "Someone there?"];
@@ -38,10 +38,10 @@ public static class GuardLines
     public static readonly string[] WatchIt = ["Watch it!", "That's me, you fool!", "Mind your fire!"];
 
     /// <summary>Heard gunfire and is going to look.</summary>
-    public static readonly string[] Gunfire = ["Gunfire!", "Shots! That way!", "That was a shot."];
+    public static readonly string[] Gunfire = ["That's gunfire, over there!", "Shots! That way!", "That was a shot."];
 
     /// <summary>On seeing a grenade land near him.</summary>
-    public static readonly string[] GrenadeSeen = ["Grenade!", "Get back!", "Down!"];
+    public static readonly string[] GrenadeSeen = ["Grenade!", "Everybody, get back!", "Down!"];
 
     /// <summary>On seeing the pin of a grenade come out in an aeroplane (PLANE; the words are Gavin's).</summary>
     public static readonly string[] PinPulled = ["What the hell are you doing? You'll kill us all!"];

@@ -15,7 +15,7 @@ public enum EndingScene
 
     // Act Two's (R59; ACT2_STORY §5).
 
-    /// <summary>The news, and the councillor at the United Nations.</summary>
+    /// <summary>The news, and the councillor at the World Council.</summary>
     News,
     /// <summary>Pemberton's new arm.</summary>
     Workshop,

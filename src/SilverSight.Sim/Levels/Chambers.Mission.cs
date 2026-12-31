@@ -110,14 +110,14 @@ public static partial class Chambers
 
     private static MissionDef Mission() => new("Chambers")
     {
-        Place = "The United Nations, New York",
+        Place = "The World Council, New York",
         When = "2210 hours",
         Agent = "EAGLET",
         SignedBy = "E. Hask",
         SignedAs = "Chief",
         Briefing =
         [
-            "The General Assembly has been taken in the middle of a sitting. The man on every television in the world calls himself Lucan Dray. He has the Secretary-General and five others on their knees, and he says he is waiting for an answer.",
+            "The World Council has been taken in the middle of a sitting. The man on every television in the world calls himself Lucan Dray. He has the Secretary-General and five others on their knees, and he says he is waiting for an answer.",
             "He is watched from the galleries and lit by his own screens. Nobody can go near that hall while the lights are on. So put them out.",
             "Go in by the kitchens. Keep out of the hall until the galleries are ours. You will know its doors: they are the only beautiful thing in the building.",
         ],

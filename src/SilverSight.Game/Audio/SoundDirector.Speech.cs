@@ -112,8 +112,9 @@ public sealed partial class SoundDirector
     private void PlaySpoken(GameSim sim, string sound, in SpokenLine line, float pitch)
     {
         SoundPlacement placement = PlaceSpoken(sim.Level, sim.State, line, sim.Player.Eye, sim.Level.FindRoom(sim.Player.Eye, sim.Player.Room), sim.Player.Yaw);
-        if (IsOnTheLoudspeakers(sim.Level, line))
+        if (IsOnTheLoudspeakers(sim.Level, line) || (sim.Captive && sim.CaptureSeenBefore && line.Story))
         {
+            // In a scene that can be skipped, too: what is being said as it is gives way to what is said next.
             _player.PlaySpeech(sound, placement.Volume, placement.Pan, pitch);
         }
         else

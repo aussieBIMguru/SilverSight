@@ -63,6 +63,7 @@ public sealed partial class GameHost
     private void UseSim(GameSim sim)
     {
         _sim = sim;
+        _sim.CaptureSeenBefore = _flow?.SceneSeen == true;
         _results = null;
         _hud.Reset();
         _sounds?.Reset();

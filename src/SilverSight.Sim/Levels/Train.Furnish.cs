@@ -138,7 +138,7 @@ public static partial class Train
         b.Item("train.steward_key", Inside(Dining), At(Dining, 4.25f, 0.85f, 0.9f), ItemKind.Key);
         b.Item(PassengerList, Inside(Dining), At(Dining, BayMiddle(Dining, 1), -0.9f, 0.76f), ItemKind.Quest);
         b.Button("alarm.dining", Inside(Dining), At(Dining, 19.67f, 1.2f, 1.3f), ButtonAction.Alarm, "button_hurt");
-        b.Device(new DeviceDef { Id = "mail.lock", Room = GangwayNorth(Mail), Position = new Vector3(Span(Mail).X1 + 0.03f, 1.2f, -0.5f), Kind = DeviceKind.KeyLock, Key = "train.steward_key", Door = new Vector2(Span(Mail).X1 - EndWall / 2f, DoorZ) });
+        b.Device(new DeviceDef { Id = "mail.lock", Room = GangwayNorth(Mail), Position = new Vector3(Span(Mail).X1 + 0.03f, 1.2f, -0.5f), Kind = DeviceKind.KeyLock, Key = "train.steward_key", Door = new Vector2(Span(Mail).X1 - EndWall / 2f, DoorZ), Armoured = true });
 
         // The saloon: bays of armchairs, a bar at the east end with a tap behind it and stools in front.
         for (int i = 0; i < 3; i++)

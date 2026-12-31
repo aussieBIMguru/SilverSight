@@ -252,8 +252,8 @@ public sealed class PlatformRigTests(ITestOutputHelper output)
     [InlineData("reader.vault")]
     public void AReaderShotOffTheWall_SealsItsDoor_AndSaysSo(string reader)
     {
-        // Fails without the fix: the door was sealed for good and nothing was said.
-        Level level = Build(out _);
+        // Fails without the fix: the door was sealed for good and nothing was said. PLATFORM's own are steel since R61; these are not.
+        Level level = Level.Build(PlatformSealedTests.WithoutSteel(Build(out _).Def));
         GameSim sim = Bays.NewSim(level, PlatformRig.Bay, Difficulty.Agent);
         sim.Guards.Frozen = true;
         int index = level.Def.Devices.ToList().FindIndex(device => device.Id == reader);

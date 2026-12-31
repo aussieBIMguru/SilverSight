@@ -9,16 +9,9 @@ namespace SilverSight.Game.Screens;
 public static partial class Cases
 {
     /// <summary>
-    /// Whether Act Two is finished enough for everyone (Gavin, 27 Dec 2026: "only your own builds" until
-    /// then). A copy built for release says nothing of it: no tab, and the credits end as they did. A
-    /// development build shows it, and <c>--act-two</c> shows it in any.
+    /// Whether Act Two is for everyone: it has been since 2.0.0. Until then only a development build showed it (Gavin, 27 Dec 2026).
     /// </summary>
-    public static bool ActTwoReady =>
-#if DEBUG
-        true;
-#else
-        false;
-#endif
+    public static bool ActTwoReady => true;
 
     /// <summary>Act Two's bonus file, sealed until its last case is closed.</summary>
     public const string RescueId = "act2.rescue";

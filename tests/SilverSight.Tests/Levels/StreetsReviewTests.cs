@@ -53,6 +53,25 @@ public sealed class StreetsReviewTests
         Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("nobody"));
     }
 
+    /// <summary>A guard killed by another guard's grenade is not the player's kill, on the report or for a medal.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AGuardKilledByAGrenade_IsTheKillOfWhoeverThrewIt(bool byGuard)
+    {
+        GameSim sim = At(20f, 14f);
+        Run(sim, 0.2f);
+        int figure = sim.Guards.All.First(guard => !sim.Figures.States[guard.Figure].Absent && !sim.Figures.States[guard.Figure].IsDown).Figure;
+        for (int i = 0; i < 4 && !sim.Figures.States[figure].IsDown; i++)
+        {
+            sim.AddGrenade(sim.Figures.States[figure].Position + Vector3.UnitY * 0.05f, Vector3.Zero, 0.05f, byGuard);
+            Run(sim, 0.4f);
+        }
+
+        Assert.True(sim.Figures.States[figure].IsDown, "It killed nobody.");
+        Assert.Equal(byGuard, sim.Mission.Stats.Kills == 0);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

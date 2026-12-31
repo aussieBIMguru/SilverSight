@@ -22,7 +22,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher=Gavin Nicholls
-AppCopyright=Copyright (c) 2026 Gavin Nicholls (MIT)
+AppCopyright=Copyright (c) 2026 Gavin Nicholls
 VersionInfoVersion={#AppVersion}.0
 VersionInfoProductName={#AppName}
 VersionInfoDescription={#AppName} setup
@@ -35,8 +35,8 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-; MIT needs no acceptance: shown as an information page
-InfoBeforeFile=..\LICENSE
+; PolyForm Noncommercial asks to be agreed to, so setup asks for it
+LicenseFile=..\LICENSE
 SetupIconFile=..\src\SilverSight\Assets\SilverSight.ico
 ; Drawn by tools\icon\make-icon.ps1
 WizardImageFile=WizardImage.bmp,WizardImage@2x.bmp

@@ -122,8 +122,12 @@ In Visual Studio, open `SilverSight.sln`, set **SilverSight** as the startup pro
 
 ## Bugs and ideas
 
-Please [open an issue](../../issues/new/choose) for a bug or a wishlist item. **This repository doesn't accept pull requests.** You're welcome to fork it and make it your own. More in [CONTRIBUTING](CONTRIBUTING.md).
+Please [open an issue](../../issues/new/choose) for a bug or a wishlist item. **This repository doesn't accept pull requests.** You're welcome to fork it and make it your own, as long as you don't sell it. More in [CONTRIBUTING](CONTRIBUTING.md).
 
 ## Licence
 
-SilverSight is released under the [MIT License](LICENSE). The components it's built on keep their own licences, listed in [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md).
+SilverSight is free to play, change and share for anything **non-commercial**, under the [PolyForm Noncommercial License 1.0.0](LICENSE). Selling it, or anything made from it, needs Gavin's permission first. The code is here to read and tinker with, but this isn't an open-source licence.
+
+Version 1.0.0, and the code published here before 2.0.0's licence changed, were released under the MIT License and stay that way.
+
+The components it's built on keep their own licences, listed in [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md).

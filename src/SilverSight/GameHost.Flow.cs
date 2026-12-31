@@ -231,6 +231,11 @@ public sealed partial class GameHost
             return;
         }
 
+        if (_sim.CaptureOver)
+        {
+            _flow.NoteSceneSeen();
+        }
+
         Mission mission = _sim.Mission;
         if (_flow.Screen == FlowScreen.Mission && mission.Outcome == MissionOutcome.Complete)
         {

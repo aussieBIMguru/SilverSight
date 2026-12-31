@@ -126,7 +126,7 @@ public static partial class Rescue
         ],
         NoOrder = true,
         StartHolstered = true,
-        TargetSeconds = 420f,
+        TargetSeconds = 360f,
         SafeRooms = [Chamber],
         RadioTakesTurns = true,
         Loadout = [new LoadoutItem("halden_s") { Upto = FromSecret, Drop = CachePistol }, new LoadoutItem("longacre_s") { Upto = "agent", Drop = CacheRifle }],

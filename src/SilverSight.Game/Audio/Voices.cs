@@ -245,6 +245,13 @@ public static partial class Voices
     public static string Name(string voice, string text) => $"say_{voice}_{KeyOf(text)}";
 
     /// <summary>
+    /// The longest a line's clip may be, in seconds, before it is taken that the speech program babbled after the words: slow speech,
+    /// a lead in and out, and a breath at every stop.
+    /// </summary>
+    public static float LongestSeconds(string voice, string text) =>
+        (0.7f + text.Length / 11f + 0.3f * text.Count(letter => letter is '.' or '!' or '?' or ',' or ':')) * MathF.Max(1f, CastOf(voice).Pace / MathF.Min(1f, CastOf(voice).Pitch));
+
+    /// <summary>
     /// Every line that should have a clip: all the guards' lines in both their voices, and the radio lines
     /// of the missions there are.
     /// </summary>

@@ -62,6 +62,9 @@ public sealed class StoryLayout
     /// <inheritdoc cref="SmallPortraitWidth"/>
     public const int SmallPortraitHeight = 30;
 
+    /// <summary>Clear paper between a row of words and the small photograph beside it, and how far the photograph's shadow falls under it.</summary>
+    public const int BesidePortrait = 4, PhotoShadow = 2;
+
     /// <summary>Pixels between one paragraph and the next, and the same on Sparrow's sheet, where every line is its own.</summary>
     public const int ParagraphGap = 3;
 
@@ -166,27 +169,22 @@ public sealed class StoryLayout
                 StoryInk.Redacted => DossierInk.Redacted,
                 _ => DossierInk.Typed,
             };
-            foreach (string wrapped in line.Ink == StoryInk.Redacted ? Chunks(line.Text, Letters) : Paper.Wrap(line.Text, Letters))
+            for (string left = line.Text; left.Length > 0; y += Paper.LinePitch)
             {
                 if (y + PixelFont.GlyphHeight > Foot)
                 {
                     Turn();
                 }
 
-                side.Lines.Add(new DossierLine(wrapped, DossierLayout.TextLeft, y, ink));
-                y += Paper.LinePitch;
+                // Beside the small photograph a row is shorter: it ran on under the picture.
+                bool beside = side.Portrait is not null && small && y < portraitAt.Bottom + PhotoShadow;
+                int letters = beside ? Paper.Letters(portraitAt.X - BesidePortrait - DossierLayout.TextLeft) : Letters;
+                string row = line.Ink == StoryInk.Redacted ? left[..Math.Min(letters, left.Length)] : Paper.Wrap(left, letters)[0];
+                side.Lines.Add(new DossierLine(row, DossierLayout.TextLeft, y, ink));
+                left = line.Ink == StoryInk.Redacted ? left[row.Length..] : left[Math.Min(row.Length, left.Length)..].TrimStart();
             }
 
             y += gap;
-        }
-    }
-
-    /// <summary>A bar cut to the page's width: it has no words to break at.</summary>
-    private static IEnumerable<string> Chunks(string bar, int letters)
-    {
-        for (int at = 0; at < bar.Length; at += letters)
-        {
-            yield return bar.Substring(at, Math.Min(letters, bar.Length - at));
         }
     }
 }

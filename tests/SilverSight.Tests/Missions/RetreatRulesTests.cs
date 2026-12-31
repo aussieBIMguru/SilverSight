@@ -271,7 +271,7 @@ public sealed class RetreatRulesTests
         Assert.DoesNotContain(sim.Events, one => one.Kind is SimEventKind.Flash or SimEventKind.Explosion);
     }
 
-    /// <summary>He who talks has the voice from PLANE's flight deck, and he who doesn't has the voice of a man held at the United Nations. Nothing else says so.</summary>
+    /// <summary>He who talks has the voice from PLANE's flight deck, and he who doesn't has the voice of a man held at the World Council. Nothing else says so.</summary>
     [Fact]
     public void TheTwoInSuits_AreHeardToBeWhoTheyAre()
     {

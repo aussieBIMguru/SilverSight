@@ -33,8 +33,8 @@ public static partial class Haven
     /// <summary>What Sparrow can take at each door on the one clearance where anything hurts them. A first guess: at 420 they were lost in one run in five by a shot who never missed.</summary>
     public const float SparrowHealth = 620f;
 
-    /// <summary>When in the scene Sparrow fires, and when it is over.</summary>
-    public const float FirstShotAt = 38f, FreedAt = 42.5f;
+    /// <summary>When in the scene the last thing is said before it, when Sparrow fires, and when it is over.</summary>
+    public const float LastWordsAt = 33.4f, FirstShotAt = 38f, FreedAt = 42.5f;
 
     /// <summary>How long after the first the other two are: time to be seen to turn from one to the next. First guesses.</summary>
     private const float SecondShotAfter = 0.6f, ThirdShotAfter = 1.35f;
@@ -151,7 +151,7 @@ public static partial class Haven
     /// </summary>
     private static CaptureDef Held() => new(Well, DoseThree, Freed)
     {
-        Box = [-In, -In, 10.4f, In], Stand = new Vector2(3.5f, -3f), Door = FootDoor, DoorShutsAt = 3f, EndSeconds = FreedAt,
+        Box = [-In, -In, 10.4f, In], Stand = new Vector2(3.5f, -3f), Door = FootDoor, DoorShutsAt = 3f, EndSeconds = FreedAt, SkipsTo = LastWordsAt - 0.2f,
         Cast =
         [
             new TakenCast(HoldsOne, new Vector2(5.6f, -1.3f)) { Gun = "krieg" }, new TakenCast(HoldsTwo, new Vector2(4.5f, -5.6f)) { Gun = "krieg", At = 0.4f },
@@ -169,7 +169,7 @@ public static partial class Haven
             new TakenLine(17.5f, "By the end of the week, there will be nobody left to miss them.") { Who = Stroud },
             new TakenLine(23.9f, "Sparrow. Come in, would you?") { Who = Stroud },
             new TakenLine(29.2f,"Put this little bird out of its future misery.") { Who = Stroud },
-            new TakenLine(33.4f, "There is no room in the new world for weakness.") { Who = Stroud },
+            new TakenLine(LastWordsAt, "There is no room in the new world for weakness.") { Who = Stroud },
             new TakenLine(FirstShotAt + ThirdShotAfter + 0.8f, "He's hit. Eaglet, with me.") { Who = Sparrow },
         ],
         Shots = [new CaptureShot(FirstShotAt, Sparrow, HoldsOne), new CaptureShot(FirstShotAt + SecondShotAfter, Sparrow, HoldsTwo), new CaptureShot(FirstShotAt + ThirdShotAfter, Sparrow, Stroud) { Kills = false }],

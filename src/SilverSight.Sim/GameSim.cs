@@ -238,6 +238,7 @@ public sealed partial class GameSim
         Tick++;
         Seconds += stepSeconds;
         int messagesBefore = Messages.Count;
+        _commanded = command.Buttons;
 
         // Once the player is down nothing they press does anything; the world goes on without them.
         // Nor in a mission's staged last moment (GameSim.Finale.cs), nor under a parachute (GameSim.Jump.cs).

@@ -499,6 +499,19 @@ public sealed partial class ScreenFlow
         Go(FlowScreen.Report);
     }
 
+    /// <summary>Whether the long scene of the case being played has been sat through before, by whoever's file this is.</summary>
+    public bool SceneSeen => Case is CaseEntry playing && File.HasSeenScene(playing.Id);
+
+    /// <summary>The long scene of the case being played has been sat through. Kept at once: whoever quits before the end has still seen it.</summary>
+    public void NoteSceneSeen()
+    {
+        if (Case is CaseEntry playing && !SceneSeen)
+        {
+            File = File.WithSceneSeen(playing.Id);
+            Save();
+        }
+    }
+
     /// <summary>The player died. The view stays the mission's for a moment; then the casualty form.</summary>
     /// <param name="cause">What did it, in a word or two: GUNFIRE, BLAST, FALL.</param>
     /// <param name="seconds">Time in the field this attempt.</param>

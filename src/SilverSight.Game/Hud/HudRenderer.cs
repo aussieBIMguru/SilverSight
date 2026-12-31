@@ -238,12 +238,21 @@ public sealed partial class HudRenderer
                 int end = WrapEnd(_whole, at, most);
                 _text.Clear().Append(_whole, at, end - at);
                 int x = Math.Max(Margin, (canvas.Width - _text.Length * PixelFont.Advance) / 2);
+
+                // On a dark band: over snow and lit walls the words alone were hard to read.
+                canvas.Rect(x - SubtitleBandPixels, y - 1, _text.Length * PixelFont.Advance + 2 * SubtitleBandPixels - 1, PixelFont.LineHeight, Color.Black * (SubtitleBandInk * state.SubtitleAlpha));
                 canvas.Text(_text, x + 1, y + 1, Shadow * state.SubtitleAlpha);
                 canvas.Text(_text, x, y, ink);
                 at = WrapNext(_whole, end);
             }
         }
     }
+
+    /// <summary>How far the dark band behind a subtitle goes past its words at either side, in low-res pixels, and how dark it is, 0 to 1. First guesses.</summary>
+    public const int SubtitleBandPixels = 4;
+
+    /// <inheritdoc cref="SubtitleBandPixels"/>
+    public const float SubtitleBandInk = 0.5f;
 
     // The whole of a subtitle with its quotation marks, before it is cut into rows.
     private readonly StringBuilder _whole = new(160);

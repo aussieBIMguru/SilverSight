@@ -4,7 +4,7 @@ using SilverSight.Sim.World;
 namespace SilverSight.Sim.Levels;
 
 /// <summary>
-/// CHAMBERS (Act Two, mission 4; R44): the United Nations in New York, during a hostage crisis. In by the back,
+/// CHAMBERS (Act Two, mission 4; R44): the World Council's building in New York, during a hostage crisis. In by the back,
 /// down to the crisis room for the goggles, the rifle and the power, up through the dark to the galleries over
 /// the hall and the marksmen in them, and into the hall itself last.
 /// <para>

@@ -239,7 +239,7 @@ public static partial class Embassy
         b.Doorway(landing, gallery, new Vector2(22f, 17.15f), 2.2f, 2.4f, Frame);
         // The study is kept locked. The key is on his desk in the office; from inside it opens by hand.
         b.Doorway(gallery, study, new Vector2(12f, 17.15f), 1.1f, 2.2f, Frame, StudyDoor);
-        b.Device(new DeviceDef { Id = "study.lock", Room = gallery, Position = new Vector3(12.9f, UpperY + 1.2f, 17.33f), Kind = DeviceKind.KeyLock, Key = StudyKey, Door = new Vector2(12f, 17.15f) });
+        b.Device(new DeviceDef { Id = "study.lock", Room = gallery, Position = new Vector3(12.9f, UpperY + 1.2f, 17.33f), Kind = DeviceKind.KeyLock, Key = StudyKey, Door = new Vector2(12f, 17.15f), Armoured = true });
         b.Doorway(gallery, eastPass, new Vector2(26.35f, 17.15f), 1.3f, 2.2f, Frame);
         b.Doorway(eastPass, backLanding, new Vector2(28.15f, 15.5f), 1f, 2.2f, Frame, Wooden);
         b.Doorway(backLanding, office, new Vector2(30.85f, 15.5f), 1f, 2.2f, Frame, Wooden);

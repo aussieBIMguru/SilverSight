@@ -348,6 +348,9 @@ public sealed class PlaytestFeedbackTests : IDisposable
             // Nobody is asked to listen for longer than eight seconds; but Dray's warning is Gavin's own line, and nothing else can happen while it is said.
             float longest = line.Text == Warning ? 10.5f : 8f;
             Assert.InRange(samples.Length / (float)rate, 0.15f, longest);
+
+            // Nor is there a babble after the words: "Down!" was three and a half seconds of it once (R61).
+            Assert.True(samples.Length / (float)rate <= Voices.LongestSeconds(line.Voice, line.Text), $"'{line.Text}' in voice {line.Voice} takes {samples.Length / (float)rate:0.0} s to say.");
             Assert.Contains(samples, sample => Math.Abs((int)sample) > 2500);
             Assert.DoesNotContain(samples, sample => Math.Abs((int)sample) > 31000);
         });

@@ -47,6 +47,7 @@ public sealed class DossierLayoutTests
                 int foot = side == 0 ? DossierLayout.LeftFoot : DossierLayout.RightFoot;
                 string where = $"spread {s + 1}, {(side == 0 ? "left" : "right")}, page {layout.PageWidth} wide";
                 int floor = at.Heading.Length > 0 ? DossierLayout.HeadedTop : at.Photo ? DossierLayout.UnderPhoto : DossierLayout.Top;
+                Assert.False(at.Heading.Length > 0 && at.Lines.Count == 0 && at.Slips.Count == 0, $"nothing under '{at.Heading}': {where}");
                 foreach (DossierLine line in at.Lines)
                 {
                     Assert.True(line.X >= DossierLayout.TextLeft && line.X + line.Text.Length * PixelFont.Advance <= layout.PageWidth - DossierLayout.TextLeft + PixelFont.Advance, $"'{line.Text}' runs off the side: {where}");

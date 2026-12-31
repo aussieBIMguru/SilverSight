@@ -44,6 +44,18 @@ public sealed record PersonnelFile
     /// <summary>Each case that has been closed, by its id.</summary>
     public Dictionary<string, CaseRecord> Cases { get; init; } = [];
 
+    /// <summary>
+    /// The ids of the cases whose long scene has been sat through, closed or not: it can be skipped from then on. A file written before
+    /// this was kept has none.
+    /// </summary>
+    public string[] ScenesSeen { get; init; } = [];
+
+    /// <summary>Whether a case's long scene has been sat through.</summary>
+    public bool HasSeenScene(string caseId) => ScenesSeen is not null && Array.IndexOf(ScenesSeen, caseId) >= 0;
+
+    /// <summary>This file with a case's long scene sat through.</summary>
+    public PersonnelFile WithSceneSeen(string caseId) => HasSeenScene(caseId) ? this : this with { ScenesSeen = [.. ScenesSeen ?? [], caseId] };
+
     /// <summary>The hardest clearance a case has been closed at, or <see cref="CaseLadder.Never"/>.</summary>
     public int BestOf(string caseId) =>
         Cases.TryGetValue(caseId, out CaseRecord? record) ? Math.Clamp(record.BestClearance, CaseLadder.Never, CaseLadder.Clearances - 1) : CaseLadder.Never;

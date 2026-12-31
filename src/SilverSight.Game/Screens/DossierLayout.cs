@@ -440,6 +440,7 @@ public sealed class DossierLayout
     private void Objectives(MissionDef? mission, int clearance, List<DossierSide> sides)
     {
         int at = 0, y = HeadedTop;
+        (int Side, int Line) last = (0, 0);
         DossierSide Side(int side)
         {
             while (sides.Count <= side)
@@ -470,6 +471,7 @@ public sealed class DossierLayout
                 y = at % 2 == 0 ? HeadedTop : Top;
             }
 
+            last = (at, Side(at).Lines.Count);
             Side(at).Lines.Add(new DossierLine("-", TextLeft, y, DossierInk.Typed));
             foreach (string line in wrapped)
             {
@@ -486,10 +488,21 @@ public sealed class DossierLayout
             y += 3;
         }
 
-        // The stamp's page is the right page of the last spread.
+        // The stamp's page is the right page of the last spread. Where the objectives just filled theirs, the last of them goes over
+        // with it: a page headed "continued" with nothing on it looked like something left out.
         if (sides.Count % 2 == 0)
         {
-            sides.Add(new DossierSide(DossierSideKind.Objectives, "OBJECTIVES, continued"));
+            DossierSide full = sides[^1], over = Side(sides.Count);
+            if (last.Side == sides.Count - 2)
+            {
+                int up = full.Lines[last.Line].Y - HeadedTop;
+                foreach (DossierLine line in full.Lines.Skip(last.Line))
+                {
+                    over.Lines.Add(line with { Y = line.Y - up });
+                }
+
+                full.Lines.RemoveRange(last.Line, full.Lines.Count - last.Line);
+            }
         }
 
         sides.Add(new DossierSide(DossierSideKind.Stamp, string.Empty));

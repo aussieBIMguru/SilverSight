@@ -20,7 +20,7 @@ public readonly record struct EndingCaption(float From, float Until, string Tab,
 public sealed partial class EndingScript
 {
     /// <summary>The news, in Gavin's words.</summary>
-    public const string NewsLine = "In breaking news, the culprits for the nuclear incident in the Arctic have been identified.", NewsOverLine = "We now cut to the United Nations for comment.";
+    public const string NewsLine = "In breaking news, the culprits for the nuclear incident in the Arctic have been identified.", NewsOverLine = "We now cut to the World Council for comment.";
 
     /// <summary>What the councillor tells the world, in Gavin's words.</summary>
     public const string EvilLine = "Ladies and gentlemen of the world, evil has a name, and faces.",
@@ -96,7 +96,7 @@ public sealed partial class EndingScript
     private static EndingLine After(EndingLine before, float pause, string speaker, string voice, string text) => new(before.At + before.Seconds + pause, speaker, voice, text);
 
     /// <summary>
-    /// The news: static, somebody at a desk, and over to the United Nations, where the grey-haired man speaks for the world with a film of the
+    /// The news: static, somebody at a desk, and over to the World Council, where the grey-haired man speaks for the world with a film of the
     /// raid beside him, and then the faces. He stops; the view goes in on him; he promises. Static.
     /// </summary>
     private static EndingScript News(EndingFacts facts)
@@ -121,7 +121,7 @@ public sealed partial class EndingScript
             Captions =
             [
                 new EndingCaption(1.4f, over, "BREAKING NEWS", "NUCLEAR INCIDENT IN THE ARCTIC"),
-                new EndingCaption(hall + 0.4f, film, "LIVE", "THE UNITED NATIONS"), new EndingCaption(him, ends - StaticSeconds, "LIVE", "THE UNITED NATIONS"),
+                new EndingCaption(hall + 0.4f, film, "LIVE", "THE WORLD COUNCIL"), new EndingCaption(him, ends - StaticSeconds, "LIVE", "THE WORLD COUNCIL"),
             ],
             Camera =
             [

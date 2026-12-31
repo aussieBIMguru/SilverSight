@@ -3,7 +3,7 @@ using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Levels;
 
-// Act Two's ending begins on the news (R59; ACT2_STORY §5): somebody at a desk, and then the hall of the United Nations, where a man who was
+// Act Two's ending begins on the news (R59; ACT2_STORY §5): somebody at a desk, and then the hall of the World Council, where a man who was
 // among CHAMBERS' hostages speaks for the world. The pictures beside him are a film of real sets (Ending.Film.cs).
 public static partial class Ending
 {

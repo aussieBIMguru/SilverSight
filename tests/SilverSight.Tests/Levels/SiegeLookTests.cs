@@ -31,6 +31,17 @@ public sealed class SiegeLookTests
         }
     }
 
+    /// <summary>Under a roof the storm is muffled and a bit quieter, and never gone: SHIPYARD's work is done under its thunder (Gavin, R61).</summary>
+    [Fact]
+    public void Thunder_IsMuffledUnderARoof_AndStillHeard()
+    {
+        Assert.Equal((1f, false), SoundDirector.StormFrom(1f));
+        (float doorway, bool doorwayMuffled) = SoundDirector.StormFrom(0.4f);
+        (float inside, bool insideMuffled) = SoundDirector.StormFrom(0f);
+        Assert.True(doorwayMuffled && insideMuffled);
+        Assert.True(doorway < 1f && inside < doorway && inside >= 0.5f);
+    }
+
     [Fact]
     public void TheTypingPoolsFire_BurnsFromTheStart_HurtsWhoeverStandsInIt_AndNobodyBesideIt()
     {

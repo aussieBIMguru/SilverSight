@@ -42,6 +42,9 @@ public sealed record CaptureDef(string Room, string After, string Objective)
 
     /// <summary>When it is over, and the player has their hands and guns back.</summary>
     public float EndSeconds { get; init; } = 40f;
+
+    /// <summary>Where somebody who has sat through it before may go straight on to (<c>GameSim.CaptureSeenBefore</c>): everybody is on their mark by then. 0 for a scene always played whole.</summary>
+    public float SkipsTo { get; init; }
 }
 
 /// <summary>A door that opens in a <see cref="CaptureDef"/>.</summary>

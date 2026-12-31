@@ -418,6 +418,10 @@ public sealed class ActTwoDeskTests : IDisposable
                     Assert.All(side.Lines, line => Assert.True(
                         line.X + line.Text.Length * SilverSight.Engine.Rendering.PixelFont.Advance <= page - DossierLayout.TextLeft + SilverSight.Engine.Rendering.PixelFont.Advance
                         && line.Y + SilverSight.Engine.Rendering.PixelFont.GlyphHeight <= DossierLayout.LeftFoot, $"'{line.Text}' runs off '{side.Heading}'"));
+
+                    // Nor under the photograph: Eaglet's "Status: active." went on beneath his (R61).
+                    Assert.All(side.Lines.Where(_ => side.Portrait is not null), line => Assert.False(
+                        side.PortraitAt.Intersects(new Microsoft.Xna.Framework.Rectangle(line.X, line.Y, line.Text.Length * SilverSight.Engine.Rendering.PixelFont.Advance, SilverSight.Engine.Rendering.PixelFont.GlyphHeight)), $"'{line.Text}' runs under the photograph on '{side.Heading}'"));
                 }
             }
         }
@@ -474,7 +478,7 @@ public sealed class ActTwoDeskTests : IDisposable
         // Quill is in hiding, so no order says who is on the radio; and what the plans are for, and when, is the turn.
         string orders = string.Join(" ", mission.Briefing), all = string.Join(" ", [orders, .. mission.Notes.Select(note => note.Text)]);
         Assert.DoesNotContain("Quill", orders, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("United Nations", all, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("World Council", all, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("tonight", all, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotMatch("(?i)\\beagle\\b", all);
         Assert.True(File.Exists(Path.Combine(RepoPaths.Root, "assets", TextureFiles.PhotosFolder, Raid.Bay + ".png")));

@@ -32,6 +32,9 @@ public sealed partial class GameSim
     private bool[] _captureThere = [];
     private int _captureLine, _captureShot, _fugitive = -2, _fugitiveRun, _fugitiveLeg, _fugitiveLine;
     private bool _fugitiveRunning;
+
+    // What the player is pressing, whether or not it is theirs to do anything with.
+    private CommandButtons _commanded;
     private double _fugitiveSince;
 
     /// <summary>True while the player is held.</summary>
@@ -42,6 +45,9 @@ public sealed partial class GameSim
 
     /// <summary>Seconds since it began.</summary>
     public float CaptureSeconds { get; private set; }
+
+    /// <summary>True for a player who has sat through the scene before, who may go straight on to the end of it. Set by whoever keeps their file.</summary>
+    public bool CaptureSeenBefore { get; set; }
 
     /// <summary>How many of their runs the fugitive has begun.</summary>
     public int FugitiveRuns { get; private set; }
@@ -99,6 +105,7 @@ public sealed partial class GameSim
         }
 
         CaptureSeconds += stepSeconds;
+        StepCaptureSkip(def, _captureCast);
         if (CaptureSeconds >= def.DoorShutsAt)
         {
             ShutAndLock(def.Door);
@@ -171,6 +178,48 @@ public sealed partial class GameSim
             (Captive, CaptureOver) = (false, true);
             _heldOutByScene.Add(def.Objective);
             Weapons.DrawAgain();
+        }
+    }
+
+    /// <summary>
+    /// Going straight on to its last words, for somebody who has sat through it before: asked twice, as a scene is (<see cref="StepSkip"/>).
+    /// Everybody is stood on their mark, and what was still to be said on the way there is not said.
+    /// </summary>
+    private void StepCaptureSkip(CaptureDef def, int[] cast)
+    {
+        ScenePrompt = UsePrompt.None;
+        CommandButtons fresh = _commanded & ~_sceneButtons;
+        _sceneButtons = _commanded;
+        if (!CaptureSeenBefore || CaptureSeconds >= def.SkipsTo)
+        {
+            return;
+        }
+
+        if ((fresh & CommandButtons.Use) == 0 || Seconds >= _skipOfferedUntil)
+        {
+            _skipOfferedUntil = fresh != CommandButtons.None ? Seconds + SkipOfferSeconds : _skipOfferedUntil;
+            ScenePrompt = Seconds < _skipOfferedUntil ? new UsePrompt("SKIP THIS", 0f, true) : UsePrompt.None;
+            return;
+        }
+
+        CaptureSeconds = def.SkipsTo;
+        while (_captureLine < def.Lines.Length && def.Lines[_captureLine].At < def.SkipsTo)
+        {
+            _captureLine++;
+        }
+
+        Player.Place(Level, new Vector3(def.Stand.X, Player.Position.Y, def.Stand.Y), Player.Yaw);
+        for (int i = 0; i < cast.Length; i++)
+        {
+            if (cast[i] < 0 || def.Cast[i].At > def.SkipsTo)
+            {
+                continue;
+            }
+
+            Vector3 mark = new(def.Cast[i].Mark.X, Figures.States[cast[i]].Position.Y, def.Cast[i].Mark.Y);
+            Figures.Place(cast[i], mark, YawTo(mark, Player.Position), Level.FindRoom(mark + Vector3.UnitY * 0.5f, Player.Room));
+            Figures.Play(cast[i], Poses.Find("idle"), 0f);
+            _captureThere[i] = true;
         }
     }
 

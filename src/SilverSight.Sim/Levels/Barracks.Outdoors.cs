@@ -143,7 +143,7 @@ public static partial class Barracks
         b.Item("barracks.side_key", wash.Room, wash.Point(3.85f, 1.95f, 1.3f), ItemKind.Key);
 
         // The side door's lock is on the outside, where the man with the key needs it; from inside it opens by hand.
-        b.Device(new DeviceDef { Id = "hq.side.lock", Room = s.Yard.At(115.2f, 72.7f), Position = new Vector3(115.2f, 1.2f, 72.33f), Kind = DeviceKind.KeyLock, Key = "barracks.side_key", Door = new Vector2(114f, 72.15f) });
+        b.Device(new DeviceDef { Id = "hq.side.lock", Room = s.Yard.At(115.2f, 72.7f), Position = new Vector3(115.2f, 1.2f, 72.33f), Kind = DeviceKind.KeyLock, Key = "barracks.side_key", Door = new Vector2(114f, 72.15f), Armoured = true });
 
         Vector3 start = new(18f, s.Yard.HeightAt(18f, 112f), 112f);
         b.Pad(StartPad, s.Yard.At(start.X, start.Z), start, -40f);

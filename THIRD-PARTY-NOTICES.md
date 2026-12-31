@@ -1,6 +1,6 @@
 # Third-party notices
 
-SilverSight's own code, levels, art, sounds and music are original and under the [MIT License](LICENSE). This file lists what it uses that somebody else made. The full licence texts are in [`licenses/`](licenses), here and in the installed game.
+SilverSight's own code, levels, art, sounds and music are original and under the [PolyForm Noncommercial License 1.0.0](LICENSE) (MIT up to version 1.0.0). That licence covers none of what is listed here, which keeps its own. This file lists what it uses that somebody else made. The full licence texts are in [`licenses/`](licenses), here and in the installed game.
 
 ## In the game
 

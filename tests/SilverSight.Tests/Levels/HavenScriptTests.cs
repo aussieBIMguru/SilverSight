@@ -182,6 +182,60 @@ public sealed class HavenScriptTests
         Assert.True(Until(sim, 5f, () => sim.Doors.Phase(door) == DoorPhase.Closed));
     }
 
+    /// <summary>Asked twice, the scene goes straight on to its last words for somebody who has sat through it, and for nobody else; and it ends as it always does (R61).</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheScene_CanBeSkipped_OnlyOnceItHasBeenSeen(bool seen)
+    {
+        GameSim sim = At(new Vector3(9f, Haven.Bottom, -8f), Doses);
+        sim.CaptureSeenBefore = seen;
+        Assert.True(Until(sim, 5f, () => sim.Captive));
+        Until(sim, 4f, () => false);
+        PlayerCommand use = PlayerCommand.Idle with { Buttons = CommandButtons.Use };
+        sim.Step(use, Step);
+        Assert.Equal(seen, sim.ScenePrompt.Text == "SKIP THIS");
+        Assert.InRange(sim.CaptureSeconds, 3f, 6f);
+
+        // Held down is asked once: it takes a second press.
+        sim.Step(use, Step);
+        Assert.InRange(sim.CaptureSeconds, 3f, 6f);
+        sim.Step(PlayerCommand.Idle, Step);
+        sim.Step(use, Step);
+        Assert.Equal(seen, sim.CaptureSeconds > Haven.LastWordsAt - 1f);
+        if (!seen)
+        {
+            return;
+        }
+
+        List<string> said = [];
+        Assert.True(Until(sim, 15f, () => sim.CaptureOver, () => said.AddRange(sim.Guards.Spoken.Select(line => line.Text))));
+        Assert.Contains("There is no room in the new world for weakness.", said);
+        Assert.DoesNotContain("My name is Stroud.", said);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf(Haven.Freed));
+        int Of(string id) => sim.Level.Figures.ToList().FindIndex(one => one.Def.Id == id);
+        Assert.True(sim.Figures.States[Of(Haven.HoldsOne)].IsDown && sim.Figures.States[Of(Haven.HoldsTwo)].IsDown);
+        Assert.False(sim.Figures.States[Of(Haven.Sparrow)].Absent);
+        int door = SilverSight.Sim.Gear.Devices.DoorNear(sim.Level, new Vector2(Haven.In, -9.75f), Haven.Bottom);
+        Assert.Equal((DoorPhase.Closed, true), (sim.Doors.Phase(door), sim.State.DoorLocked[door]));
+
+        // And from there the work goes on.
+        Assert.True(Until(sim, 40f, () => sim.PartnerFigure >= 0));
+    }
+
+    /// <summary>What was seen is kept in the file, and a file from before it was kept has seen nothing.</summary>
+    [Fact]
+    public void WhatHasBeenSatThrough_IsKept()
+    {
+        PersonnelFile file = new();
+        Assert.False(file.HasSeenScene("haven"));
+        PersonnelFile seen = file.WithSceneSeen("haven").WithSceneSeen("haven");
+        Assert.True(seen.HasSeenScene("haven"));
+        Assert.Single(seen.ScenesSeen);
+        Assert.False(seen.HasSeenScene("escape"));
+        Assert.False((file with { ScenesSeen = null! }).HasSeenScene("haven"));
+    }
+
     /// <summary>The folder says neither his name, which he has still to give, nor whose side Sparrow is on.</summary>
     [Fact]
     public void TheFolder_GivesNothingAway()

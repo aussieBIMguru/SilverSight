@@ -318,9 +318,9 @@ public static partial class PlatformRig
 
         // b: the blue card's door. g: the second card's.
         b.Doorway("hub", barracks, new Vector2(-0.15f, 0f), 1.3f, 2.1f, Frame, Secure);
-        b.Device(new DeviceDef { Id = "reader.blue", Room = "hub", Position = new Vector3(0.03f, 1.3f, 1f), Kind = DeviceKind.CardReader, Card = CardLevel.Blue, Door = new Vector2(-0.15f, 0f) });
+        b.Device(new DeviceDef { Id = "reader.blue", Room = "hub", Position = new Vector3(0.03f, 1.3f, 1f), Kind = DeviceKind.CardReader, Card = CardLevel.Blue, Door = new Vector2(-0.15f, 0f), Armoured = true });
         b.Doorway(barracks, ante, new Vector2(-10.15f, -6.5f), 1.2f, 2.1f, Frame, Secure);
-        b.Device(new DeviceDef { Id = "reader.amber", Room = barracks, Position = new Vector3(-9.97f, 1.3f, -5.5f), Kind = DeviceKind.CardReader, Card = CardLevel.Amber, Door = new Vector2(-10.15f, -6.5f) });
+        b.Device(new DeviceDef { Id = "reader.amber", Room = barracks, Position = new Vector3(-9.97f, 1.3f, -5.5f), Kind = DeviceKind.CardReader, Card = CardLevel.Amber, Door = new Vector2(-10.15f, -6.5f), Armoured = true });
         b.Doorway(barracks, lab, new Vector2(-10.15f, -1.5f), 1.1f, 2.1f, Frame, Swing);
         b.Doorway(barracks, held, new Vector2(-10.15f, 3.6f), 1.1f, 2.1f, Frame, Swing);
         b.Doorway(ante, terminal, new Vector2(-17.45f, -6.5f), 1.2f, 2.1f, Frame, Sliding);
@@ -328,7 +328,7 @@ public static partial class PlatformRig
 
         // The vault's door answers to no card anyone here carries: the decoder, or the terminal.
         b.Doorway(post, vault, new Vector2(-28.4f, -4.15f), 1.2f, 2.1f, Frame, Secure with { Texture = "door_blast", Window = false });
-        b.Device(new DeviceDef { Id = "reader.vault", Room = post, Position = new Vector3(-27.2f, 1.3f, -4.33f), Kind = DeviceKind.CardReader, Card = CardLevel.Red, Door = new Vector2(-28.4f, -4.15f) });
+        b.Device(new DeviceDef { Id = "reader.vault", Room = post, Position = new Vector3(-27.2f, 1.3f, -4.33f), Kind = DeviceKind.CardReader, Card = CardLevel.Red, Door = new Vector2(-28.4f, -4.15f), Armoured = true });
 
         b.Lamp("barracks.1", barracks, new Vector3(-5.2f, 3.05f, -5f), WarmLamp, 7.5f);
         b.Lamp("barracks.2", barracks, new Vector3(-5.2f, 3.05f, 2f), WarmLamp, 7.5f);
