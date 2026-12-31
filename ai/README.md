@@ -13,6 +13,7 @@ These are the documents SilverSight was designed and built from, kept as they we
 | [`CAMPAIGN.md`](CAMPAIGN.md) | Objectives, difficulty and unlocking |
 | [`ACT2.md`](ACT2.md) | **Act Two**, as it was planned: missions, weapons, what had to be built |
 | [`ACT2_STORY.md`](ACT2_STORY.md) | Act Two's plot, cast and ending |
+| [`ACT3.md`](ACT3.md) | **Act Three**, a plan: Gavin's brief, suggestions and open questions. Not started |
 | [`LOOKS.md`](LOOKS.md) | Who appears where, and what they wear |
 | [`KICKOFF.md`](KICKOFF.md) | The list of rounds |
 | [`DECISIONS.md`](DECISIONS.md) | Every judgement call, and who made it |

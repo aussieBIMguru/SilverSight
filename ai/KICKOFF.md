@@ -81,7 +81,7 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R59](rounds/R59_EPILOGUE.md)** | Act Two's ending ◆ (the news, the workshop, the promotion, the table) and the second credits ◆ | Opus | Built 31 Dec 2026 to Gavin's own brief, unattended; passed by him |
 | **[R60](rounds/R60_DESIGNER.md)** | The level designer comes out | Opus | Closed 31 Dec 2026, unattended. A player's own levels are still read |
 | **[R61](rounds/R61_RELEASE.md)** | Release 2.0.0: last fixes, a new licence, the README and the installer | Opus | Closed 31 Dec 2026, unattended. Pushing and publishing are Gavin's |
-| R62 on | Nothing planned. What was put off is in the backlog, Act Three's first ideas with it | | |
+| R62 on | Not started. Act Three's plan is [`ACT3.md`](ACT3.md), with questions for Gavin in its §6; what was put off is in the backlog | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 

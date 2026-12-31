@@ -67,7 +67,7 @@ Starting a round picks from here; closing one and play-testing add to it. Delete
 
 ## Act Three: first ideas (27 Dec 2026)
 
-Nothing is agreed beyond Gavin's lines, and nothing is to be built. Spoilers for Act Two. Its file is marked **HELIOS** (it was ENDGAME when these were written), and the epilogue leaves three things to pick up: the world is hunting the Registry, Sparrow is written off as decommissioned, and the councillor says the sun will be up soon (R59).
+**The plan is now [`ACT3.md`](ACT3.md)** (Gavin's brief of 31 Dec 2026). What follows are the notes it grew from; where they differ, the plan is right. Spoilers for Act Two. Its file is marked **HELIOS** (it was ENDGAME when these were written), and the epilogue leaves three things to pick up: the world is hunting the Registry, Sparrow is written off as decommissioned, and the councillor says the sun will be up soon (R59).
 
 **Gavin's:**
 - The last act. You play as both Eagle and Sparrow, one of them to a mission.
