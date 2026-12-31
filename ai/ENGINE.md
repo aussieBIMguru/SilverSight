@@ -189,7 +189,7 @@ Raising ──> Ready ──trigger──> Firing ──cooldown──> Ready
 |---|---:|---:|---:|---:|
 | Wren 9 (PPK type) | 7 | 5 | 25 | 1.4 |
 | Halden S (silenced) | 16 | 5 | 22 | 1.6 |
-| Kolt-Varga 74 (AK-47 type) | 30 | 10 | 20 | 2.0 |
+| Klt-Varga 74 (AK-47 type) | 30 | 10 | 20 | 2.0 |
 | Longacre (tactical sniper) | 5 | 0.8 | 100 | 2.6 |
 
 A normal guard has 100 health, so a pistol needs four body shots or one to the head. Knife, shotgun, grenades and remote charges follow the core four, through the same state machine.
@@ -322,7 +322,7 @@ Every number is in `GuardTuning.Group.cs`, and all are first guesses.
 - **Closing in** (`Guards.CloseIn`): the man in front waits for the others (3 m apart at most, 8 s at most), they stop about 6 m short with the place in sight, aim for 2.5 s, then the first walks up to it and the others search rooms nobody else is in.
 - **The next few** come 8 s after the last of those who went is down. This is the number that most changes how hard a level is.
 - **Bodies:** the first man to find one kneels and shouts, once for each body. Anyone who comes on it later, or on any body in the next 60 s, or while under fire, searches round about instead. The shout sends men to the body.
-- **Head shots** (`Guards.HeadShotStaggers`, `Difficulty.HeadStaggerChance` 0, 0.5, 1): a guard who has spotted you, or has been under fire for 0.3 s, is staggered for 1.1 s by the first: body-shot damage, and he does nothing meanwhile, the alarm and a captor's count included. The next kills. `WeaponDefinition.HeadAlwaysKills` (Kolt-Varga, Longacre, Opus Magnum) skips all this, and so do guards' and allies' own rounds.
+- **Head shots** (`Guards.HeadShotStaggers`, `Difficulty.HeadStaggerChance` 0, 0.5, 1): a guard who has spotted you, or has been under fire for 0.3 s, is staggered for 1.1 s by the first: body-shot damage, and he does nothing meanwhile, the alarm and a captor's count included. The next kills. `WeaponDefinition.HeadAlwaysKills` (Klt-Varga, Longacre, Opus Magnum) skips all this, and so do guards' and allies' own rounds.
 - **Left out:** men of a siege or a party, who come straight for you; the duellist; colleagues who catch and don't shoot.
 
 ### As built (R6): fighting and shooting back

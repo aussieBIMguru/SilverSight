@@ -189,14 +189,14 @@ E leans only while aiming, so it never clashes with Use. Bindings are remappable
 
 ## 6. Weapons and gadgets
 
-All names and shapes are ours; the type in brackets says what each should *feel* like. The Wren, Halden, Kolt-Varga and Longacre are the core four and get made first. Weapon stats are data (`WeaponDefinition`).
+All names and shapes are ours; the type in brackets says what each should *feel* like. The Wren, Halden, Klt-Varga and Longacre are the core four and get made first. Weapon stats are data (`WeaponDefinition`).
 
 | Weapon | Role | Noise | Notes |
 |---|---|---|---|
 | **Knife** | Silent takedown | Silent | Instant from behind; can be thrown and picked up again |
 | **Wren 9** | Standard sidearm (PPK type) | Medium | Small, accurate, 7 rounds |
 | **Halden S** | Silenced pistol (modern 9 mm type) | Very low | Bigger magazine, slightly less damage |
-| **Kolt-Varga 74** | Guard rifle (AK-47 type) | High | Common, sprays when held |
+| **Klt-Varga 74** | Guard rifle (AK-47 type) | High | Common, sprays when held |
 | **Harrow 12** | Shotgun | High | Room clearer |
 | **Longacre** | Tactical sniper rifle | High | Two zoom levels, slow bolt, one torso shot kills |
 | **Grenade** | Thrown | Very high | Bounces, short fuse |

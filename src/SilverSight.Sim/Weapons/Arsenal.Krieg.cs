@@ -11,7 +11,7 @@ public enum AmmoKind
     None,
     /// <summary>Pistol rounds: the Wren and the Halden.</summary>
     Pistol,
-    /// <summary>Machine-gun rounds: the Krieg, silenced or not, and the Kolt-Varga.</summary>
+    /// <summary>Machine-gun rounds: the Krieg, silenced or not, and the Klt-Varga.</summary>
     Machine,
     /// <summary>Magnum rounds: the Opus Magnum.</summary>
     Magnum,
@@ -29,7 +29,7 @@ public static partial class Arsenal
 {
     /// <summary>
     /// The Krieg SMG, by Deutsche DMK (our own maker and name; Gavin, 25 Dec 2026): what you are usually
-    /// issued in place of the rifle. Faster and handier than the Kolt-Varga and easier to hold on a man,
+    /// issued in place of the rifle. Faster and handier than the Klt-Varga and easier to hold on a man,
     /// and as good across a room; down a long corridor the rifle is the better gun. Its numbers are
     /// first guesses, set so that the bots which fought the last levels with the rifle still can.
     /// </summary>

@@ -104,7 +104,7 @@ Gavin's words set each one. "To settle" is what to ask him before its round file
 | **Suitcase gun** ◆ | A machine pistol nobody notices | **Shut:** a suitcase, and to any guard or cover you are carrying luggage. **Open:** an SMG at 8 rounds a second (the Wren does 5, the Krieg 12), 20 rounds, 18 a round |
 | **Flashbang** ◆ | Thrown | Blinds, doesn't knock out. Guards for 8 s. You too: the screen goes white unless you look away, up to 3 s by distance and angle |
 
-The Krieg, Kolt-Varga, Harrow, Longacre, Opus Magnum and grenades stay ◆. The Krieg can't be fitted with a silencer in the field ◆; `krieg_s` stays a separate gun.
+The Krieg, Klt-Varga, Harrow, Longacre, Opus Magnum and grenades stay ◆. The Krieg can't be fitted with a silencer in the field ◆; `krieg_s` stays a separate gun.
 
 **The gun Gavin named as the Crimson 8's model isn't written here,** because it is another game's weapon and the repository allows none. Build it from the description above.
 

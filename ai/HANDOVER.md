@@ -9,7 +9,7 @@
 - **The licence changed** to PolyForm Noncommercial 1.0.0 (D-610). Version 1.0.0, and whatever was pushed before, stays MIT.
 - **Act Two shows in every copy** (`Cases.ActTwoReady`), once COUNTDOWN is closed.
 - **What was put off** is in [`BACKLOG.md`](BACKLOG.md), all of it on purpose (D-617). Nothing is planned next. Act Three's first ideas are at the end of that file.
-- **Names for Gavin to decide on** are in R61's result: a sweep found no copied words, tunes, people or places, and five things worth a choice.
+- **The names were swept** for 2.0.0: no copied words, tunes, people or places were found, and Gavin has settled what was worth a choice (D-619).
 - **State:** 0 warnings, 5,479 tests pass and one measurement is skipped by design (about 6 minutes in Release, in three parts at once; far longer in Debug). Work is committed on `develop`; Claude never pushes.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
 
@@ -50,9 +50,6 @@ PLATFORM, Act One's bonus, is [R15](rounds/R15_PLATFORM.md): sealed until the la
 
 - **Never tried, as far as is known:** a gamepad; the game or the bench on a laptop. The README says both.
 - **Smoke runs that hung,** about one in ten in the first days, with no error: 41 starts in a row of six kinds came up clean in R61, so it is closed as not reproduced. If it comes back, look at which thread is waiting before stopping it.
-- **`review-embassy-2`,** a branch with a work folder outside the repository, holds 921 lines of throwaway tests that were never committed. Everything else like it was merged and is gone. Gavin to say if it can go.
-- **`CLAUDE.md`'s first line** still mentions the level designer, which R60 took out.
-
 ## Rules worth knowing before changing anything
 
 - **What can't be drawn can't be seen.** A line of sight that leaves the rooms is "not seen" for guards, cameras and reach (`Level.HasLineOfSight`).

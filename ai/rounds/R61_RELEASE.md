@@ -78,7 +78,7 @@ All by Gavin, 31 Dec 2026, asked in four batches.
 
 ## Result: for Gavin to decide
 
-None of these stops the release. Nothing was changed.
+**Answered the same day (D-619):** 1 stays; 4 is the KLT-VARGA 74 now; 2 and 3 stay, as homage; 6 is deleted; 7 is mended. 5 was left as it is. The README has action from Act Two in place of the train carriage, the jungle and the freighter's deck: SURFACE's helicopter, QUARRY's ropes, a train through SUBWAY and a rope in UNDERWORKS' caverns. The installer was built again after this. **Gavin is playing both acts through on Secret Agent.**
 
 1. **CRIMSON 8.** These notes say in public that its look came from another game's pistol (`ACT2.md`, D-220). A name that isn't a colour and a number, and two notes reworded, would settle it.
 2. **The health and armour dials.** Orange on the left and blue on the right, as in the game they pay homage to. Two other colours would make them ours.

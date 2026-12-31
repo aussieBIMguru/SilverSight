@@ -1,6 +1,6 @@
 # SilverSight
 
-A late-90s-style first-person spy shooter in C# / .NET 10 / MonoGame, with its own engine and an in-engine level designer. Owner: Gavin Nicholls.
+A late-90s-style first-person spy shooter in C# / .NET 10 / MonoGame, with its own engine. Owner: Gavin Nicholls.
 
 ## Start of every session
 

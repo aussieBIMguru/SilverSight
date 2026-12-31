@@ -235,11 +235,14 @@ public static partial class Arsenal
         FlashRadius = 0f,
     };
 
-    /// <summary>Guard rifle (common assault-rifle type): sprays when held, heard across the level.</summary>
+    /// <summary>
+    /// Guard rifle (common assault-rifle type): sprays when held, heard across the level. It was the Kolt-Varga until 2.0.0 (D-619), and
+    /// keeps that id: levels players made in 1.0.0 name it.
+    /// </summary>
     public static WeaponDefinition KoltVarga74 { get; } = new()
     {
         Id = "kolt_varga_74",
-        Name = "KOLT-VARGA 74",
+        Name = "KLT-VARGA 74",
         Ammo = AmmoKind.Machine,
         Mode = FireMode.Automatic,
         MagazineSize = 30,

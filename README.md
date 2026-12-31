@@ -8,10 +8,10 @@ You are Sparrow, a field agent for an intelligence service disguised as a dull r
 
 | | |
 |---|---|
-| ![A canal quay in Vienna at dusk](docs/images/vienna.png) | ![A black-tie party outside an embassy](docs/images/embassy.png) |
-| ![A sleeper train at night](docs/images/train.png) | ![A mountain road in a blizzard](docs/images/summit.png) |
-| ![A jungle river at sunset](docs/images/jungle.png) | ![Boarding a ship in a storm](docs/images/freighter.png) |
-| ![A wet shopping street with a red telephone box](docs/images/streets.png) | ![The northern lights over a base on the ice](docs/images/surface.png) |
+| ![Men roping down from a helicopter on to the ice, under the northern lights](docs/images/surface.png) | ![A canal quay in Vienna at dusk](docs/images/vienna.png) |
+| ![A black-tie party outside an embassy](docs/images/embassy.png) | ![A firefight in a desert quarry, with men on ropes from a helicopter](docs/images/quarry.png) |
+| ![An underground train rushing past a platform](docs/images/subway.png) | ![A mountain road in a blizzard](docs/images/summit.png) |
+| ![A wet shopping street with a red telephone box](docs/images/streets.png) | ![A guard coming down a rope into a cavern](docs/images/underworks.png) |
 | ![A manor house at night, a few windows lit](docs/images/mansion.png) | ![The check-in hall of an airport](docs/images/airport.png) |
 
 ## The story

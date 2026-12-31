@@ -383,7 +383,7 @@ public sealed class ArsenalTests
         Run(sim, 4f, new PlayerCommand(new Vector2(0f, 1f), 0f, 0f, CommandButtons.Walk));
 
         Assert.Equal(1, sim.Weapons.SlotOf("kolt_varga_74"));
-        Assert.Contains("PICKED UP KOLT-VARGA 74", sim.Messages);
+        Assert.Contains("PICKED UP KLT-VARGA 74", sim.Messages);
     }
 
     [Theory]

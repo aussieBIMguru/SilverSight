@@ -176,7 +176,7 @@ public static partial class Sounds
         ])
         { Volume = 0.75f },
 
-        // Kolt-Varga 74: a hard, heavy bark, made to be heard in bursts: a bright crack on top of a thump.
+        // Klt-Varga 74: a hard, heavy bark, made to be heard in bursts: a bright crack on top of a thump.
         new SfxPreset(GunShot("kolt_varga_74"),
         [
             new SynthVoice { Wave = Waveform.Noise, Frequency = 10000f, Volume = 1f, Attack = 0.0005f, Decay = 0.008f, Sustain = 0f, Hold = 0f, Release = 0f },
