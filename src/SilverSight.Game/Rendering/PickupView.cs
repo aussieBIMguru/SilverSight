@@ -278,7 +278,8 @@ public sealed class PickupView : IDisposable
                 Part(_paper, 0.03f, -0.04f, 0.02f, 0.41f, 0.045f, 0.045f, White);
                 Part(_silver, 0f, 0f, 0.01f, 0.03f, 0.18f, 0.12f, Red);
                 break;
-            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("prison_register", StringComparison.Ordinal):
+            case ItemKind.Quest when weaponId is not null
+                && (weaponId.EndsWith("prison_register", StringComparison.Ordinal) || weaponId == Sim.Levels.Safehouse.VisitorsBook):
                 // A thick ledger, brown boards on a block of pages, and a ribbon hanging out of it.
                 Part(_tan, 0f, 0f, 0.045f, 0.28f, 0.36f, 0.016f, Leather);
                 Part(_tan, 0f, 0f, -0.045f, 0.28f, 0.36f, 0.016f, Leather);

@@ -118,6 +118,8 @@ public static partial class Archive
             }
         }
 
+        // On the middle desk, beside the covered machine.
+        b.Item(CarbonSheet, Typing, new Vector3(5.02f, y + 0.76f, 5.35f), ItemKind.Quest);
         Stand(b, Typing, y, 0.25f, 9.6f, 3.6f, 10.2f, 1.4f, "filing_cabinet", 1.4f);
         Stand(b, Typing, y, 8.9f, 0.4f, 9.4f, 0.9f, 1.7f, "wood_dark", 1f);
         Hang(b, Typing, "notice_board", new Vector3(0.02f, y + 1.1f, 4.2f), new Vector3(0.06f, y + 2.1f, 5.8f), 1.6f);

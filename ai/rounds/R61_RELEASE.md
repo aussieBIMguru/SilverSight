@@ -82,6 +82,12 @@ All by Gavin, 31 Dec 2026, asked in four batches.
 
 - **Bug, fixed.** The pumps' charges are not meant to go off in LAIR, so their fuse is ten million seconds, and the screen counted it down like any other. Such a fuse has a name now (`DeviceDef.NotThisMission`) and is never counted. Covert Agent only, as the pumps are. No other level has a fuse like it. The scripted player on Covert Agent checks it at each pump; that failed before the fix.
 
+**31 Dec 2026,** also before 2.0.0 went out: "is there evidence to be found in missions 4, 5 and 6 of act 1", then "yes, be sure act 2 has evidence in each mission too"
+
+- **Bug, fixed.** SAFEHOUSE, EMBASSY and ARCHIVE never had their evidence (left over from R22), so Act One's scene for all sixteen could not be earned. They have it now (D-629): the visitors' book on the table in the caretaker's front room, the guest list beside the visitors' book in the embassy's hall, and the carbon on the middle desk of the typing pool. Looked at on screen.
+- **Act Two** has all sixteen already. A test now goes through every mission of both acts; another walks up to each of the three and takes it.
+- **The installer in `artifacts\release` is from before this,** and must be built again.
+
 ## Result: for Gavin to decide
 
 **Answered the same day (D-619):** 1 stays; 4 is the KLT-VARGA 74 now; 2 and 3 stay, as homage; 6 is deleted; 7 is mended. 5 was left as it is. The README has action from Act Two in place of the train carriage, the jungle and the freighter's deck: SURFACE's helicopter, QUARRY's ropes, a train through SUBWAY and a rope in UNDERWORKS' caverns. The installer was built again after this. **Gavin is playing both acts through on Secret Agent.**

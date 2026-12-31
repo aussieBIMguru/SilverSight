@@ -262,6 +262,7 @@ public static partial class Safehouse
         f.Thing("table", 9f, 2.2f, 10.2f, 3.1f, 0.75f, "joinery", 1.2f);
         f.Chair("chair", 9.3f, 3.2f, 2);
         f.Show("table.paper", 9.1f, 2.3f, 9.7f, 2.8f, 0.75f, 0.77f, "cloth_white", 0.5f);
+        b.Item(VisitorsBook, f.Front, f.At(9.95f, 2.65f, 0.75f), ItemKind.Quest);
         f.Thing("sideboard", 9.2f, 5.3f, 10.9f, 5.8f, 0.9f, "joinery", 0.9f);
         f.Show("wireless", 9.6f, 5.4f, 10.4f, 5.75f, 0.9f, 1.3f, "console", 0.6f);
         f.Show("boots", 4.1f, 0.4f, 4.5f, 0.9f, 0f, 0.3f, "cloth_black", 0.4f);

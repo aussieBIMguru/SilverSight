@@ -46,6 +46,9 @@ public static partial class Archive
         DutyLog = "archive.duty_log", DutyLogSpot = "marsh.terminal.copier", GridSwitch = "duty.switch", FuseBoard = "boiler.fuses", CageReader = "cage.reader",
         Marsh = "marsh", TheChief = "chief", Recorder = "watch.recorder", DropStun = "roof.drop.nightcap", DropJammer = "roof.drop.blinker";
 
+    /// <summary>The hidden evidence (STORY, mission 6): a carbon with Ellery's initials, on the middle desk of the typing pool.</summary>
+    public const string CarbonSheet = "archive.carbon_sheet";
+
     /// <summary>How many upright beams make one of the grid's two curtains, and how far apart they stand, in metres.</summary>
     public const int CurtainBeams = 5;
 

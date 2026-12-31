@@ -56,6 +56,9 @@ public static partial class Safehouse
     /// <summary>The id of the room you leave by, of the stove the papers are burnt in, and of the caretaker.</summary>
     public const string Culvert = "culvert", Stove = "safehouse.stove", Caretaker = "caretaker";
 
+    /// <summary>The hidden evidence (STORY, mission 4): the caretaker's book of everyone who calls, on the table in his front room.</summary>
+    public const string VisitorsBook = "safehouse.visitors_book";
+
     /// <summary>Where the street is, and the yard.</summary>
     public const string Street = "street", Yard = "yard";
 

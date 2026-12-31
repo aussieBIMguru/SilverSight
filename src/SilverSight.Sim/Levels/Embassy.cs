@@ -42,6 +42,9 @@ public static partial class Embassy
     public const string Safe = "study.safe", Ledger = "study.ledger", Phone = "office.phone", Combination = "embassy.combination",
         Photographs = "embassy.ledger_photographs", Jacket = "embassy.jacket", Pistol = "embassy.pistol", StudyKey = "embassy.study_key";
 
+    /// <summary>The hidden evidence (STORY, mission 5): the guest list, by the visitors' book in the hall.</summary>
+    public const string GuestList = "embassy.guest_list";
+
     /// <summary>Ids of the rooms an alarm's men wait in, out of sight: a lodge by the gate and a shed down the lane.</summary>
     public const string Lodge = "gate.lodge", Shed = "svc.lane.shed";
 
