@@ -9,7 +9,7 @@
 - **The licence changed** to PolyForm Noncommercial 1.0.0 (D-610). Version 1.0.0, and whatever was pushed before, stays MIT.
 - **Act Two shows in every copy** (`Cases.ActTwoReady`), once COUNTDOWN is closed.
 - **What was put off** is in [`BACKLOG.md`](BACKLOG.md), all of it on purpose (D-617). 
-- **Act Three has a plan and isn't started:** [`ACT3.md`](ACT3.md), from Gavin's brief of 31 Dec 2026, with eight questions for him in §6. Gavin is playing both acts through on Secret Agent first.
+- **Act Three has a plan and isn't started:** [`ACT3.md`](ACT3.md), from Gavin's brief of 31 Dec 2026, and his answers the same day. What is still open is in its §6, and what to build first in §4. Gavin is playing both acts through on Secret Agent first.
 - **The names were swept** for 2.0.0: no copied words, tunes, people or places were found, and Gavin has settled what was worth a choice (D-619).
 - **State:** 0 warnings, 5,479 tests pass and one measurement is skipped by design (about 6 minutes in Release, in three parts at once; far longer in Debug). Work is committed on `develop`; Claude never pushes.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).

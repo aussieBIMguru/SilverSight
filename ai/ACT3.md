@@ -47,7 +47,7 @@
 
 ## 2. The missions
 
-Names are one word (D-134). For 4 to 11, the places are Gavin's ◆, except RIVER's; the order, who plays and what happens are ◇.
+Names are one word (D-134). For 4 to 11, the places, the order and who plays are agreed ◆ (31 Dec 2026); what happens in each is ◇, to be briefed one at a time.
 
 | # | Mission | You play | What happens |
 |---|---|---|---|
@@ -60,7 +60,7 @@ Names are one word (D-134). For 4 to 11, the places are Gavin's ◆, except RIVE
 | 5 | **VILLAGE** | Eagle | China. A mountain village the parts pass through; people who live there and must not be hurt |
 | 6 | **CASINO** | Sparrow | America. Where the ransom is to be paid: the vault behind the tables |
 | 7 | **CANYON** | Eagle | America. Their test range. A trial mirror burns a moving line of light across the canyon, and you cross it. First grapples |
-| 8 | **RIVER** ◇ | Sparrow | London. The Registry is raided by its own country. Darts only: get Quill and Pemberton out by water. Hask stays behind so that you can, and the Meridian have him |
+| 8 | **RIVER** ◆ | Sparrow | London. The Registry is raided by its own country. Darts only: get Quill and Pemberton out by water. Hask stays behind so that you can, and the Meridian have him |
 | 9 | **DEPTHS** ◆ | Eagle | The undersea base. Hask |
 | 10 | **TEMPLE** | Sparrow | Japan. The quietest mission in the game |
 | 11 | **CASTLE** | Eagle | Japan. Swords, rooftops, grapples; where the data centre is |
@@ -69,38 +69,41 @@ Names are one word (D-134). For 4 to 11, the places are Gavin's ◆, except RIVE
 | 13 | **DEN** ◆ | Eagle ◆ | Tokyo. The kingpin's bargain |
 | 14 | **BREAKOUT** ◆ | Sparrow ◇ | Siberia. The prisoner |
 | 15 | **LAUNCH** ◆ | Eagle ◇ | The gantries, and lift off |
-| 16 | **HELIOS** ◆ | To settle | Both of them, and the grey-haired man |
+| 16 | **HELIOS** ◆ | Sparrow ◆ | Both of them, and the grey-haired man. Eagle beside you |
+| ★ | **ERRAND** ◆ | Pemberton ◆ | After the ending. Everybody has retired, and Quill needs one part. No gun, a new arm with a mind of its own, and everything goes wrong ◇. Sealed until HELIOS is closed ◇ |
 
-**Laid out like this the two take turns all the way to 15** ◇, which keeps quiet and loud missions apart.
+**The two take turns all the way through**, which keeps quiet and loud missions apart. The game ends with the agent it began with.
 
-### Suggestions on the story ◇
+### The story: agreed and suggested
 
-- **One rule for the whole act: bullets for the Meridian, darts for everybody else.** The sailors, the police and the soldiers hunting you are only doing their jobs. It makes the world hunting you something you play, not something you are told, and CARRIER teaches it in the first mission.
-- **The prisoner in BREAKOUT designed Helios**, and is there because he would not finish it. So the bargain also gets us the way to switch it off, and 14 leads to 16 and not only to 15.
-- **COMPLEX is what sends him to the station.** Until then he runs Helios from a podium, as a man the world trusts. Exposed, he has nowhere left on Earth.
+- **The ending** ◆: the world knows the truth, the Registry's name is cleared, and the two of them walk away and vanish from its files. The last shot of Sparrow turns towards the light, and cuts before a face is seen ◆.
+- **Helios threatens several cities** ◆, one an hour with the player seeing which is next ◇, and London is the last of them ◆.
+- **One rule for the whole act** ◆: **bullets for the Meridian, darts for everybody else.** Killing one of the others costs a medal on Agent and fails the mission on Covert Agent. Secret Agent is to settle. The sailors, the police and the soldiers hunting you are only doing their jobs. It makes the world hunting you something you play, not something you are told, and CARRIER teaches it in the first mission.
+- **The prisoner in BREAKOUT designed Helios** ◆, and is there because he would not finish it. So the bargain also gets us the way to switch it off, and 14 leads to 16 and not only to 15.
+- **COMPLEX is what sends him to the station** ◇. Until then he runs Helios from a podium, as a man the world trusts. Exposed, he has nowhere left on Earth. (But he has to be up there already when he appears on the screen: he left as the worm went in, or had gone the day before and spoke to the world from there.)
 - **A canyon gives the weapon a face.** The player should have run from the light once, small, before a city is under it.
 - **The jet is the hub.** Between missions the dossier is its cockpit, with a map and a fuel gauge.
 - **Kingpin:** a Chinese syndicate's head in Tokyo needs a line saying why he is there. In exile, and the prisoner is how he goes home.
 
 ### To watch
 
-- **A weapon in orbit aimed at London** is close to a well-known film, and to the game this one pays homage to; a mirror as the weapon is close to another film. The rule is no third-party IP. Keep Helios, and move the target or make the threat ours: several cities at once, one an hour, with the player seeing which is next.
+- **A weapon in orbit aimed at London** is close to a well-known film, and to the game this one pays homage to; a mirror as the weapon is close to another film. The several cities are what makes it ours, so keep them in front, and design the station and its weapon from nothing.
 - **"A king's ransom, literally"** needs a king, and in the late 1990s Britain had a queen. The ransom can be asked of a king of somewhere else, or the joke can be Stroud-like: "A queen's, surely."
 - **Sparrow is never "he" or "she"** in the game's words, and is never unmasked. The brief says "he" of FACTORY; that is taken as a slip unless Gavin says otherwise.
-- **Pemberton** has spoken, once, at the end of Act Two. Whether he goes on speaking needs deciding before the PWorm.
+- **Pemberton speaks rarely** ◆: one short line in a mission at most, and better timed than Quill's. In ERRAND Quill does the talking.
 - **"QuillWorm"** was SURFACE's, and Quill will have opinions on the PWorm.
 
 ## 3. New rules
 
 | Idea ◆ | How it might work ◇ | Has | Needs |
 |---|---|---|---|
-| **Favours from a partner** | One button on what you look at; two to four a mission by clearance, a wait between. The partner never finishes an objective and can't die by accident. Their riff comes in just before it lands | Allies, breakers, cameras, HAVEN's partner, smoke, drone guns that change sides | The button, a count on the HUD, what can be called where |
+| **Favours from a partner** | Few, with a short wait between ◆: about four on Agent, three on Secret Agent, two on Covert Agent. One button, on what you look at. The partner never finishes an objective and can't die by accident. Their riff comes in just before it lands | Allies, breakers, cameras, HAVEN's partner, smoke, drone guns that change sides | The button, a count on the HUD, what can be called where |
 | **Favours from Quill**, when alone | Panels, radios, lights and doors, never bullets | Terminals, breakers | The same |
 | **Rigged panels** | Rig one by hand, or have Quill do it. Goes off as somebody passes. Loud, so it moves the rest | Trip bombs, planted charges | Panels as a device |
 | **Guards' radios** | Send one man to look somewhere. Each man falls for it once | Noises that draw guards; HAVEN's and AIRPORT's radio lines | A false order |
 | **Helmets** | The top half of the head is covered. The first hit rings, knocks it off and staggers him; the next kills. The Longacre and the Opus Magnum go through. New looks only, so helmets in Acts One and Two stay as they are | Hats that shoot off, staggers | A covered zone; Quill's quip, once |
 | **Swords** | He fires until about 6 m, then comes for you: a shout, a run, a wind-up of 0.6 s you can shoot or step out of, and a heavy hit | Men who close in | The charge, the swing |
-| **Drone tanks** | A drone gun on tracks with a round of its own, for quiet missions: it can't be darted, choked or fooled by a uniform. Hide, go behind it, or spend a favour on it | Drone guns, patrols | Moving one; a hum you can hear coming |
+| **Drone tanks** | **The tank is the guard you can't take out** ◆: a drone gun on tracks with a round of its own, for quiet missions. It can't be darted, choked or fooled by a uniform. Hide, go behind it, or spend a favour on it | Drone guns, patrols | Moving one; a hum you can hear coming |
 | **Grapple points** | Fixed points only, marked. Look, Use, and you are pulled along the line | RESCUE's rope | Travel between rooms; guards who look up |
 | **Sleeper darts** | A dart pistol: 1.5 s to work, one shot at a time | Knock-outs that count as no kill | The gun |
 | **Distance microphone** | Hold it on them through glass while they walk, without being seen | CHAMBERS' and RESCUE's scenes | Staying on a moving mark |
@@ -115,23 +118,18 @@ Names are one word (D-134). For 4 to 11, the places are Gavin's ◆, except RIVE
 
 **Hardest to build:** weightlessness (keep HELIOS mostly in a spinning ring that has weight, with one floating passage), swimming (keep DEPTHS dry, with rooms that flood), CARRIER's open deck for speed, and a favour called at the wrong moment breaking a level.
 
-## 5. The bonus mission: ideas ◇
+## 5. The bonus mission
 
-| Idea | You play | What it is |
-|---|---|---|
-| **WATCH** (suggested) | Hask | The night of RIVER, from inside the Registry. An old man, a service revolver and six rounds, burning the files room by room to buy time, and then being taken. It ends where his captors open the door |
-| **ERRAND** | Pemberton | Quill needs one part. No gun, a new arm with a mind of its own, and everything Quill tests goes wrong. The funny one |
-| **BRIDGE** | Sparrow | Nine years ago, the job in the missing week. Kept from Act One's list |
+**ERRAND** ◆, in §2. Passed over, and free to use later: **WATCH**, as Hask on the night of RIVER with a revolver and six rounds, burning the files until he is taken; and **BRIDGE**, Act One's missing week.
 
 ## 6. To settle with Gavin
 
 | # | Question | Default ◇ |
 |---|---|---|
-| 1 | Who do you play in HELIOS? | Eagle, with Sparrow beside him: it is where his story has been going |
-| 2 | Is London the target? | Several cities in turn, London last |
-| 3 | The table for 4 to 11, and RIVER as the eighth | As in §2 |
-| 4 | Is the prisoner Helios's designer? | Yes |
-| 5 | Darts for everyone but the Meridian, all act? | Yes; on Agent a death costs a medal, on Covert it fails the mission |
-| 6 | The bonus mission | WATCH |
-| 7 | Does Pemberton speak now? | One line a mission at most, and always better than Quill's |
-| 8 | Is it really the last? | Yes, so the ending closes everything: Sparrow, Eagle, Hask's chair, the Registry's name |
+| 1 | Darts: what does killing one of the others do on Secret Agent? | Two are allowed, then the mission fails |
+| 2 | Whose ransom is it, if Britain has a queen? | One line about it from him, and nobody dwells on it |
+| 3 | What becomes of the grey-haired man? | The player's choice, as with Stroud: finish him, or bring him home to a trial |
+| 4 | Who sits in Hask's chair afterwards? | Marsh |
+| 5 | Each of 4 to 11 | Gavin's brief before its round, with a layout, as in Act Two |
+
+**Settled 31 Dec 2026** (D-620 to D-627): Sparrow in HELIOS; several cities; darts all act; RIVER and the order of 4 to 11; the prisoner; favours; Sparrow's face; ERRAND; Pemberton; the tank; the ending.
