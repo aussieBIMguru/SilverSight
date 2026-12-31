@@ -76,7 +76,7 @@ public static class RoomMeshBuilder
 
             MeshBuilder builder = For(meshes.Lit, prop.Texture);
             builder.MaxCellMetres = cell;
-            builder.AddBox(prop.Min.ToXna(), prop.Max.ToXna(), Color.White, prop.TextureMetres);
+            WholePictures.AddBox(builder, prop, prop.Min.ToXna(), prop.Max.ToXna());
             builder.MaxCellMetres = 0f;
         }
 
@@ -154,7 +154,7 @@ public static class RoomMeshBuilder
                 // here as well they were drawn twice, and FREIGHTER's boat still hung there once lowered.)
                 MeshBuilder builder = For(lit, prop.Texture);
                 builder.MaxCellMetres = cell;
-                builder.AddBox(prop.Min.ToXna(), prop.Max.ToXna(), Color.White, prop.TextureMetres);
+                WholePictures.AddBox(builder, prop, prop.Min.ToXna(), prop.Max.ToXna());
                 builder.MaxCellMetres = 0f;
             }
         }

@@ -159,7 +159,7 @@ public static partial class Safehouse
         f.Show("portrait", 9f, 0.02f, 9.9f, 0.06f, 1.3f, 2.3f, "painting_portrait", 1f);
 
         // The way down, and the way out behind it: an arrow board over the stair door.
-        f.Show("cellar.sign", 3.92f, 2.6f, 3.97f, 3.4f, 2.2f, 2.5f, "sign_exit", 0.8f);
+        f.Show("cellar.sign", 3.92f, 2.7f, 3.97f, 3.3f, 2.2f, 2.5f, "sign_exit", 0.6f);
 
         // The back passage: the wash copper, the mangle, the bins by the yard door, a chest of the caretaker's.
         f.Thing("copper", 4.1f, 6.5f, 5.3f, 7.5f, 0.8f, "hull_plate", 0.8f);

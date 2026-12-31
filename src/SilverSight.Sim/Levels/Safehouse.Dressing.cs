@@ -54,7 +54,7 @@ public static partial class Safehouse
                 switch (floor, west)
                 {
                     case (Ground, true):
-                        b.Scenery($"{landing}.down", landing, new Vector3(0.6f, y + 2.2f, LandingZ1 - 0.05f), new Vector3(1.4f, y + 2.5f, LandingZ1 - 0.01f), "sign_exit", 0.8f);
+                        b.Scenery($"{landing}.down", landing, new Vector3(0.7f, y + 2.2f, LandingZ1 - 0.05f), new Vector3(1.3f, y + 2.5f, LandingZ1 - 0.01f), "sign_exit_left", 0.6f);
                         break;
                     case (Ground, false):
                         b.Prop($"{landing}.pram", landing, new Vector3(x0, y, 1f), new Vector3(x1, y + 0.9f, 1.8f), "cloth_grey", 0.8f);
@@ -92,7 +92,7 @@ public static partial class Safehouse
 
         // The cellar stair's landing: a sign, and coal dust.
         float cellar = FloorY(Cellar);
-        b.Scenery("cellar.west.sign", Landing(Cellar, true), new Vector3(WestX1 - 0.05f, cellar + 2.2f, 2.6f), new Vector3(WestX1 - 0.01f, cellar + 2.5f, 3.4f), "sign_exit", 0.8f);
+        b.Scenery("cellar.west.sign", Landing(Cellar, true), new Vector3(WestX1 - 0.05f, cellar + 2.2f, 2.7f), new Vector3(WestX1 - 0.01f, cellar + 2.5f, 3.3f), "sign_exit", 0.6f);
         b.Prop("cellar.west.sack", Landing(Cellar, true), new Vector3(0.2f, cellar, 0.3f), new Vector3(1.3f, cellar + 0.5f, 1f), "cloth_grey", 0.8f);
     }
 
@@ -182,7 +182,7 @@ public static partial class Safehouse
         b.Prop("boiler.pipes", "cellar.boiler", new Vector3(15.8f, cellar + 1.6f, 1.2f), new Vector3(20f, cellar + 1.9f, 1.5f), "pipes", 0.8f);
         b.Prop("cellar.tank", "cellar.boiler", new Vector3(16.4f, cellar, 0.4f), new Vector3(19.6f, cellar + 1.5f, 1.9f), "hull_plate", 1.2f);
         b.Prop("cellar.shelves", "cellar.boiler", new Vector3(12.25f, cellar, 7.6f), new Vector3(12.7f, cellar + 1.9f, 11.6f), "joinery", 0.9f);
-        b.Scenery("culvert.sign", "cellar.boiler", new Vector3(BX1 - 0.06f, cellar + 2.15f, 5.6f), new Vector3(BX1 - 0.02f, cellar + 2.45f, 6.4f), "sign_exit", 0.8f);
+        b.Scenery("culvert.sign", "cellar.boiler", new Vector3(BX1 - 0.06f, cellar + 2.15f, 5.7f), new Vector3(BX1 - 0.02f, cellar + 2.45f, 6.3f), "sign_exit", 0.6f);
         b.Crate("cellar.crate.1", "cellar.boiler", new Vector3(17.6f, cellar, 9.6f), new Vector3(18.7f, cellar + 1f, 10.7f), 12f);
         b.Crate("cellar.crate.2", "cellar.boiler", new Vector3(13f, cellar, 10.2f), new Vector3(14.1f, cellar + 0.9f, 11.3f), -8f);
         b.Scenery("cellar.pipes.coal", "cellar.coal", new Vector3(AX0, cellar + 2.4f, 5.9f), new Vector3(AX1, cellar + 2.6f, 6.1f), "pipes", 0.8f);

@@ -119,6 +119,7 @@ public static class TextureCatalog
         new("console", Tiling.Across, PropPainters.Console),
         new("sign_danger", Tiling.None, PropPainters.SignDanger),
         new("sign_exit", Tiling.None, PropPainters.SignExit),
+        new("sign_exit_left", Tiling.None, PropPainters.SignExitLeft),
 
         // People
         new("face_guard_a", Tiling.None, PeoplePainters.FaceGuardA),
@@ -210,7 +211,7 @@ public static class TextureCatalog
         new("ship_hull", Tiling.Both, DockPainters.ShipHull),
         new("ship_house", Tiling.Both, DockPainters.ShipHouse),
         new("crate_stencil", Tiling.None, DockPainters.CrateStencil),
-        new("sign_harbour", Tiling.None, DockPainters.SignHarbour),
+        new("sign_harbour", Tiling.None, () => SubwaySigns.StationName("HARBOUR OFFICE", 0x18284A, old: false)),
         new("gate_mesh", Tiling.Both, PortPainters.GateMesh),
         new("puddle", Tiling.None, PortPainters.Puddle),
         new("quay_paint", Tiling.Both, PortPainters.QuayPaint),
@@ -345,6 +346,7 @@ public static class TextureCatalog
         new("face_arctic", Tiling.None, SurfacePainters.FaceArctic),
         new("snow_fresh", Tiling.Both, SummitPainters.SnowFresh),
         new("dome_white", Tiling.Both, SummitPainters.DomeWhite),
+        new("sign_cable", Tiling.None, () => SubwaySigns.StationName("CABLE STATION", 0x1E4A34, old: false)),
 
         // A missile silo under a volcano (COUNTDOWN)
         new("silo_wall", Tiling.Across, SiloPainters.SiloWall),

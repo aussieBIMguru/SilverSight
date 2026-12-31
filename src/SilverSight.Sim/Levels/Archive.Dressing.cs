@@ -42,7 +42,7 @@ public static partial class Archive
         ];
         foreach ((string room, float y, string runner) in corridors)
         {
-            Hang(b, room, runner, new Vector3(3f, y + 0.005f, 12f), new Vector3(27f, y + 0.02f, 13f), runner == "rug" ? 6f : 1f);
+            Hang(b, room, runner, new Vector3(3f, y + 0.005f, 12f), new Vector3(27f, y + 0.02f, 13f), runner == "rug" ? 2f : 1f);
             Hang(b, room, "picture", new Vector3(8.2f, y + 1.3f, 11.32f), new Vector3(9.2f, y + 2.1f, 11.36f), 1f);
             Hang(b, room, "painting_landscape", new Vector3(18.4f, y + 1.3f, 11.32f), new Vector3(20.4f, y + 2.3f, 11.36f), 2f);
             Hang(b, room, "picture", new Vector3(21.6f, y + 1.3f, 11.32f), new Vector3(22.6f, y + 2.1f, 11.36f), 1f);

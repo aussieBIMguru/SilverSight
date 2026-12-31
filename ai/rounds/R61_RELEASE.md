@@ -107,6 +107,16 @@ Seen in stills: the outro, the plume, the smoke after it, the fuel's end, fires 
 
 - Two notes, on fiction and on the name, in the README and the notices, and a line in both acts' credits (D-636). Looked at in both, wide and 4:3. The installer was built again after it.
 
+**31 Dec 2026,** "a general texture mapping review on signs in the game, things like exit signs, pictures in frames, carpets etc." (unattended)
+
+- **The cause was one thing:** a picture was repeated by the metre, so a panel of any other size cut it off or began it again. Now each is shown whole, in every level (D-637). It covers signs, notices, paintings, posters, maps, rugs, flags, clocks, shop fronts, crates and cupboards.
+- **Doors** had it too: a leaf 1.2 m wide wore the left half of its picture, with no handle, and one with a window began the picture again round it.
+- **Two signs had no words on them,** only the top edge of their plate: REGISTRY and HARBOUR OFFICE, both painted again. SUMMIT's station had the top of a house number; it says CABLE STATION.
+- **SUMMIT's two tunnel signs** were inside their lintels, and are on them.
+- **Three exit signs pointed away from the way out** (PRISON's loading bay, SAFEHOUSE's ground landing, TOWER's top east stair): there is a left-hand one now.
+- ARCHIVE's corridor runners repeat every 2 m, not 6, and a few very wide exit signs are narrower.
+- Proven in `PictureFitTests`, over every level. All the pictures were looked at laid flat, and a sample of them in the game.
+
 ## Result: for Gavin to decide
 
 **Answered the same day (D-619):** 1 stays; 4 is the KLT-VARGA 74 now; 2 and 3 stay, as homage; 6 is deleted; 7 is mended. 5 was left as it is. The README has action from Act Two in place of the train carriage, the jungle and the freighter's deck: SURFACE's helicopter, QUARRY's ropes, a train through SUBWAY and a rope in UNDERWORKS' caverns. The installer was built again after this. **Gavin is playing both acts through on Secret Agent.**

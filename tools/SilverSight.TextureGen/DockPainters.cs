@@ -203,34 +203,4 @@ internal static class DockPainters
 
         return canvas.Quantise(Join(Ramp(wood, 5, 0.65f, 1.15f), [gap, ink, batten]));
     }
-
-    /// <summary>
-    /// The harbour office's board: dark blue enamel with a white border, an anchor, and two lines of
-    /// white lettering too small to read.
-    /// </summary>
-    public static Canvas SignHarbour()
-    {
-        Rgba blue = C(0x18284A), white = C(0xDCDCD0), chip = C(0x5A3A22);
-        Canvas canvas = new Canvas(S, S).Paint((x, y) => Noise.Hash(x, y, 471) > 0.985f ? chip : blue);
-        canvas.Rect(2, 2, S - 4, 1, white).Rect(2, S - 3, S - 4, 1, white).Rect(2, 2, 1, S - 4, white).Rect(S - 3, 2, 1, S - 4, white);
-
-        // The anchor: ring, stock, shank and arms.
-        canvas.Disc(12, 14, 3f, white).Disc(12, 14, 1.5f, blue).Rect(7, 19, 11, 2, white).Rect(11, 17, 2, 26, white);
-        for (int i = 0; i < 6; i++)
-        {
-            canvas.Rect(11 - i - 1, 42 - i, 2, 2, white).Rect(12 + i, 42 - i, 2, 2, white);
-        }
-
-        for (int line = 0; line < 2; line++)
-        {
-            int at = 24;
-            foreach (int wide in (int[])[5, 3, 6, 4, 5, 3])
-            {
-                canvas.Rect(at, 20 + line * 14, wide, 6 - line * 2, white);
-                at += wide + 1;
-            }
-        }
-
-        return canvas.Quantise([blue, white, chip]);
-    }
 }

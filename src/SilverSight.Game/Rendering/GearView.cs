@@ -83,7 +83,8 @@ public sealed class GearView : IDisposable
                 // And a thin one with holes in its picture (a palm's fronds) has no edges. Only a cut-out is made
                 // with the one level (MipChain); a solid panel keeps its edges, which look like what they are.
                 Texture2D texture = textures.Get(prop.Texture);
-                _loose.Add((i, texture, TurnedBoxes.Tiled(prop) || (TurnedBoxes.Sheet(prop) && texture.LevelCount == 1) ? TurnedBoxes.Build(prop).Upload(device) : null));
+                // Nor can the unit box show only the part of a texture that has the picture on it (a lit sign, a plywood man).
+                _loose.Add((i, texture, TurnedBoxes.Tiled(prop) || WholePictures.ShareOf(prop.Texture) != Vector2.One || (TurnedBoxes.Sheet(prop) && texture.LevelCount == 1) ? TurnedBoxes.Build(prop).Upload(device) : null));
             }
         }
 

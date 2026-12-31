@@ -203,7 +203,14 @@ internal static class PropPainters
         }).Quantise([yellow, black, back]);
     }
 
-    /// <summary>A way-out sign of our own: a white arrow and a doorway on green.</summary>
+    /// <summary>The same sign for a way out on the left.</summary>
+    public static Canvas SignExitLeft()
+    {
+        Canvas right = SignExit();
+        return new Canvas(right.Width, right.Height).Paint((x, y) => right[right.Width - 1 - x, y]);
+    }
+
+    /// <summary>A way-out sign of our own: a white arrow to the right and a doorway, on green.</summary>
     public static Canvas SignExit()
     {
         Rgba green = C(0x1E8C4E), white = C(0xECECE0), edge = C(0x125A32);

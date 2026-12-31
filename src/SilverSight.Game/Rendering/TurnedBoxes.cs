@@ -78,6 +78,6 @@ public static class TurnedBoxes
             return new MeshBuilder().AddBoxFace(-half, half, one, first, last).AddBoxFace(-half, half, other, first, last);
         }
 
-        return new MeshBuilder().AddBox(-half, half, Color.White, prop.TextureMetres);
+        return WholePictures.AddBox(new MeshBuilder(), prop, -half, half);
     }
 }

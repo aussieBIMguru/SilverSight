@@ -93,7 +93,7 @@ public static partial class Tower
             if (floor != Lobby)
             {
                 b.Lamp($"f{floor}.east.lamp", Landing(floor, false), new Vector3(Width - 1.8f, top, 3f), StairLamp, 6f);
-                b.Scenery($"f{floor}.east.sign", Landing(floor, false), new Vector3(EastX0, FloorY(floor) + 1.5f, 4.2f), new Vector3(EastX0 + 0.04f, FloorY(floor) + 2f, 4.8f), sign, 0.6f);
+                b.Scenery($"f{floor}.east.sign", Landing(floor, false), new Vector3(EastX0, FloorY(floor) + 1.5f, 4.2f), new Vector3(EastX0 + 0.04f, FloorY(floor) + 2f, 4.8f), sign == "sign_exit" ? "sign_exit_left" : sign, 0.6f);
             }
         }
     }

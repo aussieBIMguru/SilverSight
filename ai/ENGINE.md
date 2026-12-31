@@ -157,7 +157,7 @@ Textures are **PNG files**, 32 to 64 pixels a side, with small palettes (D-49).
 - Fully transparent texels are cut out (gratings, rails, ladders). There is no blending except for glass. On load, each hole takes the colour of the solid texels beside it, or the filter would draw a dark fringe.
 - **Mipmaps.** Each solid texture gets smaller copies, and the shader picks one per pixel by distance, still three-point filtered. Without them a tread-plate deck shimmers. Cut-outs get none, or their bars would average away at range.
 - **Tiling is checked, not assumed.** The tool compares each texture's wrap with its inside, stepping over a joint drawn on purpose at the edge. Noise must wrap at the tile size, and a feature that spans the whole tile (one long wave crest) shows as a ruled line when repeated.
-- A texture that goes on a box should be square: boxes map one repeat to equal metres each way.
+- A texture that goes on a box should be square: boxes map one repeat to equal metres each way. One that does not repeat (a sign, a painting, a door) is shown whole instead, a whole number of times over each broad face (`WholePictures`, D-637); a new one goes in that list, and a test says so.
 
 ### Budget
 
