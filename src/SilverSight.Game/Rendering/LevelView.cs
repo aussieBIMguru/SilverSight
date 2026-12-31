@@ -331,7 +331,7 @@ public sealed partial class LevelView : IDisposable
         // Bullet marks, with the fog of the room the eye is in: they are only seen up close.
         _world.SetLights([]);
         _world.SetFog(eyeFog);
-        triangles += effects.DrawMarks(_device, _world, _level, _state);
+        triangles += effects.DrawMarks(_device, _world, _level, _state, _portals, WithTheEye);
 
         _seen.Matrix = View * Projection;
         triangles += _figures.Draw(_device, _world, _level, _state, _portals, lights, simSeconds, figures, camera.Eye, _seen,

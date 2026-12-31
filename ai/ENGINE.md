@@ -205,7 +205,8 @@ A normal guard has 100 health, so a pistol needs four body shots or one to the h
 - **Noise** is a distance in metres. Each shot of a burst is 10% louder than the last, up to the gun's limit. How well it is heard somewhere is worked out along the least-lossy route through portals: 1.5 m lost at each opening, 16 m at a shut door.
 - **A bullet that lands on a lamp's fitting breaks it.**
 - **The gun on screen** is boxes in view space, drawn after the scene on a cleared depth buffer with its own 50° field of view, lit by the light where the player stands.
-- **Marks:** 32 for each kind of surface in fixed pools, lit like the surface; up to 8 red marks on a figure, fixed to the part struck.
+- **Marks:** 32 for each kind of surface in fixed pools, lit like the surface; up to 8 red marks on a figure, fixed to the part struck. A mark goes with the door or prop it is on, is wholly on it, and is hidden while its room is (D-640, D-643).
+- **Impacts:** a strike carries the texture it landed on; `ImpactLooks` turns that into what flies off, and `EffectsView.Impacts.cs` throws it: bits from a pool of 128 of their own, and one puff from the smoke's (D-644). Water has no mark.
 
 ### As built (R9): the rest of the arsenal
 

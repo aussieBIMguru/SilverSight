@@ -314,9 +314,10 @@ public enum SimEventKind
 /// For a bullet strike, the prop it landed on, or −1. A prop may be moved, broken or taken away, and what is left on it goes with
 /// it. <see cref="OnTheMove"/> for something with no place in the level at all, which keeps no mark.
 /// </param>
+/// <param name="Texture">For a bullet strike on the level, the texture of what it landed on: what flies off it depends on that. Null for anything else.</param>
 public readonly record struct SimEvent(
     SimEventKind Kind, int Subject, Vector3 Position, float Amount = 0f, Vector3 Direction = default, int Detail = 0,
-    int Door = -1, int Prop = -1)
+    int Door = -1, int Prop = -1, string? Texture = null)
 {
     /// <summary>As a strike's <see cref="Prop"/>: it landed on something that is never still (a helicopter, a snowmobile, a train, a drone gun on its mount).</summary>
     public const int OnTheMove = -2;

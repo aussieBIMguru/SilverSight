@@ -134,6 +134,13 @@ Seen in stills: the outro, the plume, the smoke after it, the fuel's end, fires 
 - **Doors that guards and bullets pass through while open:** asked, and put to him (D-641, `BACKLOG.md`).
 - **HELIOS** stays the job's name, and the weapon is the Eye of Ra (D-642, `ACT3.md`). Nothing in the game changes.
 
+**1 Jan 2027, later:** "leave doors as is", "the floating bulletholes are the only issue that persist", and two ideas
+
+- **Doors** stay as they are ◆ (D-643).
+- **Bullet holes again.** Every shut door in every level was shot at from both sides, over 1,000 rounds, and each hole is the door's. Three ways were left for one to hang in the air, and are mended: half over an edge, in a room that isn't being drawn, and on HAVEN's plane, whose solid parts stay behind when it goes (D-643).
+- **What flies off when a round lands** ◆: small bits and a puff by material, and a splash for water, with a sound of its own (D-644).
+- **On people** ◆: a faint dark wisp, gone in a quarter of a second (D-644).
+
 ## Result: for Gavin to decide
 
 **Answered the same day (D-619):** 1 stays; 4 is the KLT-VARGA 74 now; 2 and 3 stay, as homage; 6 is deleted; 7 is mended. 5 was left as it is. The README has action from Act Two in place of the train carriage, the jungle and the freighter's deck: SURFACE's helicopter, QUARRY's ropes, a train through SUBWAY and a rope in UNDERWORKS' caverns. The installer was built again after this. **Gavin is playing both acts through on Secret Agent.**

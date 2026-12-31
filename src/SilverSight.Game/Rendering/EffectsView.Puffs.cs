@@ -179,9 +179,10 @@ public sealed partial class EffectsView
             AddPuff(_fireMesh, puff, gone, right, up, heat * (1f - gone * gone));
         }
 
+        int triangles = DrawGrit(device, world, right, up);
         if (_fireMesh.Count == 0 && _smokeMeshes[0].Count + _smokeMeshes[1].Count + _smokeMeshes[2].Count == 0)
         {
-            return 0;
+            return triangles;
         }
 
         BlendState blend = device.BlendState;
@@ -190,7 +191,6 @@ public sealed partial class EffectsView
         world.SetWorld(Matrix.Identity);
         world.SetTint(Vector3.One);
         world.SetTexture(_puff);
-        int triangles = 0;
         for (int level = 0; level < SmokeLevels; level++)
         {
             if (_smokeMeshes[level].Count > 0)

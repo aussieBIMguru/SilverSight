@@ -124,10 +124,18 @@ public sealed partial class GameSim
     /// <param name="byGuard">True when it was not the player's round: whatever that sets off is not the player's doing either (a tank, FORTRESS).</param>
     private void StrikeWorld(in RayHit hit, bool byGuard = false)
     {
-        SurfaceKind surface = Surfaces.FromTexture(Level.TextureAt(hit));
+        string texture = Level.TextureAt(hit);
+        SurfaceKind surface = Surfaces.IsWater(texture) ? SurfaceKind.Water : Surfaces.FromTexture(texture);
+        Vector3 struck = hit.Point;
+        if (Level.Def.Tide is TideDef tide && tide.Covers(struck.X, struck.Z) && struck.Y < TideY)
+        {
+            // The ground is under the tide: what is seen and heard is the round going into the water over it.
+            (struck.Y, texture, surface) = (TideY, Surfaces.TideTexture, SurfaceKind.Water);
+        }
+
         int door = hit.Kind == RayHitKind.Door ? hit.Index : -1;
         int prop = hit.Kind == RayHitKind.Prop ? hit.Index : hit.Kind == RayHitKind.Train ? SimEvent.OnTheMove : -1;
-        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, hit.Point, hit.Distance, hit.Normal, (int)surface, door, prop));
+        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, struck, hit.Distance, hit.Normal, (int)surface, door, prop, texture));
 
         int lamp = NearestLitLamp(hit.Point, LampHitRadius);
         if (lamp >= 0)

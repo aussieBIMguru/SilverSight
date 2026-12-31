@@ -186,9 +186,20 @@ public sealed partial class GamePresenter : IDisposable
                 case SimEventKind.Tracer:
                     (N.Vector3 from, N.Vector3 to) = TracerOf(simEvent);
                     _effects.AddTracer(from, to);
+                    if (EffectsView.SeaMetBy(sim.Level.Def.Sky, simEvent.Position, simEvent.Direction, simEvent.Amount, sim.Seconds) is N.Vector3 sea)
+                    {
+                        _effects.AddImpact(sim.Level, sim.State, sea, N.Vector3.UnitY, ImpactLooks.Of(sim.Level.Def.Sky.SeaTexture, SurfaceKind.Water), N.Vector3.Distance(sea, sim.ViewEye));
+                    }
+
                     break;
 
                 case SimEventKind.BulletHit:
+                    if (simEvent.Subject >= 0 || (SurfaceKind)simEvent.Detail != SurfaceKind.Flesh)
+                    {
+                        // The player being hit names nobody, and would be a cloud in their own eyes.
+                        _effects.AddImpact(sim.Level, sim.State, simEvent.Position, simEvent.Direction, ImpactLooks.Of(simEvent.Texture, (SurfaceKind)simEvent.Detail), N.Vector3.Distance(simEvent.Position, sim.ViewEye));
+                    }
+
                     // A door moves, so a mark on one belongs to the door; a mark on a prop goes with it (EffectsView.Marks.cs).
                     if (simEvent.Door >= 0)
                     {

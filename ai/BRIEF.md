@@ -491,7 +491,7 @@ M4 and M5 are the gate. If fighting a handful of guards on the rig isn't fun, we
 
 **Settled with Gavin on 22 Dec 2026** (D-19 to D-30, D-49): art in code, except textures, which are PNG files he can repaint; authentic picture at 60 fps; widescreen; mouse and keyboard first; auto-aim on gamepad only; small jump; red hit marks; dip reload; carry everything; dials only when hit; guard toughness and brains; alarms; restart on failure; tone and era; disguise, Vienna, Corvane, jungle and hostages.
 
-**Hit marks:** a small red mark on the body where the shot landed, and nothing more: no pools, sprays or gore.
+**Hit marks:** a small red mark on the body where the shot landed, and a faint dark wisp off it that is gone in a quarter of a second (D-644). Nothing more: no pools, sprays or gore.
 
 **Also settled** (D-31 to D-40, D-84 on): twelve missions in three acts; the story in `STORY.md`; the dossier; three difficulties; one ending with details that change; text with voices (spoken words on trial since D-128, garbled before); real cities and unnamed enemies; about 6 allies against 20 guards in the jungle; how guards notice, react and fight.
 **Still open:** nothing that blocks a round. New questions go in the round file that needs them.

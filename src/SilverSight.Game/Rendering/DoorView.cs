@@ -258,7 +258,9 @@ public sealed class DoorView : IDisposable
         front = Vector3.TransformNormal(worldNormal, toLeaf).Z >= 0f;
 
         // The sim strikes the doorway's middle plane; the face is half the leaf's thickness out from it.
-        local = new Vector3(point.X, point.Y, (front ? 1f : -1f) * (Thickness / 2f + EffectsView.MarkLift));
+        // And all of the mark is on it: half of one at the edge would hang in the air once the door is open.
+        const float half = EffectsView.MarkHalfSize;
+        local = new Vector3(Math.Clamp(point.X, half, MathF.Max(half, width - half)), Math.Clamp(point.Y, half, MathF.Max(half, height - half)), (front ? 1f : -1f) * (Thickness / 2f + EffectsView.MarkLift));
         return point.X >= 0f && point.X <= width && point.Y >= 0f && point.Y <= height;
     }
 

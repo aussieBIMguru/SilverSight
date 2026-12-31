@@ -64,6 +64,35 @@ public sealed class PropMarkTests
         Assert.InRange(MathF.Abs(down.Z - 5f), 1.49f, 1.51f);
     }
 
+    /// <summary>"the plane has bulletholes left on the air when it takes off" (Gavin, 1 Jan 2027): what is struck is a solid that stays, and the marks are the plane's.</summary>
+    [Fact]
+    public void AMarkOnHavensPlane_GoesWithThePlaneThatIsSeen()
+    {
+        LevelDef haven = Haven.Build();
+        int[] stops = [.. Enumerable.Range(0, haven.Props.Count).Where(i => haven.Props[i].Id.StartsWith(Haven.HullStops, StringComparison.Ordinal))];
+        Assert.NotEmpty(stops);
+        Assert.All(stops, stop => Assert.StartsWith(Haven.Hull, haven.Props[EffectsView.CarrierOf(haven, stop)].Id, StringComparison.Ordinal));
+        int other = haven.Props.ToList().FindIndex(prop => !prop.Id.StartsWith(Haven.HullStops, StringComparison.Ordinal));
+        Assert.Equal(other, EffectsView.CarrierOf(haven, other));
+        Assert.Equal(-1, EffectsView.CarrierOf(haven, -1));
+    }
+
+    /// <summary>A round by the edge of something leaves the whole of its mark on it, and one in the middle is where it struck.</summary>
+    [Fact]
+    public void AMarkByAnEdge_IsMovedOnToTheThing()
+    {
+        GameSim sim = ByACrate();
+        int hall = sim.Level.RoomIndex("hall");
+        N.Vector3 west = -N.Vector3.UnitX, middle = new(11f, 1f, 5f);
+        Assert.Equal(middle, EffectsView.WhollyOn(sim.Level, sim.State, middle, west, hall, EffectsView.MarkHalfSize));
+
+        // The crate is from 4 to 6 across, and 2 high.
+        N.Vector3 corner = EffectsView.WhollyOn(sim.Level, sim.State, new N.Vector3(11f, 1.98f, 4.02f), west, hall, EffectsView.MarkHalfSize);
+        Assert.InRange(corner.Z, 4f + EffectsView.MarkHalfSize - 0.001f, 4.1f);
+        Assert.InRange(corner.Y, 1.9f, 2f - EffectsView.MarkHalfSize + 0.001f);
+        Assert.Equal(11f, corner.X);
+    }
+
     /// <summary>TRIAL's range: the holes are in the board, flat on its face, and lie down with it.</summary>
     [Fact]
     public void AStrikeOnABoard_IsOnTheFaceOfThatBoard()

@@ -275,7 +275,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             // A smoke run reads no devices: it holds whatever buttons the command line named, or none.
             PlayerCommand command = ReadsDevices
                 ? _reader.TakeCommand(_devices.Keyboard, _devices.Mouse, _devices.Pad)
-                : PlayerCommand.Idle with { Buttons = _options.Hold };
+                : PlayerCommand.Idle with { Buttons = _options.Hold | (_sim.Seconds >= _options.TapAt && _sim.Seconds < _options.TapAt + TapSeconds ? _options.Tap : CommandButtons.None) };
 
             // The gamepad gets what the mouse doesn't need: help with the aim, and Use that reloads (BRIEF §5).
             bool pad = ReadsDevices && _reader.UsingPad;

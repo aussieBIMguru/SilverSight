@@ -49,6 +49,7 @@ public sealed partial class EffectsView : IDisposable
         }
 
         MakePuffs(device);
+        _gritMesh = new DynamicMesh(device, MaxGrit);
     }
 
     /// <summary>Bullet marks on show.</summary>
@@ -74,14 +75,14 @@ public sealed partial class EffectsView : IDisposable
     /// <param name="prop">The prop it is on, which it goes with; −1 for a wall or a floor. Nothing is left on what is never still (<see cref="SilverSight.Sim.Core.SimEvent.OnTheMove"/>).</param>
     public void AddMark(Level level, LevelState state, N.Vector3 position, N.Vector3 normal, SurfaceKind kind, float halfSize = MarkHalfSize, int prop = -1)
     {
-        if (kind == SurfaceKind.Flesh || prop == SilverSight.Sim.Core.SimEvent.OnTheMove)
+        if (kind is SurfaceKind.Flesh or SurfaceKind.Water || prop == SilverSight.Sim.Core.SimEvent.OnTheMove)
         {
             return;
         }
 
         int room = level.FindRoom(position + normal * 0.05f);
         Color light = room >= 0 ? LightSampler.At(level, state, position, normal, room).ToColour() : Color.Gray;
-        Leave(level, state, (int)kind, room, prop, position.ToXna(), normal.ToXna(), halfSize, light);
+        Leave(level, state, (int)kind, room, prop, WhollyOn(level, state, position, normal, room, halfSize).ToXna(), normal.ToXna(), halfSize, light);
     }
 
     /// <summary>Moves the marks in a room up with whoever is in it: a lift that is a car to each stop (RAID).</summary>
@@ -148,12 +149,19 @@ public sealed partial class EffectsView : IDisposable
         }
 
         UpdatePuffs(frameSeconds);
+        UpdateGrit(frameSeconds);
     }
 
     /// <summary>Draws the bullet marks. The effect's camera, look and fog must be set. Returns the triangles drawn.</summary>
-    public int DrawMarks(GraphicsDevice device, WorldEffect world, Level level, LevelState state)
+    /// <param name="device">The device.</param>
+    /// <param name="world">The world effect.</param>
+    /// <param name="level">The level.</param>
+    /// <param name="state">Its state.</param>
+    /// <param name="inView">The rooms in view: a mark goes with its room's walls, which aren't drawn when it isn't.</param>
+    /// <param name="withTheEye">How far the eye is drawn from where the last step left it (<see cref="GearView.WithTheEye"/>).</param>
+    public int DrawMarks(GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView, N.Vector3 withTheEye)
     {
-        MoveMarks(level, state);
+        MoveMarks(level, state, inView, withTheEye);
         int triangles = 0;
         world.SetWorld(Matrix.Identity);
         world.SetTint(Vector3.One);
@@ -194,6 +202,7 @@ public sealed partial class EffectsView : IDisposable
             pool.Dispose();
         }
 
+        _gritMesh.Dispose();
         DisposePuffs();
         DisposeMist();
     }

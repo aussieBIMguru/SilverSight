@@ -17,7 +17,7 @@ namespace SilverSight.Game.Rendering;
 public sealed class WaterView : IDisposable
 {
     /// <summary>The texture the water is drawn in, and how many metres one repeat of it covers.</summary>
-    public const string Texture = "cave_water";
+    public const string Texture = Surfaces.TideTexture;
 
     /// <inheritdoc cref="Texture"/>
     public const float TextureMetres = 4f;

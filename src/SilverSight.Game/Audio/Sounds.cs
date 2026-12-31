@@ -266,6 +266,14 @@ public static partial class Sounds
         ])
         { Volume = 0.6f },
 
+        // A round into water: a plop that rises, and the spray after it.
+        new SfxPreset(Impact(SurfaceKind.Water),
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 260f, Sweep = 2.4f, Volume = 0.55f, Attack = 0.002f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.02f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 5200f, Volume = 0.5f, Attack = 0.004f, Decay = 0.07f, Sustain = 0.25f, Hold = 0.03f, Release = 0.14f, Lowpass = 2600f },
+        ])
+        { Volume = 0.5f },
+
         new SfxPreset(DoorMove,
         [
             new SynthVoice { Wave = Waveform.Noise, Frequency = 700f, Volume = 0.5f, Attack = 0.05f, Decay = 0.1f, Sustain = 0.7f, Hold = 0.35f, Release = 0.15f, Lowpass = 420f },
