@@ -35,6 +35,7 @@ public sealed class CreditsReelTests
     {
         Assert.Equal(["RARE", "NINTENDO", "IAN FLEMING"], CreditsReel.Thanks.Select(credit => credit.Name));
         Assert.Contains("NOT AFFILIATED WITH OR ENDORSED BY", string.Join(' ', CreditsReel.NotAffiliated));
+        Assert.EndsWith("PEOPLE AND EVENTS ARE FICTITIOUS", string.Join(' ', CreditsReel.NotAffiliated));
 
         // The card stays up long enough to read once its last line has landed, and fits a 4:3 picture.
         foreach ((CreditsReel reel, ReelScene scene) in ((CreditsReel, ReelScene)[])[(One, ReelScene.Homage), (CreditsReel.ActTwo, ReelScene.Dawn)])

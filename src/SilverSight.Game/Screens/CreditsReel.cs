@@ -108,8 +108,8 @@ public sealed partial class CreditsReel
         new("THE WORLD OF JAMES BOND", "IAN FLEMING"),
     ];
 
-    /// <summary>What is said under <see cref="Thanks"/>, so that nobody takes the homage for a licence.</summary>
-    public static IReadOnlyList<string> NotAffiliated { get; } = ["SILVERSIGHT IS NOT AFFILIATED", "WITH OR ENDORSED BY ANY OF THEM"];
+    /// <summary>What is said under <see cref="Thanks"/>, so that nobody takes the homage for a licence, nor anybody in the story for themselves.</summary>
+    public static IReadOnlyList<string> NotAffiliated { get; } = ["SILVERSIGHT IS NOT AFFILIATED", "WITH OR ENDORSED BY ANY OF THEM", "PEOPLE AND EVENTS ARE FICTITIOUS"];
 
     /// <summary>What Act One's says under the name where there is an Act Two to play (Gavin, 31 Dec 2026; "ACT 2 UNLOCKED" before that).</summary>
     public const string ActTwoLine = "THE STORY CONTINUES IN ACT 2";

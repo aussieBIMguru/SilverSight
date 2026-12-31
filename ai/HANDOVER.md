@@ -5,7 +5,7 @@
 ## Now
 
 - **The game is complete, both acts:** thirty-two missions, two bonus ones (PLATFORM and RESCUE), three difficulties, two endings and two sets of credits. Gavin has played and passed all of it.
-- **[R61](rounds/R61_RELEASE.md), the release round, is done.** Version 2.0.0 is built as an installer in `artifacts\release`. The game it carries was run from outside the repository; **the installer itself has not been run**, since that would replace the copy on Gavin's machine. It was built again on 31 Dec 2026, after the fixes at the end of R61's Feedback (D-629 to D-635). **Left for Gavin:** installing it once over 1.0.0, pushing `develop`, merging it to `main`, and putting the installer and its `.sha256` on the Releases page.
+- **[R61](rounds/R61_RELEASE.md), the release round, is done.** Version 2.0.0 is built as an installer in `artifacts\release`. The game it carries was run from outside the repository; **the installer itself has not been run**, since that would replace the copy on Gavin's machine. It was built again on 31 Dec 2026, after the fixes at the end of R61's Feedback (D-629 to D-636). **Left for Gavin:** installing it once over 1.0.0, pushing `develop`, merging it to `main`, and putting the installer and its `.sha256` on the Releases page.
 - **The licence changed** to PolyForm Noncommercial 1.0.0 (D-610). Version 1.0.0, and whatever was pushed before, stays MIT.
 - **Act Two shows in every copy** (`Cases.ActTwoReady`), once COUNTDOWN is closed.
 - **What was put off** is in [`BACKLOG.md`](BACKLOG.md), all of it on purpose (D-617). 

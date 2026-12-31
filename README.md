@@ -134,4 +134,8 @@ SilverSight is free to play, change and share for anything **non-commercial**, u
 
 Version 1.0.0, and the code published here before 2.0.0's licence changed, were released under the MIT License and stay that way.
 
+These licences cover copyright only. They give no right to use the SilverSight name or logo in a way that suggests a fork, or another game, is official or endorsed.
+
+SilverSight is a work of fiction. Its characters, agencies and events are invented, and any resemblance to real people, living or dead, or to real organisations is coincidental and not intended. Real places are used fictitiously. The voices are computer-generated and aren't meant to imitate anyone.
+
 The components it's built on keep their own licences, listed in [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md).

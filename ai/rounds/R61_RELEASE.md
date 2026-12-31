@@ -103,6 +103,10 @@ All by Gavin, 31 Dec 2026, asked in four batches.
 
 Seen in stills: the outro, the plume, the smoke after it, the fuel's end, fires caught and a heap come down. **Not seen:** a heap as it falls, and the two men coming out of the door. **Nothing was seen moving or heard,** the stutter included: its cause was measured and taken away, but only playing it will say that it is gone.
 
+**31 Dec 2026,** "should we copyright or protect our ideas and concepts here, and note no intended likenesses"
+
+- Two notes, on fiction and on the name, in the README and the notices, and a line in both acts' credits (D-636). Looked at in both, wide and 4:3. The installer was built again after it.
+
 ## Result: for Gavin to decide
 
 **Answered the same day (D-619):** 1 stays; 4 is the KLT-VARGA 74 now; 2 and 3 stay, as homage; 6 is deleted; 7 is mended. 5 was left as it is. The README has action from Act Two in place of the train carriage, the jungle and the freighter's deck: SURFACE's helicopter, QUARRY's ropes, a train through SUBWAY and a rope in UNDERWORKS' caverns. The installer was built again after this. **Gavin is playing both acts through on Secret Agent.**

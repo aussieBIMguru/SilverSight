@@ -50,6 +50,14 @@ SilverSight is a homage, and its closing credits and README name what it is a ho
 
 **SilverSight is not affiliated with, endorsed by or connected to** Rare, Nintendo, Microsoft, the Ian Fleming estate, the owners of the James Bond films and trademarks, or anyone else named here. All names and trademarks belong to their owners and are used only to acknowledge an influence. Nothing of theirs is in the game: no code, art, sound, music, levels, characters or story.
 
+## Fiction and likenesses
+
+SilverSight is a work of fiction. Its characters, agencies and events are invented, and any resemblance to real people, living or dead, or to real organisations is coincidental and not intended. Real places are used fictitiously. The voices are computer-generated and aren't meant to imitate anyone.
+
+## The SilverSight name
+
+SilverSight's licences cover copyright only. They give no right to use the SilverSight name or logo in a way that suggests a fork, or another game, is official or endorsed.
+
 ## Earlier work
 
 Some pure code (the sound synthesiser's oscillator and envelope, among others) was copied from PolyGunner, Gavin Nicholls's own earlier project.
