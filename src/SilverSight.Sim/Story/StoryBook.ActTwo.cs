@@ -240,7 +240,7 @@ public static partial class StoryBook
             Typed("Status: active", new StoryGate(Until: 11)),
             Typed("Status: missing in action", new StoryGate(After: 11, Until: 13)),
             Typed("Status: active. Escaped", After(13)),
-            Bar("Name: withheld", Never),
+            Typed("Name: withheld"),
             Typed("Handler: E. Hask, Chief"),
             Typed("Quick. Keen. Argues."),
             Bar("Retook the Registry, alone", After(1)),
@@ -259,7 +259,7 @@ public static partial class StoryBook
             Typed("Status: missing", new StoryGate(Until: 9)),
             Typed("Status: seen under the mansion, in a mask, on the other side", new StoryGate(After: 9, Until: 16)),
             Typed("Status: active. Three years among them, on the Chief's word and nobody else's", After(16)),
-            Bar("Last known position", Never),
+            Bar("Last known position: at their table", After(16)),
             Hask("Don't ask me where. I can't tell you. H."),
             Bar("File wiped at the Chief's order", new StoryGate(After: 1, Clearance: 1)),
         ],
@@ -331,7 +331,7 @@ public static partial class StoryBook
             Typed("A word in other people's letters. No names, no address."),
             Typed("Men in black, with no badges. They say little and never shout.", After(1)),
             Typed("Scratched inside our own book lift: a circle, cut by one line.", After(1)),
-            Bar("Who they answer to", Never),
+            Bar("They answer to one man. He was not at Haven.", After(16)),
         ],
     };
 }

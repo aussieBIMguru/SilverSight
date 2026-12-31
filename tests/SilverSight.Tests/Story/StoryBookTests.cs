@@ -142,9 +142,30 @@ public sealed class StoryBookTests
             }
         }
 
-        // Something is never lifted: the name.
-        Assert.True(before >= 1);
-        Assert.True(before <= 2);
+        // In the end nothing is left black: the name is said to be withheld, in type.
+        Assert.Equal(0, before);
+    }
+
+    /// <summary>Gavin, 31 Dec 2026, of three bars in Act Two that never lifted: "players will hunt for them otherwise".</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void EveryBar_CanBeLifted_ByAFileThatHasDoneEverything(int act)
+    {
+        List<StoryPage> pages = StoryBook.Pages(StoryProgress.Through(StoryProgress.Missions, evidence: true, clearance: 2), act);
+
+        Assert.DoesNotContain(pages, page => page.Locked);
+        Assert.Empty(pages.SelectMany(page => page.Lines.Where(line => line.Ink == StoryInk.Redacted).Select(_ => page.Id)));
+    }
+
+    [Fact]
+    public void ActTwosLastTwoBars_WaitForHaven_AndThenSayWhereSparrowWas_AndWhoIsLeft()
+    {
+        IEnumerable<string> Said(int missions) => StoryBook.Pages(StoryProgress.Through(missions, evidence: true, clearance: 2), 2).SelectMany(Shown);
+
+        Assert.DoesNotContain(Said(15), line => line.Contains("at their table", StringComparison.Ordinal) || line.Contains("one man", StringComparison.Ordinal));
+        Assert.Contains("Last known position: at their table", Said(16));
+        Assert.Contains("They answer to one man. He was not at Haven.", Said(16));
     }
 
     [Fact]

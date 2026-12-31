@@ -5,7 +5,10 @@ namespace SilverSight.Sim.Story;
 // a letter for a name.
 public static partial class StoryBook
 {
-    /// <summary>A gate nothing in the game can open yet: for a bar that never lifts.</summary>
+    /// <summary>
+    /// A gate nothing in the game can open: for a face that is never shown. Never for a bar: a player hunts for whatever
+    /// lifts one (Gavin, 31 Dec 2026), so every bar can be lifted.
+    /// </summary>
     private static StoryGate Never => new(After: StoryProgress.Missions + 1);
 
     /// <summary>SUMMIT's place in the story, where Ellery says what the favour was: 11 since WORKSHOP went in at 10 (D-182).</summary>
@@ -31,7 +34,7 @@ public static partial class StoryBook
         [
             Typed("Codename: SPARROW"),
             Typed("Status: active"),
-            Bar("Name: withheld even here", Never),
+            Typed("Name: withheld even here"),
             Bar("Handler: E. Hask", After(1)),
             Bar("Travel plans: typed twice", After(2)),
             Bar("Hask's pupil. One of two.", After(3)),
