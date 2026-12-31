@@ -175,6 +175,7 @@ public sealed partial class GamePresenter : IDisposable
                     if (simEvent.Detail >= 0 && simEvent.Detail < sim.Weapons.Slots.Count)
                     {
                         _weapon.OnShot(sim.Weapons.Slots[simEvent.Detail].Definition);
+                        _effects.AddCase(sim, sim.Weapons.Slots[simEvent.Detail].Definition);
                     }
 
                     break;

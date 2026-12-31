@@ -141,6 +141,14 @@ Seen in stills: the outro, the plume, the smoke after it, the fuel's end, fires 
 - **What flies off when a round lands** ◆: small bits and a puff by material, and a splash for water, with a sound of its own (D-644).
 - **On people** ◆: a faint dark wisp, gone in a quarter of a second (D-644).
 
+**1 Jan 2027, small things before shipping** ◆ (D-645, D-646)
+
+- **Guards have more to say:** nine lines for seeing you where there were three, and one to three more for most other moments. Each level starts at a different one, and none comes round again until all have been said.
+- **Last words,** now and then, in place of the cry.
+- **Eight death cries** where there were four, and they no longer share their turns with the grunts.
+- **Body armour zips up** as it goes on.
+- **From Claude's list, picked by Gavin:** empty cases out of your gun, a heartbeat when badly hurt, and the last three rounds in a magazine heard to be so.
+
 ## Result: for Gavin to decide
 
 **Answered the same day (D-619):** 1 stays; 4 is the KLT-VARGA 74 now; 2 and 3 stay, as homage; 6 is deleted; 7 is mended. 5 was left as it is. The README has action from Act Two in place of the train carriage, the jungle and the freighter's deck: SURFACE's helicopter, QUARRY's ropes, a train through SUBWAY and a rope in UNDERWORKS' caverns. The installer was built again after this. **Gavin is playing both acts through on Secret Agent.**

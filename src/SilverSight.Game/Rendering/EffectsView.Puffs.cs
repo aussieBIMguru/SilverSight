@@ -179,7 +179,7 @@ public sealed partial class EffectsView
             AddPuff(_fireMesh, puff, gone, right, up, heat * (1f - gone * gone));
         }
 
-        int triangles = DrawGrit(device, world, right, up);
+        int triangles = DrawGrit(device, world, right, up) + DrawCases(device, world, right, up);
         if (_fireMesh.Count == 0 && _smokeMeshes[0].Count + _smokeMeshes[1].Count + _smokeMeshes[2].Count == 0)
         {
             return triangles;

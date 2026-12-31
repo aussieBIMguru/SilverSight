@@ -28,7 +28,7 @@ Starting a round picks from here; closing one and play-testing add to it. Delete
 - Walls that flickered under emergency light in FORTRESS (Gavin, 30 Dec 2026): never reproduced. Two likely causes were mended; if it is seen again, note the room and which way you faced.
 - **A rail with an opening in it is drawn as a wall.** The engine could cut the gap itself.
 - A room that hangs over another shows as a wall of rock from the side (UNDERWORKS' bridges).
-- Fire and smoke have hard edges; explosions have no flying pieces; no shell cases or sparks.
+- Fire and smoke have hard edges; explosions have no flying pieces. Guards' guns throw no cases (yours do: D-646).
 - The `sandbags` texture reads as a brick wall. MANSION's potted plants are boxes with lids.
 - Sparrow is a small figure at the back of a big room when Hask names them in UNDERWORKS.
 - No dust falls in SIEGE after the attack; the freed hostages walk to the roof and are gone.
@@ -36,6 +36,7 @@ Starting a round picks from here; closing one and play-testing add to it. Delete
 - A figure's light, a room's own echo, loops that pan: as they were.
 - **British voices.** The speakers are American, since no British male voice is MIT or freer. Some are CC BY 4.0, attribution only.
 - A setting for spoken words or noises (Gavin, 23 Dec 2026).
+- Offered on 1 Jan 2027 and not picked: a key for the last weapon, a field of view setting, a larger subtitle setting (D-646).
 - **Voice clips are named by a line's first letters.** A line changed after that point keeps the old clip and nothing notices: delete the clip when a line changes.
 
 ## Later: speed

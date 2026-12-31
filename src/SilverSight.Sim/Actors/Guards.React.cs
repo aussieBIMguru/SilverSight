@@ -23,6 +23,18 @@ public sealed partial class Guards
     /// <summary>The least time between one man complaining of being shot by his own side and the next who does, in seconds: in a crowd it was all that was ever said.</summary>
     public const double ComplaintGapSeconds = 25.0;
 
+    /// <summary>
+    /// One in this many of those who are shot dead has a word to say, and never within so many seconds of the last who did
+    /// ("maybe 1 in 4 ... and theres a timer that stops another playing too soon in case were mowing some down": Gavin, 1 Jan 2027).
+    /// Everyone else only cries out. The seconds are a first guess.
+    /// </summary>
+    public const int LastWordsEvery = 4;
+
+    /// <inheritdoc cref="LastWordsEvery"/>
+    public const double LastWordsGapSeconds = 20.0;
+
+    private int _shotDead = LastWordsEvery / 2;
+    private double _nextLastWords;
     private double _nextComplaint;
     private readonly PoseClip[] _falls = new PoseClip[8];
     private int _lastFall = -1;
@@ -78,6 +90,7 @@ public sealed partial class Guards
             }
 
             DropGun(index, push, nearby: true, events);
+            SayLastWords(index, hit.Zone);
             if (!byGuard)
             {
                 RouseNear(index, shotFrom, fell: true, victimAnswers: false);
@@ -144,6 +157,22 @@ public sealed partial class Guards
         {
             DropGun(index, push, nearby: false, events);
         }
+    }
+
+    /// <summary>
+    /// Somebody has been shot dead: now and then, their last words. Only from a round, so never for a knock-out, a blade or a blast; not
+    /// for one in the head, and not for a duellist, who has lines of their own.
+    /// </summary>
+    private void SayLastWords(int index, HitZone zone)
+    {
+        if (zone == HitZone.Head || index == _duellist || _guards[index].Def.Dummy || ++_shotDead < LastWordsEvery || _now < _nextLastWords)
+        {
+            return;
+        }
+
+        _shotDead = 0;
+        _nextLastWords = _now + LastWordsGapSeconds;
+        Say(index, Pick(GuardLines.LastWords), shout: false);
     }
 
     /// <summary>

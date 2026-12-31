@@ -8,28 +8,37 @@ namespace SilverSight.Sim.Actors;
 public static class GuardLines
 {
     /// <summary>Notice 0.35: something caught his eye.</summary>
-    public static readonly string[] Curious = ["Hm?", "What was that?", "Something moved."];
+    public static readonly string[] Curious = ["Hm?", "What was that?", "Something moved.", "That's odd.", "Did I hear something?"];
 
     /// <summary>Notice 0.7: he is coming to look.</summary>
-    public static readonly string[] Suspicious = ["Who's there?", "Show yourself.", "Someone there?"];
+    public static readonly string[] Suspicious = ["Who's there?", "Show yourself.", "Someone there?", "Come out of there.", "I'm going to take a look."];
 
     /// <summary>To someone he takes for a guest or a passenger who is where they may not be: said once, before anything else.</summary>
     public static readonly string[] Trespass = ["This part is private. Back the way you came, please.", "You can't be in here. Out, please.", "Not through here. Go back, please."];
 
-    /// <summary>Spotted.</summary>
-    public static readonly string[] Spotted = ["Intruder!", "You there! Stop!", "Hold it!"];
+    /// <summary>Spotted. The most, since it is heard the most (Gavin, 1 Jan 2027: "we end up hearing intruder etc a lot").</summary>
+    public static readonly string[] Spotted =
+    [
+        "Intruder!", "You there! Stop!", "Hold it!", "There! Over there!", "Stay where you are!", "We've got company!", "Stop right there!", "I see him!", "That's far enough!",
+    ];
 
     /// <summary>Lost sight of someone he had spotted, after searching.</summary>
-    public static readonly string[] Lost = ["Lost him.", "Gone. Keep your eyes open.", "He's about somewhere."];
+    public static readonly string[] Lost = ["Lost him.", "Gone. Keep your eyes open.", "He's about somewhere.", "Where did he go?", "He can't have gone far."];
 
     /// <summary>Searched with real cause and found nothing.</summary>
-    public static readonly string[] NothingHere = ["Nothing here.", "All clear. For now.", "Whoever it was, he's gone."];
+    public static readonly string[] NothingHere = ["Nothing here.", "All clear. For now.", "Whoever it was, he's gone.", "Nobody. Back to it."];
 
     /// <summary>A small suspicion that came to nothing.</summary>
-    public static readonly string[] Nothing = ["Must be the wind.", "Rats again.", "Seeing things."];
+    public static readonly string[] Nothing = ["Must be the wind.", "Rats again.", "Seeing things.", "I'm getting jumpy.", "I need more sleep."];
 
     /// <summary>Found a body, or someone out cold.</summary>
-    public static readonly string[] Body = ["Man down!", "Over here! He's down!", "We've a man down!"];
+    public static readonly string[] Body = ["Man down!", "Over here! He's down!", "We've a man down!", "Somebody's got to him!", "One of ours is down!"];
+
+    /// <summary>
+    /// Now and then, the last thing somebody says as they are shot (Gavin, 1 Jan 2027: "Nothing too grim, or too comedic, not too often").
+    /// <see cref="Guards.LastWordsEvery"/> says how often.
+    /// </summary>
+    public static readonly string[] LastWords = ["He got me.", "Why me?", "I'm hit. I'm hit.", "That's me, then.", "Of all the days.", "Oh, no."];
 
     /// <summary>Held at gunpoint.</summary>
     public static readonly string[] HandsUp = ["All right. All right.", "Easy. Don't shoot.", "Steady. I'm not moving."];
@@ -38,7 +47,7 @@ public static class GuardLines
     public static readonly string[] WatchIt = ["Watch it!", "That's me, you fool!", "Mind your fire!"];
 
     /// <summary>Heard gunfire and is going to look.</summary>
-    public static readonly string[] Gunfire = ["That's gunfire, over there!", "Shots! That way!", "That was a shot."];
+    public static readonly string[] Gunfire = ["That's gunfire, over there!", "Shots! That way!", "That was a shot.", "Somebody's shooting!", "Gunfire! Come on!"];
 
     /// <summary>On seeing a grenade land near him.</summary>
     public static readonly string[] GrenadeSeen = ["Grenade!", "Everybody, get back!", "Down!"];

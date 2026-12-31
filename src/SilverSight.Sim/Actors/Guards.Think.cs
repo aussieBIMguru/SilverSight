@@ -17,7 +17,7 @@ public sealed partial class Guards
     private Vector3[] _alarmStands = [];
     private int[] _alarmButtons = [];
     private int _lastChat = -1;
-    private int _barkTurn;
+    private readonly Dictionary<string[], int> _lineTurns = [];
 
     /// <summary>True while the alarm is ringing.</summary>
     public bool AlarmOn { get; private set; }
@@ -136,8 +136,23 @@ public sealed partial class Guards
         Spoken.Add(new SpokenLine(index, text, EyeOf(index), shout));
     }
 
-    /// <summary>One of a few lines for the same moment, taken in turn so the same one isn't heard twice running.</summary>
-    private string Pick(string[] lines) => lines[_barkTurn++ % lines.Length];
+    /// <summary>
+    /// One of a few lines for the same moment, taken in turn so that none is heard twice until all have been. Each level begins at a place
+    /// of its own, or the first man to see you would say the same thing in every one. No random number is drawn: it would change the fights.
+    /// </summary>
+    private string Pick(string[] lines)
+    {
+        if (!_lineTurns.TryGetValue(lines, out int turn))
+        {
+            foreach (char letter in _level.Def.Id)
+            {
+                turn = (turn * 31 + letter) & 0xFFFF;
+            }
+        }
+
+        _lineTurns[lines] = turn + 1;
+        return lines[turn % lines.Length];
+    }
 
     /// <summary>One guard's decisions for this step. Each state says what he does and how he leaves it.</summary>
     private void Think(int index, in PlayerSeen player, float stepSeconds, double seconds, List<SimEvent> events)

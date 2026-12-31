@@ -129,6 +129,7 @@ public sealed partial class SoundDirector : IDisposable
         ItemKind.Decoder or ItemKind.Jammer or ItemKind.Bug or ItemKind.Tracker or ItemKind.Copier or ItemKind.Charge => Sounds.PickGadget,
         ItemKind.Code or ItemKind.Quest => Sounds.PickPaper,
         ItemKind.Uniform => Sounds.PaperMove,
+        ItemKind.Armour => Sounds.PickArmour,
         _ => Sounds.PickUp,
     };
 
@@ -484,7 +485,12 @@ public sealed partial class SoundDirector : IDisposable
                     {
                         // The shot, and then the room's answer to it. A silenced gun gets none.
                         string shot = Sounds.GunShot(sim.Weapons.Slots[simEvent.Detail].Definition.Id);
-                        _player.Play(shot);
+                        float low = RunningLow(sim.Weapons.Slots[simEvent.Detail].Magazine, sim.Weapons.Slots[simEvent.Detail].Definition.MagazineSize);
+                        _player.Play(shot, pitch: LastRoundsPitch * low);
+                        if (low > 0f)
+                        {
+                            _player.Play(Sounds.LastRounds, 0.4f + 0.5f * low);
+                        }
                         AddEcho(sim, shot, sim.Weapons.Slots[simEvent.Detail].Definition.NoiseMetres);
                     }
 
@@ -568,7 +574,12 @@ public sealed partial class SoundDirector : IDisposable
                 case SimEventKind.FigureDown or SimEventKind.FigureKnockedOut:
                     SilenceFallen(sim, simEvent.Subject);
                     Placed(sim, Sounds.BodyFall, simEvent.Position, SmallSoundMetres);
-                    Cried(sim, simEvent.Kind == SimEventKind.FigureDown ? Sounds.DeathOf(_cries++) : Sounds.KnockOutOf(_cries++), simEvent.Subject, simEvent.Position);
+                    if (!HasLastWords(sim, simEvent.Subject))
+                    {
+                        // Each kind takes its own turns: sharing them with the grunts, the same two or three were nearly all that was heard.
+                        Cried(sim, simEvent.Kind == SimEventKind.FigureDown ? Sounds.DeathOf(_deaths++) : Sounds.KnockOutOf(_knockOuts++), simEvent.Subject, simEvent.Position);
+                    }
+
                     break;
 
                 case SimEventKind.MeleeSwing:
@@ -784,6 +795,12 @@ public sealed partial class SoundDirector : IDisposable
         // What guards say: a murmur where they stand. Two voices take turns by who is speaking.
         foreach (SpokenLine line in sim.Guards.Spoken)
         {
+            if (IsLastWords(line) && !CanSay(sim, line))
+            {
+                // They cried out instead.
+                continue;
+            }
+
             // The words themselves if there is a clip of them, in his voice; the old murmur if not.
             string clip = Voices.Name(Voices.OfSpeaker(sim.Level, sim.Guards.All, line.Guard), line.Text);
             string voice = SpokenWords && _player.Has(clip) ? clip : line.Shout ? Sounds.VoiceShout : line.Guard % 2 == 0 ? Sounds.VoiceLow : Sounds.VoiceHigh;
@@ -909,6 +926,7 @@ public sealed partial class SoundDirector : IDisposable
         UpdateHaven(sim, frameSeconds);
         UpdateMusicAndGear(sim, frameSeconds);
         UpdateDestruct(sim, frameSeconds);
+        UpdateHeart(sim, frameSeconds);
         if (!_alarmOn)
         {
             return;

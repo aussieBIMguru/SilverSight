@@ -261,7 +261,7 @@ public static partial class Voices
         (string[] Lines, bool Shout)[] said =
         [
             (GuardLines.Curious, false), (GuardLines.Suspicious, false), (GuardLines.Trespass, false), (GuardLines.Spotted, true), (GuardLines.Lost, false),
-            (GuardLines.NothingHere, false), (GuardLines.Nothing, false), (GuardLines.Body, true), (GuardLines.HandsUp, false),
+            (GuardLines.NothingHere, false), (GuardLines.Nothing, false), (GuardLines.Body, true), (GuardLines.HandsUp, false), (GuardLines.LastWords, false),
             (GuardLines.WatchIt, true), (GuardLines.Gunfire, true), (GuardLines.GrenadeSeen, true), (GuardLines.GrenadeOut, true),
             (People.HostageThreat, true), (GuardLines.PinPulled, true),
         ];

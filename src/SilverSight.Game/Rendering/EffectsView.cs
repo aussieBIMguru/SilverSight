@@ -50,6 +50,7 @@ public sealed partial class EffectsView : IDisposable
 
         MakePuffs(device);
         _gritMesh = new DynamicMesh(device, MaxGrit);
+        _caseMesh = new DynamicMesh(device, MaxCases);
     }
 
     /// <summary>Bullet marks on show.</summary>
@@ -150,6 +151,7 @@ public sealed partial class EffectsView : IDisposable
 
         UpdatePuffs(frameSeconds);
         UpdateGrit(frameSeconds);
+        UpdateCases(frameSeconds);
     }
 
     /// <summary>Draws the bullet marks. The effect's camera, look and fog must be set. Returns the triangles drawn.</summary>
@@ -203,6 +205,7 @@ public sealed partial class EffectsView : IDisposable
         }
 
         _gritMesh.Dispose();
+        _caseMesh.Dispose();
         DisposePuffs();
         DisposeMist();
     }

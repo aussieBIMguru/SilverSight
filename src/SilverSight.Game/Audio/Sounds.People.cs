@@ -12,7 +12,7 @@ public static partial class Sounds
     public const int Grunts = 4;
 
     /// <inheritdoc cref="Grunts"/>
-    public const int Deaths = 4;
+    public const int Deaths = 8;
 
     /// <inheritdoc cref="Grunts"/>
     public const int KnockOuts = 3;
@@ -109,6 +109,26 @@ public static partial class Sounds
             new SynthVoice { Wave = Waveform.Saw, Frequency = 190f, Sweep = 0.8f, Volume = 0.8f, Attack = 0.008f, Decay = 0.08f, Sustain = 0.5f, Hold = 0.06f, Release = 0.05f, Lowpass = 1200f, VibratoRate = 24f, VibratoDepth = 0.05f },
             new SynthVoice { Wave = Waveform.Saw, Frequency = 150f, Sweep = 0.45f, Volume = 0.8f, Delay = 0.22f, Attack = 0.01f, Decay = 0.16f, Sustain = 0.4f, Hold = 0.1f, Release = 0.22f, Lowpass = 1000f, VibratoRate = 19f, VibratoDepth = 0.06f },
             new SynthVoice { Wave = Waveform.Noise, Frequency = 2000f, Volume = 0.4f, Delay = 0.2f, Attack = 0.01f, Decay = 0.2f, Sustain = 0.2f, Hold = 0.05f, Release = 0.25f, Lowpass = 1200f },
+        ])
+        { TailSeconds = 0.25f, TailAmount = 0.25f, Volume = 1.1f },
+
+        // Four more (Gavin, 1 Jan 2027: "maybe make a few variants of that noise"): a deep grunt that gives way, a gasp that is mostly air,
+        // a cry that goes up before it falls, and two short breaths.
+        Cry(DeathOf(4), 112f, 0.58f, 0.42f, 0.6f, 0.7f, 1.1f, 0.25f),
+        Cry(DeathOf(5), 186f, 0.7f, 0.36f, 1f, 0.3f, 1.1f, 0.2f),
+        new SfxPreset(DeathOf(6),
+        [
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 158f, Sweep = 1.35f, Volume = 0.8f, Attack = 0.01f, Decay = 0.06f, Sustain = 0.7f, Hold = 0.05f, Release = 0.04f, Lowpass = 1250f, VibratoRate = 18f, VibratoDepth = 0.03f },
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 208f, Sweep = 0.44f, Volume = 0.8f, Delay = 0.13f, Attack = 0.02f, Decay = 0.2f, Sustain = 0.4f, Hold = 0.1f, Release = 0.2f, Lowpass = 1050f, VibratoRate = 22f, VibratoDepth = 0.05f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2100f, Volume = 0.35f, Delay = 0.1f, Attack = 0.02f, Decay = 0.25f, Sustain = 0.2f, Hold = 0.05f, Release = 0.2f, Lowpass = 1250f },
+        ])
+        { TailSeconds = 0.25f, TailAmount = 0.25f, Volume = 1.1f },
+        new SfxPreset(DeathOf(7),
+        [
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 144f, Sweep = 0.75f, Volume = 0.8f, Attack = 0.006f, Decay = 0.07f, Sustain = 0.3f, Hold = 0.02f, Release = 0.05f, Lowpass = 1150f, VibratoRate = 20f, VibratoDepth = 0.04f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2300f, Volume = 0.45f, Delay = 0.02f, Attack = 0.01f, Decay = 0.08f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 1400f },
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 118f, Sweep = 0.6f, Volume = 0.6f, Delay = 0.24f, Attack = 0.015f, Decay = 0.12f, Sustain = 0.25f, Hold = 0.05f, Release = 0.15f, Lowpass = 900f, VibratoRate = 16f, VibratoDepth = 0.05f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1800f, Volume = 0.45f, Delay = 0.25f, Attack = 0.02f, Decay = 0.18f, Sustain = 0.15f, Hold = 0.04f, Release = 0.2f, Lowpass = 1100f },
         ])
         { TailSeconds = 0.25f, TailAmount = 0.25f, Volume = 1.1f },
 
