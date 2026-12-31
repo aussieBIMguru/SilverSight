@@ -61,7 +61,7 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 | 6 | **CASINO** | Sparrow | America. Where the ransom is to be paid: the vault behind the tables |
 | 7 | **CANYON** | Eagle | America. Their test range. A trial mirror burns a moving line of light across the canyon, and you cross it. First grapples |
 | 8 | **RIVER** ◆ | Sparrow | London. The Registry is raided by its own country. Darts only: get Quill and Pemberton out by water. Hask stays behind so that you can, and the Meridian have him |
-| 9 | **DEPTHS** ◆ | Eagle | The undersea base. Hask |
+| 9 | **DEPTHS** ◆ | Eagle | The undersea base. Hask, found and then lost ◆ |
 | 10 | **TEMPLE** | Sparrow | Japan. The quietest mission in the game |
 | 11 | **CASTLE** | Eagle | Japan. Swords, rooftops, grapples; where the data centre is |
 | | **Part 3: The curtain** | | |
@@ -77,6 +77,13 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 ### The story: agreed and suggested
 
 - **The ending** ◆: the world knows the truth, the Registry's name is cleared, and the two of them walk away and vanish from its files. The last shot of Sparrow turns towards the light, and cuts before a face is seen ◆.
+- **Hask dies in DEPTHS** ◆ (Gavin's idea, 31 Dec 2026: he sacrifices himself in the escape and leaves us important intel; "we need at least one big death i think to drive home the seriousness of the act"). How ◇:
+  - The rescue works. You reach him, he walks out beside you, and he is dry about it. Then the base floods, and one door has to be held from the wrong side. He shuts it before you can argue.
+  - You see him through the glass, and his radio goes on working for a little while. Nothing the player does can save him or cause it, and the mission says so by not failing.
+  - **The intel** is what he worked out as a prisoner: where the data centre is, and the proof of who the grey-haired man is. It is what COMPLEX sends to the world. So his death is what wins the battle, and CASTLE and TEMPLE are the way to the place he named.
+  - **His last words** go back to UNDERWORKS, where he lied to Eagle: "You saw what you saw. Write it down as you saw it." This time it is the truth, and COMPLEX is where it is written down.
+  - **TEMPLE comes straight after**, and is the quietest mission in the game: Sparrow, for whom Hask was the only one who knew. Nobody jokes on the radio in it, Quill included.
+  - Marsh takes his chair because it is empty. She runs the radio from then on, and his voice is not heard again but once: a line on tape, in the ending.
 - **Helios threatens several cities** ◆, one an hour with the player seeing which is next ◇, and London is the last of them ◆.
 - **One rule for the whole act** ◆: **bullets for the Meridian, darts for everybody else.** Killing one of the others costs a medal on Agent and fails the mission on Covert Agent. On Secret Agent the third one fails it. The sailors, the police and the soldiers hunting you are only doing their jobs. It makes the world hunting you something you play, not something you are told, and CARRIER teaches it in the first mission.
 - **The prisoner in BREAKOUT designed Helios** ◆, and is there because he would not finish it. So the bargain also gets us the way to switch it off, and 14 leads to 16 and not only to 15.
@@ -131,7 +138,7 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 **Agreed 31 Dec 2026** ("your suggestions are sound", D-628) ◆:
 - On Secret Agent two of the others may be killed; a third fails the mission.
 - The grey-haired man is the player's choice, as Stroud was: finish him, or bring him home to a trial.
-- Marsh takes Hask's chair.
+- Marsh takes Hask's chair, from TEMPLE on if he dies in DEPTHS (§2).
 - "A king's ransom... for the queen" is a quip of Quill's.
 - The suggestions marked ◇ in §2 and §4 stand as the plan: CANYON's test range, COMPLEX driving him to the station, and a round of new rules, with fights across gaps mended, before any mission.
 
