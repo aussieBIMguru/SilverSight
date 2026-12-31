@@ -2,7 +2,7 @@
 
 Every line a guard can say, and every radio line, has a clip in `assets/voices`. The game plays the clip if it is there and the old wordless murmur if it is not. A test fails if a line is added without its clip.
 
-**The 245 clips there were made on 23 Dec 2026** with Piper and three public-domain voice models, on Gavin's word (D-128, D-129). Who made what, and under which licence, is in `THIRD-PARTY-NOTICES.md` at the top of the repository: keep it current.
+**The clips there, 1,226 of them, were made between 23 Dec 2026 and 1 Jan 2027** with Piper and three public-domain voice models, on Gavin's word (D-128, D-129). Who made what, and under which licence, is in `THIRD-PARTY-NOTICES.md` at the top of the repository: keep it current.
 
 ## Making them
 
@@ -15,7 +15,9 @@ Every line a guard can say, and every radio line, has a clip in `assets/voices`.
 src\SilverSight\bin\Debug\net10.0-windows\SilverSight.exe --make-voices "<dir>\piper\piper.exe"
 ```
 
-That says each line in `Voices.AllLines()`, trims it, rolls off the lows and highs, brings it to a set loudness, and writes `assets/voices/say_<voice>_<words>.wav` at 11025 Hz. It takes a few minutes.
+That says each line in `Voices.AllLines()`, trims it, rolls off the lows and highs, brings it to a set loudness, and writes `assets/voices/say_<voice>_<words>.wav` at 11025 Hz. A clip that is there already is kept, so delete one to have it said again.
+
+Piper sometimes babbles on for seconds after a line of a word or two. Each line is tried up to twelve times, more evenly after the third, until a take is about as long as its words (`Voices.LongestSeconds`). A clip that is too long is tried again on every run, and a test fails for it.
 
 ## Changing how they sound
 

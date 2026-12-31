@@ -92,10 +92,14 @@ public sealed class SoundPlayer : IDisposable
 
     private SoundEffectInstance? _speech;
 
+    /// <summary>The speech last asked for (<see cref="PlaySpeech"/>) and not cut off since, whether or not there was a device or a clip to hear it by; null for none.</summary>
+    public string? Speech { get; private set; }
+
     /// <summary>Plays a sound once, as <see cref="Play"/> does, but so that <see cref="CutSpeech"/> can stop it. One at a time: a new one stops the last.</summary>
     public void PlaySpeech(string name, float volume, float pan = 0f, float pitch = 0f)
     {
         CutSpeech();
+        Speech = name;
         float level = Math.Clamp(volume * GainOf(name), 0f, 1f);
         if (_silent || level <= 0f || !_sounds.TryGetValue(name, out (SoundEffect Clear, SoundEffect Muffled) sound))
         {
@@ -130,6 +134,7 @@ public sealed class SoundPlayer : IDisposable
         }
 
         _speech = null;
+        Speech = null;
     }
 
     /// <summary>

@@ -17,6 +17,9 @@ public sealed class FigureState
     /// <summary>Most hit marks kept on one figure; older ones are replaced.</summary>
     public const int MaxMarks = 8;
 
+    /// <summary>The outfit it is seen in just now in place of the one the level gave it, or null (<see cref="HeldDef.UntilFreedWears"/>).</summary>
+    public string? Wears { get; internal set; }
+
     /// <summary>Health; a normal guard has 100.</summary>
     public float Health { get; internal set; } = Figures.FullHealth;
 
@@ -123,6 +126,12 @@ public sealed class FigureState
     /// <summary>True for someone a bullet in the head only hurts as much as its damage says: a mission's one hard man, while he fights.</summary>
     public bool HeadProof { get; internal set; }
 
+    /// <summary>True for somebody nothing brings down, in plates under their coat (AIRPORT's runner): a hit marks them and costs them nothing.</summary>
+    public bool Unhurt { get; internal set; }
+
+    /// <summary>How many hits somebody nothing brings down has shrugged off.</summary>
+    public int Shrugged { get; internal set; }
+
     internal Vector3 HatVelocity;
     internal int NextMark;
     internal PoseClip? Clip;
@@ -140,7 +149,8 @@ public sealed class FigureState
 /// <param name="Zone">The zone struck.</param>
 /// <param name="Damage">Damage done.</param>
 /// <param name="WentDown">Whether this shot took its last health.</param>
-public readonly record struct FigureHit(int Figure, HitZone Zone, float Damage, bool WentDown);
+/// <param name="Staggered">Whether it was a bullet in the head that only staggered him (R39).</param>
+public readonly record struct FigureHit(int Figure, HitZone Zone, float Damage, bool WentDown, bool Staggered = false);
 
 /// <summary>
 /// The level's posed characters as things in the sim: where their parts are at any moment, what a ray
@@ -237,6 +247,9 @@ public sealed partial class Figures
     /// <summary>Puts a gun in a figure's hand, or takes it away.</summary>
     public void SetGun(int figure, string? gunId) => _states[figure].Gun = gunId;
 
+    /// <summary>Takes a posed figure out of a scene, or brings it into one (the epilogue, R59). Not for anybody with a part to play.</summary>
+    public void SetAbsent(int figure, bool absent) => _states[figure].Absent = absent;
+
     /// <summary>Moves a figure. For whoever walks it about; a posed figure is never moved.</summary>
     public void Place(int figure, Vector3 position, float yaw, int room)
     {
@@ -244,6 +257,22 @@ public sealed partial class Figures
         state.Position = position;
         state.Yaw = yaw;
         state.Room = room;
+    }
+
+    /// <summary>Makes a figure whole again, on its feet with its hat on and no mark on it: a man of a pursuit used a second time.</summary>
+    internal void Renew(int figure)
+    {
+        FigureState state = _states[figure];
+        state.Health = FullHealth;
+        state.KnockedOut = false;
+        state.DownAtSeconds = 0.0;
+        state.DownClip = null;
+        state.Settled = false;
+        state.HatOn = Outfit.Find(_level.Figures[figure].Def.Outfit).Hat is not null;
+        state.HatLoose = false;
+        state.Marks.Clear();
+        state.NextMark = 0;
+        SetArms(figure, null);
     }
 
     /// <summary>Marks where a figure is now as where it was a step ago. Call before moving it.</summary>
@@ -293,8 +322,8 @@ public sealed partial class Figures
     /// <summary>A figure's build: its body and what hangs from its hips.</summary>
     public Skeleton SkeletonOf(int figure) => _skeletons[figure];
 
-    /// <summary>The nearest figure a ray strikes, and where on it.</summary>
-    public bool RayCast(Vector3 origin, Vector3 direction, float maxDistance, double seconds, out int figure, out BodyHit hit)
+    /// <summary>The nearest figure a ray strikes, and where on it. One figure may be passed over as if they were not there.</summary>
+    public bool RayCast(Vector3 origin, Vector3 direction, float maxDistance, double seconds, out int figure, out BodyHit hit, int except = -1)
     {
         figure = -1;
         hit = default;
@@ -302,7 +331,7 @@ public sealed partial class Figures
         for (int i = 0; i < _states.Length; i++)
         {
             // Skip figures the ray passes nowhere near; posing one costs sixteen matrices.
-            if (_states[i].Absent)
+            if (_states[i].Absent || i == except)
             {
                 continue;
             }
@@ -339,9 +368,13 @@ public sealed partial class Figures
     /// Whether this round kills outright if it lands on the head: true for any single bullet, at any range
     /// and from any gun; false for one pellet of a shotgun's nine, which does four times its damage instead.
     /// </param>
+    /// <param name="headStaggers">
+    /// True to let a man survive this round in the head, reeling: it costs him what it would have done to his
+    /// chest. If even that would kill him, it kills. Who is let off is <see cref="Guards.HeadShotStaggers"/>'s to say.
+    /// </param>
     public FigureHit ApplyHit(
         int figure, in BodyHit hit, float damage, Vector3 shotDirection, Vector3 worldPoint, double seconds, List<SimEvent>? events,
-        bool headKills = true)
+        bool headKills = true, bool headStaggers = false)
     {
         FigureState state = _states[figure];
         HitZone zone = HitZones.ZoneOf(hit.Part);
@@ -352,6 +385,12 @@ public sealed partial class Figures
             state.HatPosition = state.PreviousHatPosition = worldPoint;
             state.HatVelocity = shotDirection * HatKnockSpeed + Vector3.UnitY * HatKnockSpeed;
             events?.Add(new SimEvent(SimEventKind.HatShotOff, figure, worldPoint));
+            return new FigureHit(figure, zone, 0f, false);
+        }
+
+        if (state.Unhurt)
+        {
+            state.Shrugged++;
             return new FigureHit(figure, zone, 0f, false);
         }
 
@@ -371,8 +410,14 @@ public sealed partial class Figures
 
         // A bullet in the head kills: any gun, any range, however tough the difficulty has made him
         // (Gavin, play-test of R9; CAMPAIGN: "a head shot still kills"). A single shotgun pellet does so only
-        // if four times its damage would kill an ordinary guard.
-        if (zone == HitZone.Head && damage > 0f && !state.HeadProof && (headKills || dealt >= FullHealth))
+        // if four times its damage would kill an ordinary guard. On the harder settings a man who knew it was
+        // coming may be let off the first (Gavin, 27 Dec 2026).
+        bool staggered = headStaggers && zone == HitZone.Head && wasUp && damage > 0f && damage < state.Health;
+        if (staggered)
+        {
+            dealt = damage;
+        }
+        else if (zone == HitZone.Head && damage > 0f && !state.HeadProof && (headKills || dealt >= FullHealth))
         {
             dealt = MathF.Max(dealt, state.Health);
         }
@@ -386,7 +431,7 @@ public sealed partial class Figures
             events?.Add(new SimEvent(SimEventKind.FigureDown, figure, worldPoint));
         }
 
-        return new FigureHit(figure, zone, dealt, wentDown);
+        return new FigureHit(figure, zone, dealt, wentDown, staggered);
     }
 
     /// <summary>
@@ -397,7 +442,8 @@ public sealed partial class Figures
     /// <param name="yaw">Which way the striker faces.</param>
     /// <param name="reach">How far a strike reaches, in metres, measured across the floor.</param>
     /// <param name="coneCosine">How far off the centre line the figure may be, as a cosine.</param>
-    public int FindInReach(Vector3 from, float yaw, float reach, float coneCosine)
+    /// <param name="except">A figure to pass over, or −1.</param>
+    public int FindInReach(Vector3 from, float yaw, float reach, float coneCosine, int except = -1)
     {
         Vector2 forward = new(-MathF.Sin(yaw), -MathF.Cos(yaw));
         int nearest = -1;
@@ -411,7 +457,7 @@ public sealed partial class Figures
             // A step up or down still counts; a figure on the floor above or below doesn't.
             bool sameFloor = MathF.Abs(position.Y + StrikeHeight - from.Y) < 1.2f;
             bool ahead = distance < 0.2f || Vector2.Dot(to / distance, forward) >= coneCosine;
-            if (!_states[i].IsDown && sameFloor && ahead && distance < best)
+            if (!_states[i].IsDown && i != except && sameFloor && ahead && distance < best)
             {
                 best = distance;
                 nearest = i;
@@ -428,7 +474,7 @@ public sealed partial class Figures
     public bool KnockOut(int figure, double seconds, List<SimEvent>? events)
     {
         FigureState state = _states[figure];
-        if (state.IsDown)
+        if (state.IsDown || Shrugs(state))
         {
             return false;
         }
@@ -440,6 +486,13 @@ public sealed partial class Figures
         return true;
     }
 
+    /// <summary>Whether somebody takes a blow and thinks nothing of it (<see cref="FigureState.Unhurt"/>).</summary>
+    private static bool Shrugs(FigureState state)
+    {
+        state.Shrugged += state.Unhurt ? 1 : 0;
+        return state.Unhurt;
+    }
+
     /// <summary>Where a blow lands on a standing figure: about the side of the head.</summary>
     public Vector3 StrikePoint(int figure) => _states[figure].Position + Vector3.UnitY * StrikeHeight;
 
@@ -447,7 +500,7 @@ public sealed partial class Figures
     public bool Hurt(int figure, float damage, double seconds, List<SimEvent>? events)
     {
         FigureState state = _states[figure];
-        if (state.IsDown)
+        if (state.IsDown || Shrugs(state))
         {
             return false;
         }

@@ -18,7 +18,7 @@ public sealed partial class GameSim
         public int Prop;
         public double Began;
         public float From, Pull, Seconds, Damage;
-        public bool ThenGone, Struck;
+        public bool ThenGone, Struck, Silent;
     }
 
     private readonly List<PropMove> _propMoves = [];
@@ -29,12 +29,12 @@ public sealed partial class GameSim
     /// <summary>
     /// Sets a prop moving straight up or down from where it is now drawn: it gains <paramref name="pull"/>
     /// metres a second each second (negative is downwards) for <paramref name="seconds"/>, and is then
-    /// gone, or at rest where the level put it.
+    /// gone, or at rest where the level put it. A <paramref name="silent"/> one is a part of something bigger, whose landing is its own.
     /// </summary>
-    private void MoveProp(int prop, float from, float pull, float seconds, bool thenGone, float damage = 0f)
+    private void MoveProp(int prop, float from, float pull, float seconds, bool thenGone, float damage = 0f, bool silent = false)
     {
         State.PropLift[prop] = from;
-        _propMoves.Add(new PropMove { Prop = prop, Began = Seconds, From = from, Pull = pull, Seconds = seconds, ThenGone = thenGone, Damage = damage });
+        _propMoves.Add(new PropMove { Prop = prop, Began = Seconds, From = from, Pull = pull, Seconds = seconds, ThenGone = thenGone, Damage = damage, Silent = silent });
     }
 
     /// <summary>Sets every prop with one of these ids moving, as <see cref="MoveProp"/> does.</summary>
@@ -69,7 +69,7 @@ public sealed partial class GameSim
                 if (feet.X > min.X - Player.Tuning.Radius && feet.X < max.X + Player.Tuning.Radius && feet.Z > min.Y - Player.Tuning.Radius && feet.Z < max.Y + Player.Tuning.Radius
                     && feet.Y < prop.Max.Y + lift)
                 {
-                    HurtPlayer(move.Damage, Vector3.UnitY, feet + Vector3.UnitY * Player.Height, wound: false);
+                    HurtPlayer(move.Damage, Vector3.UnitY, feet + Vector3.UnitY * Player.Height, wound: false, DeathCauses.Crushed);
                 }
             }
 
@@ -88,7 +88,10 @@ public sealed partial class GameSim
             }
 
             // Landed. It is where the level put it from now on.
-            Events.Add(new SimEvent(SimEventKind.RockFell, move.Prop, (prop.Min + prop.Max) / 2f));
+            if (!move.Silent)
+            {
+                Events.Add(new SimEvent(SimEventKind.RockFell, move.Prop, (prop.Min + prop.Max) / 2f));
+            }
         }
     }
 

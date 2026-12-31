@@ -29,6 +29,15 @@ public sealed class GearView : IDisposable
     private readonly Texture2D _coat, _cap, _jacket;
     private readonly PickupView _pickups;
 
+    /// <summary>How far the eye is drawn from where the last step left it, while a parachute hangs over it (<see cref="JumpDef"/>); zero otherwise.</summary>
+    public N.Vector3 WithTheEye { get; set; }
+
+    /// <summary>Whether a piece of scenery moves with the player just now: the parachute over them, or the plane they are aboard.</summary>
+    internal static bool KeepsWithTheEye(MissionDef? mission, string prop) =>
+        (mission?.Jump is JumpDef jump && prop.StartsWith(jump.Canopy, StringComparison.Ordinal))
+        || (mission?.Ramp is RampDef ramp && prop.StartsWith(ramp.Hull, StringComparison.Ordinal))
+        || (mission?.Boarding is BoardingDef plane && (prop.StartsWith(plane.Plane, StringComparison.Ordinal) || prop.StartsWith(plane.Ramp, StringComparison.Ordinal)));
+
     /// <summary>How bright the land going by a moving level is drawn: moonlight on snow.</summary>
     private static readonly Vector3 PassingLight = new(0.2f, 0.23f, 0.3f);
     private readonly int[] _laserRooms;
@@ -56,17 +65,26 @@ public sealed class GearView : IDisposable
             {
                 _panes.Add((i, new MeshBuilder().AddBox(prop.Min.ToXna(), prop.Max.ToXna(), Color.White, 1f).Upload(device)));
             }
+            else if (prop.Model is not null || HelicopterView.Hides(level.Def, prop.Id) || SpeedboatDef.Hides(level.Def, prop.Id) || SnowmobileDef.Hides(level.Def, prop.Id))
+            {
+                // Drawn as what it is (ModelView, HelicopterView, SpeedboatView, SnowmobileView).
+                continue;
+            }
             else if (prop.Explosive)
             {
                 _drums.Add(i);
             }
-            else if (prop.Breaks > 0 || PropShape.Turned(prop) || prop.Passing || MoverDef.Any(level.Def, prop.Id))
+            else if (prop.Breaks > 0 || PropShape.Turned(prop) || prop.Passing || MoverDef.Any(level.Def, prop.Id) || HelicopterDef.Any(level.Def, prop.Id))
             {
                 // A crate that can burst, or a box set at an angle: not baked into its room, which only
                 // knows boxes that stay and stand square.
                 // A big one has a mesh of its own, tiled at its metres: stretched from the unit box, a
                 // block of houses wore one storey's windows across its whole front (TurnedBoxes).
-                _loose.Add((i, textures.Get(prop.Texture), TurnedBoxes.Tiled(prop) ? TurnedBoxes.Build(prop).Upload(device) : null));
+                // And a thin one with holes in its picture (a palm's fronds) has no edges. Only a cut-out is made
+                // with the one level (MipChain); a solid panel keeps its edges, which look like what they are.
+                Texture2D texture = textures.Get(prop.Texture);
+                // Nor can the unit box show only the part of a texture that has the picture on it (a lit sign, a plywood man).
+                _loose.Add((i, texture, TurnedBoxes.Tiled(prop) || WholePictures.ShareOf(prop.Texture) != Vector2.One || (TurnedBoxes.Sheet(prop) && texture.LevelCount == 1) ? TurnedBoxes.Build(prop).Upload(device) : null));
             }
         }
 
@@ -146,12 +164,12 @@ public sealed class GearView : IDisposable
         for (int i = 0; i < level.Def.Devices.Count; i++)
         {
             int room = _deviceRooms[i];
-            if (room < 0 || !inView.IsVisible(room))
+            DeviceDef def = level.Def.Devices[i];
+            if (def.Bare || room < 0 || !inView.IsVisible(room))
             {
                 continue;
             }
 
-            DeviceDef def = level.Def.Devices[i];
             DeviceStatus status = gear.Status[i];
             world.SetFog(FogAt(level, room));
             Vector3 light = LightSampler.At(level, state, def.Position, N.Vector3.Zero, room).ToXna() + new Vector3(0.12f);
@@ -214,7 +232,7 @@ public sealed class GearView : IDisposable
                 {
                     // An outline of a mark while empty, blinking slowly so it can be found; the gadget itself once planted.
                     Vector3 colour = PlantColour(def.Plant);
-                    if (status.State == DeviceState.Broken)
+                    if (status.State == DeviceState.Broken || status.LeftOut)
                     {
                         break;
                     }
@@ -367,14 +385,33 @@ public sealed class GearView : IDisposable
 
             // Scenery the sim moves (a car on a line) is drawn where the sim has it now.
             middle += state.PropShift[prop];
-            Vector3 light = LightSampler.At(level, state, middle with { Y = box.Max.Y + 0.05f }, N.Vector3.UnitY, room).ToXna();
+            if (WithTheEye != N.Vector3.Zero && KeepsWithTheEye(level.Def.Mission, box.Id))
+            {
+                // Overhead and moving with the player, it has to keep time with the eye, which is drawn between steps.
+                middle += WithTheEye;
+            }
+
+            // A thing in a texture named as a glow shows at its own brightness, as such scenery does in a room's own mesh.
+            Vector3 light = box.Scenery && box.Texture.EndsWith(RoomMeshBuilder.GlowSuffix, StringComparison.OrdinalIgnoreCase) ? new Vector3(LooseGlow)
+                : LightSampler.At(level, state, middle with { Y = box.Max.Y + 0.05f }, N.Vector3.UnitY, room).ToXna();
             if (tiled is not null)
             {
-                world.SetWorld(Matrix.CreateRotationY(box.YawDegrees * MathF.PI / 180f) * Matrix.CreateTranslation(middle.ToXna()));
+                float up = state.PropTilt[prop] != 0f ? middle.Y - state.PropHingeY[prop] : 0f;
+                world.SetWorld(Matrix.CreateRotationY(box.YawDegrees * MathF.PI / 180f) * Matrix.CreateTranslation(0f, up, 0f)
+                    * Matrix.CreateRotationX(state.PropTilt[prop]) * Matrix.CreateTranslation(middle.X, middle.Y - up, middle.Z));
                 world.SetTexture(texture);
                 world.SetTint(light);
                 world.Draw(device, tiled);
                 triangles += tiled.TriangleCount;
+                continue;
+            }
+
+            if (state.PropTilt[prop] != 0f)
+            {
+                // Swung over about its foot: a painted board on its way up or down.
+                N.Vector3 foot = middle with { Y = state.PropHingeY[prop] };
+                triangles += Draw(device, world, texture, Matrix.CreateScale((box.Max - box.Min).ToXna()) * Matrix.CreateTranslation((middle - foot).ToXna())
+                    * Matrix.CreateRotationX(state.PropTilt[prop]) * Matrix.CreateTranslation(foot.ToXna()), light);
                 continue;
             }
 
@@ -419,7 +456,7 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
-            triangles += _pickups.Draw(device, world, item.Kind, item.Card, item.Weapon, lies, spin, carried);
+            triangles += _pickups.Draw(device, world, item.Kind, item.Card, item.Kind == ItemKind.Quest ? item.Id : item.Weapon, lies, spin, carried);
         }
 
         foreach ((CardLevel card, N.Vector3 position) in gear.LooseCards)
@@ -579,6 +616,28 @@ public sealed class GearView : IDisposable
                 continue;
             }
 
+            if (thing.Kind == SilverSight.Sim.Weapons.WeaponKind.Rocket)
+            {
+                // A stick of steel with a nose, fins, and a flame behind it that never holds still.
+                float climb = MathF.Atan2(thing.Velocity.Y, new N.Vector2(thing.Velocity.X, thing.Velocity.Z).Length());
+                Matrix along = Matrix.CreateRotationX(climb) * Matrix.CreateRotationY(heading) * Matrix.CreateTranslation(thing.Position.ToXna());
+                float flicker = 0.7f + 0.3f * MathF.Sin(thing.Age * 90f);
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.05f, 0.05f, 0.16f) * Matrix.CreateTranslation(0f, 0f, -0.32f) * along, light * 0.9f);
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.3f, 0.015f, 0.12f) * Matrix.CreateTranslation(0f, 0f, 0.2f) * along, light * 0.5f);
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.015f, 0.3f, 0.12f) * Matrix.CreateTranslation(0f, 0f, 0.2f) * along, light * 0.5f);
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.09f, 0.09f, 0.5f) * along, light * 0.6f);
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.2f * flicker, 0.2f * flicker, 0.7f * flicker) * Matrix.CreateTranslation(0f, 0f, 0.55f) * along, new Vector3(2.6f, 1.5f, 0.5f));
+                continue;
+            }
+
+            if (thing.Biscuit)
+            {
+                // Over life size, like the cricket, so it can be seen where it fell.
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.17f, 0.04f, 0.11f) * Matrix.CreateRotationX(tumble) * Matrix.CreateRotationY(thing.Resting ? thing.Position.X * 3f : heading)
+                    * Matrix.CreateTranslation(thing.Position.ToXna() + Vector3.Up * 0.03f), light * new Vector3(1.2f, 0.85f, 0.45f));
+                continue;
+            }
+
             if (thing.Kind == SilverSight.Sim.Weapons.WeaponKind.Tool)
             {
                 // The cricket: a tin body the size of a matchbox, drawn over life size so it can be found
@@ -587,6 +646,18 @@ public sealed class GearView : IDisposable
                     * Matrix.CreateTranslation(thing.Position.ToXna() + Vector3.Up * 0.035f);
                 triangles += Draw(device, world, _plain, tin, light * new Vector3(0.5f, 0.85f, 0.45f) * 1.3f);
                 triangles += Box(device, world, _plain, thing.Position + N.Vector3.UnitY * 0.1f, new Vector3(0.05f, 0.05f, 0.02f), (float)simSeconds * 6f, new Vector3(1.8f, 1.5f, 0.5f));
+                continue;
+            }
+
+            if (thing.Burst != SilverSight.Sim.Weapons.BurstKind.Blast)
+            {
+                // Act Two's (R40): a canister with a band to tell it by, or a pale ball. No red spark: that
+                // is the sign of something that kills.
+                bool ball = thing.Burst == SilverSight.Sim.Weapons.BurstKind.Smoke, flash = thing.Burst == SilverSight.Sim.Weapons.BurstKind.Flash;
+                Matrix spun = Matrix.CreateRotationX(tumble) * Matrix.CreateRotationY(heading) * Matrix.CreateTranslation(thing.Position.ToXna() + Vector3.Up * 0.04f);
+                triangles += Draw(device, world, _plain, (ball ? Matrix.CreateScale(0.11f) : Matrix.CreateScale(0.08f, 0.08f, 0.17f)) * spun, light * (ball ? 1.3f : flash ? 1.1f : 0.4f));
+                triangles += Draw(device, world, _plain, (ball ? Matrix.CreateScale(0.115f, 0.02f, 0.115f) : Matrix.CreateScale(0.084f, 0.084f, 0.035f)) * spun,
+                    ball ? light * 0.4f : flash ? new Vector3(1.6f, 1.7f, 1.9f) : new Vector3(1.6f, 1.2f, 0.3f));
                 continue;
             }
 
@@ -622,6 +693,10 @@ public sealed class GearView : IDisposable
         }
     }
 
+    /// <inheritdoc cref="PickupView.DrawDropped"/>
+    public int DrawDropped(GraphicsDevice device, WorldEffect world, string gunId, N.Vector3 position, float yaw, N.Vector3 light) =>
+        _pickups.DrawDropped(device, world, gunId, position, yaw, light);
+
     // Things to pick up are drawn by PickupView (R35): each as what it is, stood up and well over life
     // size, because lying flat a card was a two-centimetre sliver that could not be found at this
     // resolution (Gavin, play-test of R7).
@@ -640,6 +715,9 @@ public sealed class GearView : IDisposable
 
     /// <inheritdoc cref="LaserCoreMetres"/>
     public const float LaserGlowMetres = 0.09f;
+
+    /// <summary>How bright a loose thing that glows is drawn, in the dark or out of it. A first guess.</summary>
+    public const float LooseGlow = 1.6f;
 
     /// <summary>How many beams a set trap that makes beams shows.</summary>
     public const int TrapBeams = 3;

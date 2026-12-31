@@ -17,6 +17,11 @@ public static partial class Vienna
     /// <summary>The ids of the contact, and of the man across the water.</summary>
     public const string Contact = "contact", Stranger = "stranger";
 
+    /// <summary>Where the man across the water fires from, opposite the contact; the door he comes and goes by; and the two ends of his stroll between.</summary>
+    public static readonly Vector3 StrangerMark = new(27f, 0f, 6.6f), StrangerDoor = new(7f, 0f, 0.5f);
+
+    private static readonly Vector3 StrollWest = new(24f, 0f, 6.6f), StrollEast = new(35f, 0f, 6.6f);
+
     /// <summary>The waves the police are held in until the shot. One and two are left for an alarm, which this level has no way to raise.</summary>
     public const int FirstCall = 3, SecondCall = 4, ThirdCall = 5;
 
@@ -94,12 +99,18 @@ public static partial class Vienna
         b.Guard("watcher", s.Yard.At(138f, 85.6f), new Vector3(138f, 0f, 85.6f), West,
             new GuardDef(GuardKind.Officer, [Pad("post.watcher.1", 138f, 85.6f, West), Pad("post.watcher.2", 147.4f, 86f, North)]), "plainclothes");
 
-        // The contact at the rail, looking at the water; and the man across it.
+        // The contact at the rail, looking at the water; and the man across it, stood where he will fire from. He is Corvane, though
+        // nobody says so yet, and no civilian: a posed figure the mission walks about, whom nothing frightens. His door is a door
+        // to nowhere on the far wall, for him to come out of and be gone by.
         b.Person(Contact, s.Yard.At(Meeting.X, Meeting.Z), Meeting, North, "traveller", FigureRole.Civilian, follows: false);
         b.Carried("vienna.key", Contact, ItemKind.Key);
         b.Carried("vienna.note", Contact, ItemKind.Quest);
-        b.Person(Stranger, s.Yard.At(27f, 1.6f), new Vector3(27f, 0f, 1.6f), South, "officer_coat", FigureRole.Civilian, follows: false);
+        b.Figure(Stranger, s.Yard.At(StrangerMark.X, StrangerMark.Z), StrangerMark, South, "idle", "corvane");
+        b.Scenery("stranger.door", s.Yard.At(StrangerDoor.X, StrangerDoor.Z), new Vector3(StrangerDoor.X - 0.6f, 0f, 0f), new Vector3(StrangerDoor.X + 0.6f, 2.2f, 0.06f), "door_panel", 2.2f);
     }
+
+    /// <summary>Said at either locked door to the yards while the drop is still to be found.</summary>
+    public const string YardsThisWay = "This door is locked. The gate on the arcade street is open";
 
     private static void BuildMission(LevelBuilder b) => b.Mission = new MissionDef("Vienna")
     {
@@ -114,12 +125,17 @@ public static partial class Vienna
         [
             new DossierNote("ellery", "I should have preferred it brought straight to me, and I have said so. Since it is not to be, hand it over and come home. Only tell me when it is done. I do worry. E."),
             new DossierNote("Hask", "My choice of man, and I have told nobody at the office where. If it goes wrong there is a house of ours in the old town, and you know the number. H."),
-            new DossierNote("Marsh", "Only one person asked Hask where you were meeting. I typed the answer. M."),
+            new DossierNote("Marsh", "Only one person asked Hask where you were meeting. I typed the answer. O."),
             new DossierNote("Quill", "Your sidearm, and you will not want it: hands empty, walking, and six paces off any policeman. If one comes at you, be somewhere a man might reasonably stand. Roofs are quiet going up. Coming down the quick way is not survivable. Pemberton has the X-rays."),
         ],
         Cues =
         [
             new RadioCueDef("A doorway nook, or a hedge against a wall, will hide you") { Box = [-1000f, -1000f, 1000f, 1000f], NotBefore = 4f, Seen = true },
+
+            // The drop is behind the one gate that is open; the yards' other two doors want a key nobody has yet, and only said
+            // "LOCKED" (Gavin, 31 Dec 2026: "but we need the key to get to the dead drop").
+            new RadioCueDef(YardsThisWay) { Box = [93.3f, 27f, 96.5f, 33f], UnlessDone = "drop", Seen = true },
+            new RadioCueDef(YardsThisWay) { Box = [82f, 44.3f, 88f, 47.5f], UnlessDone = "drop", Seen = true },
         ],
         Loadout = [new LoadoutItem("halden_s")],
 
@@ -134,7 +150,7 @@ public static partial class Vienna
         Ambush = new AmbushDef(Contact, Stranger)
         {
             TriggerMetres = 3.5f,
-            ShooterLeavesSeconds = 4.5f,
+            Stroll = new ShooterStrollDef(StrangerDoor, StrollWest, StrollEast) { HatMessage = "HE TIPS HIS HAT. HE KNOWS YOU" },
 
             // He is nobody to you until the word is said (Gavin, 24 Dec 2026). He answers; then the shot.
             Word = TheWord,

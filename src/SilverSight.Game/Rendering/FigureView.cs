@@ -56,7 +56,22 @@ public sealed class FigureView : IDisposable
     private const float PeakLength = 0.075f;
     private const float PeakThickness = 0.018f;
 
-    private readonly Dictionary<string, List<(BodyPart Part, Texture2D Texture, Mesh Mesh)>> _outfits = new(StringComparer.OrdinalIgnoreCase);
+    // A bowler, in metres: how far its brim stands out, how high the side of the crown goes, and the round of it above that.
+    private const float BowlerBrim = 0.055f, BowlerSide = 0.075f, BowlerDome = 0.045f;
+
+    /// <summary>How far a hood that is down stands up over the shoulders, and out behind the back, in metres. First guesses.</summary>
+    private const float HoodRise = 0.09f, HoodDepth = 0.09f;
+
+    /// <summary>In a crowd of this many or more, whoever stands further off than <see cref="PlainMetres"/> is drawn with square corners and no nose: there, they are a few pixels wide (CHAMBERS, R44).</summary>
+    public const int CrowdOf = 16;
+
+    /// <inheritdoc cref="CrowdOf"/>
+    public const float PlainMetres = 16f;
+
+    /// <summary>Beyond this anybody is drawn so, crowd or none: across a quarry he is four pixels wide (QUARRY, R48).</summary>
+    public const float FarMetres = 40f;
+
+    private readonly Dictionary<string, List<(BodyPart Part, Texture2D Texture, Mesh Mesh)>> _outfits = new(StringComparer.OrdinalIgnoreCase), _plain = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Half the width of a hit mark on a body, in metres. Small: a mark, not a wound (D-24).</summary>
     public const float MarkHalfSize = 0.035f;
 
@@ -96,11 +111,21 @@ public sealed class FigureView : IDisposable
 
         foreach (Figure figure in level.Figures)
         {
-            Outfit outfit = Outfit.Find(figure.Def.Outfit);
-            if (!_outfits.ContainsKey(outfit.Name))
+            BuildFor(device, figure.Def.Outfit, textures);
+            if (figure.Def.Held?.UntilFreedWears is string first)
             {
-                _outfits[outfit.Name] = BuildOutfit(device, outfit.Skeleton, outfit, textures);
+                BuildFor(device, first, textures);
             }
+        }
+    }
+
+    private void BuildFor(GraphicsDevice device, string name, TextureSet textures)
+    {
+        Outfit outfit = Outfit.Find(name);
+        if (!_outfits.ContainsKey(outfit.Name))
+        {
+            _outfits[outfit.Name] = BuildOutfit(device, outfit.Skeleton, outfit, textures);
+            _plain[outfit.Name] = BuildOutfit(device, outfit.Skeleton, outfit, textures, plain: true);
         }
     }
 
@@ -112,6 +137,13 @@ public sealed class FigureView : IDisposable
 
     private Fog FogAt(Level level, int room) => RoomFog is null ? level.Rooms[room].Def.Fog.ToFog() : RoomFog(room);
 
+    /// <summary>How far anything of a person may reach from the middle of them, in metres: lying full length, arms out, a long gun in hand.</summary>
+    public const float ReachMetres = 2.6f;
+
+    /// <summary>True if any of somebody standing, lying or hanging at <paramref name="feet"/> could be inside what the camera takes in.</summary>
+    public static bool InSight(BoundingFrustum seen, N.Vector3 feet) =>
+        seen.Intersects(new BoundingSphere((feet + N.Vector3.UnitY * ChestHeight).ToXna(), ReachMetres));
+
     /// <summary>Draws every figure standing in a room that is in view, and returns the triangles drawn.</summary>
     /// <param name="device">The graphics device.</param>
     /// <param name="world">The world shader, with camera and look set.</param>
@@ -121,12 +153,20 @@ public sealed class FigureView : IDisposable
     /// <param name="lights">Moving lights and flashes.</param>
     /// <param name="simSeconds">Sim time: it sets each figure's pose and where moving lights point.</param>
     /// <param name="figures">The figures' state in the sim: pose, hat, hit marks.</param>
+    /// <param name="eye">Where it is seen from: in a crowd, those far from it are drawn plainer.</param>
+    /// <param name="seen">What the camera takes in: whoever is wholly outside it is left out.</param>
+    /// <param name="magnified">How many times larger a sight makes everything: far off is measured by how it looks, not by the tape.</param>
     public int Draw(
         GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView,
-        DynamicLights lights, double simSeconds, Figures figures)
+        DynamicLights lights, double simSeconds, Figures figures, N.Vector3 eye, BoundingFrustum seen, float magnified = 1f)
     {
         Span<ShaderLight> reaching = stackalloc ShaderLight[WorldEffect.MaxLights];
-        int triangles = 0;
+        int triangles = 0, shown = 0;
+        for (int i = 0; i < level.Figures.Count; i++)
+        {
+            shown += !figures.States[i].Absent && inView.IsVisible(figures.States[i].Room) ? 1 : 0;
+        }
+
         for (int i = 0; i < level.Figures.Count; i++)
         {
             Figure figure = level.Figures[i];
@@ -136,6 +176,12 @@ public sealed class FigureView : IDisposable
             // until the dark has it: an empty coach falling behind looked wrong.
             bool carried = figureState.CarriedAway && inView.SeesSky && state.LeftBehindMetres < LevelView.LeftBehindSeenMetres;
             if (carried ? room < 0 : figureState.Absent || !inView.IsVisible(room))
+            {
+                continue;
+            }
+
+            // Indoors, whoever is past the end of the fog can't be told from it (SUBWAY's lines run 130 m).
+            if (!carried && !level.Rooms[room].Def.OpenSky && N.Vector3.Distance(eye, figureState.Position) > FogAt(level, room).End + ChestHeight)
             {
                 continue;
             }
@@ -161,6 +207,12 @@ public sealed class FigureView : IDisposable
                 }
             }
 
+            // A room in view may hold a crowd behind the camera. Their light is kept up above, so nobody changes as the player turns round.
+            if (!carried && !figureState.HatLoose && !InSight(seen, figureState.Position))
+            {
+                continue;
+            }
+
             figures.PlaceParts(i, simSeconds, _parts);
 
             world.SetFog(FogAt(level, room));
@@ -168,7 +220,9 @@ public sealed class FigureView : IDisposable
             world.SetTint(_light[i].ToXna());
             world.SetFacingLight(_towardsLight[i].ToXna(), 1f);
 
-            foreach ((BodyPart part, Texture2D texture, Mesh mesh) in _outfits[Outfit.Find(figure.Def.Outfit).Name])
+            float plainFrom = (shown >= CrowdOf ? PlainMetres : FarMetres) * magnified;
+            bool plain = N.Vector3.DistanceSquared(figureState.Position, eye) > plainFrom * plainFrom;
+            foreach ((BodyPart part, Texture2D texture, Mesh mesh) in (plain ? _plain : _outfits)[Outfit.Find(figureState.Wears ?? figure.Def.Outfit).Name])
             {
                 Matrix placed = _parts[(int)part].ToXna();
                 if (part == BodyPart.Hat && !figureState.HatOn)
@@ -214,32 +268,6 @@ public sealed class FigureView : IDisposable
         return triangles;
     }
 
-    /// <summary>
-    /// Draws a gun lying on the floor: one a guard has dropped. Uses the same model as one in the hand.
-    /// </summary>
-    /// <param name="device">The graphics device.</param>
-    /// <param name="world">The world shader, with camera, look, fog and lights set.</param>
-    /// <param name="gunId">Which gun.</param>
-    /// <param name="position">Where it lies.</param>
-    /// <param name="yaw">Which way it points.</param>
-    /// <param name="light">The light on it.</param>
-    public int DrawLooseGun(GraphicsDevice device, WorldEffect world, string gunId, N.Vector3 position, float yaw, N.Vector3 light)
-    {
-        if (!_heldGuns.TryGetValue(gunId, out List<(Texture2D Texture, Mesh Mesh)>? gun))
-        {
-            return 0;
-        }
-
-        // In the hand the gun points along −Y; on the floor it lies flat on its side.
-        world.SetTint(light.ToXna());
-        world.SetWorld(Matrix.CreateRotationZ(MathHelper.PiOver2) * Matrix.CreateRotationX(-MathHelper.PiOver2)
-            * Matrix.CreateRotationY(yaw) * Matrix.CreateTranslation(position.ToXna() + Vector3.Up * 0.03f));
-        int triangles = DrawGun(device, world, gun);
-        world.SetTint(Vector3.One);
-        world.SetWorld(Matrix.Identity);
-        return triangles;
-    }
-
     private static int DrawGun(GraphicsDevice device, WorldEffect world, List<(Texture2D Texture, Mesh Mesh)> gun)
     {
         int triangles = 0;
@@ -253,8 +281,11 @@ public sealed class FigureView : IDisposable
         return triangles;
     }
 
-    /// <summary>Every gun a guard may carry or drop: each has a model for his hand and the floor.</summary>
-    public static IReadOnlyList<string> HeldGunIds { get; } = ["wren9", "halden_s", "kolt_varga_74", "krieg", "krieg_s", "opus_magnum", "longacre", "harrow12"];
+    /// <summary>
+    /// Every gun a figure may carry: each has a model for the hand. One that is not here is not seen at all, as the Crimson 8
+    /// was not until R61. On the floor a gun is <see cref="PickupView.DrawDropped"/>'s.
+    /// </summary>
+    public static IReadOnlyList<string> HeldGunIds { get; } = ["wren9", "halden_s", "kolt_varga_74", "krieg", "krieg_s", "opus_magnum", "longacre", "harrow12", "crimson8"];
 
     /// <summary>
     /// A gun as a guard holds it, in the space of his right hand: the arm hangs along −Y, so the barrel runs
@@ -306,6 +337,35 @@ public sealed class FigureView : IDisposable
             ];
         }
 
+        if (gunId == "crimson8")
+        {
+            // A wooden grip, a slab of a frame with the magazine ahead of it, and a long thin barrel.
+            return
+            [
+                ("gun_wood", new MeshBuilder().AddBox(new Vector3(-0.016f, -0.1f, -0.05f), new Vector3(0.016f, -0.02f, -0.005f), Color.White, metres)),
+                ("gun_steel", new MeshBuilder()
+                    .AddBox(new Vector3(-0.016f, -0.2f, -0.095f), new Vector3(0.016f, -0.06f, -0.045f), Color.White, metres)
+                    .AddBox(new Vector3(-0.015f, -0.19f, -0.045f), new Vector3(0.015f, -0.14f, 0f), Color.White, metres)
+                    .AddBox(new Vector3(-0.009f, -0.36f, -0.088f), new Vector3(0.009f, -0.2f, -0.07f), Color.White, metres)),
+            ];
+        }
+
+        if (gunId == "longacre")
+        {
+            // The sniper's: a black stock with no wood on it, a longer thinner barrel than the rifle's, and the scope along the top.
+            return
+            [
+                ("gun_black", new MeshBuilder()
+                    .AddBox(new Vector3(-0.02f, 0.1f, -0.1f), new Vector3(0.02f, 0.34f, -0.03f), Color.White, metres)
+                    .AddBox(new Vector3(-0.022f, -0.42f, -0.085f), new Vector3(0.022f, -0.14f, -0.045f), Color.White, metres)
+                    .AddBox(new Vector3(-0.018f, -0.22f, -0.165f), new Vector3(0.018f, 0.06f, -0.13f), Color.White, metres)),
+                ("gun_steel", new MeshBuilder()
+                    .AddBox(new Vector3(-0.02f, -0.2f, -0.105f), new Vector3(0.02f, 0.1f, -0.055f), Color.White, metres)
+                    .AddBox(new Vector3(-0.009f, -0.86f, -0.1f), new Vector3(0.009f, -0.2f, -0.082f), Color.White, metres)
+                    .AddBox(new Vector3(-0.008f, -0.12f, -0.13f), new Vector3(0.008f, -0.04f, -0.105f), Color.White, metres)),
+            ];
+        }
+
         // Anything else is drawn as the rifle: body and barrel, a wooden stock back along the forearm, a magazine.
         return
         [
@@ -345,7 +405,7 @@ public sealed class FigureView : IDisposable
             }
         }
 
-        foreach (List<(BodyPart Part, Texture2D Texture, Mesh Mesh)> parts in _outfits.Values)
+        foreach (List<(BodyPart Part, Texture2D Texture, Mesh Mesh)> parts in _outfits.Values.Concat(_plain.Values))
         {
             foreach ((_, _, Mesh mesh) in parts)
             {
@@ -358,11 +418,15 @@ public sealed class FigureView : IDisposable
     /// Builds an outfit's blocks as plain triangles, grouped by part and texture. Separate from the upload so
     /// it can be tested without a graphics device.
     /// </summary>
-    public static List<(BodyPart Part, string Texture, MeshBuilder Builder)> BuildParts(Skeleton skeleton, Outfit outfit)
+    /// <param name="skeleton">Its bones.</param>
+    /// <param name="outfit">What it wears.</param>
+    /// <param name="plain">True for the far version: every part four-sided, and no nose.</param>
+    public static List<(BodyPart Part, string Texture, MeshBuilder Builder)> BuildParts(Skeleton skeleton, Outfit outfit, bool plain = false)
     {
         List<(BodyPart, string, MeshBuilder)> parts = [];
-        foreach (Bone bone in skeleton.Bones)
+        foreach (Bone shaped in skeleton.Bones)
         {
+            Bone bone = plain ? shaped with { Rounded = false } : shaped;
             Vector3 min = bone.BoxMin.ToXna(), max = bone.BoxMax.ToXna();
 
             // An empty sleeve (R36): nothing below the left elbow.
@@ -381,9 +445,12 @@ public sealed class FigureView : IDisposable
                     PartShapes.Add(bone, face, hair);
                     parts.Add((bone.Part, outfit.Face, face));
                     parts.Add((bone.Part, outfit.Head, hair));
-                    parts.Add((bone.Part, outfit.Skin, new MeshBuilder().AddBox(
-                        new Vector3(-NoseHalfWidth, NoseBottom, min.Z * NoseAtDepth - NoseLength),
-                        new Vector3(NoseHalfWidth, NoseTop, min.Z * NoseAtDepth), Color.White, ClothMetres)));
+                    if (!plain)
+                    {
+                        parts.Add((bone.Part, outfit.Nose ?? outfit.Skin, new MeshBuilder().AddBox(
+                            new Vector3(-NoseHalfWidth, NoseBottom, min.Z * NoseAtDepth - NoseLength),
+                            new Vector3(NoseHalfWidth, NoseTop, min.Z * NoseAtDepth), Color.White, ClothMetres)));
+                    }
 
                     // Long hair is a shaped piece on the back of the head: a knot high up, or a bob that
                     // hangs to the jaw and wraps the sides. It stays within a few centimetres of the
@@ -419,7 +486,7 @@ public sealed class FigureView : IDisposable
                 {
                     MeshBuilder arm = new();
                     PartShapes.Add(bone, arm, arm);
-                    parts.Add((bone.Part, outfit.Arms ?? outfit.Cloth, arm));
+                    parts.Add((bone.Part, (bone.Part == BodyPart.LowerArmLeft ? outfit.NewArm : null) ?? outfit.Arms ?? outfit.Cloth, arm));
                     break;
                 }
 
@@ -437,6 +504,16 @@ public sealed class FigureView : IDisposable
                     PartShapes.Add(bone, chest, back);
                     parts.Add((bone.Part, outfit.Chest, chest));
                     parts.Add((bone.Part, outfit.Cloth, back));
+                    if (outfit.HoodDown is not null)
+                    {
+                        // A thick roll behind the neck, and a lower one on each shoulder.
+                        MeshBuilder hood = new();
+                        hood.AddBox(new Vector3(min.X * 0.72f, max.Y - 0.05f, max.Z - 0.06f), new Vector3(max.X * 0.72f, max.Y + HoodRise, max.Z + HoodDepth), Color.White, ClothMetres);
+                        hood.AddBox(new Vector3(min.X * 0.78f, max.Y - 0.04f, min.Z * 0.5f), new Vector3(min.X * 0.42f, max.Y + HoodRise * 0.6f, max.Z), Color.White, ClothMetres);
+                        hood.AddBox(new Vector3(max.X * 0.42f, max.Y - 0.04f, min.Z * 0.5f), new Vector3(max.X * 0.78f, max.Y + HoodRise * 0.6f, max.Z), Color.White, ClothMetres);
+                        parts.Add((bone.Part, outfit.HoodDown, hood));
+                    }
+
                     break;
                 }
 
@@ -449,6 +526,19 @@ public sealed class FigureView : IDisposable
 
                     // The crown, with the badge on its front, and a peak sticking forward from its brim.
                     MeshBuilder badge = new(), crown = new();
+                    if (outfit.Bowler)
+                    {
+                        // Two tiers for the round of the crown, and a thin brim that stands out all round.
+                        Vector3 brim = new(BowlerBrim, 0f, BowlerBrim);
+                        float shoulder = min.Y + BowlerSide;
+                        PartShapes.Add(bone with { BoxMax = new N.Vector3(max.X, shoulder, max.Z), TopScale = 0.96f, BottomScale = 1f }, badge, crown);
+                        PartShapes.Add(bone with { BoxMin = new N.Vector3(min.X, shoulder, min.Z), BoxMax = new N.Vector3(max.X, shoulder + BowlerDome, max.Z), TopScale = 0.55f, BottomScale = 0.96f }, badge, crown);
+                        PartShapes.Add(bone with { BoxMin = (min - brim).ToNumerics(), BoxMax = new N.Vector3(max.X + BowlerBrim, min.Y + PeakThickness, max.Z + BowlerBrim), TopScale = 1f, BottomScale = 0.94f }, badge, crown);
+                        parts.Add((bone.Part, outfit.Hat, badge));
+                        parts.Add((bone.Part, outfit.HatCloth ?? outfit.Cloth, crown));
+                        break;
+                    }
+
                     PartShapes.Add(bone, badge, crown);
                     crown.AddBox(
                         new Vector3(min.X * 0.8f, 0f, min.Z - PeakLength), new Vector3(max.X * 0.8f, PeakThickness, min.Z + 0.02f),
@@ -459,7 +549,7 @@ public sealed class FigureView : IDisposable
                 }
 
                 case BodyPart.HandLeft or BodyPart.HandRight:
-                    parts.Add((bone.Part, outfit.Skin, new MeshBuilder().AddBox(min, max, Color.White, ClothMetres)));
+                    parts.Add((bone.Part, (bone.Part == BodyPart.HandLeft ? outfit.NewArm : null) ?? outfit.Skin, new MeshBuilder().AddBox(min, max, Color.White, ClothMetres)));
                     break;
 
                 case BodyPart.FootLeft or BodyPart.FootRight:
@@ -479,10 +569,10 @@ public sealed class FigureView : IDisposable
         return parts;
     }
 
-    private static List<(BodyPart, Texture2D, Mesh)> BuildOutfit(GraphicsDevice device, Skeleton skeleton, Outfit outfit, TextureSet textures)
+    private static List<(BodyPart, Texture2D, Mesh)> BuildOutfit(GraphicsDevice device, Skeleton skeleton, Outfit outfit, TextureSet textures, bool plain = false)
     {
         List<(BodyPart, Texture2D, Mesh)> built = [];
-        foreach ((BodyPart part, string texture, MeshBuilder builder) in BuildParts(skeleton, outfit))
+        foreach ((BodyPart part, string texture, MeshBuilder builder) in BuildParts(skeleton, outfit, plain))
         {
             built.Add((part, textures.Get(texture), builder.Upload(device)));
         }

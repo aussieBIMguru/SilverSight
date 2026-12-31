@@ -52,7 +52,7 @@ public sealed partial class Guards
             FigureState body = _figures.States[guard.Figure];
             bool free = guard.Mind is GuardMind.Post or GuardMind.Patrol or GuardMind.Chat or GuardMind.Curious;
             float distance = Vector3.DistanceSquared(body.Position, position);
-            if (free && !guard.Def.Dummy && !guard.Posed && !body.IsDown && !Frozen && distance < best)
+            if (free && !guard.Senseless && !guard.Posed && !body.IsDown && !Frozen && distance < best)
             {
                 best = distance;
                 nearest = i;
@@ -119,7 +119,7 @@ public sealed partial class Guards
 
             // Most traces are on a wall: look at a point just this side of it.
             Vector3 nearSide = position - Vector3.Normalize(to) * 0.3f;
-            if (to.Length() > TraceSightMetres || !ahead || !_level.HasLineOfSight(_state, eye, nearSide, body.Room))
+            if (to.Length() > TraceSightMetres || !ahead || !_level.HasClearSight(_state, eye, nearSide, body.Room))
             {
                 continue;
             }

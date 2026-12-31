@@ -181,7 +181,7 @@ public sealed partial class GameSim
         }
 
         Events.Add(new SimEvent(SimEventKind.StunBuzz, best, Figures.StrikePoint(best)));
-        Guards.OnStruck(best, Player.Position, Seconds, Events, certain: true);
+        Strike(best, certain: true);
         Guards.OnNoise(eye, eyeRoom, Arsenal.Nightcap.NoiseMetres, gunshot: false, LandNoiseSeconds);
         Messages.Add($"NIGHTCAP: READY AGAIN IN {Arsenal.Nightcap.RechargeSeconds:0} SECONDS");
     }
@@ -275,7 +275,7 @@ public sealed partial class GameSim
     private double _thenAt;
 
     /// <summary>True while someone who is to have the last word (<see cref="HandoverDef.LastWord"/>) has said their first line and not yet their second.</summary>
-    public bool LastWordToCome => _thenOf >= 0 && Level.Def.Mission is { } mission && mission.Handovers[_thenOf].LastWord;
+    public bool LastWordToCome => CourseClosing || (_thenOf >= 0 && Level.Def.Mission is { } mission && mission.Handovers[_thenOf].LastWord);
 
     /// <summary>Whether a handover has happened yet, by its place in the mission's list.</summary>
     public bool HandedOver(int index) => _handedOver is not null && index >= 0 && index < _handedOver.Length && _handedOver[index];

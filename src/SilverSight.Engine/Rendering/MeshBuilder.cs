@@ -61,7 +61,11 @@ public sealed class MeshBuilder
     /// which is counter-clockwise. U runs from a to d (right), V from a to b (down), one repeat every
     /// <paramref name="metresPerRepeat"/>, so the texture stands upright.
     /// </summary>
-    public MeshBuilder AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color colour, float metresPerRepeat = 1f)
+    public MeshBuilder AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color colour, float metresPerRepeat = 1f) =>
+        AddQuad(a, b, c, d, colour, new Vector2(metresPerRepeat));
+
+    /// <summary>The same, with one repeat covering its own number of metres across (X) and down (Y): for a picture that has to fit its frame.</summary>
+    public MeshBuilder AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color colour, Vector2 metresPerRepeat)
     {
         Vector3 uAxis = d - a;
         Vector3 vAxis = b - a;
@@ -78,7 +82,7 @@ public sealed class MeshBuilder
 
         // Texture coordinates come from the whole quad's corner, so split cells tile seamlessly.
         Vector2 Uv(Vector3 p) =>
-            new(Vector3.Dot(p - a, uDirection) / metresPerRepeat, Vector3.Dot(p - a, vDirection) / metresPerRepeat);
+            new(Vector3.Dot(p - a, uDirection) / metresPerRepeat.X, Vector3.Dot(p - a, vDirection) / metresPerRepeat.Y);
 
         int uCells = CellsAlong(uLength);
         int vCells = CellsAlong(vLength);
@@ -135,7 +139,7 @@ public sealed class MeshBuilder
         MaxCellMetres > 0f ? Math.Max(1, (int)MathF.Ceiling(length / MaxCellMetres - 1e-4f)) : 1;
 
     /// <summary>
-    /// Adds a quad (same corner order as <see cref="AddQuad"/>) whose visible side faces along
+    /// Adds a quad (same corner order as <c>AddQuad</c>) whose visible side faces along
     /// <paramref name="outward"/>. If the corners face the other way, the winding is reversed; V still runs
     /// down, and the texture is mirrored left to right.
     /// </summary>
@@ -150,15 +154,23 @@ public sealed class MeshBuilder
 
     /// <summary>Adds an axis-aligned box seen from outside, like a crate.</summary>
     public MeshBuilder AddBox(Vector3 min, Vector3 max, Color colour, float metresPerRepeat = 1f) =>
-        AddBoxFaces(min, max, _ => colour, metresPerRepeat, inward: false);
+        AddBoxFaces(min, max, _ => colour, (_, _, _) => new Vector2(metresPerRepeat), inward: false);
+
+    /// <summary>Adds an axis-aligned box seen from outside, whose sides may each repeat the texture at their own size.</summary>
+    /// <param name="min">Lowest corner.</param>
+    /// <param name="max">Highest corner.</param>
+    /// <param name="colour">Its colour.</param>
+    /// <param name="metresFor">The metres one repeat covers across and down a side, given the way it faces, its width and its height.</param>
+    public MeshBuilder AddBox(Vector3 min, Vector3 max, Color colour, Func<Vector3, float, float, Vector2> metresFor) =>
+        AddBoxFaces(min, max, _ => colour, metresFor, inward: false);
 
     /// <summary>Adds an axis-aligned box seen from outside, colouring each face by its outward direction.</summary>
     public MeshBuilder AddBox(Vector3 min, Vector3 max, Func<Vector3, Color> colourForFacing, float metresPerRepeat = 1f) =>
-        AddBoxFaces(min, max, colourForFacing, metresPerRepeat, inward: false);
+        AddBoxFaces(min, max, colourForFacing, (_, _, _) => new Vector2(metresPerRepeat), inward: false);
 
     /// <summary>Adds an axis-aligned box seen from inside, like a simple room.</summary>
     public MeshBuilder AddRoomBox(Vector3 min, Vector3 max, Color colour, float metresPerRepeat = 1f) =>
-        AddBoxFaces(min, max, _ => colour, metresPerRepeat, inward: true);
+        AddBoxFaces(min, max, _ => colour, (_, _, _) => new Vector2(metresPerRepeat), inward: true);
 
     /// <summary>
     /// Adds one side of an axis-aligned box, seen from outside, with a chosen patch of the texture stretched
@@ -207,12 +219,16 @@ public sealed class MeshBuilder
     public Mesh Upload(GraphicsDevice device) => new(device, [.. _vertices]);
 
     private MeshBuilder AddBoxFaces(
-        Vector3 min, Vector3 max, Func<Vector3, Color> colourFor, float metresPerRepeat, bool inward)
+        Vector3 min, Vector3 max, Func<Vector3, Color> colourFor, Func<Vector3, float, float, Vector2> metresFor, bool inward)
     {
         float sign = inward ? -1f : 1f;
 
-        void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward) =>
-            AddQuadFacing(a, b, c, d, colourFor(outward), outward, metresPerRepeat);
+        void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward)
+        {
+            // From inside, the corners run the other way round.
+            Vector2 metres = metresFor(outward, Vector3.Distance(a, d), Vector3.Distance(a, b));
+            _ = inward ? AddQuad(d, c, b, a, colourFor(outward), metres) : AddQuad(a, b, c, d, colourFor(outward), metres);
+        }
 
         // t = top, b = bottom; digits are x and z (0 = min, 1 = max). Each face is listed top-left, bottom-left,
         // bottom-right, top-right as seen from outside. The top's "up" is −Z; the bottom's is +Z.

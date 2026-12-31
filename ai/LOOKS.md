@@ -2,6 +2,8 @@
 
 *Version 0.2 · 23 Dec 2026 · Who appears in each mission and what they wear. Asked for by Gavin (23 Dec 2026): "more NPC/guard looks and types, possibly a woman in dress base ... so not everyone is a dude", and "look at mission and campaign and plan the looks to suit and cover all of those levels". **A plan: nearly all of it is still to be drawn.** What exists is marked ✔ (the five outfits, two faces and the hard hat marked in R12 have been seen once, in a still). Changes nothing in `STORY.md` or `CAMPAIGN.md`; where it guesses at a person the story doesn't describe, it says so.*
 
+> Act Two's people are listed in [`ACT2.md`](ACT2.md) §5 and are made from the same four choices as below.
+
 ## 1. The idea
 
 A person on screen is four choices, each made by name:

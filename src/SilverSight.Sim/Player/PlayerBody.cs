@@ -43,12 +43,16 @@ public sealed class PlayerBody
         Position = PreviousPosition = position;
     }
 
+    /// <summary>How often the body has been stood somewhere else (<see cref="Place"/>): the way between is no fall.</summary>
+    public int TimesPlaced { get; private set; }
+
     /// <summary>
     /// Stands the body somewhere else, still and on its feet: being walked back to a desk. Not a way of
     /// moving about; nothing in between is crossed.
     /// </summary>
     public void Place(Level level, Vector3 position, float yaw)
     {
+        TimesPlaced++;
         Yaw = yaw;
         Pitch = 0f;
         Velocity = Vector3.Zero;
@@ -62,6 +66,69 @@ public sealed class PlayerBody
         }
 
         Position = PreviousPosition = position;
+    }
+
+    /// <summary>
+    /// Moves the body by an offset without its noticing: view, speed, stance and the smoothing between one
+    /// step and the next all go on as they were. For a lift whose cars are all alike (<see cref="LiftDef"/>).
+    /// Does nothing, and says so, if there is no room there.
+    /// </summary>
+    public bool Carry(Level level, Vector3 offset)
+    {
+        int room = level.FindRoom(Position + offset + Vector3.UnitY * 0.1f);
+        if (room < 0)
+        {
+            return false;
+        }
+
+        Position += offset;
+        PreviousPosition += offset;
+        Room = room;
+        return true;
+    }
+
+    /// <summary>
+    /// Moves the body through the air by itself for one step, in place of <see cref="Step"/>: hanging from a
+    /// parachute (<see cref="JumpDef"/>). Nothing pushes back; it stops, and says so, only where there is
+    /// no room to go to.
+    /// </summary>
+    /// <param name="level">The level.</param>
+    /// <param name="offset">How far to go this step.</param>
+    /// <param name="belowFloor">How far under a floor the feet may be and still count as in its room: for somebody sat on a machine, whose eyes are lower than a standing body's (ESCAPE).</param>
+    /// <param name="straighten">How much nearer to standing height somebody who was crouched comes this step, in metres.</param>
+    public bool Fly(Level level, Vector3 offset, float belowFloor = Level.BelowFloorTolerance, float straighten = 0f)
+    {
+        PreviousPosition = Position;
+        PreviousHeight = Height;
+        Height = MathF.Min(_tuning.StandHeight, Height + straighten);
+        _previousStepOffset = _stepOffset;
+        Grounded = false;
+        OnLadder = false;
+        Velocity = Vector3.Zero;
+        int room = level.FindRoom(Position + offset + Vector3.UnitY * 0.1f, Room, belowFloor);
+        if (room < 0)
+        {
+            return false;
+        }
+
+        Position += offset;
+        Room = room;
+        return true;
+    }
+
+    /// <summary>Puts the feet on the floor after a <see cref="Fly"/>, stood still.</summary>
+    public void Land(float floorY)
+    {
+        Position = Position with { Y = floorY };
+        Velocity = Vector3.Zero;
+        Grounded = true;
+    }
+
+    /// <summary>Looks about without moving: for somebody carried along by something (<see cref="RopeInDef"/>).</summary>
+    public void Look(float yaw, float pitch)
+    {
+        Yaw = MathF.IEEERemainder(Yaw + yaw, MathF.Tau);
+        Pitch = Math.Clamp(Pitch + pitch, -_tuning.MaxPitch, _tuning.MaxPitch);
     }
 
     /// <summary>

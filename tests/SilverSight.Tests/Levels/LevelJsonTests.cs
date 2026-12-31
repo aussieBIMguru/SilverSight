@@ -111,7 +111,7 @@ public sealed class LevelJsonTests
     [Fact]
     public void ASmallLevelWrittenByHand_Reads_AndBuilds()
     {
-        // What the designer will write: only what it has to say, the rest left to the format's defaults.
+        // What somebody would write in a text editor: only what it has to say, the rest left to the format's defaults.
         const string json = """
             {
               "Format": 1,

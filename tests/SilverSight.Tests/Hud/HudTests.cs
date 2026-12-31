@@ -241,6 +241,12 @@ public sealed class HudTests
         Assert.All(rows, row => Assert.True(row.Length <= most && !row.StartsWith(' ') && !row.EndsWith(' '), row));
         Assert.Equal(text.ToString(), string.Join(" ", rows));
 
+        // No word is left on a row by itself: the last line of Act Two had "SOON." under it.
+        System.Text.StringBuilder last = new("SO MUCH FOR THE ICE. NEVER MIND. THE SUN WILL BE UP SOON.");
+        int even = HudRenderer.EvenRows(last, last.Length - 3), first = HudRenderer.WrapEnd(last, 0, even);
+        Assert.Equal(2, HudRenderer.RowsOf(last, even));
+        Assert.True(last.Length - first > last.Length / 3, $"{first} letters, and then {last.Length - first}.");
+
         // A word longer than a row is cut, not lost; a short line is one row.
         System.Text.StringBuilder word = new("ABCDEFGHIJ");
         Assert.Equal(4, HudRenderer.WrapEnd(word, 0, 4));

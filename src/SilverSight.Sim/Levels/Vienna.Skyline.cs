@@ -9,6 +9,9 @@ namespace SilverSight.Sim.Levels;
 // flight of steps onto the quay.
 public static partial class Vienna
 {
+    /// <summary>The landing on the far bank: how far along the canal it runs, and how far out it comes.</summary>
+    private const float LandingWest = 4f, LandingEast = 38f, LandingZ = 7.4f;
+
     private static void BuildSkyline(Site s)
     {
         LevelBuilder b = s.Builder;
@@ -73,12 +76,23 @@ public static partial class Vienna
 
         // The canal: water from a pavement's width off the far wall to the rail, a hand below the quay,
         // coming out of a dark arch at one end and going into one at the other.
-        b.Scenery("canal.water", anywhere, new Vector3(0f, 0.02f, 3f), new Vector3(LandX, 0.05f, RailZ - 0.2f), "sea", 6f);
+        // Opposite the contact the far bank comes out in a landing, with a lamp on it: from the pavement behind it the man across
+        // the water was a few dark pixels, and nobody would have seen a hat (Gavin, 31 Dec 2026).
+        b.Scenery("canal.water.west", anywhere, new Vector3(0f, 0.02f, 3f), new Vector3(LandingWest, 0.05f, RailZ - 0.2f), "sea", 6f);
+        b.Scenery("canal.water.landing", anywhere, new Vector3(LandingWest, 0.02f, LandingZ), new Vector3(LandingEast, 0.05f, RailZ - 0.2f), "sea", 6f);
+        b.Scenery("canal.water", anywhere, new Vector3(LandingEast, 0.02f, 3f), new Vector3(LandX, 0.05f, RailZ - 0.2f), "sea", 6f);
+        string landing = s.Yard.At(StrangerMark.X, StrangerMark.Z);
+        b.Scenery("landing.kerb", landing, new Vector3(LandingWest, 0f, LandingZ - 0.3f), new Vector3(LandingEast, 0.14f, LandingZ), "wall_stone", 1.5f);
+        const float PostX = 29.4f, PostZ = 5.4f;
+        b.Lamp("landing.lamp", landing, new Vector3(PostX, 3.4f, PostZ), GasLamp, 8f);
+        b.Scenery("landing.post", landing, new Vector3(PostX - 0.05f, 0f, PostZ - 0.05f), new Vector3(PostX + 0.05f, 2.6f, PostZ + 0.05f), "hull_rust");
+        b.Scenery("landing.neck", s.Yard.At(150f, 117f), new Vector3(PostX - 0.025f, 2.6f, PostZ - 0.025f), new Vector3(PostX + 0.025f, 3.45f, PostZ + 0.025f), "gun_black");
+        b.Scenery("landing.lantern", landing, new Vector3(PostX - 0.18f, 3.45f, PostZ - 0.18f), new Vector3(PostX + 0.18f, 3.65f, PostZ + 0.18f), "hull_rust");
         b.Scenery("canal.arch.west", anywhere, new Vector3(0f, 0.05f, 3.4f), new Vector3(0.12f, 2.8f, RailZ - 0.6f), "gun_black", 2f);
         b.Scenery("canal.arch.east", anywhere, new Vector3(LandX - 0.12f, 0.05f, 3.4f), new Vector3(LandX, 2.8f, RailZ - 0.6f), "gun_black", 2f);
 
         // Boats: four tied up along the far bank, three on this side under the rail.
-        (float X, float Z, float Yaw)[] boats = [(14f, 4f, 2f), (40f, 4f, -3f), (92f, 4f, 2f), (136f, 4f, -2f), (62f, 9.2f, 1f), (100f, 9.2f, -1f), (126f, 9.2f, 2f)];
+        (float X, float Z, float Yaw)[] boats = [(52f, 4f, 2f), (40f, 4f, -3f), (92f, 4f, 2f), (136f, 4f, -2f), (62f, 9.2f, 1f), (100f, 9.2f, -1f), (126f, 9.2f, 2f)];
         for (int i = 0; i < boats.Length; i++)
         {
             (float x, float z, float yaw) = boats[i];

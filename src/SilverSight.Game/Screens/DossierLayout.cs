@@ -88,6 +88,12 @@ public sealed class DossierSide(DossierSideKind kind, string heading)
     /// <summary>True where the site's photograph is clipped to the top of the page.</summary>
     public bool Photo { get; init; }
 
+    /// <summary>True for a sheet pulled out of a fire: its foot is burnt away.</summary>
+    public bool Burnt { get; init; }
+
+    /// <summary>True for a page that is a stone wall with the words scratched in it.</summary>
+    public bool Stone { get; init; }
+
     /// <summary>The top of the section chief's signature, or −1 where she has not signed.</summary>
     public int SignatureY { get; set; } = -1;
 }
@@ -127,6 +133,9 @@ public sealed class DossierLayout
 
     /// <inheritdoc cref="LeftFoot"/>
     public const int RightFoot = 188;
+
+    /// <summary>The lowest a word may reach on a sheet whose foot is burnt away.</summary>
+    public const int BurntFoot = 164;
 
     /// <summary>The photograph's height on the first right page, and where words start under it.</summary>
     public const int PhotoHeight = 58;
@@ -210,7 +219,7 @@ public sealed class DossierLayout
             while (sides.Count <= side)
             {
                 int index = sides.Count;
-                sides.Add(new DossierSide(DossierSideKind.Orders, index % 2 == 1 ? string.Empty : index == 0 ? (mission?.NoOrder == true ? NoOrderHeading : "FIELD ORDER") : "FIELD ORDER, continued") { Photo = index == 1 });
+                sides.Add(new DossierSide(DossierSideKind.Orders, index % 2 == 1 ? string.Empty : index == 0 ? (mission?.Scratched == true ? ScratchedHeading : mission?.NoOrder == true ? NoOrderHeading : "FIELD ORDER") : "FIELD ORDER, continued") { Photo = index == 1, Burnt = index == 0 && mission?.Burnt == true, Stone = index == 0 && mission?.Scratched == true });
             }
 
             return sides[side];
@@ -231,7 +240,7 @@ public sealed class DossierLayout
                 return;
             }
 
-            if (y + PixelFont.GlyphHeight > FootOf(at))
+            if (y + PixelFont.GlyphHeight > (Side(at).Burnt ? BurntFoot : FootOf(at)))
             {
                 Turn();
             }
@@ -255,7 +264,7 @@ public sealed class DossierLayout
 
         Side(1);
         bool any = false;
-        if ((mission?.Briefing.Length ?? 0) > 0)
+        if ((mission?.Briefing.Length ?? 0) > 0 && mission?.Scratched != true)
         {
             // Where things stand, before anyone has their say (Gavin, 25 Dec 2026: "an overview of where
             // the mission is at currently, then sections from each guide from there").
@@ -370,7 +379,7 @@ public sealed class DossierLayout
         }
 
         list.Lines.Add(new DossierLine("Body armour: none issued", TextLeft, y + 4, DossierInk.Typed));
-        list.Lines.Add(new DossierLine("Signed out to: SPARROW", TextLeft, y + 18, DossierInk.Faded));
+        list.Lines.Add(new DossierLine($"Signed out to: {mission?.Agent ?? "SPARROW"}", TextLeft, y + 18, DossierInk.Faded));
         cursors[0] = y + 38;
 
         void Stick(string text, bool quill, int from)
@@ -431,6 +440,7 @@ public sealed class DossierLayout
     private void Objectives(MissionDef? mission, int clearance, List<DossierSide> sides)
     {
         int at = 0, y = HeadedTop;
+        (int Side, int Line) last = (0, 0);
         DossierSide Side(int side)
         {
             while (sides.Count <= side)
@@ -445,6 +455,11 @@ public sealed class DossierLayout
         Side(0);
         foreach (ObjectiveDef objective in mission?.Objectives ?? [])
         {
+            if (objective.NotInFolder)
+            {
+                continue;
+            }
+
             bool cleared = Mission.RankOf(objective.From) <= clearance;
             List<string> wrapped = Paper.Wrap(objective.Text, Letters - 2);
             int start = at % 2 == 0 ? HeadedTop : Top;
@@ -456,6 +471,7 @@ public sealed class DossierLayout
                 y = at % 2 == 0 ? HeadedTop : Top;
             }
 
+            last = (at, Side(at).Lines.Count);
             Side(at).Lines.Add(new DossierLine("-", TextLeft, y, DossierInk.Typed));
             foreach (string line in wrapped)
             {
@@ -472,10 +488,21 @@ public sealed class DossierLayout
             y += 3;
         }
 
-        // The stamp's page is the right page of the last spread.
+        // The stamp's page is the right page of the last spread. Where the objectives just filled theirs, the last of them goes over
+        // with it: a page headed "continued" with nothing on it looked like something left out.
         if (sides.Count % 2 == 0)
         {
-            sides.Add(new DossierSide(DossierSideKind.Objectives, "OBJECTIVES, continued"));
+            DossierSide full = sides[^1], over = Side(sides.Count);
+            if (last.Side == sides.Count - 2)
+            {
+                int up = full.Lines[last.Line].Y - HeadedTop;
+                foreach (DossierLine line in full.Lines.Skip(last.Line))
+                {
+                    over.Lines.Add(line with { Y = line.Y - up });
+                }
+
+                full.Lines.RemoveRange(last.Line, full.Lines.Count - last.Line);
+            }
         }
 
         sides.Add(new DossierSide(DossierSideKind.Stamp, string.Empty));
@@ -498,13 +525,15 @@ public sealed class DossierLayout
     };
 
     /// <summary>What heads the first page of a mission nobody ordered, and its equipment list's one row.</summary>
-    public const string NoOrderHeading = "NO ORDER ON FILE", NothingIssued = "NOTHING";
+    public const string NoOrderHeading = "NO ORDER ON FILE", ScratchedHeading = "ON THE CELL WALL", NothingIssued = "NOTHING";
 
     /// <summary>
     /// What a mission signs out to you: its weapons with how many, then its gadgets. A mission that issues
     /// nothing in particular (a test level) shows the standard four.
     /// </summary>
-    public static List<(string Count, string Thing)> Issued(MissionDef? mission)
+    /// <param name="mission">The mission; null for a case with none.</param>
+    /// <param name="clearance">The clearance it is opened at: what is left in the level at that clearance is not signed out. Null for everything it could issue.</param>
+    public static List<(string Count, string Thing)> Issued(MissionDef? mission, int? clearance = null)
     {
         if (mission?.StartsUnarmed == true)
         {
@@ -515,7 +544,7 @@ public sealed class DossierLayout
         List<(string, string)> issued = [];
         foreach (LoadoutItem item in mission?.Loadout ?? [])
         {
-            if (SilverSight.Sim.Weapons.Arsenal.Find(item.Weapon) is SilverSight.Sim.Weapons.WeaponDefinition weapon)
+            if ((clearance is null || item.Upto is null || clearance <= Mission.RankOf(item.Upto)) && SilverSight.Sim.Weapons.Arsenal.Find(item.Weapon) is SilverSight.Sim.Weapons.WeaponDefinition weapon)
             {
                 issued.Add((item.Count > 0 ? $"{item.Count}" : "1", weapon.Name));
             }
@@ -524,6 +553,12 @@ public sealed class DossierLayout
         foreach (ItemKind gadget in mission?.Kit ?? [])
         {
             issued.Add(("1", SilverSight.Sim.Gear.Devices.NameOf(gadget, CardLevel.None)));
+        }
+
+        if (issued.Count == 0 && mission?.Loadout.Length > 0)
+        {
+            // All of it is to be found once there (RESCUE on Covert Agent).
+            return [("0", NothingIssued)];
         }
 
         if (issued.Count == 0)

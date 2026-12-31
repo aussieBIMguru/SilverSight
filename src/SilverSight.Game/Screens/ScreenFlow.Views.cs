@@ -42,15 +42,13 @@ public sealed partial class ScreenFlow
         FlowScreen.Shred => _shredding < 0
             ? new FlowView(Screen, "SHRED WHICH FILE?", [.. CardLines(), "BACK"], _picked, _note, ListKeys)
             : new FlowView(Screen, $"SHRED FILE {_shredding + 1}?", ["NO, KEEP IT", "YES, SHRED IT"], _picked, "IT CAN'T BE GOT BACK.", ListKeys),
-        FlowScreen.Designer => new FlowView(
-            Screen, "LEVEL DESIGNER", ["A NEW LEVEL", .. _levels.Select(name => name.ToUpperInvariant()), "THE RIG, TO LOOK AT"], _picked,
-            "LEVELS ARE KEPT IN ASSETS/LEVELS/CUSTOM.", ListKeys),
+        FlowScreen.CreditsChoice => new FlowView(Screen, "WHOSE CREDITS?", [.. CreditsChoices.Select(line => line.ToUpperInvariant())], _picked, _note, ListKeys),
         FlowScreen.Clearance => ClearanceView(),
         FlowScreen.Cases => CasesView(),
         FlowScreen.Dossier => DossierView(),
         FlowScreen.Story => StoryView(),
         FlowScreen.Casualty => new FlowView(
-            Screen, "CASUALTY FORM",
+            Screen, FailedAlive ? "FAILURE REPORT" : "CASUALTY FORM",
             [
                 WristComputer.Pair("CASE", (Case?.Title ?? string.Empty).ToUpperInvariant()),
                 WristComputer.Pair("CLEARANCE", ClearanceNames[Clearance]),
@@ -60,7 +58,7 @@ public sealed partial class ScreenFlow
                 string.Empty,
                 "RE-OPEN THE CASE", "RETURN TO CASES", "QUIT TO TITLE",
             ],
-            6 + _picked, "LOST IN THE FIELD", "ENTER: CHOOSE"),
+            6 + _picked, FailedAlive ? "MISSION FAILED" : "LOST IN THE FIELD", "ENTER: CHOOSE"),
         FlowScreen.Report => new FlowView(Screen, "AFTER-ACTION REPORT", _report, -1, "CLOSED", "ANY KEY: BACK TO THE CASES"),
         FlowScreen.Settings => new FlowView(
             Screen, "SETTINGS", [.. Settings.Lines.Select(line => WristComputer.Pair(line.Name.ToUpperInvariant(), line.Value)), "BACK"], _picked, _note, ListKeys),
@@ -112,7 +110,7 @@ public sealed partial class ScreenFlow
         bool known = picked is not null && Cases.StateOf(picked, Clearance, File) != CaseState.Sealed;
         string note = _note.Length > 0 ? _note
             : known ? picked!.Place.ToUpperInvariant() + "."
-            : picked?.Id == Cases.RigId ? Cases.BonusSealedNote
+            : picked?.Bonus == true ? Cases.BonusSealedNote
             : string.Empty;
         return new FlowView(
             Screen, $"CASES: {ClearanceNames[Clearance]}", lines, _picked - first, note, "ENTER: OPEN   TAB: STRAIGHT IN   ESC: CLEARANCE");
@@ -121,7 +119,7 @@ public sealed partial class ScreenFlow
     /// <summary>One folder's tab: its number and name, and its stamp. A sealed case shows its number only.</summary>
     private string CaseLine(CaseEntry entry)
     {
-        string number = entry.Number > 0 ? $"{entry.Number:00}" : entry.Source == CaseSource.StandIn ? "--" : entry.Source == CaseSource.Story ? "::" : "++";
+        string number = entry.Number > 0 ? $"{entry.Number:00}" : entry.Bonus || entry.Source == CaseSource.StandIn ? "--" : entry.Source == CaseSource.Story ? "::" : "++";
         if (entry.Source == CaseSource.Story)
         {
             return $"{number} {entry.Title.ToUpperInvariant(),-22}TO READ";
@@ -201,9 +199,14 @@ public sealed partial class ScreenFlow
             default:
                 heading = "OBJECTIVES";
 
-                // Every objective is listed. Those above this clearance are blacked out.
+                // Every objective that could be ordered is listed. Those above this clearance are blacked out.
                 foreach (ObjectiveDef objective in _mission?.Objectives ?? [])
                 {
+                    if (objective.NotInFolder)
+                    {
+                        continue;
+                    }
+
                     bool cleared = Sim.Missions.Mission.RankOf(objective.From) <= Clearance;
                     lines.Add("- " + (cleared ? objective.Text.ToUpperInvariant() : Bar(objective.Text.Length)));
                 }

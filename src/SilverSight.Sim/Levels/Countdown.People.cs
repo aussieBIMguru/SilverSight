@@ -132,8 +132,8 @@ public static partial class Countdown
     [
         "Stopped? Stopped! It is a postponement. I have postponed before. I am very good at it.",
         "This glass was made for a head of state. Shoot it all you like. He never did get to use it.",
-        "Kill him! He is one man with a borrowed gun and a pension. Kill him and I double everything!",
-        "Leave those boxes alone! They are not yours! Somebody stop him touching my boxes!",
+        "Kill Sparrow! One clerk with a borrowed gun and a pension! Do it and I double everything!",
+        "Leave those boxes alone! They are not yours! Somebody get Sparrow away from my boxes!",
         "I can make you rich. I can make you a minister. I have made ministers out of much less.",
         "You are costing me money by the second, Sparrow. I want you to know that I am keeping count.",
     ];
@@ -157,6 +157,16 @@ public static partial class Countdown
     /// First guesses.
     /// </summary>
     public const float MissileRiseSeconds = 6f, MissileRisePull = 2.4f;
+
+    /// <summary>
+    /// What Varrick says as the missile goes, and how long after the count ran out the mission is over: the
+    /// missile is out of the silo by then and he has finished. (Gavin, 28 Dec 2026: "if the countdown lands
+    /// you get a taunt as it launches and fail the mission after".) A first guess.
+    /// </summary>
+    public const string LaunchTaunt = "There she goes, Sparrow! Do wave. By morning every government on earth will be my customer.";
+
+    /// <inheritdoc cref="LaunchTaunt"/>
+    public const float LaunchFailSeconds = 9.5f;
 
     /// <summary>
     /// What the silo's men wear: Varrick's own people, as LAIR's are (the same base, one lift down), so
@@ -308,7 +318,7 @@ public static partial class Countdown
                 {
                     StartSeconds = StartSeconds, Stops = "stop", Fails = "stop", Why = MissileGone, Adds = [.. adds], Gone = [.. missile],
                     MostSeconds = MostSeconds, StopMessage = "THE COUNT HAS STOPPED", WarnAt = [60f, 30f, 10f], WarnSay = LaunchWarnSay,
-                    RiseSeconds = MissileRiseSeconds, RisePull = MissileRisePull,
+                    RiseSeconds = MissileRiseSeconds, RisePull = MissileRisePull, Taunt = LaunchTaunt, EndsAfterSeconds = LaunchFailSeconds,
                 },
 
                 // The base's own destruction, from Varrick's end to the boat: every clearance, and it
@@ -322,6 +332,7 @@ public static partial class Countdown
             ],
             Boards = [.. Boards],
             Turrets = [.. BoothGuns],
+            Fuel = new FuelDef([.. FuelOnGantryTwo]) { Message = FuelWentUp },
             Destruct = new DestructDef("varrick") { AfterSeconds = DestructAfterSeconds, Bursts = [.. Bursts], Fires = [.. Fires], Message = "THE BASE IS GOING UP: GET TO THE BOAT" },
             Tannoy = new TannoyDef(Varrick)
             {

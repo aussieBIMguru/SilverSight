@@ -14,7 +14,8 @@ namespace SilverSight.Sim.Actors;
 /// <param name="Direction">The way it goes.</param>
 /// <param name="Damage">What it does to the player, after difficulty.</param>
 /// <param name="GunId">The gun.</param>
-public readonly record struct GuardShot(int Guard, Vector3 Origin, Vector3 Direction, float Damage, string GunId);
+/// <param name="Wide">Whether it is sure to miss the player, however near: see <see cref="GuardDef.Aim"/>.</param>
+public readonly record struct GuardShot(int Guard, Vector3 Origin, Vector3 Direction, float Damage, string GunId, bool Wide = false);
 
 // The fight (R6): what a guard who has spotted you does when he can shoot. Classic with better senses:
 // stand, kneel, sidestep, roll, advance. No cover and no flanking.
@@ -107,16 +108,7 @@ public sealed partial class Guards
         GuardState guard = _guards[index];
         FigureState body = _figures.States[guard.Figure];
         guard.Notice = 1f;
-        if (guard.ReloadLeft > 0f)
-        {
-            guard.ReloadLeft -= stepSeconds;
-            if (guard.ReloadLeft <= 0f)
-            {
-                guard.Magazine = guard.FullMagazine;
-                events.Add(new SimEvent(SimEventKind.GuardReloaded, guard.Figure, body.Position));
-            }
-        }
-
+        StepReload(guard, stepSeconds, events);
         if (!player.Alive)
         {
             // Nothing left to shoot at.
@@ -130,6 +122,11 @@ public sealed partial class Guards
         if (CatchesNotShoots)
         {
             ThinkCatch(index, player);
+            return;
+        }
+
+        if (FightsFromCover(index, player, stepSeconds, events))
+        {
             return;
         }
 
@@ -173,6 +170,30 @@ public sealed partial class Guards
             return;
         }
 
+        FireInBursts(index, player, distance, stepSeconds, events);
+    }
+
+    /// <summary>Whatever he is loading: a magazine, in its own time.</summary>
+    private void StepReload(GuardState guard, float stepSeconds, List<SimEvent> events)
+    {
+        if (guard.ReloadLeft <= 0f)
+        {
+            return;
+        }
+
+        guard.ReloadLeft -= stepSeconds;
+        if (guard.ReloadLeft <= 0f)
+        {
+            guard.Magazine = guard.FullMagazine;
+            events.Add(new SimEvent(SimEventKind.GuardReloaded, guard.Figure, _figures.States[guard.Figure].Position));
+        }
+    }
+
+    /// <summary>One step of firing at a player he can see: he waits his turn, fires a burst, and passes the turn on.</summary>
+    private void FireInBursts(int index, in PlayerSeen player, float distance, float stepSeconds, List<SimEvent> events)
+    {
+        GuardState guard = _guards[index];
+        FigureState body = _figures.States[guard.Figure];
         if (guard.BurstLeft == 0)
         {
             guard.PauseLeft -= stepSeconds;
@@ -240,7 +261,7 @@ public sealed partial class Guards
         GuardState guard = _guards[index];
         bool officer = guard.Def.Kind == GuardKind.Officer;
 
-        float chance = HitChanceAt(distance) * Tuning.AccuracyScale;
+        float chance = HitChanceAt(distance) * Tuning.AccuracyScale * guard.Def.Aim;
         chance *= officer ? Tuning.OfficerHitScale : 1f;
         chance *= player.Speed > Tuning.RunningAbove ? Tuning.RunningHitScale : player.Speed > 1f ? Tuning.StrafingHitScale : 1f;
         chance *= player.Crouched ? Tuning.CrouchedHitScale : 1f;
@@ -249,6 +270,7 @@ public sealed partial class Guards
         chance *= guard.Speed > StandsBelow ? Tuning.MovingHitScale : 1f;
         chance *= guard.SinceReaction < Tuning.JustHitSeconds ? Tuning.JustHitScale : 1f;
         chance *= Shaken ? Tuning.ShakenHitScale : 1f;
+        chance *= guard.Drop == DropStage.Hanging ? HangingHitScale : guard.Ride != RideSeat.None ? RidingHitScale : 1f;
         chance = index == _duellist ? MathF.Min(DuelMostHitChance, chance * _duelHitScale) : chance;
 
         // The first shot after spotting you always misses: close enough to hear.
@@ -260,7 +282,11 @@ public sealed partial class Guards
         Vector3 target = part == 0 ? player.Eye - Vector3.UnitY * 0.08f : player.Feet + Vector3.UnitY * (player.Height * SightHeights[part]);
         Vector3 muzzle = MuzzleOf(index);
         Vector3 aim = Vector3.Normalize(target - muzzle);
-        if (!hit)
+        if (!hit && index == _duellist && _duelTrail.Length > 0)
+        {
+            aim = PulledAim(muzzle, target, player.Feet);
+        }
+        else if (!hit)
         {
             // Past you on one side or the other, and a little high or low.
             Vector3 side = Vector3.Normalize(Vector3.Cross(aim, Vector3.UnitY));
@@ -274,7 +300,9 @@ public sealed partial class Guards
 
         // A magnum's round is heavier. Not a duellist's: what his rounds do is the duel's own number.
         damage *= guard.HeavyGun && index != _duellist ? Tuning.MagnumDamageScale : 1f;
-        Shots.Add(new GuardShot(index, muzzle, aim, damage, guard.Gun));
+        // Pressed up against you his muzzle is past your side, and a shot aimed to miss hits all the same. Not from one whose aim is
+        // poorer than the rest: on ESCAPE's walls that killed people who were doing as they were told.
+        Shots.Add(new GuardShot(index, muzzle, aim, damage, guard.Gun, Wide: !hit && guard.Def.Aim < 1f));
         events.Add(new SimEvent(SimEventKind.GuardFired, guard.Figure, muzzle, hit ? 1f : 0f, aim, officer ? 0 : 1));
     }
 
@@ -287,7 +315,7 @@ public sealed partial class Guards
         for (int i = 0; i < all.Count; i++)
         {
             FigureState other = all[i];
-            if (i == _guards[index].Figure || !other.Solid || GuardOf(i) < 0 || MathF.Abs(other.Position.Y - body.Position.Y) > 1.2f)
+            if (i == _guards[index].Figure || !other.Solid || GuardOf(i) < 0 || FiredPast(i) || MathF.Abs(other.Position.Y - body.Position.Y) > 1.2f)
             {
                 continue;
             }
@@ -347,7 +375,7 @@ public sealed partial class Guards
             weight[(int)FightMove.Sidestep] = 0f;
         }
 
-        if (room < Tuning.RollMetres + Figures.BodyRadius)
+        if (room < Tuning.RollMetres + Figures.BodyRadius || TrainDueOver(body, side * Tuning.RollMetres))
         {
             weight[(int)FightMove.Roll] = 0f;
         }

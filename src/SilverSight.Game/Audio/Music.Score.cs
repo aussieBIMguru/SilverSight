@@ -14,12 +14,15 @@ public static partial class Music
     /// <param name="StealthCalm">Whether the mission is played by stealth, so its calm loop is kept under the others.</param>
     /// <param name="Finale">Whether it is one of the last two, which are made the biggest.</param>
     /// <param name="Riff">Its riff as notes in the order they are played: no two themes have the same, in any key.</param>
-    /// <param name="Melody">Its tune as notes in the order they are played. The game's motif is somewhere in it.</param>
+    /// <param name="Melody">Its tune as notes in the order they are played. The riff <see cref="Whose"/> names is somewhere in it.</param>
     /// <param name="Perform">Renders it: whether tense, and the sample rate.</param>
     public sealed record ScoreTheme(
         string Level, string Calm, string Tense, float Tempo, int Beats, bool StealthCalm, bool Finale, IReadOnlyList<int> Riff, IReadOnlyList<int> Melody,
         Func<bool, int, ScoreTake> Perform)
     {
+        /// <summary>Whose riff its tune carries. The first act's are all Sparrow's.</summary>
+        public RiffOwner Whose { get; init; } = RiffOwner.Sparrow;
+
         /// <summary>The loudness its loop is made to, calm or tense: the root mean square of its samples.</summary>
         public float LevelOf(bool tense) => (tense ? ScoreTenseLevel : StealthCalm ? ScoreStealthLevel : ScoreCalmLevel) * (Finale ? ScoreFinaleBoost : 1f);
 
@@ -80,5 +83,27 @@ public static partial class Music
         new("caves", CavesCalm, CavesTense, CavesTempo / 3f, CavesBeats / 3, true, false, CavesRiff, CavesMelody, PerformCaves),
         new("lair", LairCalm, LairTense, LairTempo, LairBeats, false, true, LairRiff, LairMelody, PerformLair),
         new("countdown", CountdownCalm, CountdownTense, CountdownTempo, CountdownBeats, false, true, CountdownRiff, CountdownMelody, PerformCountdown),
+
+        // Act Two.
+        new("siege", SiegeCalm, SiegeTense, EagletTempo, SiegeBeats, false, false, SiegeRiff, SiegeMelody, PerformSiege) { Whose = RiffOwner.Eaglet },
+        new("streets", StreetsCalm, StreetsTense, StreetsTempo, StreetsBeats, false, false, StreetsRiff, StreetsMelody, PerformStreets) { Whose = RiffOwner.Eaglet },
+        new("raid", RaidCalm, RaidTense, RaidTempo, RaidBeats, false, false, RaidRiff, RaidMelody, PerformRaid) { Whose = RiffOwner.Eaglet },
+        new("chambers", ChambersCalm, ChambersTense, ChambersTempo, ChambersBeats, true, false, ChambersRiff, ChambersMelody, PerformChambers) { Whose = RiffOwner.Eaglet },
+        new("subway", SubwayCalm, SubwayTense, SubwayTempo, SubwayBeats, false, false, SubwayRiff, SubwayMelody, PerformSubway) { Whose = RiffOwner.Eaglet },
+        new("trial", TrialCalm, TrialTense, TrialTempo, TrialBeats, false, false, TrialRiff, TrialMelody, PerformTrial) { Whose = RiffOwner.Eaglet },
+        new("quarry", QuarryCalm, QuarryTense, QuarryTempo, QuarryBeats, false, false, QuarryRiff, QuarryMelody, PerformQuarry) { Whose = RiffOwner.Eaglet },
+        new("mansion", MansionCalm, MansionTense, MansionTempo, MansionBeats, true, false, MansionRiff, MansionMelody, PerformMansion) { Whose = RiffOwner.Eaglet },
+        new("underworks", UnderworksCalm, UnderworksTense, UnderworksTempo, UnderworksBeats, false, false, UnderworksRiff, UnderworksMelody, PerformUnderworks) { Whose = RiffOwner.Both },
+        new(SparrowDuelName, SparrowDuelCalm, SparrowDuelTense, SparrowDuelTempo, SparrowDuelBeats, false, false, SparrowDuelRiff, SparrowDuelMelody, PerformSparrowDuel) { Whose = RiffOwner.Both },
+        new("airport", AirportCalm, AirportTense, AirportTempo, AirportBeats, false, false, AirportRiff, AirportMelody, PerformAirport) { Whose = RiffOwner.Eaglet },
+        new("plane", PlaneCalm, PlaneTense, PlaneTempo, PlaneBeats, false, false, PlaneRiff, PlaneMelody, PerformPlane) { Whose = RiffOwner.Eaglet },
+        new("retreat", RetreatCalm, RetreatTense, RetreatTempo, RetreatBeats, false, false, RetreatRiff, RetreatMelody, PerformRetreat) { Whose = RiffOwner.Sparrow },
+        new("escape", EscapeCalm, EscapeTense, EscapeTempo, EscapeBeats, false, false, EscapeRiff, EscapeMelody, PerformEscape) { Whose = RiffOwner.Both },
+        new("fortress", FortressCalm, FortressTense, FortressTempo, FortressBeats, false, false, FortressRiff, FortressMelody, PerformFortress) { Whose = RiffOwner.Eaglet },
+        new("surface", SurfaceCalm, SurfaceTense, SurfaceTempo, SurfaceBeats, false, false, SurfaceRiff, SurfaceMelody, PerformSurface) { Whose = RiffOwner.Eaglet },
+        new("haven", HavenCalm, HavenTense, HavenTempo, HavenBeats, false, false, HavenRiff, HavenMelody, PerformHaven) { Whose = RiffOwner.Eaglet },
+        new(HavenLastName, HavenLastCalm, HavenLastTense, HavenLastTempo, HavenLastBeats, true, false, HavenLastRiff, HavenLastMelody, PerformHavenLast) { Whose = RiffOwner.Both },
+        new(HavenClimbName, HavenClimbCalm, HavenClimbTense, HavenClimbTempo, HavenClimbBeats, false, true, HavenClimbRiff, HavenClimbMelody, PerformHavenClimb) { Whose = RiffOwner.Both },
+        new("rescue", RescueCalm, RescueTense, RescueTempo, RescueBeats, true, false, RescueRiff, RescueMelody, PerformRescue) { Whose = RiffOwner.Both },
     ]);
 }

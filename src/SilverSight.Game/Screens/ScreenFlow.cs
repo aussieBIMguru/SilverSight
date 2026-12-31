@@ -1,4 +1,5 @@
 using SilverSight.Game.Design;
+using SilverSight.Sim.Levels;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.Story;
 using SilverSight.Sim.World;
@@ -18,8 +19,6 @@ public enum FlowScreen
     Files,
     /// <summary>Choosing a card to shred, then confirming.</summary>
     Shred,
-    /// <summary>Choosing a level to open in the designer.</summary>
-    Designer,
     /// <summary>The three passes.</summary>
     Clearance,
     /// <summary>The desk of folders.</summary>
@@ -40,6 +39,8 @@ public enum FlowScreen
     Ending,
     /// <summary>The closing credits: the reel (R37), cut to its own music.</summary>
     EndCredits,
+    /// <summary>Whose credits to watch: a slip over the drawer, once more than one act's have been earned.</summary>
+    CreditsChoice,
 }
 
 /// <summary>What can be pressed outside a mission.</summary>
@@ -70,8 +71,6 @@ public enum FlowAction
     None,
     /// <summary>Start the case named, at the clearance named. Also asked for when a case is re-opened after dying.</summary>
     StartMission,
-    /// <summary>Open the level designer on the level named.</summary>
-    OpenDesigner,
     /// <summary>Close the game.</summary>
     Quit,
 }
@@ -80,8 +79,7 @@ public enum FlowAction
 /// <param name="Action">What to do.</param>
 /// <param name="Case">For <see cref="FlowAction.StartMission"/>: which case.</param>
 /// <param name="Difficulty">For <see cref="FlowAction.StartMission"/>: the clearance, as the sim names it.</param>
-/// <param name="Level">For <see cref="FlowAction.OpenDesigner"/>: a level's name; empty for a new one; null for the rig.</param>
-public readonly record struct FlowRequest(FlowAction Action, CaseEntry? Case = null, string Difficulty = "secret", string? Level = null);
+public readonly record struct FlowRequest(FlowAction Action, CaseEntry? Case = null, string Difficulty = "secret");
 
 /// <summary>What a screen shows, as plain lines: the placeholder every screen has until its paper is drawn.</summary>
 /// <param name="Screen">Which screen.</param>
@@ -132,7 +130,7 @@ public sealed partial class ScreenFlow
             if (_dossier is null || wanted != _dossierFor)
             {
                 _dossierFor = wanted;
-                _dossier = new DossierLayout(_mission, Clearance, wanted.Item3, DossierLayout.Issued(_mission));
+                _dossier = new DossierLayout(_mission, Clearance, wanted.Item3, DossierLayout.Issued(_mission, Clearance));
             }
 
             return _dossier;
@@ -140,22 +138,22 @@ public sealed partial class ScreenFlow
     }
 
     private StoryLayout? _story;
-    private (PersonnelFile? File, StoryProgress? Pretend, int PageWidth) _storyFor;
+    private (PersonnelFile? File, StoryProgress? Pretend, int PageWidth, int Act) _storyFor;
     private StoryProgress? _storyPretend;
 
     /// <summary>How far the open file has got through the story; or, for a picture of the story dossier, how far it was asked to pretend.</summary>
-    public StoryProgress StoryProgress => _storyPretend ?? Cases.StoryProgressOf(File, _custom);
+    public StoryProgress StoryProgress => _storyPretend ?? Cases.StoryProgressOf(File, _custom, Act);
 
     /// <summary>Where every word of the story dossier goes for the open file: laid out afresh when the file or the picture's width changes.</summary>
     public StoryLayout Story
     {
         get
         {
-            (PersonnelFile?, StoryProgress?, int) wanted = (File, _storyPretend, DossierLayout.PageWidthFor(PaperWidth));
-            if (_story is null || !ReferenceEquals(wanted.Item1, _storyFor.File) || !ReferenceEquals(wanted.Item2, _storyFor.Pretend) || wanted.Item3 != _storyFor.PageWidth)
+            (PersonnelFile?, StoryProgress?, int, int) wanted = (File, _storyPretend, DossierLayout.PageWidthFor(PaperWidth), Act);
+            if (_story is null || !ReferenceEquals(wanted.Item1, _storyFor.File) || !ReferenceEquals(wanted.Item2, _storyFor.Pretend) || wanted.Item3 != _storyFor.PageWidth || wanted.Item4 != _storyFor.Act)
             {
                 _storyFor = wanted;
-                _story = new StoryLayout(StoryBook.Pages(StoryProgress), wanted.Item3);
+                _story = new StoryLayout(StoryBook.Pages(StoryProgress, Act), wanted.Item3);
             }
 
             return _story;
@@ -194,7 +192,6 @@ public sealed partial class ScreenFlow
     private readonly FileCabinet _cabinet;
     private readonly LevelFiles? _custom;
     private List<CaseEntry> _cases = [];
-    private List<string> _levels = [];
     private IReadOnlyList<string> _report = [];
     private MissionDef? _mission;
     private int _picked;
@@ -208,7 +205,7 @@ public sealed partial class ScreenFlow
 
     /// <summary>Starts at the credits.</summary>
     /// <param name="cabinet">The save files.</param>
-    /// <param name="custom">The designer's levels, or null for none.</param>
+    /// <param name="custom">The player's own levels, or null for none.</param>
     public ScreenFlow(FileCabinet cabinet, LevelFiles? custom)
     {
         _cabinet = cabinet;
@@ -270,9 +267,6 @@ public sealed partial class ScreenFlow
     /// <summary>The folders on the desk, in order.</summary>
     public IReadOnlyList<CaseEntry> Desk => _cases;
 
-    /// <summary>The designer's levels, for its list.</summary>
-    public IReadOnlyList<string> Levels => _levels;
-
     /// <summary>The id of the case just abandoned, whose folder is stamped; null for none.</summary>
     public string? Withdrawn => _withdrawn;
 
@@ -292,6 +286,9 @@ public sealed partial class ScreenFlow
 
     /// <summary>The after-action report's lines.</summary>
     public IReadOnlyList<string> Report => _report;
+
+    /// <summary>Where the run's shots landed, drawn on the report in place of its line of hits.</summary>
+    public HitCount? Hits { get; private set; }
 
     /// <summary>For the casualty form: what did it, the time in the field, and objectives done out of how many.</summary>
     public (string Cause, float Seconds, int Done, int Of) Casualty => (_cause, _fieldSeconds, _objectives.Done, _objectives.Of);
@@ -385,8 +382,9 @@ public sealed partial class ScreenFlow
                 PressShred(key);
                 break;
 
-            case FlowScreen.Designer:
-                return PressDesigner(key);
+            case FlowScreen.CreditsChoice:
+                PressCreditsChoice(key);
+                break;
 
             case FlowScreen.Clearance:
                 if (key is FlowKey.Left or FlowKey.Up)
@@ -425,10 +423,10 @@ public sealed partial class ScreenFlow
                 return PressCasualty(key);
 
             case FlowScreen.Report:
-                // The last case: the ending first, and the desk and its stamp after the credits (R36).
-                if (Case?.Id == LastCaseId)
+                // An act's last case: its ending first, and the desk and its stamp after the credits (R36, R59).
+                if (ActEndedBy(Case) is int ended and > 0)
                 {
-                    BeginEnding(Case, closed: true);
+                    BeginEnding(Case, closed: true, Ending.ScenesOf(ended)[0]);
                     break;
                 }
 
@@ -447,7 +445,7 @@ public sealed partial class ScreenFlow
                 Move(key, Settings.Lines.Count + 1);
                 if (key == FlowKey.Back || (key == FlowKey.Confirm && _picked == Settings.Lines.Count))
                 {
-                    Go(FlowScreen.Files, FileCabinet.Slots + 2);
+                    Go(FlowScreen.Files, DrawerSettings);
                 }
                 else if (key is FlowKey.Confirm or FlowKey.Left or FlowKey.Right && _picked < Settings.Lines.Count)
                 {
@@ -477,9 +475,11 @@ public sealed partial class ScreenFlow
     /// <param name="earned">The badges the run earned (<see cref="Badges.Earned"/>); null for none.</param>
     /// <param name="found">The quest items held at the end, by the level's names for them; null for none. Kept for the story dossier.</param>
     /// <param name="choices">The story's choices this run made, by name (<see cref="StoryChoices.Made"/>); null for none. The latest run's stand.</param>
+    /// <param name="hits">Where its shots landed; null to leave them in the report's own words.</param>
     public void Completed(float seconds, IReadOnlyList<string> report, IReadOnlyList<BadgeKind>? earned = null, IReadOnlyList<string>? found = null,
-        IReadOnlyList<(string Name, bool Made)>? choices = null)
+        IReadOnlyList<(string Name, bool Made)>? choices = null, HitCount? hits = null)
     {
+        Hits = hits;
         _earnedNow = earned ?? [];
         _newBadges = [];
         if (Case is CaseEntry closed)
@@ -499,6 +499,19 @@ public sealed partial class ScreenFlow
         Go(FlowScreen.Report);
     }
 
+    /// <summary>Whether the long scene of the case being played has been sat through before, by whoever's file this is.</summary>
+    public bool SceneSeen => Case is CaseEntry playing && File.HasSeenScene(playing.Id);
+
+    /// <summary>The long scene of the case being played has been sat through. Kept at once: whoever quits before the end has still seen it.</summary>
+    public void NoteSceneSeen()
+    {
+        if (Case is CaseEntry playing && !SceneSeen)
+        {
+            File = File.WithSceneSeen(playing.Id);
+            Save();
+        }
+    }
+
     /// <summary>The player died. The view stays the mission's for a moment; then the casualty form.</summary>
     /// <param name="cause">What did it, in a word or two: GUNFIRE, BLAST, FALL.</param>
     /// <param name="seconds">Time in the field this attempt.</param>
@@ -506,6 +519,7 @@ public sealed partial class ScreenFlow
     /// <param name="of">Objectives there were.</param>
     public void Died(string cause, float seconds, int done, int of)
     {
+        FailedAlive = false;
         _cause = cause;
         _fieldSeconds = seconds;
         _objectives = (done, of);
@@ -513,6 +527,20 @@ public sealed partial class ScreenFlow
         Save();
         Go(FlowScreen.Casualty);
     }
+
+    /// <summary>The mission ended with the player alive and nothing left to play for (<see cref="MissionOutcome.Failed"/>): the same form, saying so.</summary>
+    /// <param name="cause">What happened: THE MISSILE HAS GONE.</param>
+    /// <param name="seconds">Time in the field this attempt.</param>
+    /// <param name="done">Objectives done.</param>
+    /// <param name="of">Objectives there were.</param>
+    public void Failed(string cause, float seconds, int done, int of)
+    {
+        Died(cause, seconds, done, of);
+        FailedAlive = true;
+    }
+
+    /// <summary>On the casualty screen: true when nobody died, and the form is a failed mission's.</summary>
+    public bool FailedAlive { get; private set; }
 
     /// <summary>The mission was given up from the pause menu: back to the desk, the folder stamped, nothing lost.</summary>
     public void Abandon(float seconds)
@@ -524,9 +552,6 @@ public sealed partial class ScreenFlow
         _note = "WITHDRAWN. NOTHING IS HELD AGAINST YOU.";
     }
 
-    /// <summary>The designer was closed: back to the drawer it was opened from.</summary>
-    public void DesignerClosed() => Go(FlowScreen.Files, FileCabinet.Slots + 1);
-
     /// <summary>
     /// Jumps to a screen, for a picture of it, choosing whatever it needs on the way: the first file, the
     /// middle clearance, the stand-in case. Returns false if there is no such screen.
@@ -534,7 +559,12 @@ public sealed partial class ScreenFlow
     /// <param name="bay">A built campaign level's one-word name, to open its case instead of the stand-in's; null for the stand-in.</param>
     public bool JumpTo(string screen, string? bay = null)
     {
-        CaseEntry opened = Cases.Campaign.FirstOrDefault(entry => entry.Level is not null && entry.Level == bay) ?? Cases.Rig;
+        // "act2.cases", "act2.story@1e", "act2.dossier": the same screens in Act Two, whatever the file has closed.
+        _actTwoPretend = screen.StartsWith(ActTwoPrefix, StringComparison.OrdinalIgnoreCase);
+        screen = _actTwoPretend ? screen[ActTwoPrefix.Length..] : screen;
+        Act = _actTwoPretend ? 2 : 1;
+        CaseEntry opened = Cases.WithLevel(bay) ?? (_actTwoPretend ? Cases.ActTwo[0] : Cases.Rig);
+
         // "dossier2" and "dossier3" are the dossier's second and third spreads, and so on up to nine.
         int spread = 0;
         if (screen.StartsWith("dossier", StringComparison.OrdinalIgnoreCase) && screen.Length == 8 && screen[7] is >= '1' and <= '9')
@@ -560,7 +590,8 @@ public sealed partial class ScreenFlow
             File = _cabinet.Load(0, out _) ?? new PersonnelFile();
             Clearance = File.LastClearance;
             _storyPretend = mark >= 0 ? StoryProgress.Through(int.Parse(stage.TrimEnd('e')), withEvidence) : null;
-            OpenCases(Cases.Story);
+            OpenCases(Cases.StoryOf(Act));
+            Case = Cases.StoryOf(Act);
             Go(FlowScreen.Story);
             Spread = Math.Clamp(spread - 1, 0, Story.Spreads.Count - 1);
             return true;
@@ -572,20 +603,20 @@ public sealed partial class ScreenFlow
             return true;
         }
 
-        if (!Enum.TryParse(screen, ignoreCase: true, out FlowScreen wanted) && !string.Equals(screen, "death", StringComparison.OrdinalIgnoreCase))
+        if (!Enum.TryParse(screen, ignoreCase: true, out FlowScreen wanted) && screen.ToLowerInvariant() is not ("death" or "failed"))
         {
             return false;
         }
 
-        if (string.Equals(screen, "death", StringComparison.OrdinalIgnoreCase))
+        FailedAlive = string.Equals(screen, "failed", StringComparison.OrdinalIgnoreCase);
+        if (FailedAlive || string.Equals(screen, "death", StringComparison.OrdinalIgnoreCase))
         {
             wanted = FlowScreen.Casualty;
         }
 
         Go(wanted);
-        if (wanted is FlowScreen.Credits or FlowScreen.Spy or FlowScreen.Title or FlowScreen.Files or FlowScreen.Shred or FlowScreen.Designer)
+        if (wanted is FlowScreen.Credits or FlowScreen.Spy or FlowScreen.Title or FlowScreen.Files or FlowScreen.Shred or FlowScreen.CreditsChoice)
         {
-            _levels = [.. _custom?.Names() ?? []];
             return true;
         }
 
@@ -598,7 +629,8 @@ public sealed partial class ScreenFlow
             Case = opened;
             _mission = Cases.MissionOf(opened, _custom);
             Site = Cases.LevelOf(opened, _custom);
-            _report = _report.Count > 0 ? _report : ["Time            7:42", "Shots           31", "Accuracy        58%", "Kills           4", "Knocked out     3", "Alarms          1"];
+            Hits ??= new HitCount(12, 34, 105);
+            _report = _report.Count > 0 ? _report : ["DIFFICULTY      COVERT AGENT", "TIME            17:42   TO BEAT 10:00", "SHOTS           231", "ACCURACY        65%", Hud.MissionReport.HitsLabel, "KILLS           24", "KNOCKED OUT     3", "ALARMS          1", "HOSTAGES SAFE   2 OF 3"];
             Screen = wanted;
             Spread = wanted == FlowScreen.Dossier ? Math.Min(spread, SpreadCount - 1) : 0;
             if (wanted == FlowScreen.Report && _earnedNow.Count == 0 && _offered.Count > 1)
@@ -609,7 +641,7 @@ public sealed partial class ScreenFlow
             }
             _picked = wanted == FlowScreen.Cases ? _picked : 0;
             _clock = wanted == FlowScreen.Casualty ? DeathFormSeconds : 0f;
-            _cause = "GUNFIRE";
+            _cause = FailedAlive ? "THE MISSILE HAS GONE" : "GUNFIRE";
             _objectives = (1, _mission?.Objectives.Length ?? 0);
         }
 
@@ -619,7 +651,7 @@ public sealed partial class ScreenFlow
     private FlowRequest PressFiles(FlowKey key)
     {
         // Three cards; under them, what sits on the drawer's label.
-        const int shred = FileCabinet.Slots, designer = shred + 1, settings = shred + 2;
+        const int shred = FileCabinet.Slots;
 
         // Quit is always last; the credits come before it once they have been earned (R37).
         bool credits = CreditsEarned;
@@ -637,18 +669,13 @@ public sealed partial class ScreenFlow
         {
             return new FlowRequest(FlowAction.Quit);
         }
-        else if (_picked == designer)
-        {
-            _levels = [.. _custom?.Names() ?? []];
-            Go(FlowScreen.Designer);
-        }
-        else if (_picked == settings)
+        else if (_picked == DrawerSettings)
         {
             Go(FlowScreen.Settings);
         }
         else if (credits && _picked == DrawerCredits)
         {
-            BeginCredits(fromTheDrawer: true);
+            OpenTheDrawersCredits();
         }
         else if (_picked == shred)
         {
@@ -724,26 +751,14 @@ public sealed partial class ScreenFlow
         }
     }
 
-    private FlowRequest PressDesigner(FlowKey key)
-    {
-        // A new level; each level there is; the rig to look at.
-        int count = _levels.Count + 2;
-        Move(key, count);
-        if (key == FlowKey.Back)
-        {
-            Go(FlowScreen.Files, FileCabinet.Slots + 1);
-        }
-        else if (key == FlowKey.Confirm)
-        {
-            string? level = _picked == 0 ? string.Empty : _picked == count - 1 ? null : _levels[_picked - 1];
-            return new FlowRequest(FlowAction.OpenDesigner, Level: level);
-        }
-
-        return default;
-    }
-
     private FlowRequest PressCases(FlowKey key)
     {
+        if (key is FlowKey.Left or FlowKey.Right)
+        {
+            TurnAct(key == FlowKey.Right ? 1 : -1);
+            return default;
+        }
+
         Move(key, _cases.Count);
         if (key == FlowKey.Back)
         {
@@ -768,7 +783,7 @@ public sealed partial class ScreenFlow
 
         if (Cases.StateOf(picked, Clearance, File) == CaseState.Sealed)
         {
-            _note = $"SEALED. CLOSE CASE {picked.Number - 1:00} AT THIS CLEARANCE FIRST.";
+            _note = picked.Bonus ? Cases.BonusSealedNote : $"SEALED. CLOSE CASE {picked.Number - 1:00} AT THIS CLEARANCE FIRST.";
             return default;
         }
 
@@ -827,14 +842,23 @@ public sealed partial class ScreenFlow
         int count = Story.Spreads.Count;
         switch (key)
         {
-            // Once the last case is closed, Start plays the ending again (R36).
+            // Once the act's last case is closed, Start plays its ending again (R36, R59).
             case FlowKey.Start when EndingEarned:
-                BeginEnding(Cases.Story, closed: false);
+                BeginEnding(Cases.StoryOf(Act), closed: false, Ending.ScenesOf(Act)[0]);
                 break;
 
             case FlowKey.Back:
             case FlowKey.Confirm when Spread >= count - 1:
-                OpenCases(Cases.Story);
+                OpenCases(Cases.StoryOf(Act));
+                break;
+
+            // Past either end lies the next act's folder, where there is one.
+            case FlowKey.Right when Spread >= count - 1:
+                TurnStory(1);
+                break;
+
+            case FlowKey.Left when Spread == 0:
+                TurnStory(-1);
                 break;
 
             case FlowKey.Confirm or FlowKey.Right when Spread < count - 1:
@@ -891,14 +915,12 @@ public sealed partial class ScreenFlow
     /// <summary>Opens the desk for the clearance chosen, on the case just left, or the newest there is to do.</summary>
     private void OpenCases(CaseEntry? left)
     {
-        _cases = Cases.All(_custom);
-        _offeredByCase.Clear();
+        Act = left?.Act ?? NewestAct();
+        LayOutTheDesk();
         int at = left is null ? -1 : _cases.FindIndex(entry => entry.Id == left.Id);
         if (at < 0)
         {
-            // The first case that is open and can be played; failing that, the newest open on the ladder.
-            at = _cases.FindIndex(entry => entry.Built && entry.Source != CaseSource.Story && Cases.StateOf(entry, Clearance, File) == CaseState.Open);
-            at = at >= 0 ? at : CaseLadder.NewestOpen(Cases.CampaignBest(File), Clearance);
+            at = NewestOpen();
         }
 
         Go(FlowScreen.Cases, at);
@@ -924,6 +946,7 @@ public sealed partial class ScreenFlow
         {
             // A picture's pretended progress does not outlive a visit to the drawer.
             _storyPretend = null;
+            _actTwoPretend = false;
             ReadTheCards();
         }
     }

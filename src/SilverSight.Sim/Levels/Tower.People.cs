@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Levels;
@@ -37,7 +38,7 @@ public static partial class Tower
     public const string VaultCamera = "tower.vault.camera", VaultTerminal = "tower.vault.terminal";
 
     /// <inheritdoc cref="VaultCamera"/>
-    public static IReadOnlyList<string> VaultBeams { get; } = ["tower.beam.1", "tower.beam.2", "tower.beam.3"];
+    public static IReadOnlyList<string> VaultBeams { get; } = ["tower.beam.1", "tower.beam.2"];
 
     /// <summary>How many of the armed response each of the alarm's two waves brings. A first guess.</summary>
     public const int AlarmMen = 3;
@@ -185,6 +186,9 @@ public static partial class Tower
 
         // A first guess: four minutes of care at the top, four of noise on the way down.
         TargetSeconds = 480f,
+
+        // Taking the money rings the alarm whatever you do, and the way down is a fight.
+        BadgesNotOffered = [BadgeKind.NeverSeen, BadgeKind.NoKills],
         Objectives =
         [
             new ObjectiveDef("money", ObjectiveKind.Collect, "Find where the money goes") { Targets = [MoneyTrail], Radio = "That's it. An island. Now get down those stairs." },

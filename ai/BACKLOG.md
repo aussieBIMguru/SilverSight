@@ -1,284 +1,95 @@
 # SilverSight: Backlog
 
-Anything not in the current round. Starting a round picks from here; closing one and play-testing add to it. Delete an item once a round has finished it.
+Gone through with Gavin for 2.0.0 (R61, 31 Dec 2026). **Everything here is put off on purpose: later, and not before 2.0.0.** Notes that had been overtaken, answered by play or passed by Gavin were taken out; the long list as it was is in this file's history, before R61.
 
-## Bugs
+Starting a round picks from here; closing one and play-testing add to it. Delete an item once a round has finished it.
 
-None yet.
+## Later: how it plays
 
-## Feedback to act on
+- **Fights across open water.** A guard on one gantry may not see or hit the player on another across the gap, and the player's shots may stop at the rail (suspected since R15, not checked).
+- **Guards in crowded rooms.** They look for a way round the first 48 things in a room, scenery included, and walk into the rest. `LevelDef.WaysRoundSolidFirst` mends it and only SURFACE has it, since it makes UNDERWORKS, AIRPORT and QUARRY harder than they were passed at (D-524).
+- **A screen for changing keys.** Movement and look are not in `bindings.json`.
+- **The gamepad has never been plugged in.** Stick speeds, the curve, auto-aim's 7° and every vibration strength are guesses. The README says so.
+- **Act One's times to beat** are mostly guesses, kept by Gavin's choice. A list of theirs, as for Act Two, would set them.
+- **Nobody has shown by play that each offered medal can be earned.**
+- A guard's grenade still breaks generators and other devices in reach, though no longer vans or gates (D-312).
+- Guards don't take cover on their own account, don't look round people, see through each other, and don't notice an open door or a missing colleague. Their bullets stop at glass and wooden doors.
+- JUNGLE: you can be on the far side of the door before the commandos are let in (Gavin); a little more linear, better edges to the stage.
+- Older levels can be bypassed more than the newer ones (Gavin): ask of each what can be.
+- COUNTDOWN has no checkpoint before its escape. Its clock replays the mission.
+- SAFEHOUSE's hold is still mostly waiting. VIENNA: hiding is not much of a play.
+- A door whose key lock is destroyed still opens to the key, though the message says it is sealed. Hostages behind a sealed door don't fail the rescue. No reader or lock in the campaign can be destroyed since R61, so only a level made by hand meets this.
+- HAVEN: bots on Covert Agent mostly die to the drone guns at the second and third doors. If Gavin does too, those are the guns to thin.
+- PLANE: leaving the computer late means a second minute with nobody in it.
+- Not tried by a person or a test: grenades beside FORTRESS's tanks, and shooting tanks through the airlock's windows.
 
-- Doors with vision panels, and glass (Gavin, 22 Dec 2026): built in R7. To judge: glass is only a faint sheen and may be too hard to see; the older "glass" panels on the range and the control room wall are still opaque props.
-- Devices, left rough in R7: the `hud` bay's buttons are not `DeviceDef` rows; an open door is never a trace; guards pass any locked door (no clearance by guard); a door's vision panel has no pane to break; devices are plain boxes; one prompt can hide another when two devices are close; nothing shows which cards and gadgets you carry (the wrist computer, R12); the red card opens nothing yet.
-- The pacifist route (Gavin, 22 Dec 2026; D-81): holding up, the knock-out and its own falls are built (R5). Still to do: the results screen counts knock-outs apart from kills and marks a no-kill run (R12); a strike with nothing in hand (holstered).
-- **From R6, to judge by play:** whether the fight is fun (the round's whole point); whether 14 a round and the 0.15 s after-hit window feel fair (a bot set them, D-100); whether Agent is easy enough for someone who rarely plays.
-- The fairness bot has no notion of cover, so the middle of R6's table isn't met (the good bot wins 96% on Secret Agent and 2% on Covert Agent). Teach it to break line of sight when hurt and come back out, then measure again. Until then the table can't say whether cover makes Covert Agent winnable for a good player.
-- Fights, left rough in R6: more than four lights at once (three muzzle flashes, the beacon, a searchlight) drop the oldest; a guard's tracer is a fixed 14 m streak, not cut where the bullet lands; a guard reloading just stands there; the roll is three poses; guards never back away, take cover or flank (by design, BRIEF §8); a dead player's gun still shows.
-- **From Gavin's play of R7 to R9 (23 Dec 2026; D-116, D-117), to judge on the next play:** whether pickups are now easy to find, or too toy-like floating at knee height; whether the shotgun still sounds "pew pewy" (unheard by Claude; if so, rebuild it from a different body, don't nudge it); whether a grenade at your feet costing half, three quarters or all is right; whether Covert Agent is now too easy for someone who hits heads (one rifle round kills where it took two; the near-perfect bot went from 77% to 96%), and if so toughen it some way other than head shots.
-- The range's figures are cut-outs, not guards: they never react. Gavin took them for passive soldiers. Either make them dummy guards (as in `--bay dummy`) so every weapon can be judged on something that reacts, or put a sign of some kind on them. Kept in R10: the range's tests and its pictures are built on figures held in set poses at set distances; which of the two he wants is his to say.
-- **From R10's bot on the whole rig, for Gavin to judge in the sign-off:** the difficulties are far apart over a whole level (the same regular player clears it loud 12 times in 12 on Agent, 6 on Secret Agent, never on Covert Agent), and there is nothing on the rig to get health or armour back, so nineteen guards is a long way on one vest. Armour and health as things to pick up are not built: `ItemKind` has no such kind (the `hud` bay's wall buttons are the only way). If the loud route feels like attrition, that is the first thing to add.
-- A stray round that hits a card reader or a key lock jams its door for good (by design, R7). On the whole rig the bot lost the closet's combination that way in about one loud run in ten, and had to crack the safe by ear. In a mission that could put a needed thing out of reach with nothing said: either mark such locks `Needed` (the event exists) or make only a deliberate shot jam them.
-- **From R5, to judge by play and tune:** every number in `GuardTuning`; whether the reactions and falls are a pleasure to watch in motion; whether hold-up is easy enough (the round says to widen the numbers if it is fiddly).
-- Gun sounds: Gavin has passed the rebuilt set as "ok" (D-83). Third pass made the Wren 9 louder and gave the knock-out its own whack; neither has been heard back yet. If anything still lacks weight, try a different body (two detuned low tones, or a shaped noise burst) rather than more drive.
-- "Rooms generally bright-ish" (Gavin, 22 Dec 2026; he put it down to a daytime level). A dusk or night setting for the rig would show lamps, spill and the searchlight far better. Try it as a second sky and ambient set, switchable.
-- Characters could go further if they still read as blocky after R4: a neck, shaped shoulders, a chin, more faces, helmets.
+## Later: how it looks and sounds
 
-## Engine notes
+- Walls that flickered under emergency light in FORTRESS (Gavin, 30 Dec 2026): never reproduced. Two likely causes were mended; if it is seen again, note the room and which way you faced.
+- **A rail with an opening in it is drawn as a wall.** The engine could cut the gap itself.
+- A room that hangs over another shows as a wall of rock from the side (UNDERWORKS' bridges).
+- Fire and smoke have hard edges; explosions have no flying pieces. Guards' guns throw no cases (yours do: D-646).
+- The `sandbags` texture reads as a brick wall. MANSION's potted plants are boxes with lids.
+- Sparrow is a small figure at the back of a big room when Hask names them in UNDERWORKS.
+- No dust falls in SIEGE after the attack; the freed hostages walk to the roof and are gone.
+- The credits' clouds have not been timed (`NearClouds` in `ReelPainter.Fire.cs`), and at 4:3 the figure running down the volcano leaves the picture early.
+- A figure's light, a room's own echo, loops that pan: as they were.
+- **British voices.** The speakers are American, since no British male voice is MIT or freer. Some are CC BY 4.0, attribution only.
+- A setting for spoken words or noises (Gavin, 23 Dec 2026).
+- Offered on 1 Jan 2027 and not picked: a key for the last weapon, a field of view setting, a larger subtitle setting (D-646).
+- **Voice clips are named by a line's first letters.** A line changed after that point keeps the old clip and nothing notices: delete the clip when a line changes.
 
-**Gone through in R10 P3 (23 Dec 2026).** Fixed and removed from this list: shader warnings now fail `dev.ps1 build` and `check`; levels are JSON with a test against the builder; `Devices.cs` and `Guards.Alert.cs` are split; the glass test now measures a chest shot. Every note still here was looked at and kept, for one of four reasons:
+## Later: speed
 
-| Reason | Notes it covers |
-|---|---|
-| **Waits for the round that needs it.** Building it now would be guessing at what that round wants. | Rebinding screen and movement bindings (M9 menus). Props that turn, or straddle rooms (R11: the designer decides whether a level can ask for one). Weapons lying about as items, charges guards can find, bugs out of sight, objectives failing on `NeededThingDestroyed`, the inventory as a wrist computer, per-guard clearance on locked doors (R12: the mission loop). Uneven ground and foliage (before Mission 8). HUD places for hostage icons and the handler (R12). Texture gaps (as levels need them). |
-| **Polish that nobody has asked for.** Each is a look or a sound Gavin has seen or heard and passed "for now", or not yet remarked on. Doing them unasked risks tuning what he hasn't judged. | Explosions with smoke and pieces; drums, safes and terminals as more than boxes; guns in view and in guards' hands as more than boxes; the pump as an animation; shell cases, sparks, a flash on a guard's gun; the run cycle's sliding feet; a hit mark floating off a tapered limb; the overlay's drop shadow; alarm buttons' own texture; the launch on the landing; a camera's picture at a terminal; a searchlight's beam in the air; reverb by room, echo for guards' shots, loops that pan. |
-| **Only matters at a size or in a case not yet reached,** and measured or reasoned not to matter now. | A figure's light sampled every redraw and one draw call a body part (R10's bench: the worst frame is 0.25 ms). More than four lights at once. T-junctions at door jambs (never seen to sparkle). A door's fog between a foggy and a clear room. Shadows smaller than a light cell. The texture tool's 4-pixel joint. Rails that don't stop bullets. Seven weapons on the wheel. |
-| **Behaviour that needs Gavin's play before it changes,** because it changes how fights or sneaking feel. | Everything under "Guards, left rough in R5" (routes round people, smarter searches, seeing through each other, reacting to open doors and missing colleagues). Guards' bullets through glass and wooden doors. A guard running from a grenade with thought for cover; throwing one back. Recoil that moves the aim. The gamepad's numbers, which nobody has felt. |
+- **No laptop has run it or the bench.** Several views are over the shapes budget on a workstation that holds its frame time: AIRPORT's halls (D-428), PLANE's bays (D-451), RETREAT's palms (D-468), FORTRESS outdoors (D-513), SURFACE (D-526, D-540), QUARRY from the rim on Covert Agent. The README asks for reports. Plainer shapes for far things come first.
 
-- **From R10's review (23 Dec 2026), not fixed there:**
-  - Bare feel numbers still in logic rather than in a tuning record: the guards' fight (`Guards.Fight.cs`: reaction, burst and move weights), `Guards.Move.cs` (gait thresholds), `Guards.React.cs`; every size and colour in `GearView.cs`; volumes in `SoundDirector.cs`; `WeaponView.cs` sway and kick; `Rumble.cs`. Move each when it is next tuned by feel, not before: naming a number nobody has played is churn.
-  - Game decisions still in the exe: auto-aim on for the pad and off for the mouse, and Use that reloads, are set in `GameHost.Update`; F10, F11 and N change the sim in normal play.
-  - The view knows two guns by name: `FigureView` (what a guard holds) and `SoundDirector` (what his shot sounds like). A third guard gun would be invisible in the hand and sound like the pistol. Take both from the weapon's definition.
-  - A guard's words carry by the sim's numbers (shout × 1.4, overhear) and his voice by the sound director's own (40 m, 14 m): words can show with no voice, or the reverse. One pair of numbers.
-  - A figure's light eases by a share each redraw, so three times slower at a 20 Hz scene. Make it per second.
-  - Nothing drives `GamePresenter.ApplyEvents` or `SoundDirector.ApplyEvents` in a test: both need a device to construct. Move the event-to-sound table and the alarm bell into a pure class.
-  - `RoutePlanner` has no test of its own (it is walked through guards); it silently ignores more than 16 props to go round in one room.
-  - "Can a body pass this portal" is written twice, `BodyCollider.CanPass` and `RoutePlanner.CanCross`, with different inputs: on a ramp or a tall sill a guard could plan through a gap his body treats as a wall. Share one.
-  - `PlayerAim` depends on `Weapons` (a gun's zoom), against ENGINE §2's order. Pass the numbers in.
-  - Climbing down a ladder fast raises `Landed`; the ladder test filters it out.
-  - `LevelDef.cs` is 564 lines of records: split devices, items and lasers into their own file when next added to.
-  - Per-frame costs found by reading and left because measured (R10 P2: the worst frame on the whole rig is 0.25 ms on a Quadro P5200, 163 draw calls): light is sampled by rays every redraw for every device, drum, button, thrown thing and loose gun, all of which stand still (cache it, clear on a lamp breaking); each figure is about twenty draw calls; each HUD dial is about a thousand one-pixel sprites; drawing still allocates 75 to 160 bytes a frame from somewhere not traced. Pick these up if `.\dev.ps1 bench` on a laptop's built-in graphics says the frame is not held.
-  - **No laptop has run the bench.** The brief's target is built-in graphics; R10 measured a workstation card.
-  - `GuardWorld._clock` (tests) is thread-static and carries from one test to the next, so sim time in a test depends on test order.
+## Later: the code
 
-- Input still to do: a rebinding screen (M9); movement and look are not in `bindings.json` (WASD and the sticks are fixed).
-- The overlay's drop shadow smudges thin glyphs slightly at 2× scale. Try a dark panel behind the text instead.
-- A scripted `--walk` launch argument (a short list of moves) so a smoke run can take a picture after moving: doors mid-swing, the view from a ladder. Until then motion is proven by tests, not seen.
-- Props are axis-aligned boxes owned by one room. Add a turn about Y, and let rays and bodies find a prop that straddles two rooms.
-- Rails never stop a ray, so bullets pass through them. Left that way in R4: a rail is mostly air. Look again if it ever matters for cover.
-- Small T-junctions remain where a door jamb meets the floor (the floor has no vertex there). Not seen to sparkle; add the jamb to the floor's cuts if it ever does.
-- A door takes the fog of one of its two rooms. Look again if a door between a foggy room and a clear one reads wrongly.
-- A red hit mark sits on the bone's block, so on a tapered limb it floats a centimetre or two off the drawn surface. Project marks onto the drawn shape, or tighten the blocks.
-- Guards, left rough in R5:
-  - Routes go round props but not round people: a posed figure or a body standing in the way is pushed past, or squeezed through after 1.2 s.
-  - A search checks the middle of rooms next door, picked at random. Better: corners out of sight of where he stands, and behind big props.
-  - Guards see through each other, and a body on the floor never hides you.
-  - A gun shot out of a hand lands at once where it is going to lie: no arc, no bounce. Hats do fly.
-  - The gun in a guard's hand is four boxes, and both hands don't meet on a rifle. A rifle "aimed" is held out like a pistol.
-  - One line of speech on screen at a time; talk is dropped while a shout is showing.
-  - F9's guard lines show what he is doing by colour only; no names in the world.
-  - The alarm buttons use the red hurt-button texture. Paint one of their own.
-  - Nobody reacts to a door opening by itself, to a missing colleague, or to their own gun lying on the floor in front of them when someone else dropped it.
-  - A man on one knee from a leg wound can't turn to face you.
-  - Posed targets (the range) still use the old plain fall, not the new ones.
-- Devices and gadgets, left rough in R8:
-  - Explosions have a flash, a scorch (the concrete bullet mark drawn large and dark), a jolt and a sound, but no smoke, no fireball and no flying pieces. A destroyed drum or generator just vanishes or goes dark. The frame cost of a blast hasn't been measured.
-  - "Watch a camera" at a terminal is one line of text, not a picture (D-104).
-  - The terminal, safe, spots, generator and drums are plain boxes; a fuel drum is a square red box. Paint a drum texture and a safe door.
-  - Planted charges can't be found or disarmed by guards (ENGINE §8 wants that on Covert Agent). A charge doesn't open a safe.
-  - Bugs and trackers may be planted in sight (you're caught if seen); ENGINE's table says they must be out of sight of everyone.
-  - Guards don't react to lasers going dark or to a terminal left switched off; only cameras, spotlights and breakers leave traces.
-  - The inventory is a list while I is held; nothing can be selected or used from it. The wrist computer (M7) replaces it.
-  - `NeededThingDestroyed` is raised and shown, but nothing fails yet: objectives arrive in M7.
-- The arsenal and gamepad, left rough in R9:
-  - **No gamepad has been plugged in.** Stick speeds, the curve, auto-aim's 7°, the lean threshold and every vibration strength are guesses nobody has felt.
-  - Guards' bullets still stop at glass and wooden doors; only yours go through (D-112). Switch theirs on after play-testing whether being shot through a door is fair.
-  - A guard runs from a grenade in a straight line or to one side, with no thought for cover or for running towards you. A grenade doesn't bounce off people, and nobody can throw one back.
-  - A guard's lob takes no account of ceilings or doorways: it may bounce off a lintel and come back at him.
-  - The knife and grenade in hand are a few boxes; the thrown knife is a sliver. The shotgun has no separate pump animation: the pump is only in its sound.
-  - No weapons lie about a level to be picked up, only what guards drop. `ItemKind` needs a weapon kind when a mission wants a shotgun on a rack.
-  - Seven weapons on the wheel is a lot of scrolling. A "last weapon" key, or grouping, when it annoys.
-  - Echo is the same sound replayed (D-114), and only for your own gun: guards' shots and explosions have none. Loops don't pan or muffle. Footsteps take the room's floor, not the prop or stair you are standing on.
-- Recoil is only drawn (D-76). If the guns feel tame, give the sim a small real kick that the player has to pull down.
-- Guns in view are plain boxes. If they read as too crude next to the reshaped guards, give them the same treatment: tapered, cut corners, more parts. Reload is a dip out of view with no magazine seen.
-- No shell cases, no smoke, no sparks at a bullet strike, no flash on a figure's own gun. Tracers are single lines.
-- Sound: Gavin has passed the guns; the other recipes in `Game/Audio/Sounds.cs` (doors, impacts, reload, hurt) have had no comment yet. Guards now murmur, grunt, drop guns with a clatter, and the alarm rings (R5): **none of it heard by anyone yet.** Still to make: footsteps by surface (yours and theirs), ambient hum, wind and sea, music (M9).
-- Sounds are placed when they start and don't move or fade as you walk. Fine for short effects; loops (machinery, sea) will need live voices.
-- The room sets no reverb amount yet: every gunshot has its own fixed tail whatever room it is fired in (BRIEF §12 wants a tiled hall to ring and an office not to).
-- Bullet marks all take the fog of the room the eye is in. A mark on a door takes the door's light, not the lamps'.
-- The HUD's crosshair and dials are placed for 426×240 and 320×240 only. Hostage icons, the handler's portrait and the wrist computer are later rounds.
-- A figure's light is sampled every redraw. Fine for six; sample every few redraws when there are twenty guards.
-- Each body part is its own draw call (about 17 a figure). Batch them if guards ever cost more than the world.
-- Moving lights have no shadows inside the rooms they reach, and no visible beam in the air. A cone of faint additive haze would sell the searchlight.
-- Vertex light can't show a shadow smaller than a room's cell (ENGINE §4). If small shadows matter, split faces finer near lamps only.
-- Texture set gaps to paint as levels need them: posters and notices, more signs, a second wall for living quarters, wooden floor, a helipad marking, more faces. Hand repaints go in `assets/textures/custom`.
-- The run cycle is the walk with bigger angles: no moment with both feet off the ground, and feet slide a little. Fine from across a room; look again when guards chase (R6).
-- The texture tool's tile check steps over joints up to 4 pixels wide. A wider deliberate border would need the texture marked as not tiling.
-- Open areas: uneven ground and foliage (D-51) need an answer before Mission 8.
+- **Files well past 500 lines,** to be split by concern when next touched: `SoundDirector.cs`, `LevelDef.cs`, `GearView.cs`, `Mission.cs`, `People.cs`, `MissionDef.cs`, `Voices.cs`, `LevelView.cs`, `GameSim.cs`, `LaunchOptions.cs`, `Routes.cs`, `Figures.cs`, `WeaponDefinition.cs`.
+- Feel numbers with no name: the guards' fight and gait, `GearView.cs`, `WeaponView.cs`, `Rumble.cs`, `GameSim.Partner.cs`, `GameSim.Ramp.cs`. Name each when it is next tuned.
+- "Can a body pass this portal" is written twice, `BodyCollider.CanPass` and `RoutePlanner.CanCross`.
+- Nothing drives `GamePresenter.ApplyEvents` or `SoundDirector.ApplyEvents` in a test: both need a device.
+- `FairnessTests` fails in a fresh checkout until `artifacts/` exists.
+- A bot once stood stuck on HAVEN's residence stairs (`home.stair.25`), never explained.
 
-## Feedback not yet acted on
+## Later: before a wider release
 
-- **The rig's layout is "a bit weird/awkward"** (Gavin, 23 Dec 2026, after R12): "i probably need to give you more of a design once we do actual missions". The rig grew a bay at a time as a test rig and was never laid out as a place. Not being reworked now. **For every real mission, ask Gavin for a layout before building**, and don't take the rig as the model for one.
-
-## Mission loop: left out of R12
-
-Nobody had played the rig's mission when these were written.
-
-- **Hostages, the rest of BRIEF §9:** stop when you hold up; hide behind you in a fight; a small status icon each while one is with you or in danger; a per-mission limit on losses (the Rescue count does that job for now).
-- **Civilians** only cower. Wanted: running for somewhere safe, freezing, and helping (opening a door, giving a code) if no gun is pointed at them.
-- **Whose blast was it?** Every blast is counted as the player's, so a guard's grenade that kills another guard is your kill and breaks a "kill nobody" rule. Blasts need an owner.
-- **"Never seen"** means no guard spotted you for certain. A camera or a spotlight catching you raises the alarm but doesn't count as seen.
-- **Sound and voice for the mission:** objective done, objective failed, mission complete, and the handler's radio lines (BRIEF §11: a small portrait and a garbled voice) are words on the screen only.
-- **The wrist computer as an arm:** the view dropping to a modelled forearm (BRIEF §11). Settings on it. A page too long for the screen is cut off, not scrolled.
-- **Results:** target-time cheats; best times kept; "play it again" is the only way on.
-- **Looks:** about thirty outfits, eleven hats and nine faces in `LOOKS.md` are still to draw, each when its mission is built. The white coat's skirts were narrowed after one look and not looked at again. A woman is as tall as a man; a shorter build needs every clip's hip heights scaled.
-- **The kneel and the cower** have been seen once, standing still, from the front.
-- **Objectives the rig doesn't use** (Reach, Use, Open, Disable, Protect, Eliminate, Capture) are tested on a two-room level only.
-- **The bot** does every job on the route whatever the difficulty asks, and frees the crew last. It can't choose an order, and it never checks who is behind its target.
-- **A terminal's jobs** other than copying files can't be an objective: they leave nothing behind to look at.
-- `RigBot.cs` is 572 lines and `GuardMindTests.cs` 549: split when next touched.
-
-## Level designer: left out of R11
-
-Nobody had used the designer when these were written; Gavin's first session will reorder them and add to them.
-
-- **Sound on the plan:** how far a shot or a footstep carries from the pointer, through portals and doors (`SoundPaths` has the answer; only the drawing is missing).
-- **Sight as it really is:** a guard's view is drawn as a plain 90° cone to 12 m. It should stop at walls and use the sight table.
-- **One wall, one texture:** a room's walls all wear one texture. Painting a single wall needs the level format to hold it.
-- **Copy and paste; picking several things;** dragging a box round a group.
-- **Turning:** a room or a crate can't be rotated. Crates sit square to the grid.
-- **A doorway can't be moved or resized once cut:** delete its two small rooms and cut it again.
-- **Glass and drums** are crates with a box ticked in Properties, not tools of their own.
-- **Terminals' lines and a guard's "chats with"** can't be edited in the panels (the commands exist).
-- **The mission panel** (R12) shows only when nothing is picked, and targets are typed as names; clicking things in the plan to add them would save the typing.
-- **The window's own X closes without asking or autosaving.** File, Close does autosave a named level.
-- **Dear ImGui's assertions stop the program with a dialog.** One is known and avoided (ENGINE §10). A build of cimgui without assertions, or a check of every panel by the pretend pointer in `dev.ps1 check`, would make this safe.
-- **A bot that plays a designed level** end to end: needs objectives (R12).
-- `--pointer`, `--tool` and `--edit-play` have no tests of their own; they are tools for stills.
-
-## Ideas
-
-- **More looks and types of people (Gavin, 23 Dec 2026; for R11 or R12).** "Maybe add on to those rounds more NPC/guard looks and types, possibly a woman in dress base for when we do embassy mission so not everyone is a dude." Today every figure is one male body in one of two outfits (guard, officer). Wanted: a second body base, a woman, with a dress as one of her outfits (the skirt as its own shaped part or parts, so hit zones still follow what is drawn); more outfits and faces on both bases (civilian suit, scientist's coat, mechanic's overalls, a second guard uniform, hair and hats); and more guard types where a mission wants them (see "More guard types" below). Belongs with R12, where civilians and hostages arrive and need to be told from guards at a glance; the designer (R11) needs only to be able to pick an outfit by name. **Plan it from the campaign first** (Gavin, same day: "look at mission and campaign and plan the looks to suit and cover all of those levels"): read `CAMPAIGN.md` and `STORY.md`, list who appears in each of the twelve missions (guards by place and climate, officers, civilians, staff, the named cast), and settle one table of bases, outfits and faces that covers all of them before drawing any.
-
-- **Mission rules of engagement (Gavin, 23 Dec 2026; for the mission system, after M5).** "We will eventually want mission failure for innocents or mission failure for killing anyone, or being caught at certain mission stages. We also want an area where you get radioed in with license to kill on some missions that switch mode." As a mission has stages, each stage carries rules: fail if an innocent is killed; fail if anyone is killed (knock-outs allowed: the strike and hold-up are the tools, D-81); fail if you are caught (spotted for sure, or the alarm raised). Reaching a marked area, or an objective, can change the rules mid-mission: a radio message gives licence to kill and the stage's rules switch. What the engine needs for it: figures marked innocent (civilians, scientists) who never fight; kills and knock-outs counted apart (already wanted for the results screen); a "caught" signal (spotted and alarm events exist); trigger areas as rooms or boxes in a room; a radio line (the subtitle line and wordless voice exist); and the HUD saying which rules are in force when they change. Belongs in CAMPAIGN.md's objectives once the mission system is designed; agree with Gavin which missions use which.
-- Target-time cheats: big heads, paintball decals, unlimited ammo.
-- Replays recorded from the sim's seed and input stream.
-- Classic single-stick control preset.
-- Share a mission as one file; export a stand-alone game.
-- Split-screen multiplayer. Out of scope for now, but avoid assuming a single player in the sim where it costs nothing.
-- Machine pistol, one in each hand.
-- More guard types: a sniper on a high post, and an armoured heavy who needs head shots.
-- Halcyon Platform as a bonus mission: agreed (D-87), built at the end.
-
-## Before release
-
-The game is being released publicly (D-211, [R38](rounds/R38_RELEASE.md)). Third-party notices and licences are done. Still open:
-
-- Check the name SilverSight for clashes with existing products.
-- Sweep names, text, levels and music for anything too close to existing IP. Only a search for the obvious names has been done.
 - The installer isn't signed. `publish.bat -Sign` is ready if Gavin gets a certificate.
+- The game's own name has not been looked up against other products, by Gavin's choice.
 
-## From R14's first feedback (23 Dec 2026)
+## Later: ideas
 
-- **Voices: a setting for noises or spoken words** (Gavin, 23 Dec 2026: "we can always option gate noises vs voices later"). The clips are made (D-128); the murmur is still there underneath for any line without one. Also a theme per level rather than one for all, and whether an alert guard should be blunted by the dark. Earlier note follows. (Gavin: "maybe we eventually replace these with actual voice clips generated via the third party lib polygunner uses"). PolyGunner's `tools/voicegen` runs eSpeak NG by hand to make speech, then its own vocoder. eSpeak NG is GPL-3.0: the program, not what it says, so clips can ship, but it is a tool run offline and not a package. Needs Gavin's yes, and a treatment that sounds like a man and not a ship's computer.
-- **The photograph growing into the live view** on going in (spec, screen 8). Today it is a fade through black. Needs the site photographs to exist first.
-- **Several shots at the lens, one sticking** (his other idea for the title). The shot now lands where the ring ends up instead.
-- **Dossier notes in the level designer:** `MissionDef.Notes`, `Place` and `When` can only be written in code or by hand in the level file.
-- **A texture and a test for fire and smoke.** The puff is drawn in code and has only been seen in one still.
-- **Smoke runs that never finish**, about one in ten, no error. Find out why.
-- **British voices.** The clips are Piper's now (D-129) but the three speakers are American, because no British male voice is MIT or freer. `en_GB-vctk` (many British men), `en_GB-aru` and `en_GB-alba` are CC BY 4.0, attribution only. Gavin to say if that will do, above all for Hask on the radio.
-- **Left from R14's items 1 to 5:** `RECALLED` and a `FALL` cause need the game to be able to fail a mission without a death; the spy in the 3D engine with its own turn-and-aim clip, if the flat one is not enough; a true black and white death frame (needs a shader); site photographs for cases other than the stand-in; a volume setting rather than music on or off; the designer is shelved (D-130).
-- **Sight and bullets across open water (R15, suspected, not checked).** Drawing now shows every railed outdoor room from any other, but guards' sight and shots still follow rooms and their joins. A guard on one gantry may not see or hit the player on another across the gap, and the player's shots may stop at the rail. Check with a test; if so, the gap needs rooms of air, or sight needs a rule for rails.
-- **Halcyon Platform (R15), not done:** a bot that plays it end to end, loud and quiet, as the first rig has; a sea that moves; a theme of its own for each level; rails on an edge that has an opening in it (the engine draws wall there, which is why the gantries are cut into pieces); the speedboat as something you step onto.
-- **BARRACKS (R13), not done:** buildings set at an angle (the yard only cuts ground round blocks on the axes: the main thing between the camp and "not too orthogonal"); ground that rises and falls; people and guard numbers that change with clearance (the commandant awake at his desk on Covert); a site photograph for a campaign case; manned watchtowers; a fence that stops a thrown grenade; a bot that plays it through, loud and quiet; a way to open a named case's dossier from the command line for stills.
-- **TRAIN (R16), not done:** falling off a roof; the rear receding instead of vanishing; sway and the sound of wheels; a jump at a passing water tower instead of a step; the hidden bug CAMPAIGN lists; a count of passengers lost on the HUD; a sound for the kettle; guards who can sit; a bot that plays it through. The old rig's Covert table wants measuring again now that bodies do not raise the alarm (D-138).
-- **From the hostile reviews (24 to 25 Dec 2026), not done:** each of `ai/rounds/R13`, `R15`, `R16`, `R17`, `R18`, `R19` has a "Known, not done" list or open questions. The general ones: a challenge before fire for an unarmed man; hiding as the play in VIENNA; SAFEHOUSE's waves re-timed so something reaches you every twenty to thirty seconds; tenants and the caretaker at risk; whether a round that leaves the rooms should be gone in every level; a second review of EMBASSY and a third of BARRACKS; whole-mission bot runs with guards live for every level.
+- **Bonus missions.** One for beating everything on Secret Agent and one for Covert Agent (Gavin). BRIDGE is the candidate left: nine years ago, the job in the missing week (`proposals/FINALE_OPTIONS.md`). FLEDGLING's idea, if wanted: Eaglet's first training, a stealth course in the jungle with paint guns.
+- **Missions for gaps in Act One's story:** BORDER, OPERA, LODGINGS (same file).
+- Cheats for beating a time: big heads, paint decals, unlimited ammunition. Replays from the sim's seed. A single-stick preset.
+- Civilians who run, freeze or help. Guards who throw flashbangs.
+- A lever in SUBWAY's signal cabin that holds a train at red, or sends one early at men on the line.
+- Split screen. Out of scope, but avoid assuming a single player in the sim where it costs nothing.
 
-## Left from the play-test fixes of 24 Dec 2026
+## Act Three: first ideas (27 Dec 2026)
 
-- TRAIN: the intercom variant of the "made" rule (a soldier who makes you must reach an intercom to warn the other cars), written up in R16 and not built.
-- The kneeling `cower` and `held` poses probably lean and look backwards, as the seated cower did.
-- A door whose key lock is destroyed still opens to the key, though the message says it is sealed. Hostages behind a sealed door don't fail the rescue.
-- Floating-things check (`FloatingThingsTests`) is asserted for VIENNA and SAFEHOUSE only. Unlooked-at hits: EMBASSY about 25 (cloakroom racks, coats, hats), BARRACKS 7, PLATFORM 8, TRAIN 147 (mostly under-floor running gear, likely false).
-- EMBASSY: climbing a ladder or ivy is not itself a cover fault; women's small-talk lines have no voice; people don't turn to face you when they speak.
-- SAFEHOUSE: the men inside aren't scaled by clearance; heading down before the siege ends meets no late men; the hold itself is still mostly waiting.
-- VIENNA: no police beat enters the church; the seat gives the word even if the agent has fled; turned scenery isn't drawn inside a turned roofed room.
-- Badges: nobody has shown by play that each offered badge can be earned ("Never seen" in VIENNA, TRAIN and EMBASSY are the ones to try); the in-mission results panel doesn't show them; `PaperScreens.Cases.cs` is past 500 lines.
+**The plan is now [`ACT3.md`](ACT3.md)** (Gavin's brief of 31 Dec 2026). What follows are the notes it grew from; where they differ, the plan is right. Spoilers for Act Two. Its file is marked **HELIOS** (it was ENDGAME when these were written), and the epilogue leaves three things to pick up: the world is hunting the Registry, Sparrow is written off as decommissioned, and the councillor says the sun will be up soon (R59).
 
-## Left from ARCHIVE's play-test and THE STORY (24 Dec 2026)
+**Gavin's:**
+- The last act. You play as both Eagle and Sparrow, one of them to a mission.
+- Now and then the other one helps, for example sniping from above.
+- **Calling in Sparrow to interfere with a building** (its surveillance, its lights and so on). "LOVE the idea."
+- **And the opposite: as Sparrow, calling in Eagle's chaos.** Sniping from a window or a nest, hacking drone guns, throwing smoke grenades into rooms. "Super fun."
 
-- ARCHIVE: no gauge for the 30 s recharge; cameras don't show where they look; a torch isn't drawn in the hand and doesn't light its holder; the Nightcap works on Marsh and the Chief; the Chief's outfit is a placeholder; the grid is probably easy now; the whole-mission run still has no night staff in it.
-- THE STORY: SAFEHOUSE, EMBASSY and ARCHIVE need their evidence items placed (`safehouse.visitors`, `embassy.guestlist`, `archive.carbon`); evidence counts only if the case is closed holding it; pictures are flat drawn heads, not the game's figures; the folder is 11 to 14 spreads long.
-- Gavin on music: "Theyre all beginning to sound a little too similar"; older themes could be revisited as variants.
+**Claude's suggestions, to keep or strike:**
+- **Call-ins.** As Eagle, look at a thing and call it in. A few a mission, fewer at each clearance, so each is a decision. Cameras: blind for about 10 s. Lights: one floor dark for about 20 s, which makes the night vision goggles worth carrying. A door: a locked one opens. A telephone or loudspeaker: draws a guard away. A marked guard: one shot from above.
+- **Sparrow is somewhere real.** Calls work only where Sparrow could have reached, and the radio says why when they can't.
+- **Eagle's call-ins, in detail.** The same button and the same few calls, but each one is loud and costs you quiet:
+  - *Nest:* he has a window or a roof across the way. Mark up to three men in his line of sight and he drops them in a row. Guards then take cover from that side, so where his nest is matters.
+  - *Drone gun:* a ceiling or tripod gun you have met as an enemy changes sides for about 15 s, then burns out.
+  - *Smoke:* through a window you mark; fills that room for 30 s (R40's smoke bomb).
+  - *Racket:* he starts a fight at the front, and your route empties towards it.
+  - *Window:* he comes in through the glass himself (Act Two's window ambush, on your side for once). Once in the act.
+- **The contrast is the point.** Sparrow's help takes things away (light, cameras, locks) and nobody knows. Eagle's adds things (bullets, smoke, noise) and everybody does. So Sparrow's missions ask *when* to break the quiet, and Eagle's ask *what* to switch off first.
+- **The other way round.** One mission has you as Sparrow on the roof, covering Eagle through the windows.
+- **Two rules.** The partner never finishes an objective for you, and can't die by accident.
+- **Music.** The other one's riff comes in just before the help lands.
+- **The finale** breaks the pattern once: one mission that switches between them and ends with both in the room with the grey-haired man.
+- **The question of the act** isn't who he is, which a sharp player knows by then, but how two agents of an office that only keeps records bring down a man the world trusts.
 
-## For the hostile review of levels 7 on (Gavin, 24 Dec 2026)
-
-- JUNGLE: "some odd trees and sparse texturing/static water texturing that looks a bit ugly". Gavin: revisit in a hostile review once the next few levels exist, as was done for the earlier ones.
-- JUNGLE: the land was not made longer when soldiers were added; longer lead-up ground is still open.
-- The Gadget key still detonates on levels that issue no detonator (none do now but JUNGLE); fold the kettle's key the same way if wanted.
-- JUNGLE, after the second play (Gavin): "its a bit weird being able to get to the other side of the door pre letting in the commandos"; make the level "slightly more linear, possibly even some snipers or people on machine gun turrets or something to change it up, the water flowing down and better edges to the stage. Let a hostile review figure it out later".
-- All levels (Gavin): "the levels tend to feel a bit too broad/open so you can bypass a lot of them vs a run/gun style approach". New levels are built linear; the review should ask of each older one what can be bypassed.
-- The hostile review is of SHIPYARD, JUNGLE, BLACKSITE and OBSERVATORY together, once the last two are in.
-
-## Left from the play-test of 25 Dec 2026 (PRISON, TOWER, SUMMIT, JUNGLE, CAVES)
-
-Each level's round file has the table of what was done ("Feedback"). What was not:
-
-- PRISON: quiet stops at the gear, as Gavin chose; a quiet way on the upper floors was his third option and was not built. The creep has only been done by a bot that knows the route: whether a person finds the showers in time and the service door is not known.
-- CAVES: the signal lamp is still lit by any alarm anywhere (his choice). The other two options offered were a runner who must reach the lamp and can be stopped, or only the beach's alarm counting; try one if easing the garrison is not enough. If they still spot him too easily, change the torch (a switch, or less spill), not the same four numbers again.
-- TOWER: the fight with 26 on duty and 23 in parties has not been tried by a bot or a person. No level but TOWER, ARCHIVE and the old rig has beams; the middle of the campaign still has few devices.
-- SUMMIT: 40 on duty and pairs are guesses aimed at Agent; Secret and Covert were not looked at separately.
-- Steel-cased readers (`DeviceDef.Armoured`) are on PRISON, SUMMIT and SHIPYARD only. PLATFORM, ARCHIVE and the rest keep D-154 (a destroyed reader fails what it seals); a stray round can still do that there.
-- Subtitles: a line longer than about 150 letters stays the full 12 s; nothing queues two story lines said within a second of each other (the second replaces the first).
-- SHIPYARD was not in this batch of notes.
-
-## Offered and not chosen (25 Dec 2026, `proposals/FINALE_OPTIONS.md`)
-
-- Missions for other gaps in the story: BORDER (after SAFEHOUSE: home across a frontier), OPERA (after EMBASSY: Corvane asks to talk; he is otherwise seen once before the fight in LAIR), LODGINGS (after ARCHIVE: Hask's rooms the night he goes). Each has a paragraph and a place on `proposals/story_gaps.png`.
-- One more bonus mission ("None for now"): BRIDGE (nine years ago, the job in the missing week, Corvane as your partner), RANGE (Quill's proving ground against the clock), MERIDIAN (the house with the long table, with all the evidence). Each has a map.
-- LAIR's other layouts (the ride as the whole level; the crater in rings) and COUNTDOWN's (up the silo; three wings), and one long clock for COUNTDOWN in place of terminals that buy time.
-
-## Small bugs from Gavin's play (25 Dec 2026): to fix later
-
-- (FREIGHTER's sky-high door is fixed: R36's log.)
-- The ending (R36): STORY §3's count of Meridian symbols walked past, and the dossier unlocked with Ellery's signatures circled, are not built. Half way round the escape's turn there is a second or two of empty sea.
-
-## More bonus missions (Gavin, 25 Dec 2026): for later
-
-"We might also have one for beating all missions on secret, and one for covert as well later", as the best console spy shooters of the period rewarded each difficulty. PLATFORM is the first, for finishing the game at all (D-199). The three sketched in `proposals/FINALE_OPTIONS.md` (BRIDGE, RANGE, MERIDIAN) are the candidates. `Cases.StateOf` is where a bonus file's seal is decided.
-
-## Gavin's play of the whole game on Secret Agent (25 Dec 2026, after R35): for a later round
-
-He said "we may later on review" these. They let him "cheese them quite hard".
-
-- **How guard alertness works**, as a whole.
-- **Head shots on a guard who knows he is under attack:** perhaps not a kill in one. (A man who has not noticed you still goes down to one.)
-- **Finding a body they have just seen shot:** guards should look towards where the shot came from, not crowd round the body and call it in at once.
-
-## Gavin's play of the four new levels (25 Dec 2026)
-
-He played all four: "actually decent and not too hard at all, if anything somewhat straightforward but I like them generally". Do not ease them. Everything he asked for from it was R35 and R36, and is done.
-
-## Left by R37 (26 Dec 2026)
-
-- The credits' music and timing want a pass by ear and eye (`rounds/R37_CREDITS.md`, "What to listen and look for"). If every hit is early or late by the same amount, one offset in `GameHost.Credits.cs` moves them all.
-- At 4:3 the figure running down the volcano leaves the picture before the scene ends.
-
-## Left by R36 (26 Dec 2026)
-
-- LAIR: his car does not pull ahead of yours (rooms cannot move); he walks in ahead of you instead. The duel's middle winning time on Agent is about three minutes by bot: too long?
-- COUNTDOWN: no checkpoint before the escape, so dying to its clock replays the mission; Covert's count was not fought by the bot; the gas ending has no choking pose; Varrick falls out of sight behind his desk from in front of the glass; the unused `launch_clock` texture can go.
-
-## Left by R35 (25 Dec 2026)
-
-- The magnum in the hand reads pale tan under warm lamps: the silver texture wants an eye on it, or a darker steel for sights, hammer and flutes.
-- No gun has been seen in a guard's hand; the Krieg's and magnum's held shapes are a few boxes.
-- Explicit ammunition pickups (a box of a kind, not a gun's "dead drop") if levels come to want them; the magnum has no ammunition lying in any level, only what officers drop.
-- The on-screen hint lines (`RadioCueDef.Seen`) were placed from the level code: walk each level and check they fire where they should. BARRACKS' three and SUMMIT's one are the likeliest to be off.
-- BARRACKS' dossier is four spreads with a blank page; EMBASSY's and ARCHIVE's may be as long.
-- A volume changed while paused takes effect on resume. The F keys still work without `--debug`.
-- BARRACKS' and SAFEHOUSE's site photos are foreground-heavy; CAVES' and TOWER's are dark.
-- The score is unheard: expect a pass by ear (`R35_SCORE.md` has a "listen for" list, and a way to write every loop to a WAV). `--dump-sounds` writes only PLATFORM's theme. `Music.Band.cs` is at the split limit.
-- `FairnessTests` fails in a fresh checkout until `artifacts/` exists: it wants a `Directory.CreateDirectory`.
-- Quill's notes in CAVES and JUNGLE and any other text that names the rifle as issued: check against the loadouts.
-
-## Left by the reviews of the four new levels (R34, 25 Dec 2026)
-
-Each `rounds/R34_<LEVEL>.md` has the full list under "left, and why".
-
-- **All four:** Agent may be too hard for an average player (bots only; D-191). No site photo for any dossier. No voice clip has been listened to. The ending's three scenes after COUNTDOWN are not built.
-- **A rule for who comes at which clearance**, so WORKSHOP can send fewer men on Agent only.
-- **WORKSHOP:** "over the wall" is a walled stair that reads as a blank box; men who reach Quill only stand by him; the car has no light or engine sound; Quill has a guard's voice; lathe, drill and hoist are boxes.
-- **FREIGHTER:** still shorter than CAVES (a second task on the bridge?); rain, lamps and deck do not lean with the sea; the gangway does not swing; crew below still in orange overalls; the briefing does not mention the engine room.
-- **LAIR:** the whole stretch comes to the first shot; the works car kills some of the garrison; a strafing player can fall into the lava; the tubes' roof is stepped; Corvane says "on the sideboard" of a letter on a small table; Quill's note does not mention vests or padlocks; the duel is lenient for a good player who arrives fresh.
-- **COUNTDOWN:** the count on the walls is a still picture (03:59, while Agent starts at 3:00); no men seen on other gantries (needs an opening through a floor); the missile leaves without flame; falling roof has no dust; a grenade over a rail lies in the air; the three 14 s waits at gates want playing.
-- **Engine:** a railed room edge with an opening is drawn as a wall; one stretch of a room's side holds only one opening (no window over a door).
+Already in the engine to start from: JUNGLE's allies, breakers and lamps, cameras and their recorder, doors unlocked by an objective, CHAMBERS' whole building going dark, HAVEN's partner and drone guns.

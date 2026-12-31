@@ -123,9 +123,9 @@ public static partial class StoryBook
     /// <summary>What is stamped on a tab that can't be read yet.</summary>
     public const string LockedStamp = "LOCKED";
 
-    private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheets = new(() => [Cover, SparrowSheet, .. CaseSheets(), .. PeopleSheets(), Behind]);
+    private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheets = new(() => [Cover, SparrowSheet, .. CaseSheets(Written, string.Empty), .. PeopleSheets(), Behind]);
 
-    /// <summary>Every sheet, in the order they are filed.</summary>
+    /// <summary>Every sheet of the first act's folder, in the order they are filed.</summary>
     public static IReadOnlyList<StorySheet> Sheets => AllSheets.Value;
 
     /// <summary>
@@ -137,9 +137,9 @@ public static partial class StoryBook
         1 => "barracks.letter",
         2 => "train.telegram",
         3 => "vienna.note",
-        4 => "safehouse.visitors",
-        5 => "embassy.guestlist",
-        6 => "archive.carbon",
+        4 => Levels.Safehouse.VisitorsBook,
+        5 => Levels.Embassy.GuestList,
+        6 => Levels.Archive.CarbonSheet,
         8 => "jungle.manifest",
         9 => "prison.file",
         7 => "shipyard.matchbook",
@@ -157,10 +157,12 @@ public static partial class StoryBook
     };
 
     /// <summary>The pages a file has now, in order: those it may read, each with only the lines its progress allows, and a locked tab for each it may not.</summary>
-    public static List<StoryPage> Pages(StoryProgress progress)
+    /// <param name="progress">How far the file has got through that act.</param>
+    /// <param name="act">The act whose folder it is, from 1.</param>
+    public static List<StoryPage> Pages(StoryProgress progress, int act = 1)
     {
         List<StoryPage> pages = [];
-        foreach (StorySheet sheet in Sheets)
+        foreach (StorySheet sheet in SheetsOf(act))
         {
             if (!sheet.Open(progress))
             {

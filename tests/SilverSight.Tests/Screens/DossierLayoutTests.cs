@@ -20,11 +20,11 @@ public sealed class DossierLayoutTests
     /// <summary>The two page widths there are: a wide picture's, and a 4:3 one's.</summary>
     private static readonly int[] PageWidths = [DossierLayout.PageWidthFor(426), DossierLayout.PageWidthFor(320)];
 
-    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Summit.Bay, Prison.Bay, Tower.Bay, Caves.Bay, Workshop.Bay, Freighter.Bay, SilverSight.Sim.Levels.Countdown.Bay, Lair.Bay, PlatformRig.Bay, "all"];
+    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Summit.Bay, Prison.Bay, Tower.Bay, Caves.Bay, Workshop.Bay, Freighter.Bay, SilverSight.Sim.Levels.Countdown.Bay, Lair.Bay, Siege.Bay, Streets.Bay, Raid.Bay, Chambers.Bay, Subway.Bay, Trial.Bay, Quarry.Bay, Mansion.Bay, Underworks.Bay, Airport.Bay, SilverSight.Sim.Levels.Plane.Bay, Retreat.Bay, Escape.Bay, Fortress.Bay, Surface.Bay, Haven.Bay, Rescue.Bay, PlatformRig.Bay, "all"];
 
     private static MissionDef MissionOf(string bay)
     {
-        CaseEntry entry = Cases.Campaign.FirstOrDefault(found => found.Level == bay) ?? (bay == "all" ? Cases.OldRig : Cases.Rig);
+        CaseEntry entry = Cases.WithLevel(bay) ?? (bay == "all" ? Cases.OldRig : Cases.Rig);
         return Cases.MissionOf(entry, null)!;
     }
 
@@ -47,6 +47,7 @@ public sealed class DossierLayoutTests
                 int foot = side == 0 ? DossierLayout.LeftFoot : DossierLayout.RightFoot;
                 string where = $"spread {s + 1}, {(side == 0 ? "left" : "right")}, page {layout.PageWidth} wide";
                 int floor = at.Heading.Length > 0 ? DossierLayout.HeadedTop : at.Photo ? DossierLayout.UnderPhoto : DossierLayout.Top;
+                Assert.False(at.Heading.Length > 0 && at.Lines.Count == 0 && at.Slips.Count == 0, $"nothing under '{at.Heading}': {where}");
                 foreach (DossierLine line in at.Lines)
                 {
                     Assert.True(line.X >= DossierLayout.TextLeft && line.X + line.Text.Length * PixelFont.Advance <= layout.PageWidth - DossierLayout.TextLeft + PixelFont.Advance, $"'{line.Text}' runs off the side: {where}");
@@ -105,12 +106,19 @@ public sealed class DossierLayoutTests
         Assert.Equal(Words(mission.Notes.Where(note => note.From.ToLowerInvariant() is "hask" or "ellery").Select(note => note.Text)), Words(pencil));
         Assert.Equal(Words(mission.Notes.Where(note => string.Equals(note.From, "marsh", StringComparison.OrdinalIgnoreCase)).Select(note => note.Text)), Words(marsh));
         Assert.Equal(Words(mission.Notes.Where(note => string.Equals(note.From, "quill", StringComparison.OrdinalIgnoreCase)).Select(note => note.Text)), Words(quill));
-        Assert.Equal(Words(mission.Objectives.Select(objective => objective.Text)), Words(objectives));
+        Assert.Equal(Words(mission.Objectives.Where(objective => !objective.NotInFolder).Select(objective => objective.Text)), Words(objectives));
         _ = clearance;
 
         // The briefing's shape (R35): where things stand first, then a headed section from each person
         // who has written in it, and nobody's section without its heading.
-        if (mission.Briefing.Length > 0)
+        // Words scratched on a wall have no headings, and only the first page is the wall (ESCAPE).
+        Assert.Equal(mission.Scratched ? 1 : 0, layout.Spreads.Sum(spread => (spread.Left.Stone ? 1 : 0) + (spread.Right.Stone ? 1 : 0)));
+        if (mission.Scratched)
+        {
+            Assert.True(layout.Spreads[0].Left.Stone);
+            Assert.Empty(headings);
+        }
+        else if (mission.Briefing.Length > 0)
         {
             Assert.Equal(DossierLayout.SituationHeading, headings[0]);
             Assert.Equal(DossierLayout.SituationHeading, layout.Spreads[0].Left.Lines[0].Text);

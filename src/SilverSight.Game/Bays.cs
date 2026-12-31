@@ -61,6 +61,27 @@ public static class Bays
             : bay == Workshop.Bay ? Workshop.Build(out builderProblems)
             : bay == Freighter.Bay || Freighter.StageBays.Contains(bay) ? Freighter.Build(out builderProblems)
             : bay == Lair.Bay || Lair.StageBays.Contains(bay) ? Lair.Build(out builderProblems)
+            : bay == Siege.Bay ? Siege.Build(out builderProblems)
+            : bay == Streets.Bay ? Streets.Build(out builderProblems)
+            : bay == Raid.Bay ? Raid.Build(out builderProblems)
+            : bay == Chambers.Bay ? Chambers.Build(out builderProblems)
+            : bay == Subway.Bay ? Subway.Build(out builderProblems)
+            : bay == Trial.Bay ? Trial.Build(out builderProblems)
+            : bay == Quarry.Bay ? Quarry.Build(out builderProblems)
+            : bay == Mansion.Bay ? Mansion.Build(out builderProblems)
+            : bay == Underworks.Bay ? Underworks.Build(out builderProblems)
+            : bay == Airport.Bay ? Airport.Build(out builderProblems)
+            : bay is Plane.Bay or Plane.GrenadeBay ? Plane.Build(out builderProblems, bay == Plane.GrenadeBay)
+            : bay == Retreat.Bay ? Retreat.Build(out builderProblems)
+            : bay == Escape.Bay ? Escape.Build(out builderProblems)
+            : bay == Fortress.Bay ? Fortress.Build(out builderProblems)
+            : bay == Surface.Bay ? Surface.Build(out builderProblems)
+            : bay == Haven.Bay ? Haven.Build(out builderProblems)
+            : bay == Rescue.Bay ? Rescue.Build(out builderProblems)
+            : bay == ArmouryBay.Bay ? ArmouryBay.Build(out builderProblems)
+            : bay == PickupsBay.Bay ? PickupsBay.Build(out builderProblems)
+            : bay == TracksBay.Bay ? TracksBay.Build(out builderProblems)
+            : bay == BlackoutBay.Bay ? BlackoutBay.Build(out builderProblems)
             : Ending.TryParse(bay, out EndingScene scene, out EndingFacts facts) ? Ending.Build(scene, facts, out builderProblems)
             : HalcyonRig.Build(time, out builderProblems, guards: GuardsFor(bay, maxGuards));
         if (maxGuards >= 0)
@@ -102,12 +123,22 @@ public static class Bays
     }
 
     /// <summary>
+    /// The seed to play a level with: a new one each time where who is wanted is drawn anew (AIRPORT), and the usual one for every
+    /// other, which have been played and passed as they are.
+    /// </summary>
+    /// <param name="level">The level.</param>
+    /// <param name="repeatable">True for a picture or a bench, which always get the usual one so that two can be compared.</param>
+    public static uint SeedFor(Level level, bool repeatable) =>
+        repeatable || level.Def.Mission?.Hunt is null ? 1u : (uint)Random.Shared.Next(1, int.MaxValue);
+
+    /// <summary>
     /// A fresh sim with the player standing somewhere other than the bay's start: for swapping day and
     /// night where you stand. The same difficulty, weapons and armour as the bay gives.
     /// </summary>
     public static GameSim NewSimAt(Level level, string? bay, Difficulty difficulty, N.Vector3 position, float yaw)
     {
         GameSim sim = new(level, position, yaw, loadout: LoadoutOf(level, difficulty), difficulty: difficulty);
+        sim.PassOpeningScene();
         Equip(sim, bay);
         return sim;
     }
@@ -134,13 +165,19 @@ public static class Bays
         }
 
         issued = [.. issued.Where(item => difficulty is null || item.IssuedAt(difficulty))];
+        if (issued.Length == 0)
+        {
+            // Everything it issues is left in the level at this clearance (RESCUE on Covert Agent): empty hands, and not a test bay's armful.
+            return [];
+        }
 
         List<WeaponDefinition> loadout = [];
         foreach (LoadoutItem item in issued)
         {
             if (Arsenal.Find(item.Weapon) is WeaponDefinition weapon)
             {
-                loadout.Add(item.Count > 0 && weapon.Kind != WeaponKind.Gun ? weapon with { MagazineSize = item.Count } : weapon);
+                WeaponDefinition given = Arsenal.Issued(weapon, item.Count);
+                loadout.Add(item.FormLocked ? given with { FormLocked = true } : given);
             }
         }
 

@@ -27,9 +27,13 @@ public sealed class SetPieceView : IDisposable
 
     private readonly Mesh _box;
     private readonly Texture2D _plain, _dark;
+    private readonly Mesh _screen;
+    private readonly LiveScreenDef[] _screens;
+    private readonly int[] _screenRooms, _panes;
+    private readonly bool[] _unpowered;
     private readonly ClockBoardDef[] _boards;
     private readonly TurretDef[] _turrets;
-    private readonly FireDef[] _fires;
+    private readonly FireDef[] _burning, _fires;
     private readonly int[] _boardRooms, _turretRooms;
     private readonly BoardReading[] _readings;
     private readonly (float Yaw, float Pitch)[] _aims;
@@ -40,21 +44,77 @@ public sealed class SetPieceView : IDisposable
     public SetPieceView(GraphicsDevice device, Level level, TextureSet textures)
     {
         _box = new MeshBuilder().AddBox(new Vector3(-0.5f), new Vector3(0.5f), Color.White, 1f).Upload(device);
+        _screen = ScreenFace(device);
+        _screens = level.Def.Feed?.Screens ?? [];
+        _screenGlow = level.Def.Feed?.Glow ?? 1f;
+        _screenRooms = [.. _screens.Select(screen => level.RoomIndex(screen.Room))];
+        _panes = [.. _screens.Select(screen => Enumerable.Range(0, level.Props.Count).Where(i => level.Props[i].Def.Id == screen.Pane).DefaultIfEmpty(-1).First())];
+        _unpowered = new bool[_screens.Length];
         _plain = textures.Get("gun_steel");
         _dark = textures.Get("gun_black");
         _boards = level.Def.Mission?.Boards ?? [];
         _turrets = level.Def.Mission?.Turrets ?? [];
-        _fires = level.Def.Mission?.Destruct?.Fires ?? [];
+        _burning = level.Def.Mission?.Fires ?? [];
+        _fires = [.. _burning, .. level.Def.Mission?.Destruct?.Fires ?? []];
         _boardRooms = [.. _boards.Select(board => level.RoomIndex(board.Room))];
         _turretRooms = [.. _turrets.Select(turret => level.RoomIndex(turret.Room))];
         _readings = new BoardReading[_boards.Length];
         _aims = new (float, float)[_turrets.Length];
         _flameDue = new float[_fires.Length];
+        _droneGuns = new DroneGunView(device, level, textures);
+    }
+
+    private readonly DroneGunView _droneGuns;
+
+    /// <summary>What the live screens show (<see cref="LiveFeedDef"/>); null and they are dark, as they are in their own picture.</summary>
+    public Texture2D? Feed { get; set; }
+
+    private readonly float _screenGlow;
+
+    /// <summary>Whether any live screen hangs in a room in view.</summary>
+    public bool ScreenInView(PortalView inView)
+    {
+        for (int i = 0; i < _screenRooms.Length; i++)
+        {
+            if (_screenRooms[i] >= 0 && inView.IsVisible(_screenRooms[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // One face a metre square looking along +Z, with the whole of its picture on it once.
+    private static Mesh ScreenFace(GraphicsDevice device)
+    {
+        static VertexPositionColorTexture At(float x, float y) => new(new Vector3(x, y, 0f), Color.White, new Vector2(x + 0.5f, 0.5f - y));
+        VertexPositionColorTexture a = At(-0.5f, 0.5f), b = At(-0.5f, -0.5f), c = At(0.5f, -0.5f), d = At(0.5f, 0.5f);
+        return new Mesh(device, [a, b, c, a, c, d]);
+    }
+
+    private int DrawScreen(GraphicsDevice device, WorldEffect world, LiveScreenDef screen, bool dead)
+    {
+        Texture2D? feed = dead ? null : Feed;
+        float height = screen.Width * 9f / 16f;
+        Matrix placed = Matrix.CreateRotationY(MathF.Atan2(screen.Faces.X, screen.Faces.Y)) * Matrix.CreateTranslation(screen.Centre.ToXna());
+        int triangles = Draw(device, world, _dark, Matrix.CreateScale(screen.Width + 0.16f, height + 0.16f, 0.06f) * placed, new Vector3(0.3f));
+        world.SetWorld(Matrix.CreateScale(screen.Width, height, 1f) * Matrix.CreateTranslation(0f, 0f, 0.04f) * placed);
+        world.SetTexture(feed ?? _dark);
+        world.SetTint(new Vector3(feed is null ? 0.2f : _screenGlow));
+        world.Draw(device, _screen);
+        return triangles + _screen.TriangleCount;
     }
 
     /// <summary>Takes from the sim what each board reads and where each gun points. Called before every redraw.</summary>
     public void Read(GameSim sim)
     {
+        _droneGuns.Read(sim);
+        for (int i = 0; i < _screens.Length; i++)
+        {
+            _unpowered[i] = _screens[i].DiesWith is string cut && sim.PowerIsOff(cut);
+        }
+
         for (int i = 0; i < _boards.Length; i++)
         {
             _readings[i] = sim.BoardShows(i);
@@ -69,15 +129,14 @@ public sealed class SetPieceView : IDisposable
     /// <summary>One frame of what animates: flames off whatever floor is burning.</summary>
     public void Update(GameSim sim, EffectsView effects, float frameSeconds)
     {
-        if (!sim.DestructRunning)
-        {
-            return;
-        }
+        _droneGuns.Update(frameSeconds);
 
-        for (int i = 0; i < _fires.Length; i++)
+        // What burns from the start is first in the list; the rest waits for the place to come apart.
+        int alight = sim.DestructRunning ? _fires.Length : _burning.Length;
+        for (int i = 0; i < alight; i++)
         {
             float[] box = _fires[i].Box;
-            if (box.Length != 4)
+            if (box.Length != 4 || (i >= _burning.Length && !sim.FireIsLit(i - _burning.Length)))
             {
                 continue;
             }
@@ -95,10 +154,10 @@ public sealed class SetPieceView : IDisposable
     /// <summary>Draws the boards and guns in the rooms in view. Returns the triangles drawn.</summary>
     public int Draw(GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView, Func<int, Fog> fogOf)
     {
-        int triangles = 0;
-        if (_boards.Length + _turrets.Length == 0)
+        int triangles = _droneGuns.Draw(device, world, level, state, inView, fogOf);
+        if (_boards.Length + _turrets.Length + _screens.Length == 0)
         {
-            return 0;
+            return triangles;
         }
 
         world.SetFacingLight(Vector3.Up, 0f);
@@ -109,6 +168,15 @@ public sealed class SetPieceView : IDisposable
             {
                 world.SetFog(fogOf(room));
                 triangles += DrawBoard(device, world, _boards[i], _readings[i]);
+            }
+        }
+
+        for (int i = 0; i < _screens.Length; i++)
+        {
+            if (_screenRooms[i] >= 0 && inView.IsVisible(_screenRooms[i]))
+            {
+                world.SetFog(fogOf(_screenRooms[i]));
+                triangles += DrawScreen(device, world, _screens[i], _unpowered[i] || (_panes[i] >= 0 && state.PropGone[_panes[i]]));
             }
         }
 
@@ -186,5 +254,10 @@ public sealed class SetPieceView : IDisposable
     }
 
     /// <inheritdoc />
-    public void Dispose() => _box.Dispose();
+    public void Dispose()
+    {
+        _box.Dispose();
+        _screen.Dispose();
+        _droneGuns.Dispose();
+    }
 }

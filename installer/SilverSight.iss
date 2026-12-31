@@ -2,7 +2,7 @@
 ; Directory.Build.props and has just published the game to artifacts\release\app. Per user, no admin rights.
 ;
 ;   The game:   %LocalAppData%\Programs\SilverSight
-;   Kept by an upgrade:    bindings.json, screenshots and levels made in the designer, which live beside the game
+;   Kept by an upgrade:    bindings.json, screenshots and levels made in version 1.0's designer, which live beside the game
 ;   Kept by an uninstall:  those levels and screenshots, and the save files in %LocalAppData%\SilverSight
 ;
 ; AppId never changes: it is how a newer setup finds and upgrades an older install.
@@ -22,7 +22,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher=Gavin Nicholls
-AppCopyright=Copyright (c) 2026 Gavin Nicholls (MIT)
+AppCopyright=Copyright (c) 2026 Gavin Nicholls
 VersionInfoVersion={#AppVersion}.0
 VersionInfoProductName={#AppName}
 VersionInfoDescription={#AppName} setup
@@ -35,8 +35,8 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-; MIT needs no acceptance: shown as an information page
-InfoBeforeFile=..\LICENSE
+; PolyForm Noncommercial asks to be agreed to, so setup asks for it
+LicenseFile=..\LICENSE
 SetupIconFile=..\src\SilverSight\Assets\SilverSight.ico
 ; Drawn by tools\icon\make-icon.ps1
 WizardImageFile=WizardImage.bmp,WizardImage@2x.bmp
@@ -69,9 +69,8 @@ Type: filesandordirs; Name: "{app}\assets\photos"
 Type: filesandordirs; Name: "{app}\assets\voices"
 
 [Files]
+; assets\levels\custom is the player's own: nothing is put there, and nothing there is written over
 Source: "{#Published}\*"; DestDir: "{app}"; Excludes: "\assets\levels\custom\*"; Flags: ignoreversion recursesubdirs createallsubdirs
-; The designer's example can be changed and saved over by the player, so an upgrade leaves it be
-Source: "{#Published}\assets\levels\custom\*"; DestDir: "{app}\assets\levels\custom"; Flags: onlyifdoesntexist
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "{#AppBlurb}"

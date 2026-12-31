@@ -23,6 +23,18 @@ public sealed record MoverDef(string Props, float Seconds)
     /// <summary>The id of the objective that starts it when done, or null.</summary>
     public string? After { get; init; }
 
+    /// <summary>Seconds after that, or after its trap is sprung, before it starts: whoever is warned of it hears the warning first (RETREAT).</summary>
+    public float AfterSeconds { get; init; }
+
+    /// <summary>Seconds into the mission at which it starts by itself, whatever has been done; 0 for never (ESCAPE: a box under a door, once you have had time to wonder).</summary>
+    public float AtSeconds { get; init; }
+
+    /// <summary>The ids of devices that are no use, and not to be seen, until the move ends: what is in the box.</summary>
+    public string[] BringsDevices { get; init; } = [];
+
+    /// <summary>True for something that keeps the one speed from end to end: a boat going past, which isn't stopping.</summary>
+    public bool Steady { get; init; }
+
     /// <summary>The id of the trap that starts it when sprung, or null.</summary>
     public string? Trap { get; init; }
 
@@ -34,6 +46,9 @@ public sealed record MoverDef(string Props, float Seconds)
 
     /// <summary>True if the props are gone when the move ends: a crate that bursts where it lands.</summary>
     public bool GoneAfter { get; init; }
+
+    /// <summary>With <see cref="GoneAfter"/>, true for something that is only out of sight, and doesn't burst: a boat gone round a point.</summary>
+    public bool Quietly { get; init; }
 
     /// <summary>The ids of figures who are not in the level until the move ends: whoever came in the car.</summary>
     public string[] Brings { get; init; } = [];
@@ -62,6 +77,6 @@ public sealed record MoverDef(string Props, float Seconds)
     public float Along(float t)
     {
         t = Math.Clamp(t, 0f, 1f);
-        return Falls ? t * t : 1f - (1f - t) * (1f - t);
+        return Steady ? t : Falls ? t * t : 1f - (1f - t) * (1f - t);
     }
 }

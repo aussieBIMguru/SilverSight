@@ -21,7 +21,7 @@ public sealed partial class GameHost
         List<string> problems = [];
         if (_options.LevelName is string name)
         {
-            // A designed level, by name. If it can't be read the rig is played instead, and the reason said.
+            // A level from a file, by name. If it can't be read the rig is played instead, and the reason said.
             if (SilverSight.Game.Design.LevelFiles.Default().Load(name, problems) is LevelDef designed)
             {
                 Level custom = Level.Build(designed);
@@ -51,7 +51,7 @@ public sealed partial class GameHost
     {
         GameSim sim = _options.At is ViewPlacement at
             ? Bays.NewSimAt(_level, _options.Bay, Difficulty.Find(_options.Difficulty), at.Position, Microsoft.Xna.Framework.MathHelper.ToRadians(at.YawDegrees))
-            : Bays.NewSim(_level, _options.Bay, Difficulty.Find(_options.Difficulty));
+            : Bays.NewSim(_level, _options.Bay, Difficulty.Find(_options.Difficulty), Bays.SeedFor(_level, repeatable: _options.SmokePath is not null || _options.BenchPath is not null));
         ApplyStartOptions(sim, _options);
         return sim;
     }
@@ -63,6 +63,7 @@ public sealed partial class GameHost
     private void UseSim(GameSim sim)
     {
         _sim = sim;
+        _sim.CaptureSeenBefore = _flow?.SceneSeen == true;
         _results = null;
         _hud.Reset();
         _sounds?.Reset();
@@ -78,13 +79,6 @@ public sealed partial class GameHost
     /// <summary>After dying: the bay starts again from the top, at once.</summary>
     private void RestartBay()
     {
-        // Playing a level from the designer: start that level again, not the rig.
-        if (_playTesting)
-        {
-            StartPlayTest();
-            return;
-        }
-
         _level = BuildRig();
         UseSim(NewSim());
     }
@@ -140,6 +134,14 @@ public sealed partial class GameHost
             sim.People.FrightenAllForPicture();
         }
 
+        // Side on to the player, each further off than the last.
+        for (int i = 0; i < options.Drop.Count; i++)
+        {
+            float ahead = 3f + i;
+            System.Numerics.Vector3 way = new(-MathF.Sin(sim.Player.Yaw), 0f, -MathF.Cos(sim.Player.Yaw));
+            sim.Guards.LayGunForPicture(options.Drop[i], sim.Player.Position + way * ahead, sim.Player.Yaw + MathF.PI / 2f);
+        }
+
         // A contact sheet: each guard held in one moment of a named clip.
         for (int i = 0; i < options.Clips.Count && i < sim.Guards.All.Count; i++)
         {
@@ -164,16 +166,19 @@ public sealed partial class GameHost
         {
             if (!sim.WorkForPicture(id))
             {
-                Console.WriteLine($"There is no device '{id}' to work.");
+                Console.WriteLine($"There is no device, test or objective '{id}' to work.");
             }
 
-            for (int i = 0; i < 6; i++)
+            // Nobody is to see anything between one guard's going and the next's.
+            for (int i = 0; i < 6 && !IsGuard(sim, id); i++)
             {
                 sim.Step(PlayerCommand.Idle, stepSeconds);
             }
         }
 
         // Run the clock on, so a picture can catch a searchlight mid-sweep or a gun already raised.
+        // Any buttons held are held through it: --hold fire --time 3 is three seconds after a shot.
+        PlayerCommand held = PlayerCommand.Idle with { Buttons = options.Hold, Move = options.Forward ? System.Numerics.Vector2.UnitY : System.Numerics.Vector2.Zero };
         int steps = (int)(runFor / stepSeconds);
         for (int i = 0; i < steps; i++)
         {
@@ -184,9 +189,21 @@ public sealed partial class GameHost
                 sim.Messages.Clear();
             }
 
-            sim.Step(PlayerCommand.Idle, stepSeconds);
+            float at = i * stepSeconds;
+            bool tapping = at >= options.TapAt && at < options.TapAt + TapSeconds;
+            PlayerCommand now = at >= options.HoldFrom ? held : held with { Buttons = CommandButtons.None };
+            sim.Step(tapping ? now with { Buttons = now.Buttons | options.Tap } : now, stepSeconds);
+            if (options.Unhurt)
+            {
+                sim.Vitals.Heal(100f);
+            }
         }
     }
+
+    private static bool IsGuard(GameSim sim, string id) => sim.Guards.All.Any(guard => guard.Id == id);
+
+    /// <summary>How long a tapped button is down, in seconds.</summary>
+    private const float TapSeconds = 0.1f;
 
     /// <summary>How much of what happened before the first frame a picture of a mission part-way through still shows.</summary>
     private const float LastMomentSeconds = 0.25f;

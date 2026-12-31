@@ -83,9 +83,22 @@ public sealed partial class GameSim
             }
 
             float cosine = Vector3.Dot(to / distance, aim);
-            if (cosine > best && Level.HasLineOfSight(State, eye, chest, eyeRoom))
+            if (cosine > best && Level.HasClearSight(State, eye, chest, eyeRoom))
             {
                 best = cosine;
+                chosen = to / distance;
+            }
+        }
+
+        // A drone gun that is out and not a friend is helped onto as a man is.
+        for (int i = 0; i < DroneGuns.Count; i++)
+        {
+            Vector3 to = DroneGunAt(i) - eye;
+            float distance = to.Length();
+            if (DroneGuns[i] is { Friend: false, Stage: not (DroneGunStage.Hidden or DroneGunStage.Broken) } && distance is > 0.5f and < AutoAimMetres
+                && Vector3.Dot(to / distance, aim) > best && Level.HasClearSight(State, eye, DroneGunAt(i), eyeRoom))
+            {
+                best = Vector3.Dot(to / distance, aim);
                 chosen = to / distance;
             }
         }
@@ -104,6 +117,8 @@ public sealed partial class GameSim
         Vector3 eye = ViewEye;
         int eyeRoom = Level.FindRoom(eye, Player.Room);
         bool moving = new Vector2(Player.Velocity.X, Player.Velocity.Z).Length() > SpeedCountsAsMoving || !Player.Grounded;
+
+        Guards.UnplacedBeyond = Weapons.LastShotNoiseMetres <= QuietShotNoiseMetres ? _quietShotMetres : 0f;
 
         // Spread: tilt the aim by a random point in a disc whose radius is the tangent of the spread angle.
         // The bloom is what there was before this shot: its own belongs to the next one.
@@ -134,6 +149,14 @@ public sealed partial class GameSim
             Flash(eye + aim * 0.6f, gun.FlashRadius);
         }
 
+        if (gun.Rocket)
+        {
+            Events.Add(new SimEvent(SimEventKind.ShotFired, -1, eye, Weapons.LastShotNoiseMetres, aim, Weapons.CurrentIndex));
+            Mission.Stats.NoteShot(false);
+            LaunchRocket(gun, aim);
+            return;
+        }
+
         _shotHitCount = 0;
         int pellets = Math.Max(1, gun.Pellets);
         for (int pellet = 0; pellet < pellets; pellet++)
@@ -154,7 +177,8 @@ public sealed partial class GameSim
         }
 
         // Everyone hit reacts once, to the whole of what hit them: nine pellets are one heavy blow.
-        Mission.Stats.NoteShot(_shotHitCount > 0);
+        Mission.Stats.NoteShot(_shotHitCount > 0 || _boardHit);
+        _boardHit = false;
         for (int i = 0; i < _shotHitCount; i++)
         {
             (int figure, FigureHit result, BodyHit body, Vector3 direction, float damage) = _shotHits[i];
@@ -162,6 +186,11 @@ public sealed partial class GameSim
             Guards.OnShot(figure, result, body.Part, body.LocalPoint, direction, eye, damage, Events);
         }
     }
+
+    /// <summary>A shot heard no further than this, in metres, is a silenced one.</summary>
+    private const float QuietShotNoiseMetres = 12f;
+
+    private readonly float _quietShotMetres;
 
     /// <summary>
     /// One round's flight. It stops at the first body or solid thing, except that a pane of glass (which it
@@ -175,7 +204,9 @@ public sealed partial class GameSim
         {
             bool hitWorld = Level.RayCast(State, origin, direction, ShotRange - travelled, room, out RayHit worldHit);
             float reach = hitWorld ? worldHit.Distance : ShotRange - travelled;
-            bool struck = Figures.RayCast(origin, direction, reach, Seconds, out int figure, out BodyHit bodyHit);
+
+            // The player's rounds go by whoever is fighting beside them: a partner is never in the way.
+            bool struck = Figures.RayCast(origin, direction, reach, Seconds, out int figure, out BodyHit bodyHit, except: PartnerFigure);
 
             // Clear of every wall as far as him, and yet no line of sight: the round went out of the
             // rooms on the way. Where the level says so, it is gone.
@@ -184,24 +215,67 @@ public sealed partial class GameSim
                 struck = false;
             }
 
+            float craft = struck ? bodyHit.Distance : reach;
+            if (StrikeHelicopter(origin, direction, gun.DamageAt(travelled + craft) * keeps, ref craft))
+            {
+                return travelled + craft;
+            }
+
+            float sled = struck ? bodyHit.Distance : reach;
+            if (StrikeSled(origin, direction, gun.DamageAt(travelled + sled) * keeps, ref sled))
+            {
+                return travelled + sled;
+            }
+
+            float board = struck ? bodyHit.Distance : reach;
+            if (_boardProps.Length > 0 && StrikeBoard(origin, direction, ref board))
+            {
+                return travelled + board;
+            }
+
+            float drone = struck ? bodyHit.Distance : reach;
+            if (StrikeDroneGun(origin, direction, gun, travelled, keeps, ref drone))
+            {
+                _boardHit = true;
+                return travelled + drone;
+            }
+
             if (struck)
             {
                 Vector3 point = origin + direction * bodyHit.Distance;
                 float roundDamage = gun.DamageAt(travelled + bodyHit.Distance) * keeps;
-                FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events, headKills: gun.Pellets <= 1);
+                bool staggers = HitZones.ZoneOf(bodyHit.Part) == HitZone.Head && Guards.HeadShotStaggers(figure, gun);
+                FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events, headKills: gun.Pellets <= 1, headStaggers: staggers);
+                Guards.OnRoundPassed(origin, point, figure);
+                RoundNearNests(origin, point, figure);
+                Devices.OnBulletPassed(origin, point, Events, Messages);
                 NoteShotHit(figure, result, bodyHit, direction, roundDamage);
                 Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, travelled + bodyHit.Distance, -direction, (int)SurfaceKind.Flesh));
                 return travelled + bodyHit.Distance;
             }
 
+            RoundNearNests(origin, origin + direction * reach, struck: -1);
+            Devices.OnBulletPassed(origin, origin + direction * reach, Events, Messages);
             if (!hitWorld)
             {
                 return ShotRange;
             }
 
             // A shot that strikes a lamp's fitting puts it out; one on an alarm button breaks it.
+            // Whoever it lands beside knows he is being shot at, unless it was a lamp it took: guards have
+            // their own way of answering a light going out, and shooting out lights is how you hide.
             float through = PassesThrough(worldHit);
+            if (NearestLitLamp(worldHit.Point, LampHitRadius) < 0)
+            {
+                Guards.OnRoundPassed(origin, worldHit.Point, struck: -1);
+            }
+
             StrikeWorld(worldHit);
+            if (worldHit.Kind == RayHitKind.Prop && IsTank(worldHit.Index))
+            {
+                BreakTank(worldHit.Index);
+            }
+
             if (through <= 0f)
             {
                 return travelled + worldHit.Distance;
@@ -223,7 +297,7 @@ public sealed partial class GameSim
     /// </summary>
     private float PassesThrough(in RayHit hit) => hit.Kind switch
     {
-        RayHitKind.Prop when Level.Props[hit.Index].Def.Glass && !State.PropGone[hit.Index] => GlassKeeps,
+        RayHitKind.Prop when Level.Props[hit.Index].Def is { Glass: true, OneWay: false } && !State.PropGone[hit.Index] => GlassKeeps,
         RayHitKind.Door when Surfaces.FromTexture(Level.TextureAt(hit)) == SurfaceKind.Wood => ThinDoorKeeps,
         _ => 0f,
     };
@@ -261,7 +335,7 @@ public sealed partial class GameSim
         float reachMetres = slash ? KnifeReach : MeleeReach;
         Vector3 eye = Player.Eye;
         int eyeRoom = Level.FindRoom(eye, Player.Room);
-        int figure = Figures.FindInReach(eye, Player.Yaw, reachMetres, MeleeConeCosine);
+        int figure = Figures.FindInReach(eye, Player.Yaw, reachMetres, MeleeConeCosine, except: PartnerFigure);
         if (figure >= 0)
         {
             Vector3 point = Figures.StrikePoint(figure);
@@ -273,7 +347,7 @@ public sealed partial class GameSim
                 }
                 else
                 {
-                    Guards.OnStruck(figure, Player.Position, Seconds, Events);
+                    Strike(figure, certain: false);
                 }
 
                 Events.Add(new SimEvent(SimEventKind.MeleeHit, figure, point, slash ? 1f : 0f, Detail: (int)SurfaceKind.Flesh));
@@ -287,5 +361,21 @@ public sealed partial class GameSim
             SurfaceKind surface = Surfaces.FromTexture(Level.TextureAt(hit));
             Events.Add(new SimEvent(SimEventKind.MeleeHit, -1, hit.Point, slash ? 1f : 0f, hit.Normal, (int)surface));
         }
+    }
+
+    /// <summary>
+    /// A blow or the stun device on somebody. Whoever the player has come for only goes to the floor for a moment:
+    /// out cold they could never be brought away, and the mission could be neither won nor lost (hostile review, R44).
+    /// </summary>
+    private void Strike(int figure, bool certain)
+    {
+        if (People.PersonOf(figure) is Person person && person.Def.Role != FigureRole.Civilian)
+        {
+            People.Daze(figure, FlashBlindSeconds);
+            NoteBlow(figure);
+            return;
+        }
+
+        Guards.OnStruck(figure, Player.Position, Seconds, Events, certain);
     }
 }

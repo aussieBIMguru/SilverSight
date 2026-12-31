@@ -120,7 +120,7 @@ public static partial class PlatformRig
                 new DossierNote("marsh", "Two doors want cards, and cards live in pockets. As for the scientist, I do hope she is being difficult."),
                 new DossierNote("quill", "Decoder, copier, jammer and one charge, all signed for. The charge is for the generator, if the Section asks for it done. Do not test it on the boat. Pemberton tested one on a boat."),
             ],
-            Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("wren9"), new LoadoutItem("knife"), new LoadoutItem("grenade", 1)],
+            Loadout = [new LoadoutItem("halden_s"), new LoadoutItem("wren9"), new LoadoutItem("knife"), new LoadoutItem("grenade", 3)],
             Kit = [ItemKind.Decoder, ItemKind.Copier, ItemKind.Jammer, ItemKind.Charge],
             SafeRooms = [PadRoom],
             Cues =
@@ -131,6 +131,9 @@ public static partial class PlatformRig
 
             // A first guess: nobody has played it.
             TargetSeconds = 600f,
+
+            // Small rooms with two and three men in them, one with a card on him, and the crew's guards facing the crew.
+            BadgesNotOffered = [SilverSight.Sim.Missions.BadgeKind.NeverSeen, SilverSight.Sim.Missions.BadgeKind.NoKills],
             Objectives =
             [
                 new ObjectiveDef("files", ObjectiveKind.Collect, "Copy the shipping files") { Targets = ["platform.files"] },

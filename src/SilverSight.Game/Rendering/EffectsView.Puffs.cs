@@ -13,10 +13,10 @@ namespace SilverSight.Game.Rendering;
 public sealed partial class EffectsView
 {
     /// <summary>Most pieces of fire and of smoke alive at once; the oldest is replaced.</summary>
-    public const int MaxFire = 64;
+    public const int MaxFire = 112;
 
     /// <inheritdoc cref="MaxFire"/>
-    public const int MaxSmoke = 48;
+    public const int MaxSmoke = 144;
 
     /// <summary>Pieces of fire and of smoke an explosion throws out.</summary>
     public const int FirePerBlast = 6;
@@ -53,6 +53,9 @@ public sealed partial class EffectsView
         public float From;
         public float To;
         public Color Light;
+
+        // Light with no heat in it (a flash, a splinter of glass): white, and it only fades.
+        public bool Cold;
     }
 
     private readonly Puff[] _fire = new Puff[MaxFire];
@@ -118,6 +121,18 @@ public sealed partial class EffectsView
         }
     }
 
+    /// <summary>One puff of a trail, and a lick of flame in it if it burns.</summary>
+    public void AddSmoke(N.Vector3 position, float wide, float seconds, Color colour, bool burning)
+    {
+        _smoke[_nextSmoke] = new Puff { Position = position, Velocity = Scatter() * 0.35f + N.Vector3.UnitY * SmokeRise, Life = seconds * (0.7f + 0.3f * Chance()), From = wide * 0.35f, To = wide, Light = colour };
+        _nextSmoke = (_nextSmoke + 1) % MaxSmoke;
+        if (burning)
+        {
+            _fire[_nextFire] = new Puff { Position = position, Velocity = Scatter() * 0.6f + N.Vector3.UnitY, Life = FireSeconds * 0.8f, From = wide * 0.3f, To = wide * 0.5f, Light = Color.White };
+            _nextFire = (_nextFire + 1) % MaxFire;
+        }
+    }
+
     /// <summary>
     /// Draws the fire and the smoke, facing the eye. Fire is added to what is behind it; smoke covers it,
     /// thinner as it ages. Neither writes depth. Returns the triangles drawn.
@@ -158,15 +173,16 @@ public sealed partial class EffectsView
 
             // White-hot, then orange, then a dull red as it goes out.
             float gone = puff.Age / puff.Life;
-            Color heat = gone < 0.25f
+            Color heat = puff.Cold ? puff.Light : gone < 0.25f
                 ? Color.Lerp(new Color(255, 250, 220), new Color(255, 190, 70), gone / 0.25f)
                 : Color.Lerp(new Color(255, 190, 70), new Color(120, 24, 8), (gone - 0.25f) / 0.75f);
             AddPuff(_fireMesh, puff, gone, right, up, heat * (1f - gone * gone));
         }
 
+        int triangles = DrawGrit(device, world, right, up) + DrawCases(device, world, right, up);
         if (_fireMesh.Count == 0 && _smokeMeshes[0].Count + _smokeMeshes[1].Count + _smokeMeshes[2].Count == 0)
         {
-            return 0;
+            return triangles;
         }
 
         BlendState blend = device.BlendState;
@@ -175,7 +191,6 @@ public sealed partial class EffectsView
         world.SetWorld(Matrix.Identity);
         world.SetTint(Vector3.One);
         world.SetTexture(_puff);
-        int triangles = 0;
         for (int level = 0; level < SmokeLevels; level++)
         {
             if (_smokeMeshes[level].Count > 0)

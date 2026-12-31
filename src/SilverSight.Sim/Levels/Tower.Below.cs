@@ -160,8 +160,8 @@ public static partial class Tower
         b.Glass("f0.b.drum.1", hall, new Vector3(27.6f, 0f, 1.17f), new Vector3(29.4f, 2.3f, 1.23f));
         b.Glass("f0.b.drum.2", hall, new Vector3(28.47f, 0f, 0.3f), new Vector3(28.53f, 2.3f, 2.1f));
         s.Show("b", "drum.top", 27.5f, 0.2f, 29.5f, 2.2f, 2.3f, 2.5f, "brass", 1f);
-        s.Show("b", "exit.1", 24.1f, 0.02f, 25.1f, 0.06f, 2.6f, 2.95f, "sign_exit", 1f);
-        s.Show("b", "exit.2", 31.9f, 0.02f, 32.9f, 0.06f, 2.6f, 2.95f, "sign_exit", 1f);
+        s.Show("b", "exit.1", 24.25f, 0.02f, 24.95f, 0.06f, 2.6f, 2.95f, "sign_exit", 0.7f);
+        s.Show("b", "exit.2", 32.05f, 0.02f, 32.75f, 0.06f, 2.6f, 2.95f, "sign_exit", 0.7f);
 
         (float X, float Z)[] lobbyLamps = [(19f, 6f), (29f, 6f), (39.5f, 6f), (19f, 16.5f), (29f, 12f), (39.5f, 16.5f)];
         for (int i = 0; i < lobbyLamps.Length; i++)

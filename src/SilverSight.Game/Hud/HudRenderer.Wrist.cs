@@ -82,9 +82,11 @@ public sealed partial class HudRenderer
 
             // An objective's mark is coloured by how it stands; the words after it are the screen's ink.
             Color ink = state.ScreenSelected >= 0 && !picked ? ScreenDim : ScreenInk;
-            if (line.StartsWith("(+)", StringComparison.Ordinal) || line.StartsWith("(X)", StringComparison.Ordinal))
+            char standing = WristComputer.StandingOf(lines, i);
+            if (standing != ' ')
             {
-                bool done = line[1] == '+';
+                // The first three letters are the mark, or the blank under it on a long one's later rows.
+                bool done = standing == '+';
                 Line(canvas, line[..3], x, y, done ? MarkDone : MarkFailed);
                 Line(canvas, line[3..], x + 3 * PixelFont.Advance, y, done ? ScreenDim : MarkFailed);
             }

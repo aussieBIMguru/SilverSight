@@ -109,6 +109,12 @@ public static partial class Countdown
         b.Lamp("hall.lamp.e", Hall, new Vector3(22.5f, y + Ceiling - 0.15f, -11f), DeskLamp, 10f);
     }
 
+    /// <summary>The fuel on gantry two: the drums along its rail and by the tanks, and the two tanks. The player's rounds set it off, and nobody else's (<see cref="FuelDef"/>).</summary>
+    public static IReadOnlyList<string> FuelOnGantryTwo { get; } = ["g2.drum.1", "g2.drum.3", "g2.drum.5", "g2.drum.tank", "g2.tank.1", "g2.tank.2"];
+
+    /// <summary>What the screen says to whoever sets it off.</summary>
+    public const string FuelWentUp = "YOU BLEW UP THE FUEL, AND THE BASE WITH IT";
+
     /// <summary>
     /// A gantry: its terminal on a desk, cabinets along the outside wall and crates along the rail to
     /// fight from, a count on the wall, lamps, and what holds the missile at that height.

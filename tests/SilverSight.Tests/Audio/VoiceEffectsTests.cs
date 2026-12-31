@@ -52,6 +52,99 @@ public sealed class VoiceEffectsTests
     }
 
     [Fact]
+    public void Sparrow_IsSomebodyElsesVoice_AsLongAndAsLoudAsItWas_AndWithStaticOnTheRadio()
+    {
+        // One steady note: it is heard at two others, and hardly at all where it was.
+        short[] note = new short[Rate];
+        for (int i = 0; i < note.Length; i++)
+        {
+            note[i] = (short)(9000 * Math.Sin(Math.Tau * 200 * i / Rate));
+        }
+
+        short[] heard = VoiceEffects.For("say_sp_x", note, Rate);
+        double At(double hertz)
+        {
+            // The strongest it is anywhere near a pitch: the windows smear it a little.
+            double most = 0;
+            for (double h = hertz - 12; h <= hertz + 12; h += 2)
+            {
+                double c = 0, s = 0;
+                for (int i = 0; i < heard.Length; i++)
+                {
+                    c += heard[i] * Math.Cos(Math.Tau * h * i / Rate);
+                    s += heard[i] * Math.Sin(Math.Tau * h * i / Rate);
+                }
+
+                most = Math.Max(most, Math.Sqrt(c * c + s * s));
+            }
+
+            return most;
+        }
+
+        Assert.Equal(note.Length, heard.Length);
+        Assert.InRange(Loud(heard, 0, heard.Length), Loud(note, 0, note.Length) * 0.9, Loud(note, 0, note.Length) * 1.1);
+        Assert.True(At(200 * VoiceEffects.WarpLow) > At(200) * 2, $"{At(200 * VoiceEffects.WarpLow)} beside {At(200)}");
+        Assert.True(At(200 * VoiceEffects.WarpHigh) > At(200));
+        Assert.True(VoiceEffects.For("say_spr_x", note, Rate).Length > note.Length);
+        Assert.True(Voices.IsRadio(Voices.SparrowRadio) && !Voices.IsRadio(Voices.SparrowVoice));
+        Assert.Equal(Voices.SparrowVoice, Voices.OfFigure("anybody", "sparrow_masked", 0));
+    }
+
+    /// <summary>
+    /// RESCUE hears Sparrow with nothing between. A whisper has no pitch: how alike the clip is to itself one turn of the voice later, which is what a
+    /// pitch is, all but goes, and the words' rise and fall stays.
+    /// </summary>
+    [Fact]
+    public void Sparrow_WithNothingBetween_IsAWhisper_WithTheSameWordsInIt()
+    {
+        short[] clip = Clip("say_sl_excuse_me"), heard = VoiceEffects.For("say_sl_x", clip, Rate);
+        Assert.Equal(clip.Length, heard.Length);
+        Assert.InRange(Loud(heard, 0, heard.Length), Loud(clip, 0, clip.Length) * 0.85, Loud(clip, 0, clip.Length) * 1.15);
+
+        const int window = Rate / 25;
+        double Voiced(short[] samples)
+        {
+            double sum = 0;
+            int windows = 0;
+            for (int from = 0; from + window * 2 < samples.Length; from += window)
+            {
+                if (Loud(clip, from, from + window) < Loud(clip, 0, clip.Length))
+                {
+                    continue;
+                }
+
+                double best = 0, power = Enumerable.Range(from, window).Sum(i => (double)samples[i] * samples[i]);
+                for (int turn = Rate / 260; turn <= Rate / 70; turn++)
+                {
+                    double alike = 0, later = 0;
+                    for (int i = from; i < from + window; i++)
+                    {
+                        alike += (double)samples[i] * samples[i + turn];
+                        later += (double)samples[i + turn] * samples[i + turn];
+                    }
+
+                    best = Math.Max(best, alike / Math.Sqrt(Math.Max(1, power * later)));
+                }
+
+                sum += best;
+                windows++;
+            }
+
+            return sum / Math.Max(1, windows);
+        }
+
+        double Shape(short[] a, short[] b)
+        {
+            double[] one = [.. Enumerable.Range(0, a.Length / window).Select(i => Loud(a, i * window, (i + 1) * window))], two = [.. Enumerable.Range(0, b.Length / window).Select(i => Loud(b, i * window, (i + 1) * window))];
+            double middle = one.Average(), other = two.Average();
+            return one.Zip(two).Sum(pair => (pair.First - middle) * (pair.Second - other)) / Math.Sqrt(one.Sum(x => (x - middle) * (x - middle)) * two.Sum(x => (x - other) * (x - other)));
+        }
+
+        Assert.True(Voiced(heard) < Voiced(clip) * 0.75, $"{Voiced(heard):0.00} beside {Voiced(clip):0.00}");
+        Assert.True(Shape(clip, heard) > 0.6, $"{Shape(clip, heard):0.00}");
+    }
+
+    [Fact]
     public void EveryoneElse_IsLeftAsTheyWere()
     {
         short[] clip = Clip("say_a_");

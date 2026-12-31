@@ -150,6 +150,29 @@ public sealed class BlastAndLaserTests
         Assert.True(sim.State.MovingLightOff[0]);
     }
 
+    /// <summary>Runs at a low beam and jumps so far before it. True if it was cleared.</summary>
+    private static bool JumpsALowBeam(float before)
+    {
+        GameSim sim = Start(Hall(b => b.Laser(new LaserDef { Id = "beam", Room = "hall", From = new Vector3(15f, 0.3f, 0f), To = new Vector3(15f, 0.3f, 10f) })), new Vector3(20f, 0f, 5f));
+        for (int i = 0; i < 240 && sim.Player.Position.X > 14.5f; i++)
+        {
+            CommandButtons jump = sim.Player.Position.X <= 15f + before ? CommandButtons.Jump : CommandButtons.None;
+            sim.Step(PlayerCommand.Idle with { Move = new Vector2(0f, 1f), Buttons = jump }, Step);
+        }
+
+        Assert.True(sim.Player.Position.X <= 14.5f, "Never got there.");
+        return sim.Devices.LaserTrips == 0;
+    }
+
+    /// <summary>"The low level lasers were hard to jump over" (Gavin on RAID, 28 Dec 2026): a beam touched you when it passed well under your feet, and only 7 of these places would do.</summary>
+    [Fact]
+    public void ALowBeam_CanBeJumpedAtARun_WithoutTimingItToTheStep()
+    {
+        int clear = Enumerable.Range(4, 24).Count(i => JumpsALowBeam(i * 0.1f));
+        Assert.True(clear >= 12, $"Only from {clear} places in 24, 10 cm apart.");
+        Assert.False(JumpsALowBeam(-10f));
+    }
+
     /// <summary>A hall with one beam across it at x = 15, at a given height, and the player to its east facing west.</summary>
     private static GameSim BeforeABeam(float height, LaserPattern pattern = LaserPattern.Hold) => Start(
         Hall(b => b.Laser(new LaserDef
@@ -327,7 +350,7 @@ public sealed class BlastAndLaserTests
     public void ACarefulWalker_GetsThroughTheRigsLaserCorridor_WithoutTouchingABeam()
     {
         Level level = Level.Build(HalcyonRig.Build(out _, RigGuards.None));
-        Assert.Equal(6, level.Def.Lasers.Count);
+        Assert.Equal(4, level.Def.Lasers.Count);
 
         // Just inside the corridor's door, facing west down it.
         GameSim sim = new(level, new Vector3(-14.8f, 0f, 7.1f), MathF.PI / 2f, guardTuning: Quiet);

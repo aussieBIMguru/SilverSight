@@ -26,6 +26,21 @@ public sealed record SceneChangeDef(string After)
     /// </summary>
     public string? WhenGone { get; init; }
 
+    /// <summary>The id of a device whose being worked brings the change as well, or null: for the same reason (SIEGE's surveillance, which anyone may restart).</summary>
+    public string? WhenWorked { get; init; }
+
+    /// <summary>The id of a clock whose running out brings the change as well, after the same <see cref="AfterSeconds"/>, or null: missiles that go whether anybody saw to them or not (HAVEN).</summary>
+    public string? WhenClockOut { get; init; }
+
+    /// <summary>Ids of items that are lost with it if they have not been taken: a logbook on the seat of a van.</summary>
+    public string[] Loses { get; init; } = [];
+
+    /// <summary>Ids of devices that are no more use after it: the place for a charge on a van that has gone.</summary>
+    public string[] Ruins { get; init; } = [];
+
+    /// <summary>What the screen says if anything was lost so; empty says nothing.</summary>
+    public string LosesMessage { get; init; } = string.Empty;
+
     /// <summary>What the screen says as it happens; empty says nothing.</summary>
     public string Message { get; init; } = string.Empty;
 
@@ -44,10 +59,22 @@ public sealed record SceneChangeDef(string After)
     /// <inheritdoc cref="Moves"/>
     public float TravelSeconds { get; init; }
 
-    /// <summary>How far along its travel something is, 0 to 1, a time after it set out: eased at both ends, as a winch starts and stops.</summary>
+    /// <summary>Seconds after the objective is done before it begins (FORTRESS: shields that go up when somebody says so). What <see cref="WhenGone"/> and <see cref="WhenWorked"/> bring about never waits.</summary>
+    public float AfterSeconds { get; init; }
+
+    /// <summary>How many of the objective's devices are enough, or 0 for the whole of it done (SURFACE: every silo opens at the second relay of three, whichever that is).</summary>
+    public int AfterCount { get; init; }
+
+    /// <summary>How hard the whole place shudders as it begins, 0 to 1: felt and heard everywhere. 0 for not at all.</summary>
+    public float Rumble { get; init; }
+
+    /// <summary>True for what goes faster and faster and never slows: a missile leaving its shaft (HAVEN).</summary>
+    public bool Quickens { get; init; }
+
+    /// <summary>How far along its travel something is, 0 to 1, a time after it set out: eased at both ends, as a winch starts and stops, unless it <see cref="Quickens"/>.</summary>
     public float TravelShare(float seconds)
     {
         float share = TravelSeconds <= 0f ? 1f : Math.Clamp(seconds / TravelSeconds, 0f, 1f);
-        return share * share * (3f - 2f * share);
+        return Quickens ? share * share : share * share * (3f - 2f * share);
     }
 }

@@ -84,6 +84,17 @@ internal sealed class FighterBot
     private bool _armed;
     private readonly int _weapon;
 
+    /// <summary>Anybody it is not to shoot at yet, whatever they do.</summary>
+    public Func<GuardState, bool>? LeavesAlone { get; init; }
+
+    /// <summary>
+    /// If given, it aims afresh when it has fired at the same man for so many seconds, as anybody does who sees their rounds going wide. Without
+    /// it an ordinary player misses by the same amount for as long as he stands there. The older missions' numbers were measured without.
+    /// </summary>
+    public float AimsAfreshSeconds { get; init; } = float.MaxValue;
+
+    private float _sameAimFor;
+
     /// <summary>True when a guard who could fight is in plain sight at this moment.</summary>
     public bool SeesSomeone => NearestVisible() >= 0;
 
@@ -93,9 +104,9 @@ internal sealed class FighterBot
     /// <summary>True when every guard is down or has his hands up.</summary>
     public bool Won => sim.Guards.All.All(OutOfIt);
 
-    /// <summary>Not someone to fight: down, hands up, held in reserve, or one of the deaf dummies in the drill room.</summary>
+    /// <summary>Not someone to fight: down, hands up, held in reserve, following quietly as one of the crowd, or one of the deaf dummies in the drill room.</summary>
     private static bool OutOfIt(GuardState guard) =>
-        guard.Def.Dummy || guard.Mind is GuardMind.Down or GuardMind.HandsUp or GuardMind.Reserve;
+        guard.Def.Dummy || guard.Tailing || guard.Mind is GuardMind.Down or GuardMind.HandsUp or GuardMind.Reserve;
 
     /// <summary>Plays until the fight is won or lost, or time runs out. True for a win.</summary>
     public bool Fight(float atMostSeconds)
@@ -174,6 +185,12 @@ internal sealed class FighterBot
         if (_reactionLeft <= 0f && _restLeft <= 0f && gunReady && off < FireWithinDegrees)
         {
             buttons |= CommandButtons.Fire;
+            _sameAimFor += Step;
+            if (_sameAimFor >= AimsAfreshSeconds)
+            {
+                NewError();
+            }
+
             if (skill.BurstShots > 0 && ++_burst >= skill.BurstShots * 6)
             {
                 // About six steps a round at ten rounds a second: let the spread settle, and aim afresh.
@@ -190,6 +207,7 @@ internal sealed class FighterBot
     {
         float radians = skill.AimErrorDegrees * MathF.PI / 180f;
         _error = _random.NextInDisc() * radians;
+        _sameAimFor = 0f;
     }
 
     /// <summary>The look needed this step to swing towards a point, no faster than the bot can turn, and how far off it still is.</summary>
@@ -216,7 +234,7 @@ internal sealed class FighterBot
         {
             GuardState guard = sim.Guards.All[i];
             FigureState body = sim.Figures.States[guard.Figure];
-            if (OutOfIt(guard))
+            if (OutOfIt(guard) || LeavesAlone?.Invoke(guard) == true)
             {
                 continue;
             }

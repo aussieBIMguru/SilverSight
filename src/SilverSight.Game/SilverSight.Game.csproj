@@ -6,6 +6,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="SilverSight.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\SilverSight.Engine\SilverSight.Engine.csproj" />
     <ProjectReference Include="..\SilverSight.Sim\SilverSight.Sim.csproj" />
   </ItemGroup>

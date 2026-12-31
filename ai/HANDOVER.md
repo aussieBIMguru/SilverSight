@@ -1,53 +1,77 @@
 # SilverSight: Handover
 
-*Rewritten 26 Dec 2026 for the public release. This page is where things stand now. History is in `ai/rounds/`; older versions of this page are in git.*
+*Rewritten 31 Dec 2026 for version 2.0.0. This page is where things stand now. History is in `ai/rounds/`; older versions of this page are in git.*
 
 ## Now
 
-- **The game is complete:** sixteen missions, a bonus mission (PLATFORM), three difficulties, the ending and the credits. Gavin has played it through on Secret Agent and loved the credits. The radio, Varrick's loudspeakers and COUNTDOWN's timings are heard and passed ("all sounds good", 26 Dec 2026).
-- **[R38](rounds/R38_RELEASE.md) is the current round:** the public release. README, licences, installer, icon, issue templates. Version 1.0.0.
+- **The game is complete, both acts:** thirty-two missions, two bonus ones (PLATFORM and RESCUE), three difficulties, two endings and two sets of credits. Gavin has played and passed all of it.
+- **[R61](rounds/R61_RELEASE.md), the release round, is done.** Version 2.0.0 is built as an installer in `artifacts\release`. The game it carries was run from outside the repository; **the installer itself has not been run**, since that would replace the copy on Gavin's machine. It was built again on 1 Jan 2027, after the fixes at the end of R61's Feedback (D-629 to D-648). **Left for Gavin:** installing it once over 1.0.0, pushing `develop`, merging it to `main`, and putting the installer and its `.sha256` on the Releases page.
+- **The licence changed** to PolyForm Noncommercial 1.0.0 (D-610). Version 1.0.0, and whatever was pushed before, stays MIT.
+- **Act Two shows in every copy** (`Cases.ActTwoReady`), once COUNTDOWN is closed.
+- **What was put off** is in [`BACKLOG.md`](BACKLOG.md), all of it on purpose (D-617). 
+- **Act Three has a plan and isn't started:** [`ACT3.md`](ACT3.md), from Gavin's brief of 31 Dec 2026, and his answers the same day. What is still open is in its §6, and what to build first in §4. Gavin is playing both acts through on Secret Agent first.
+- **The names were swept** for 2.0.0: no copied words, tunes, people or places were found, and Gavin has settled what was worth a choice (D-619).
+- **State:** 0 warnings, 5,642 tests pass and one measurement is skipped by design (about 6 minutes in Release, in three parts at once; far longer in Debug). Work is committed on `develop`; Claude never pushes.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
-- **Next:** how guards react (alertness, head shots on men who know, bodies), from Gavin's notes in [`BACKLOG.md`](BACKLOG.md).
-- **State:** 0 warnings, 2969 tests pass and one measurement is skipped by design (about 4 minutes). Work is committed on `develop`; Claude never pushes.
+
+## Not seen or heard by Claude
+
+Claude sees stills and hears nothing. So nobody but Gavin has judged anything that moves, any music, or any voice. Since his last play, and so unseen by him:
+
+- the dark band behind subtitles, thunder under a roof, and the skipping of Stroud's scene in HAVEN (R61);
+- 25 voice clips made again or new (R61): the guards' "Down!", "Man down!", "Easy. Don't shoot.", three reworded shouts, Corvane at the table, the newsreader's World Council, Sparrow's "Cover me.";
+- the black bars that lift in the story folder (D-609);
+- the evidence in SAFEHOUSE, EMBASSY and ARCHIVE (D-629);
+- dropped guns and quest items as themselves (D-630, D-631);
+- Gavin's five small ones of 31 Dec: FREIGHTER's pair out of the house, COUNTDOWN's fuel, Hask's new line and the pause before it, HAVEN's missile trails and whether the two stutters are gone, and HAVEN coming apart by degrees (D-632 to D-635);
+- Stroud cut off in the middle of a line and Sparrow's remark on it, a new clip (D-639), and bullet holes that move with what they are in (D-640, D-643: proven by tests, not seen in the game by Claude; HAVEN's plane leaving with its holes above all);
+- what flies off when a round lands, and the splash and sound of one going into water (D-644): stills only, and the numbers are first guesses;
+- the small touches of 1 Jan 2027 (D-645, D-646): the guards' new lines and last words, four more death cries, the armour's zip, the heartbeat, the last rounds' tick, and empty cases.
 
 ## The missions
 
 One word each in code (D-134), which is also the bay: `--bay barracks`.
 
-| # | Mission | Round file | # | Mission | Round file |
+| # | Act One | Round file | # | Act Two | Round file |
 |---|---|---|---|---|---|
-| 1 | BARRACKS | [R13](rounds/R13_BARRACKS.md) | 9 | PRISON | [R25](rounds/R25_PRISON.md) |
-| 2 | TRAIN | [R16](rounds/R16_TRAIN.md) | 10 | WORKSHOP | [R32](rounds/R32_WORKSHOP.md), [R34](rounds/R34_WORKSHOP.md) |
-| 3 | VIENNA | [R17](rounds/R17_VIENNA.md) | 11 | SUMMIT | [R26](rounds/R26_SUMMIT.md) |
-| 4 | SAFEHOUSE | [R18](rounds/R18_SAFEHOUSE.md) | 12 | TOWER | [R27](rounds/R27_TOWER.md) |
-| 5 | EMBASSY | [R19](rounds/R19_EMBASSY.md) | 13 | FREIGHTER | [R33](rounds/R33_FREIGHTER.md), [R34](rounds/R34_FREIGHTER.md) |
-| 6 | ARCHIVE | [R21](rounds/R21_ARCHIVE.md) | 14 | CAVES | [R28](rounds/R28_CAVES.md) |
-| 7 | SHIPYARD | [R23](rounds/R23_SHIPYARD.md) | 15 | LAIR | [R30](rounds/R30_LAIR.md), [R34](rounds/R34_LAIR.md), [R36](rounds/R36_LAIR.md) |
-| 8 | JUNGLE | [R24](rounds/R24_JUNGLE.md) | 16 | COUNTDOWN | [R31](rounds/R31_COUNTDOWN.md), [R34](rounds/R34_COUNTDOWN.md), [R36](rounds/R36_COUNTDOWN.md) |
+| 1 | BARRACKS | [R13](rounds/R13_BARRACKS.md) | 1 | SIEGE | [R41](rounds/R41_SIEGE.md) |
+| 2 | TRAIN | [R16](rounds/R16_TRAIN.md) | 2 | STREETS | [R42](rounds/R42_STREETS.md) |
+| 3 | VIENNA | [R17](rounds/R17_VIENNA.md) | 3 | RAID | [R43](rounds/R43_RAID.md) |
+| 4 | SAFEHOUSE | [R18](rounds/R18_SAFEHOUSE.md) | 4 | CHAMBERS | [R44](rounds/R44_CHAMBERS.md) |
+| 5 | EMBASSY | [R19](rounds/R19_EMBASSY.md) | 5 | SUBWAY | [R46](rounds/R46_SUBWAY.md) |
+| 6 | ARCHIVE | [R21](rounds/R21_ARCHIVE.md) | 6 | TRIAL | [R47](rounds/R47_TRIAL.md) |
+| 7 | SHIPYARD | [R23](rounds/R23_SHIPYARD.md) | 7 | QUARRY | [R48](rounds/R48_QUARRY.md) |
+| 8 | JUNGLE | [R24](rounds/R24_JUNGLE.md) | 8 | MANSION | [R49](rounds/R49_MANSION.md) |
+| 9 | PRISON | [R25](rounds/R25_PRISON.md) | 9 | UNDERWORKS | [R50](rounds/R50_UNDERWORKS.md) |
+| 10 | WORKSHOP | [R32](rounds/R32_WORKSHOP.md), [R34](rounds/R34_WORKSHOP.md) | 10 | AIRPORT | [R51](rounds/R51_AIRPORT.md) |
+| 11 | SUMMIT | [R26](rounds/R26_SUMMIT.md) | 11 | PLANE | [R52](rounds/R52_PLANE.md) |
+| 12 | TOWER | [R27](rounds/R27_TOWER.md) | 12 | RETREAT | [R53](rounds/R53_RETREAT.md) |
+| 13 | FREIGHTER | [R33](rounds/R33_FREIGHTER.md), [R34](rounds/R34_FREIGHTER.md) | 13 | ESCAPE | [R54](rounds/R54_ESCAPE.md) |
+| 14 | CAVES | [R28](rounds/R28_CAVES.md) | 14 | FORTRESS | [R55](rounds/R55_FORTRESS.md) |
+| 15 | LAIR | [R30](rounds/R30_LAIR.md), [R34](rounds/R34_LAIR.md), [R36](rounds/R36_LAIR.md) | 15 | SURFACE | [R56](rounds/R56_SURFACE.md) |
+| 16 | COUNTDOWN | [R31](rounds/R31_COUNTDOWN.md), [R34](rounds/R34_COUNTDOWN.md), [R36](rounds/R36_COUNTDOWN.md) | 16 | HAVEN | [R57](rounds/R57_HAVEN.md) |
 
-PLATFORM, the bonus, is [R15](rounds/R15_PLATFORM.md): sealed until the last case is closed (D-199). SHIPYARD to CAVES were also reviewed in `rounds/R29_<LEVEL>.md`. Each file lists what is still short, and Gavin's feedback with what was done.
+PLATFORM, Act One's bonus, is [R15](rounds/R15_PLATFORM.md): sealed until the last case is closed (D-199). RESCUE, Act Two's, is [R58](rounds/R58_RESCUE.md), sealed until HAVEN is. Act Two's desk is [R45](rounds/R45_ACT_TWO_DESK.md), its armoury [R40](rounds/R40_ARMOURY_TWO.md) (`--bay armoury`), its ending and credits [R59](rounds/R59_EPILOGUE.md). SHIPYARD to CAVES were also reviewed in `rounds/R29_<LEVEL>.md`. Each file lists how bots fare, what is still short, the arguments that begin part way, and Gavin's feedback with what was done.
 
 ## Loose threads
 
-- **Words Claude wrote** for missions 10 to 16 (radio lines, notes, briefings) are listed in each round file. Gavin has played them, but hasn't gone through the lists.
-- **Never tried, as far as is known:** a gamepad; the bench on a laptop; the designer by hand (R11's play-test sheet).
-- **The engine's formal sign-off** (R10's sheet) was overtaken by the game being finished on it.
-- **About one smoke run in ten** once hung with no error; unexplained (`BACKLOG.md`).
-- Old worktrees and branches (`fix-*`, `pt-*`, `r18-*` to `r36-*`, `review-*`) are local only and merged or finished with; Gavin to say when they can go.
-
+- **Never tried, as far as is known:** a gamepad; the game or the bench on a laptop. The README says both.
+- **Smoke runs that hung,** about one in ten in the first days, with no error: 41 starts in a row of six kinds came up clean in R61, so it is closed as not reproduced. If it comes back, look at which thread is waiting before stopping it.
 ## Rules worth knowing before changing anything
 
 - **What can't be drawn can't be seen.** A line of sight that leaves the rooms is "not seen" for guards, cameras and reach (`Level.HasLineOfSight`).
 - **A case's id doesn't follow its number** (D-185), so save files survive renumbering.
 - **The story's two choices are saved** (`StoryChoices`, D-186) and COUNTDOWN and the ending read them.
+- **Every card reader or lock with a door is steel** (`DeviceDef.Armoured`) or opened by shooting it; a test holds every campaign level to it (D-612).
 - **Nobody talks over anybody:** Varrick waits for the air to be clear (`GameSim.AirSeconds`, D-210). Radio static and his loudspeakers are added as clips load (`Game/Audio/VoiceEffects.cs`), so the clips themselves are clean.
+- **Change a spoken line and its clip must be made again:** delete the old one and run `--make-voices` (`tools/voicegen/README.md`). A clip far too long for its words fails a test.
 - **Whenever the sim is replaced, go through `GameHost.UseSim`**, which resets the presenter, HUD and sound.
 - A negative `SynthVoice.Sweep` would silence a whole sound; a test forbids them.
-- Rules any level can use: parties who come for the player (`MissionDef.Parties`, `PartyDef.NeedsNotice`), hostages who wait for the way out (`SafeAfter`), a loudspeaker (`TannoyDef`), `LevelDef.Blizzard` and `.Tide`, the player's torch (`MissionDef.Torch`), steel-cased readers (`DeviceDef.Armoured`), allies who close in at the end (`FinaleDef.AlliesClose`), `SensesDef.NoticeTimeScale`, a story subtitle (`SpokenLine.Story`), a moved prop (`LevelState.PropShift`).
+- Rules any level can use: parties who come for the player (`MissionDef.Parties`, `PartyDef.NeedsNotice`), men through the windows (`MissionDef.Breaches`), hostages who wait for the way out (`SafeAfter`), a loudspeaker (`TannoyDef`), `LevelDef.Blizzard` and `.Tide`, the player's torch (`MissionDef.Torch`), allies who close in at the end (`FinaleDef.AlliesClose`), a scene at gunpoint (`CaptureDef`), a partner (`PartnerDef`), clocks (`ClockDef`), `SensesDef.NoticeTimeScale`, a story subtitle (`SpokenLine.Story`), a moved prop (`LevelState.PropShift`).
 
 ## Making a release
 
-`publish.bat`, or `build\publish.ps1` (`-SkipTests` for a trial). It writes `artifacts\release\SilverSight-Setup-<version>.exe` and its `.sha256`. The version is in `Directory.Build.props`. The installer is `installer\SilverSight.iss`; the icon and its artwork are drawn by `tools\icon\make-icon.ps1`. **A copy run from inside the repository reads the repository's `assets`**, so test a published build from somewhere else.
+`publish.bat`, or `build\publish.ps1` (`-SkipTests` if the suite has just been run). It empties `artifacts\release`, then writes `SilverSight-Setup-<version>.exe` and its `.sha256` there. The version is in `Directory.Build.props`. The installer is `installer\SilverSight.iss`; the icon and its artwork are drawn by `tools\icon\make-icon.ps1`. **A copy run from inside the repository reads the repository's `assets`**, so test a published build from somewhere else.
 
 ## Repainting a texture
 
@@ -55,36 +79,34 @@ Copy the PNG from `assets/textures/generated` to `assets/textures/custom` with t
 
 ## Tune by feel
 
-Guards: `Sim/Actors/GuardTuning.cs`. Hostages and civilians: top of `Sim/Actors/People.cs`. Safe, planting, blasts and beams: tops of `Sim/Gear/Devices.Screens.cs`, `.Plant.cs`, `.Lasers.cs` and `Sim/GameSim.Blast.cs`. Movement: `Sim/Player/PlayerTuning.cs`. Look: `Game/Input/LookTuning.cs`. Field of view: `AimTuning.HipFieldOfViewDegrees`. Bodies: `Sim/Bodies/Skeleton.cs`, `Game/Rendering/PartShapes.cs`. Distant texture sharpness: `MipBias` in `World.fx`. Radio and loudspeaker: top of `Game/Audio/VoiceEffects.cs`.
+Guards: `Sim/Actors/GuardTuning.cs`, and `.Group.cs` for how they act together (`NextTeamSeconds` changes difficulty most). Head-shot staggers: `Core/Difficulty.cs`. Hostages and civilians: top of `Sim/Actors/People.cs`. Safe, planting, blasts and beams: tops of `Sim/Gear/Devices.Screens.cs`, `.Plant.cs`, `.Lasers.cs` and `Sim/GameSim.Blast.cs`. Movement: `Sim/Player/PlayerTuning.cs`. Look: `Game/Input/LookTuning.cs`. Field of view: `AimTuning.HipFieldOfViewDegrees`. Bodies: `Sim/Bodies/Skeleton.cs`, `Game/Rendering/PartShapes.cs`. Distant texture sharpness: `MipBias` in `World.fx`. Radio and loudspeaker: top of `Game/Audio/VoiceEffects.cs`. Thunder indoors: `SoundDirector.Storm.cs`. The band behind subtitles: `HudRenderer.SubtitleBandInk`.
 
 ## Known issues
 
-- Guards walk round props but not round people; they see through each other; a search is a few random rooms.
-- A stray round on a card reader or key lock jams its door for good, unless the reader is steel-cased.
+- Guards walk round props but not round people; they see through each other; a search is a few random rooms, though no two men take the same one. Men who hold stand where the shot found them, in the open or not.
 - Guards' bullets stop at glass and wooden doors; yours go through (D-112). Rails don't stop bullets.
 - Recoil is drawn but doesn't move your aim (D-76). Every gunshot has the same tail whatever room it is fired in.
 - Moving lights cast no shadows inside the rooms they reach.
-- Every blast counts as the player's kill, whoever threw it. Civilians only cower.
-- More, by round, in the backlog.
+- Civilians only cower.
+- More in the backlog.
 
 ## Code map
 
 ```
-src/SilverSight/          Program (crash log, --dump-sounds, --dump-levels), LaunchOptions,
+src/SilverSight/          Program (crash log, --dump-sounds, --dump-levels), VoiceMaker, LaunchOptions,
                           GameHost (loop) + .Bay (start, restart) + .Pause + .Debug (keys, smoke, bench)
-                          + .Flow (the front end in the window) + .Credits + .Edit, .Edit.Files (the designer)
-                          Design/DesignerUi (panels) + .Menu, .Plan, .Properties, .Mission
-src/SilverSight.Engine/   Ui/ImGuiLayer; Input/InputDevices; Rendering/RetroTarget, HudCanvas, MeshBuilder, WorldEffect,
+                          + .Flow (the front end in the window) + .Credits
+src/SilverSight.Engine/   Input/InputDevices; Rendering/RetroTarget, HudCanvas, MeshBuilder, WorldEffect,
                           CodeTexture, PixelFont; Audio/Synth, SfxPreset, SoundPlayer, WavFile; Content/Shaders/World.fx
 src/SilverSight.Game/     Bays (each bay: who, where, with what); Input/InputBindings, CommandReader
                           Rendering/GamePresenter, LevelView, FigureView, GearView, WeaponView, EffectsView, SkyView
                           Hud/HudState, HudRenderer, PauseMenu, WristComputer (+ MissionReport)
                           Audio/Sounds, SoundDirector, Voices, VoiceEffects, Music (a theme per level); Art/TextureSet, GunModels
-                          Screens/ScreenFlow, Paper, PersonnelFile, Cases, CreditsReel; Design/EditorState, PlanView, LevelFiles
-src/SilverSight.Sim/      GameSim (the step) + .Use, .Noise, .Fight, .Blast, .Weapons, .Thrown, .Tannoy
+                          Screens/ScreenFlow, Paper, PersonnelFile, Cases, CreditsReel; Design/LevelFiles (a player's own levels)
+src/SilverSight.Sim/      GameSim (the step) + .Use, .Noise, .Fight, .Blast, .Weapons, .Thrown, .Tannoy, .Capture, .Scenes, .Partner
                           Missions/Mission (+ .Judge), CaseLadder; World/LevelDef, MissionDef, Level, LevelBuilder, PortalView, Routes
                           Player/, Weapons/, Bodies/; Actors/Guards (+ senses, alert, alarm, fight), Figures, People
-                          Gear/Devices; Levels/ (one builder per level); Design/LevelEdit, LevelDocument, LevelCheck
+                          Gear/Devices; Levels/ (one builder per level); Design/LevelCheck (what the tests hold a level to)
 tools/                    SilverSight.TextureGen (the texture painter), icon, voicegen
 assets/                   textures/generated and custom (custom wins), voices, photos, levels
 tests/SilverSight.Tests/  One file per class or topic; Support/ has the bots that play levels
@@ -102,15 +124,15 @@ How a sim step flows: blasts and fuses; a terminal or safe if one has the contro
 
 After `dotnet run --project src/SilverSight --`, or `.\dev.ps1 run --`. With none, the game opens on the front end.
 
-- `--bay <name>`: a mission by its word, or a test bay: `all`, `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards`, `ambush`, `devices`.
-- `--difficulty agent|secret|covert`. `--night`. `--freeze-guards`. `--guards n`. `--clips a,b,c --clip-at 0.5`.
+- `--bay <name>`: a mission by its word, or a test bay: `all`, `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards`, `ambush`, `devices`, `armoury`, `pickups` (every gun and quest item in rows; `--drop` lays the guns down as if dropped).
+- `--difficulty agent|secret|covert`. `--night`. `--freeze-guards`. `--unhurt`. `--guards n`. `--clips a,b,c --clip-at 0.5`.
 - `--at x,y,z,yaw,pitch` (stand the player there), `--view x,y,z,yaw,pitch` (a free camera), `--worked id,id` (devices already done), `--time seconds`.
-- `--weapon n`. `--hold fire,aim`. `--auto-aim 0..1`, `--auto-aim-always`.
+- `--weapon n`. `--hold fire,aim`. `--tap fire@1.5` (pressed once, that far into `--time`). `--auto-aim 0..1`, `--auto-aim-always`.
 - `--hud-demo [terminal|safe|inventory|wrist|results]`. `--paused`. `--options`. `--wrist objectives|briefing|kit|status|menu`. `--debug` (development tools on the pause menu). `--map`. `--doors-open`. `--break id,id`. `--flash`. `--4x3`.
-- `--smoke [file.png]`: 30 frames, save the picture and `<file>_window.png`, exit.
-- `--bench [file.txt]`, `--bench-seconds n`. `--dump-sounds [folder]`. `--dump-levels [folder]`. `--make-voices <piper.exe>`.
-- `--no-intro` starts at the title. `--screen credits|spy|title|files|clearance|cases|dossier|death|report|ending.credits|ending.skip`. `--ending ellery,corvane,evidence` or `--ending none` plays the ending.
-- `--edit [name]`: the designer. `--level name`: play a designed level. For stills of the designer: `--pointer x1,y1,x2,y2`, `--tool name`, `--edit-play [back]`.
+- `--smoke [file.png]`: 30 frames, save the picture and `<file>_window.png`, exit. The first has no debug text on it; at three times its size it is what the README's pictures are.
+- `--bench [file.txt]`, `--bench-seconds n`. `--dump-sounds [folder]`. `--dump-riffs [folder]`. `--dump-levels [folder]`. `--make-voices <piper.exe>`.
+- `--no-intro` starts at the title. `--screen credits|spy|title|files|clearance|cases|dossier|death|report|ending.credits|ending.skip`; Act Two's with `act2.` in front; `story2@16e` is the story folder's second spread with sixteen missions closed and all the evidence. `--ending ellery,corvane,evidence` or `--ending none` plays the ending.
+- `--level name`: play a level from `assets/levels/custom/<name>.json`.
 
 ## Debug keys
 

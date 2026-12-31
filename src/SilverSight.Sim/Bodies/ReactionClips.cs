@@ -21,6 +21,8 @@ public enum ReactionKind
     BigHit,
     /// <summary>Clubbed while he was ready for it: staggers.</summary>
     Struck,
+    /// <summary>A bullet in the head that didn't kill him: he reels, and does nothing else until it passes.</summary>
+    HeadStagger,
 }
 
 /// <summary>
@@ -283,6 +285,38 @@ public static class ReactionClips
         .Turn(BodyPart.UpperArmLeft, roll: -46f).Turn(BodyPart.UpperArmRight, roll: 30f)
         .Turn(BodyPart.UpperLegRight, roll: 14f, pitch: 8f).Turn(BodyPart.LowerLegRight, pitch: -20f);
 
+    /// <summary>His head knocked back, on his feet still.</summary>
+    private static readonly Pose HeadRocked = new Pose()
+        .Hips(z: 0.14f, y: -0.04f)
+        .Turn(BodyPart.Pelvis, pitch: 6f)
+        .Turn(BodyPart.Torso, pitch: 16f, yaw: 14f).Turn(BodyPart.Head, pitch: 38f, yaw: 16f)
+        .Turn(BodyPart.UpperArmLeft, roll: -48f, pitch: 14f).Turn(BodyPart.UpperArmRight, roll: 40f, pitch: 10f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 14f).Turn(BodyPart.UpperLegRight, pitch: -8f).Turn(BodyPart.LowerLegRight, pitch: -18f);
+
+    /// <summary>Bent forward, a hand to his head, his feet not quite under him.</summary>
+    private static readonly Pose Reeling = new Pose()
+        .Hips(y: -0.12f, x: 0.12f, z: 0.06f)
+        .Turn(BodyPart.Torso, pitch: -26f, roll: 12f).Turn(BodyPart.Head, pitch: -20f, roll: 14f)
+        .Turn(BodyPart.UpperArmLeft, roll: -112f, pitch: 34f).Turn(BodyPart.LowerArmLeft, roll: -128f)
+        .Turn(BodyPart.UpperArmRight, roll: 26f, pitch: 12f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 26f).Turn(BodyPart.LowerLegLeft, pitch: -42f)
+        .Turn(BodyPart.UpperLegRight, pitch: 10f, roll: 10f).Turn(BodyPart.LowerLegRight, pitch: -26f);
+
+    /// <summary>
+    /// The same, swaying the other way. Not <see cref="Reeling"/> mirrored: that puts the hand with the gun
+    /// to his head, and a rifle in it points at the ceiling.
+    /// </summary>
+    private static readonly Pose ReelingAway = new Pose()
+        .Hips(y: -0.12f, x: -0.12f, z: 0.08f)
+        .Turn(BodyPart.Torso, pitch: -30f, roll: -12f).Turn(BodyPart.Head, pitch: -24f, roll: -14f)
+        .Turn(BodyPart.UpperArmLeft, roll: -106f, pitch: 40f).Turn(BodyPart.LowerArmLeft, roll: -132f)
+        .Turn(BodyPart.UpperArmRight, roll: 34f, pitch: 4f)
+        .Turn(BodyPart.UpperLegRight, pitch: 26f).Turn(BodyPart.LowerLegRight, pitch: -42f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 10f, roll: -10f).Turn(BodyPart.LowerLegLeft, pitch: -26f);
+
+    /// <summary>Seconds a bullet in the head that didn't kill leaves him reeling: time for a second shot (Gavin: "a second or so").</summary>
+    public const float HeadStaggerSeconds = 1.1f;
+
     /// <summary>Down on the right knee with the gun still in his hands: where a leg hit leaves him for a while.</summary>
     public static Pose OnOneKnee { get; } = new Pose()
         .Hips(y: -0.4f)
@@ -298,6 +332,27 @@ public static class ReactionClips
     /// <inheritdoc cref="KneeRight"/>
     public static PoseClip KneeLeft { get; } = PoseClip.Held("knee_left", OnOneKnee.Mirrored());
 
+    /// <summary>Blinded by a flash: bent a little forward, both forearms across the eyes. The two poses sway about each other.</summary>
+    private static readonly Pose EyesCovered = new Pose()
+        .Hips(y: -0.08f, x: 0.06f)
+        .Turn(BodyPart.Torso, pitch: -14f, roll: 5f).Turn(BodyPart.Head, pitch: -24f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 104f, roll: 14f).Turn(BodyPart.LowerArmLeft, pitch: 112f, roll: 22f)
+        .Turn(BodyPart.UpperArmRight, pitch: 96f, roll: -14f).Turn(BodyPart.LowerArmRight, pitch: 118f, roll: -22f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 20f, roll: -6f).Turn(BodyPart.LowerLegLeft, pitch: -30f)
+        .Turn(BodyPart.UpperLegRight, pitch: 8f, roll: 8f).Turn(BodyPart.LowerLegRight, pitch: -22f);
+
+    /// <inheritdoc cref="EyesCovered"/>
+    private static readonly Pose EyesCoveredSwayed = new Pose()
+        .Hips(y: -0.11f, x: -0.07f, z: 0.05f)
+        .Turn(BodyPart.Torso, pitch: -22f, roll: -7f, yaw: 14f).Turn(BodyPart.Head, pitch: -30f, yaw: -16f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 110f, roll: 18f).Turn(BodyPart.LowerArmLeft, pitch: 116f, roll: 24f)
+        .Turn(BodyPart.UpperArmRight, pitch: 90f, roll: -10f).Turn(BodyPart.LowerArmRight, pitch: 122f, roll: -20f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 10f, roll: -10f).Turn(BodyPart.LowerLegLeft, pitch: -26f)
+        .Turn(BodyPart.UpperLegRight, pitch: 24f, roll: 6f).Turn(BodyPart.LowerLegRight, pitch: -38f);
+
+    /// <summary>Held while a flash's blindness lasts. A first guess.</summary>
+    public static PoseClip Blinded { get; } = new("blinded", 1.7f, loops: true, (0f, EyesCovered), (0.8f, EyesCoveredSwayed));
+
     private static readonly PoseClip[][] Reactions =
     [
         [Passing("react_hat_a", 0.6f, Ducked), Passing("react_hat_b", 0.6f, HandToHead)],
@@ -312,6 +367,10 @@ public static class ReactionClips
         [Passing("react_behind_a", 0.7f, BehindA), Passing("react_behind_b", 0.7f, BehindB)],
         [Passing("react_big_spin", 1f, SpunRound), Passing("react_big_back", 1f, ThrownBackAStep)],
         [Passing("react_struck_a", 0.7f, Staggered), Passing("react_struck_b", 0.7f, Staggered.Mirrored())],
+        [
+            new PoseClip("react_head_a", HeadStaggerSeconds, loops: false, (0f, HeadRocked), (0.18f, HeadRocked), (0.45f, Reeling), (HeadStaggerSeconds, Reeling)),
+            new PoseClip("react_head_b", HeadStaggerSeconds, loops: false, (0f, HeadRocked.Mirrored()), (0.18f, HeadRocked.Mirrored()), (0.45f, ReelingAway), (HeadStaggerSeconds, ReelingAway)),
+        ],
     ];
 
     // ── Falls ─────────────────────────────────────────────────────────────────────────────────────────
@@ -361,7 +420,7 @@ public static class ReactionClips
 
     /// <summary>Every clip here.</summary>
     public static IReadOnlyList<PoseClip> All { get; } =
-        [.. Reactions.SelectMany(pair => pair), .. Deaths, .. KnockOuts, KneeRight, KneeLeft];
+        [.. Reactions.SelectMany(pair => pair), .. Deaths, .. KnockOuts, KneeRight, KneeLeft, Blinded];
 
     /// <summary>The versions of a reaction: always at least two, so two guards hit alike don't look alike.</summary>
     public static IReadOnlyList<PoseClip> Versions(ReactionKind kind) => Reactions[(int)kind];

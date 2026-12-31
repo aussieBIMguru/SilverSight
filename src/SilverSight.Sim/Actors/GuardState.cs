@@ -33,6 +33,8 @@ public enum GuardMind
     FetchGun,
     /// <summary>Dead or knocked out. Never thinks again.</summary>
     Down,
+    /// <summary>Under fire while others go to look: holding where he is, gun up, facing where the shot came from.</summary>
+    Cover,
 }
 
 /// <summary>What a guard in a fight is doing between bursts. No cover, no flanking (BRIEF §8).</summary>
@@ -60,7 +62,21 @@ public sealed class GuardState
         Id = def.Id;
         Def = def.Guard!;
         Mind = GuardMind.Post;
+        Performing = def.Guard!.Performs;
+        NightEyes = def.Guard!.NightEyes;
     }
+
+    /// <summary>True while he is part of a show and sees nothing but it (<see cref="GuardDef.Performs"/>).</summary>
+    public bool Performing { get; internal set; }
+
+    /// <summary>True once a man who only watches (<see cref="GuardDef.Watcher"/>) has been sure of the player.</summary>
+    public bool SawPlayer { get; internal set; }
+
+    /// <summary>True for a man who only walks his round and falls when he is hit: a dummy, or one who is performing.</summary>
+    public bool Senseless => Def.Dummy || Performing;
+
+    /// <summary>True once he has night vision of his own down: the dark hides nobody from him.</summary>
+    public bool NightEyes { get; internal set; }
 
     /// <summary>The figure that is his body.</summary>
     public int Figure { get; }
@@ -88,6 +104,9 @@ public sealed class GuardState
     /// only hurts; on anyone else it knocks out.
     /// </summary>
     public bool HasSpotted { get; internal set; }
+
+    /// <summary>Seconds for which that has been so, for a man who will run for the alarm (<see cref="World.GuardDef.RunsForAlarmAfter"/>).</summary>
+    internal float KnownFor { get; set; }
 
     /// <summary>True when he is being held in one moment of a clip for a picture, and does nothing.</summary>
     public bool Posed { get; internal set; }
@@ -191,6 +210,86 @@ public sealed class GuardState
     /// <summary>True when what he is looking into deserves a proper search, not one glance round.</summary>
     public bool Searches { get; internal set; }
 
+    /// <summary>True for a while after a shot that concerned him: he knows somebody is shooting at them (R39).</summary>
+    public bool UnderFire => UnderFireLeft > 0f;
+
+    /// <summary>Seconds left of that, and seconds since it began.</summary>
+    public float UnderFireLeft { get; internal set; }
+
+    /// <inheritdoc cref="UnderFireLeft"/>
+    public float UnderFireFor { get; internal set; }
+
+    /// <summary>Where the last shot that concerned him came from.</summary>
+    public Vector3 ThreatAt { get; internal set; }
+
+    /// <summary>The room that place is in.</summary>
+    public int ThreatRoom { get; internal set; } = -1;
+
+    /// <summary>True while he is one of those going, together, to where a shot came from.</summary>
+    public bool ClosingIn { get; internal set; }
+
+    /// <summary>His place among them: the first stops nearest and looks at the spot itself.</summary>
+    public int TeamPlace { get; internal set; }
+
+    /// <summary>True once a bullet in the head has staggered him: the next kills.</summary>
+    public bool HeadStaggered { get; internal set; }
+
+    /// <summary>True while he reels from it: he does nothing at all.</summary>
+    public bool Staggered => ReactionLeft > 0f && ReactionWeight >= Guards.StaggerWeight;
+
+    /// <summary>Seconds left of a flash's blindness (Guards.Blind.cs).</summary>
+    public float BlindLeft { get; internal set; }
+
+    /// <summary>True while he can see nothing: he stands where he is, and anyone can walk up and put him down.</summary>
+    public bool Blind => BlindLeft > 0f;
+
+    /// <summary>True while smoke has him groping about (Guards.Smoke.cs): like a blind man, anyone can walk up and put him down.</summary>
+    public bool Lost { get; internal set; }
+
+    // Where he is feeling his way to, and seconds left of going there or of standing still.
+    internal Vector3 LostTo;
+    internal float LostIn;
+
+    /// <summary>How far he has got with coming in through a window (Guards.Breach.cs).</summary>
+    public BreachStage Breach { get; internal set; }
+
+    /// <summary>His way in, while <see cref="Breach"/> says he is on it.</summary>
+    public BreachPath BreachPath { get; internal set; }
+
+    // Seconds left of the stage he is at, and how long it was; and how fast he is falling, if he was killed on the way.
+    internal float BreachIn, BreachFor, BreachFall;
+
+    /// <summary>How far he has got with coming down a rope from overhead (Guards.Drop.cs).</summary>
+    public DropStage Drop { get; internal set; }
+
+    // His rope among those that are out; where it hangs from, the floor under it and its room; whether anybody is stood there.
+    internal int DropLine;
+    internal System.Numerics.Vector3 DropTop;
+    internal float DropFloorY, DropIn, DropHeld, DropFall;
+    internal int DropRoom;
+    internal bool DropTaken, DropHunts;
+
+    // The height he hangs at, on a rope that he does not leave; null on any other.
+    internal float? DropHangY;
+
+    /// <summary>Where he is on a machine that carries him about, if he is on one (Guards.Ride.cs).</summary>
+    public RideSeat Ride { get; internal set; }
+
+    // Where his seat is, which way the machine points and how fast it goes; and how he falls if he is killed on it.
+    internal Vector3 RideAt, RideGoing;
+    internal float RideYaw, RideFall;
+    internal int RideRoom;
+
+    /// <summary>True while he is getting out of a train's way (Guards.Trains.cs).</summary>
+    public bool SteppingAside { get; internal set; }
+
+    // The refuge he is making for.
+    internal System.Numerics.Vector3 AsideTo;
+
+    // Whether he was blind at the last step, so the moment it passes is noticed; and rounds he has yet to fire wild.
+    internal bool WasBlind;
+    internal int WildLeft;
+
     /// <summary>What he is doing in a fight just now.</summary>
     public FightMove Move { get; internal set; }
 
@@ -220,9 +319,23 @@ public sealed class GuardState
 
     internal float StuckFor;
 
+    /// <summary>True while he follows the player on foot with his gun put away, as one of the crowd (Guards.Pursuit.cs).</summary>
+    public bool Tailing { get; internal set; }
+
+    // How far off he holds, and how fast he walks to do it.
+    internal float TailMetres, TailSpeed;
+
+    // Closing in: aiming at the place, waiting for the others, and how much waiting he has left in him.
+    internal float AimLeft;
+    internal bool Pausing;
+    internal float WaitLeft;
+
     // Where an ally of the player's is, and until when he holds his gun on it (Guards.Allies.cs).
     internal Vector3 AllyAt;
     internal double AllyUntil;
+
+    /// <summary>True for one told off to deal with the player's partner, who does so though he can see the player (<see cref="PartnerDef"/>).</summary>
+    internal bool AllyFirst;
 
     /// <summary>True while he has turned on the hostage he holds and is counting down. Set and cleared by <see cref="People"/>.</summary>
     public bool TurnedOnHostage { get; internal set; }

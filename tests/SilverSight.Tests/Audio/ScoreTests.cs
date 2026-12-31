@@ -23,6 +23,9 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     /// <summary>How far from the level it is made to a loop's loudness may be, as a share of it.</summary>
     private const double LevelMargin = 0.06;
 
+    /// <summary>How many of the score's themes are the first act's: they are listed first.</summary>
+    private const int ActOne = 17;
+
     /// <summary>The least share of beats with a drum on them: a loud mission calm, any mission tense, a stealth mission calm.</summary>
     private const float CalmDrumShare = 0.5f, TenseDrumShare = 0.75f, StealthDrumShare = 0.25f;
 
@@ -96,7 +99,7 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     [Fact]
     public void EveryMission_HasATheme_AndTheScoreListsThemInTheCampaignsOrder()
     {
-        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown"];
+        string[] campaign = ["platform", "train", "barracks", "vienna", "safehouse", "embassy", "archive", "shipyard", "jungle", "prison", "workshop", "summit", "tower", "freighter", "caves", "lair", "countdown", "siege", "streets", "raid", "chambers", "subway", "trial", "quarry", "mansion", "underworks", Music.SparrowDuelName, "airport", "plane", "retreat", "escape", "fortress", "surface", "haven", Music.HavenLastName, Music.HavenClimbName, "rescue"];
         Assert.Equal(campaign, score.Takes.Select(take => take.Theme.Level));
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
@@ -104,8 +107,8 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
         }
 
         // The stealth missions, as the round settled them, and the two made biggest.
-        Assert.Equal(["train", "embassy", "archive", "prison", "tower", "caves"], score.Takes.Where(take => take.Theme.StealthCalm).Select(take => take.Theme.Level));
-        Assert.Equal(["lair", "countdown"], score.Takes.Where(take => take.Theme.Finale).Select(take => take.Theme.Level));
+        Assert.Equal(["train", "embassy", "archive", "prison", "tower", "caves", "chambers", "mansion", Music.HavenLastName, "rescue"], score.Takes.Where(take => take.Theme.StealthCalm).Select(take => take.Theme.Level));
+        Assert.Equal(["lair", "countdown", Music.HavenClimbName], score.Takes.Where(take => take.Theme.Finale).Select(take => take.Theme.Level));
     }
 
     [Fact]
@@ -218,17 +221,169 @@ public sealed class ScoreTests(ScoreFixture score, ITestOutputHelper output) : I
     }
 
     [Fact]
-    public void TheGamesMotif_TurnsUpInEveryTheme_InItsOwnKey()
+    public void TheRightRiff_TurnsUpInEveryTheme_InItsOwnKey()
     {
         // The motif as steps from note to note: up a minor third, up a major third, down a tone, and down two minor thirds.
         int[] motif = [.. Music.Motif.Skip(1).Select((note, i) => note.Note - Music.Motif[i].Note)];
         Assert.Equal([3, 4, -2, -3, -3], motif);
         foreach ((Music.ScoreTheme theme, _, _) in score.Takes)
         {
-            int[] steps = [.. theme.Melody.Skip(1).Select((note, i) => note - theme.Melody[i])];
-            bool found = Enumerable.Range(0, Math.Max(0, steps.Length - motif.Length + 1)).Any(from => steps.AsSpan(from, motif.Length).SequenceEqual(motif));
-            Assert.True(found, $"{theme.Level}'s tune has not the motif in it.");
+            Assert.True(Music.Carries(theme.Melody, theme.Whose), $"{theme.Level}'s tune has not {theme.Whose}'s riff in it.");
         }
+
+        // Every theme of the first act is Sparrow's, and has nothing of Eaglet's in it.
+        Assert.All(score.Takes.Take(ActOne), take => Assert.Equal(Music.RiffOwner.Sparrow, take.Theme.Whose));
+        Assert.All(score.Takes.Take(ActOne), take => Assert.False(Music.Carries(take.Theme.Melody, Music.RiffOwner.Eaglet), take.Theme.Level));
+
+        // SIEGE's is Eaglet's, in ARCHIVE's key, and Sparrow's motif is not in it.
+        Music.ScoreTheme siege = score.Takes.Single(take => take.Theme.Level == "siege").Theme;
+        Assert.Equal(Music.RiffOwner.Eaglet, siege.Whose);
+        Assert.False(Music.Carries(siege.Melody, Music.RiffOwner.Sparrow));
+        Assert.Equal(Music.ArchiveRiff[0], Music.SiegeRiff[0] % 12 - 7);
+
+        // STREETS' is his too, in another key and at another pace, with a hook of its own over it (Gavin: tracks were sounding alike).
+        Music.ScoreTheme streets = score.Takes.Single(take => take.Theme.Level == "streets").Theme;
+        Assert.Equal(Music.RiffOwner.Eaglet, streets.Whose);
+        Assert.False(Music.Carries(streets.Melody, Music.RiffOwner.Sparrow));
+        Assert.NotEqual(siege.Melody[0] % 12, streets.Melody[0] % 12);
+        Assert.False(Music.HasRiff(streets.Riff, Music.EagletMotif));
+
+        // RAID's again: a third key, much the slowest of the three, and a drum on every beat even while it is calm.
+        (Music.ScoreTheme raid, Music.ScoreTake raidCalm, _) = score.Takes.Single(take => take.Theme.Level == "raid");
+        Assert.Equal(Music.RiffOwner.Eaglet, raid.Whose);
+        Assert.False(Music.Carries(raid.Melody, Music.RiffOwner.Sparrow));
+        Assert.Equal(3, ((int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12]).Distinct().Count());
+        Assert.False(Music.HasRiff(raid.Riff, Music.EagletMotif));
+        Assert.True(raid.Tempo < siege.Tempo - 30f && raid.Tempo < streets.Tempo - 30f);
+        Assert.Equal(1f, raidCalm.DrumBeatShare);
+
+        // CHAMBERS' is his in a fourth key, slower than any of them, and its fight opens on the riff's first note.
+        (Music.ScoreTheme chambers, _, _) = score.Takes.Single(take => take.Theme.Level == "chambers");
+        Assert.Equal(Music.RiffOwner.Eaglet, chambers.Whose);
+        Assert.False(Music.Carries(chambers.Melody, Music.RiffOwner.Sparrow));
+        Assert.Equal(4, ((int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12, chambers.Melody[0] % 12]).Distinct().Count());
+        Assert.False(Music.HasRiff(chambers.Riff, Music.EagletMotif));
+        Assert.True(chambers.Tempo < raid.Tempo - 20f);
+
+        // SUBWAY's is his in a fifth key, quicker than the two before it, with a drum on every beat even while it is calm.
+        (Music.ScoreTheme subway, Music.ScoreTake subwayCalm, _) = score.Takes.Single(take => take.Theme.Level == "subway");
+        Assert.Equal(Music.RiffOwner.Eaglet, subway.Whose);
+        Assert.False(Music.Carries(subway.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(subway.Melody[0] % 12, (int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12, chambers.Melody[0] % 12]);
+        Assert.False(Music.HasRiff(subway.Riff, Music.EagletMotif));
+        Assert.True(subway.Tempo > raid.Tempo && subway.Tempo < siege.Tempo);
+        Assert.Equal(1f, subwayCalm.DrumBeatShare);
+
+        // TRIAL's is his in a sixth key, at a pace of its own between CHAMBERS' and RAID's, with a clock and a drum on every beat.
+        (Music.ScoreTheme trial, Music.ScoreTake trialCalm, _) = score.Takes.Single(take => take.Theme.Level == "trial");
+        Assert.Equal(Music.RiffOwner.Eaglet, trial.Whose);
+        Assert.False(Music.Carries(trial.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(trial.Melody[0] % 12, (int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12, chambers.Melody[0] % 12, subway.Melody[0] % 12]);
+        Assert.False(Music.HasRiff(trial.Riff, Music.EagletMotif));
+        Assert.True(trial.Tempo > chambers.Tempo && trial.Tempo < raid.Tempo);
+        Assert.Equal(1f, trialCalm.DrumBeatShare);
+
+        // QUARRY's is his in a seventh key, slower than TRIAL's.
+        (Music.ScoreTheme quarry, _, _) = score.Takes.Single(take => take.Theme.Level == "quarry");
+        Assert.Equal(Music.RiffOwner.Eaglet, quarry.Whose);
+        Assert.False(Music.Carries(quarry.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(quarry.Melody[0] % 12, (int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12, chambers.Melody[0] % 12, subway.Melody[0] % 12, trial.Melody[0] % 12]);
+        Assert.False(Music.HasRiff(quarry.Riff, Music.EagletMotif));
+        Assert.True(quarry.Tempo > chambers.Tempo && quarry.Tempo < trial.Tempo);
+
+        // MANSION's is his in an eighth key, and the slowest of them.
+        (Music.ScoreTheme mansion, _, _) = score.Takes.Single(take => take.Theme.Level == "mansion");
+        Assert.Equal(Music.RiffOwner.Eaglet, mansion.Whose);
+        Assert.False(Music.Carries(mansion.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(mansion.Melody[0] % 12, (int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12, chambers.Melody[0] % 12, subway.Melody[0] % 12, trial.Melody[0] % 12, quarry.Melody[0] % 12]);
+        Assert.False(Music.HasRiff(mansion.Riff, Music.EagletMotif));
+        Assert.True(mansion.Tempo < chambers.Tempo);
+
+        // UNDERWORKS has both riffs, in a ninth key; and the fight at its end has both, and is the quickest of the act's.
+        (Music.ScoreTheme caves, _, _) = score.Takes.Single(take => take.Theme.Level == "underworks");
+        (Music.ScoreTheme duel, _, _) = score.Takes.Single(take => take.Theme.Level == Music.SparrowDuelName);
+        Assert.Equal((Music.RiffOwner.Both, Music.RiffOwner.Both), (caves.Whose, duel.Whose));
+        Assert.DoesNotContain(caves.Melody[0] % 12, (int[])[siege.Melody[0] % 12, streets.Melody[0] % 12, raid.Melody[0] % 12, chambers.Melody[0] % 12, subway.Melody[0] % 12, trial.Melody[0] % 12, quarry.Melody[0] % 12, mansion.Melody[0] % 12]);
+        Assert.All(score.Takes.Skip(ActOne).Where(take => take.Theme != duel), take => Assert.True(take.Theme.Tempo < duel.Tempo, take.Theme.Level));
+        Assert.Equal((Music.SparrowDuelCalm, Music.SparrowDuelTense), Music.DuelThemeOf("underworks"));
+        Assert.Null(Music.DuelThemeOf("lair"));
+
+        // AIRPORT's is his in a tenth key, and between SUBWAY's pace and SIEGE's or RAID's and never the same as any.
+        (Music.ScoreTheme airport, _, _) = score.Takes.Single(take => take.Theme.Level == "airport");
+        Assert.Equal(Music.RiffOwner.Eaglet, airport.Whose);
+        Assert.False(Music.Carries(airport.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(airport.Melody[0] % 12, score.Takes.Skip(ActOne).Where(take => take.Theme != airport).Select(take => take.Theme.Melody[0] % 12));
+        Assert.DoesNotContain(airport.Tempo, score.Takes.Skip(ActOne).Where(take => take.Theme != airport).Select(take => take.Theme.Tempo));
+        Assert.False(Music.HasRiff(airport.Riff, Music.EagletMotif));
+
+        // PLANE's is his in an eleventh, quicker than AIRPORT's, with a drum on every beat even while it is calm (Gavin: "upbeat, action like
+        // theme throughout, doubled notes to drive it"); and what comes in when you are taken is nothing like it: slow, and under it.
+        (Music.ScoreTheme plane, Music.ScoreTake planeCalm, _) = score.Takes.Single(take => take.Theme.Level == "plane");
+        Assert.Equal(Music.RiffOwner.Eaglet, plane.Whose);
+        Assert.False(Music.Carries(plane.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(plane.Melody[0] % 12, score.Takes.Skip(ActOne).Where(take => take.Theme != plane).Select(take => take.Theme.Melody[0] % 12));
+        Assert.DoesNotContain(plane.Tempo, score.Takes.Skip(ActOne).Where(take => take.Theme != plane).Select(take => take.Theme.Tempo));
+        Assert.False(Music.HasRiff(plane.Riff, Music.EagletMotif));
+        Assert.True(plane.Tempo > airport.Tempo);
+        Assert.Equal(1f, planeCalm.DrumBeatShare);
+        Assert.True(Music.PlaneTakenTempo < plane.Tempo / 2f);
+        Assert.InRange(Level(Music.RenderPlaneTaken()), Music.ScoreStealthLevel * (1 - LevelMargin), Music.ScoreStealthLevel * (1 + LevelMargin));
+
+        // RETREAT's is Sparrow's again, and nobody else's: ACT2_STORY says no trace of Eaglet's. A key and a pace of its own, like the rest.
+        (Music.ScoreTheme retreat, _, _) = score.Takes.Single(take => take.Theme.Level == "retreat");
+        Assert.Equal(Music.RiffOwner.Sparrow, retreat.Whose);
+        Assert.False(Music.HasRiff(retreat.Melody, Music.EagletMotif));
+        Assert.DoesNotContain(retreat.Tempo, score.Takes.Where(take => take.Theme != retreat).Select(take => take.Theme.Tempo));
+        Assert.False(Music.HasRiff(retreat.Riff, Music.Motif));
+
+        // ESCAPE's is both of theirs, at a pace no other theme has, and its hook is neither's riff.
+        (Music.ScoreTheme escape, Music.ScoreTake escapeCalm, _) = score.Takes.Single(take => take.Theme.Level == "escape");
+        Assert.Equal(Music.RiffOwner.Both, escape.Whose);
+        Assert.DoesNotContain(escape.Tempo, score.Takes.Where(take => take.Theme != escape).Select(take => take.Theme.Tempo));
+        Assert.False(Music.HasRiff(escape.Riff, Music.Motif) || Music.HasRiff(escape.Riff, Music.EagletMotif));
+        Assert.Equal(1f, escapeCalm.DrumBeatShare);
+
+        // RESCUE's is ESCAPE's from the other side: both riffs again, in another key and at another pace, with a hook that goes down where that one goes up.
+        (Music.ScoreTheme rescue, _, _) = score.Takes.Single(take => take.Theme.Level == "rescue");
+        Assert.Equal(Music.RiffOwner.Both, rescue.Whose);
+        Assert.DoesNotContain(rescue.Tempo, score.Takes.Where(take => take.Theme != rescue).Select(take => take.Theme.Tempo));
+        Assert.NotEqual(escape.Melody[0] % 12, rescue.Melody[0] % 12);
+        Assert.False(Music.HasRiff(rescue.Riff, Music.Motif) || Music.HasRiff(rescue.Riff, Music.EagletMotif));
+        Assert.True(escape.Riff[3] > escape.Riff[0] && rescue.Riff[3] < rescue.Riff[0]);
+
+        // FORTRESS's is Eaglet's, in a key and at a pace no other theme of the act has, with a drum on every beat of it.
+        (Music.ScoreTheme fortress, Music.ScoreTake fortressCalm, _) = score.Takes.Single(take => take.Theme.Level == "fortress");
+        Assert.Equal(Music.RiffOwner.Eaglet, fortress.Whose);
+        Assert.False(Music.Carries(fortress.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(fortress.Melody[0] % 12, score.Takes.Skip(ActOne).Where(take => take.Theme != fortress && take.Theme.Whose == Music.RiffOwner.Eaglet).Select(take => take.Theme.Melody[0] % 12));
+        Assert.DoesNotContain(fortress.Tempo, score.Takes.Where(take => take.Theme != fortress).Select(take => take.Theme.Tempo));
+        Assert.False(Music.HasRiff(fortress.Riff, Music.EagletMotif));
+        Assert.Equal(1f, fortressCalm.DrumBeatShare);
+
+        // SURFACE's is Eaglet's, at a pace no other theme has, and its hook isn't the riff.
+        (Music.ScoreTheme surface, Music.ScoreTake surfaceCalm, _) = score.Takes.Single(take => take.Theme.Level == "surface");
+        Assert.Equal(Music.RiffOwner.Eaglet, surface.Whose);
+        Assert.False(Music.Carries(surface.Melody, Music.RiffOwner.Sparrow));
+        Assert.DoesNotContain(surface.Tempo, score.Takes.Where(take => take.Theme != surface).Select(take => take.Theme.Tempo));
+        Assert.False(Music.HasRiff(surface.Riff, Music.EagletMotif));
+        Assert.Equal(1f, surfaceCalm.DrumBeatShare);
+
+        // HAVEN's three: Eaglet's alone on the way down, and both from Sparrow's shot on, each at a pace nothing else has. Down there and
+        // on the climb it never lets up, seen or not; at gunpoint there is hardly a drum in it.
+        (Music.ScoreTheme haven, Music.ScoreTake havenCalm, _) = score.Takes.Single(take => take.Theme.Level == "haven");
+        (Music.ScoreTheme last, Music.ScoreTake lastCalm, _) = score.Takes.Single(take => take.Theme.Level == Music.HavenLastName);
+        (Music.ScoreTheme climb, _, _) = score.Takes.Single(take => take.Theme.Level == Music.HavenClimbName);
+        Assert.Equal((Music.RiffOwner.Eaglet, Music.RiffOwner.Both, Music.RiffOwner.Both), (haven.Whose, last.Whose, climb.Whose));
+        Assert.False(Music.Carries(haven.Melody, Music.RiffOwner.Sparrow));
+        foreach (Music.ScoreTheme theme in (Music.ScoreTheme[])[haven, last, climb])
+        {
+            Assert.DoesNotContain(theme.Tempo, score.Takes.Where(take => take.Theme != theme).Select(take => take.Theme.Tempo));
+            Assert.False(Music.HasRiff(theme.Riff, Music.Motif) || Music.HasRiff(theme.Riff, Music.EagletMotif));
+        }
+
+        Assert.Equal(1f, havenCalm.DrumBeatShare);
+        Assert.True(lastCalm.DrumBeatShare < havenCalm.DrumBeatShare);
+        Assert.All((short[][])[Music.RenderRetreatTaken(), Music.RenderRetreatWireless()], loop => Assert.InRange(Level(loop), Music.ScoreStealthLevel * (1 - LevelMargin), Music.ScoreStealthLevel * (1 + LevelMargin)));
     }
 
     [Fact]

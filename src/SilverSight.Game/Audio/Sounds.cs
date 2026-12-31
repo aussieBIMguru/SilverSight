@@ -144,7 +144,7 @@ public static partial class Sounds
     private static IReadOnlyList<SfxPreset>? _all;
 
     /// <summary>Every preset: the first rounds' here, R9's in <c>Sounds.Arsenal.cs</c>.</summary>
-    public static IReadOnlyList<SfxPreset> All => _all ??= [.. Core, .. Later, .. People, .. Gear];
+    public static IReadOnlyList<SfxPreset> All => _all ??= [.. Core, .. Later, .. People, .. Gear, .. ActTwo, .. Epilogue];
 
     private static readonly SfxPreset[] Core =
     [
@@ -176,7 +176,7 @@ public static partial class Sounds
         ])
         { Volume = 0.75f },
 
-        // Kolt-Varga 74: a hard, heavy bark, made to be heard in bursts: a bright crack on top of a thump.
+        // Klt-Varga 74: a hard, heavy bark, made to be heard in bursts: a bright crack on top of a thump.
         new SfxPreset(GunShot("kolt_varga_74"),
         [
             new SynthVoice { Wave = Waveform.Noise, Frequency = 10000f, Volume = 1f, Attack = 0.0005f, Decay = 0.008f, Sustain = 0f, Hold = 0f, Release = 0f },
@@ -265,6 +265,14 @@ public static partial class Sounds
             new SynthVoice { Wave = Waveform.Sine, Frequency = 110f, Sweep = 0.6f, Volume = 0.6f, Decay = 0.04f, Sustain = 0f, Hold = 0f, Release = 0.02f },
         ])
         { Volume = 0.6f },
+
+        // A round into water: a plop that rises, and the spray after it.
+        new SfxPreset(Impact(SurfaceKind.Water),
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 260f, Sweep = 2.4f, Volume = 0.55f, Attack = 0.002f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.02f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 5200f, Volume = 0.5f, Attack = 0.004f, Decay = 0.07f, Sustain = 0.25f, Hold = 0.03f, Release = 0.14f, Lowpass = 2600f },
+        ])
+        { Volume = 0.5f },
 
         new SfxPreset(DoorMove,
         [

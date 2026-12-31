@@ -1,5 +1,6 @@
 using System.Numerics;
 using SilverSight.Sim.Core;
+using SilverSight.Sim.Gear;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 
@@ -30,7 +31,7 @@ public sealed partial class GameSim
     /// <summary>How many times a burning floor has hurt the player so far.</summary>
     public int FireBites { get; private set; }
 
-    /// <summary>For a picture of a mission part-way through: a device is as someone who had dealt with it would leave it. False if there is none of that name.</summary>
+    /// <summary>For a picture of a mission part-way through: a device is as someone who had dealt with it would leave it, a thing that is wanted is in the player's pocket, a guard is gone, and a test or an objective is behind the player. False if there is nothing of that name.</summary>
     public bool WorkForPicture(string device)
     {
         for (int i = 0; i < Level.Def.Devices.Count; i++)
@@ -39,14 +40,57 @@ public sealed partial class GameSim
             {
                 Devices.Status[i].Opened = true;
                 Devices.Status[i].State = Gear.DeviceState.Off;
+                if (Level.Def.Devices[i].Holds is { Length: > 0 } held)
+                {
+                    Devices.Give(ItemKind.Quest, key: held);
+                }
+
                 return true;
             }
         }
 
-        return false;
+        if (Level.Def.Items.Any(item => item.Id == device && item.Kind == ItemKind.Quest))
+        {
+            Devices.Give(ItemKind.Quest, key: device);
+            return true;
+        }
+
+        // A word somebody gives whoever sits beside them (VIENNA's) is never lying in the level.
+        if (Level.Def.Seats.Any(seat => seat.Gives == device))
+        {
+            Devices.Give(ItemKind.Quest, key: device);
+            return true;
+        }
+
+        if (FigureIndex(device) is >= 0 and int figure && Level.Figures[figure].Def.Guard is not null)
+        {
+            (Figures.States[figure].Absent, Figures.States[figure].Health, Figures.States[figure].Position) = (true, 0f, new System.Numerics.Vector3(0f, -100f, 0f));
+            return true;
+        }
+
+        // A helicopter comes down as soon as it stays to fight ("heli.1.falls"): its own name is its objective's.
+        const string falls = ".falls";
+        if (device.EndsWith(falls, StringComparison.Ordinal) && HelicopterIndex(device[..^falls.Length]) is >= 0 and int helicopter)
+        {
+            _fallsForPicture = helicopter;
+            return true;
+        }
+
+        // Something that can be wrecked, such as a snowmobile, goes up.
+        for (int i = 0; i < Level.Props.Count; i++)
+        {
+            if (Level.Props[i].Def is { Explosive: true } prop && prop.Id == device)
+            {
+                Explode((prop.Min + prop.Max) / 2f, 1.5f, 500f);
+                return true;
+            }
+        }
+
+        PassScenesForPicture(device);
+        return FinishStationForPicture(device) | Mission.FinishForPicture(device);
     }
 
-    private void StepDestruct(float stepSeconds)
+    private void StepDestruct()
     {
         if (Level.Def.Mission?.Destruct is not DestructDef def)
         {
@@ -119,24 +163,46 @@ public sealed partial class GameSim
 
             _burst[i] = true;
             BurstsGone++;
-            Explode(burst.At, burst.Radius, burst.Damage);
+            int room = Level.FindRoom(burst.At + Vector3.UnitY * 0.1f, Player.Room);
+            if (room >= 0)
+            {
+                Explode(new Blast(burst.At, room, burst.Radius, burst.Damage) { ByPlace = true });
+            }
         }
 
-        _fireBiteIn -= stepSeconds;
-        if (_fireBiteIn > 0f)
+        StepSpread(def);
+    }
+
+    /// <summary>Whatever is burning, from the start or since the place began to come apart: a bite of it for whoever stands in it.</summary>
+    private void StepFires(float stepSeconds)
+    {
+        if (Level.Def.Mission is not MissionDef mission || PlayerDead || Mission.Outcome != MissionOutcome.Playing)
         {
             return;
         }
 
-        foreach (FireDef fire in def.Fires)
+        _fireBiteIn -= stepSeconds;
+        if (_fireBiteIn <= 0f && !BurntBy(mission.Fires, spreads: false) && DestructRunning)
         {
-            if (fire.Holds(feet))
+            BurntBy(mission.Destruct?.Fires ?? [], spreads: true);
+        }
+    }
+
+    private bool BurntBy(FireDef[] fires, bool spreads)
+    {
+        Vector3 feet = Player.Position;
+        for (int i = 0; i < fires.Length; i++)
+        {
+            FireDef fire = fires[i];
+            if (fire.Holds(feet) && (!spreads || FireIsLit(i)))
             {
                 _fireBiteIn = FireBiteSeconds;
                 FireBites++;
-                HurtPlayer(fire.DamagePerSecond * FireBiteSeconds, -Vector3.UnitY, feet, wound: false);
-                break;
+                HurtPlayer(fire.DamagePerSecond * FireBiteSeconds, -Vector3.UnitY, feet, wound: false, DeathCauses.Fire);
+                return true;
             }
         }
+
+        return false;
     }
 }

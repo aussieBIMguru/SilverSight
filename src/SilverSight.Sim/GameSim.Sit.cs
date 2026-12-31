@@ -106,7 +106,8 @@ public sealed partial class GameSim
         Guards.PlayerSeated = PlayerSeated;
 
         // A seat where sitting gets you something: sat there long enough, it is handed over.
-        _seatSeconds = PlayerSeated ? _seatSeconds + stepSeconds : 0f;
+        bool counts = PlayerSeated && (Level.Def.Seats[SeatedAt].GivesAfter is not string first || Mission.StateOf(first) == Missions.ObjectiveState.Done);
+        _seatSeconds = counts ? _seatSeconds + stepSeconds : 0f;
         if (PlayerSeated && Level.Def.Seats[SeatedAt] is { Gives: string given } seatDef && _seatSeconds >= seatDef.GivesSeconds)
         {
             Devices.HandOver(given, seatDef.Position, Events, Messages, seatDef.GivesMessage);

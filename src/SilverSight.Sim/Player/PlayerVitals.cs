@@ -63,6 +63,14 @@ public sealed class PlayerVitals
         return taken;
     }
 
+    /// <summary>Takes health and nothing else: harm that a vest is no help against and that comes from no direction (a live rail).</summary>
+    public void Shock(float amount, Vector3 position, List<SimEvent> events)
+    {
+        float taken = Math.Clamp(amount, 0f, Health);
+        Health -= taken;
+        events.Add(new SimEvent(SimEventKind.PlayerHurt, -1, position, taken));
+    }
+
     /// <summary>Restores health, up to full.</summary>
     public void Heal(float amount) => Health = Math.Clamp(Health + MathF.Max(0f, amount), 0f, MaxHealth);
 

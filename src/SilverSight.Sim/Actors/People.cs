@@ -26,6 +26,8 @@ public enum PersonState
     Dead,
     /// <summary>A fighter on the player's side (<c>People.Allies.cs</c>).</summary>
     Ally,
+    /// <summary>Going where the sim has told them to, or standing there (<c>People.Told.cs</c>).</summary>
+    Told,
 }
 
 /// <summary>One civilian or hostage.</summary>
@@ -36,8 +38,12 @@ public sealed class Person
         Figure = figure;
         Def = def;
         Captor = captor;
+        Unafraid = def.Steady;
         State = def.Role == FigureRole.Hostage ? PersonState.Held : def.Role == FigureRole.Ally ? PersonState.Ally : PersonState.Calm;
     }
+
+    /// <summary>What they do on their feet with nowhere to go, if not simply stand there.</summary>
+    internal PoseClip? Standing { get; set; }
 
     /// <summary>Which figure they are.</summary>
     public int Figure { get; }
@@ -60,9 +66,17 @@ public sealed class Person
     /// <summary>What they were doing before they took fright, to go back to.</summary>
     internal PersonState Before;
     internal float FrightLeft;
+    internal bool Unafraid;
+    internal bool Awake;
+    internal float Rising, LayYaw, StandsYaw;
+    internal Vector3 LayAt, StandsAt;
+    internal PadDef[] RunsTo = [];
+    internal int Leg;
     internal float Speed;
     internal float ReplanIn;
     internal bool Warned;
+    internal bool Threatened;
+    internal float AwayFor;
     internal bool Fleeing;
     internal int RoundAt;
     internal float RoundWait;
@@ -71,11 +85,23 @@ public sealed class Person
     internal float NearSeconds;
     internal int LastLine = -1;
 
+    // Where the sim has told them to go, or face (People.Told.cs).
+    internal Vector3 ToldTo, ToldFacing;
+    internal int ToldRoom = -1;
+    internal float ToldSpeed;
+
     // An ally's orders (People.Allies.cs): where to go, and what to keep a gun on until when.
     internal Vector3 AllyGoal;
     internal int AllyGoalRoom = -1;
     internal Vector3 AllyAim;
     internal double AllyAimUntil;
+
+    // How fast an ally goes there, and which way they face once they have, if it matters.
+    internal float AllySpeed = People.RunSpeed;
+    internal float? AllyFacing;
+
+    // True while a scene moves them (GameSim.Ramp.cs), and they go nowhere of themselves.
+    internal bool Led;
     internal readonly RoutePath Path = new();
 }
 
@@ -85,7 +111,7 @@ public sealed class Person
 /// starts, and are safe when they get there. A captor who has seen the player, with the player in the
 /// hostage's room, turns on his hostage and counts: a clock, never a coin toss. Civilians cower at a drawn gun or a shot.
 /// </summary>
-/// <remarks>How they walk is in <c>People.Walk.cs</c>.</remarks>
+/// <remarks>How they walk is in <c>People.Walk.cs</c>; those with names who go up by themselves, in <c>People.Held.cs</c>.</remarks>
 public sealed partial class People
 {
     /// <summary>Seconds of holding Use to free a hostage.</summary>
@@ -138,7 +164,7 @@ public sealed partial class People
     public const float OffSeatMetres = 0.75f;
 
     /// <summary>How someone with nothing to fear holds themselves: standing, or sat down if the level sat them.</summary>
-    private static PoseClip RestOf(Person person) => person.Def.Clip is "sit" or "asleep" ? Poses.Find(person.Def.Clip) : Idle;
+    private static PoseClip RestOf(Person person) => person.Awake ? Cower : person.Def.Clip is "sit" or "asleep" or "surrender" ? Poses.Find(person.Def.Clip) : Idle;
 
     private readonly Level _level;
     private readonly LevelState _state;
@@ -197,6 +223,7 @@ public sealed partial class People
             // Struck where they sit or lie, they stay there: slumped in the seat, or as they lay. Between
             // two seats there is no floor a body's length long to fall on.
             figures.States[i].DownClip = def.Clip == "sit" ? Poses.Find("sit_slump") : def.Clip == "asleep" ? Poses.Find("asleep") : null;
+            figures.States[i].Wears = def.Held?.UntilFreedWears;
             Hostages += def.Role == FigureRole.Hostage ? 1 : 0;
             if (def.Role == FigureRole.Ally)
             {
@@ -233,14 +260,20 @@ public sealed partial class People
     /// <summary>The person a figure is, or null if it is a guard or a practice target.</summary>
     public Person? PersonOf(int figure) => _personOfFigure[figure] >= 0 ? _people[_personOfFigure[figure]] : null;
 
+    /// <summary>How many shots and blasts there have been, anybody's.</summary>
+    public int ShotsHeard { get; private set; }
+
     /// <summary>A shot or a blast went off: anyone near enough takes fright.</summary>
     public void OnGunshot(Vector3 at)
     {
         _talkOver = true;
+        ShotsHeard++;
+        _shotAt = at;
+        float near = Crowd?.FrightMetres ?? ShotFrightMetres;
         for (int i = 0; i < _people.Length; i++)
         {
             Person person = _people[i];
-            if (Vector3.DistanceSquared(at, _figures.States[person.Figure].Position) < ShotFrightMetres * ShotFrightMetres)
+            if (Vector3.DistanceSquared(at, _figures.States[person.Figure].Position) < near * near)
             {
                 Frighten(person);
             }
@@ -276,6 +309,11 @@ public sealed partial class People
             if (!body.IsAlive)
             {
                 HostagesDead += person.Def.Role == FigureRole.Hostage ? 1 : 0;
+                if (person.Def.Held is { Name.Length: > 0 } lost)
+                {
+                    messages.Add($"{lost.Name} IS DEAD");
+                }
+
                 EndWarning(person);
                 person.State = PersonState.Dead;
                 body.GivesWay = false;
@@ -285,6 +323,16 @@ public sealed partial class People
             if (body.KnockedOut)
             {
                 EndWarning(person);
+                continue;
+            }
+
+            if (LeftToIt(person, body, player, stepSeconds))
+            {
+                // They have had the time to get there, and nobody is there to see that they had not.
+                person.State = PersonState.Safe;
+                person.Path.Clear();
+                body.Absent = true;
+                CountOneSafe(person, messages);
                 continue;
             }
 
@@ -305,7 +353,12 @@ public sealed partial class People
 
                 case PersonState.Calm:
                     // A civilian who can see a gun pointed their way doesn't wait for it to go off.
-                    if (player.GunUp && player.Alive && SeesGun(player, body))
+                    if (player.OpeningCase && player.Alive && SeesCase(player, body))
+                    {
+                        _guards.BreakCover();
+                        Frighten(person);
+                    }
+                    else if (player.GunUp && player.Alive && Crowd is null && SeesGun(player, body))
                     {
                         Frighten(person);
                     }
@@ -317,11 +370,22 @@ public sealed partial class People
                     break;
 
                 case PersonState.Cowering when person.Fleeing:
+                    if (StepRising(person, body, stepSeconds))
+                    {
+                        break;
+                    }
+
                     // Running for somewhere safer. Once there, down on the floor like anyone else.
-                    Walk(person, body, FleeSpeed, stepSeconds, events);
-                    if (person.Path.Done)
+                    Walk(person, body, Crowd?.RunSpeed ?? FleeSpeed, stepSeconds, events);
+                    if (person.Path.Done && !NextLeg(person, body))
                     {
                         person.Fleeing = false;
+                        if (Crowd is not null || person.Awake)
+                        {
+                            person.State = PersonState.Safe;
+                            break;
+                        }
+
                         _figures.Play(person.Figure, Cower, 0.2f);
                     }
 
@@ -339,6 +403,14 @@ public sealed partial class People
                         Prompt = new UsePrompt("CALM THEM", 0f, true);
                     }
 
+                    if (person.FrightLeft <= 0f && Crowd is not null && person.Before == PersonState.Calm)
+                    {
+                        // Up and away; with nowhere to go they stay down.
+                        person.Fleeing = PlanWayOff(person);
+                        person.FrightLeft = Crowd.CrouchSeconds;
+                        break;
+                    }
+
                     if (person.FrightLeft <= 0f || calmed)
                     {
                         person.State = person.Before;
@@ -353,7 +425,7 @@ public sealed partial class People
                     break;
 
                 case PersonState.Leaving:
-                    if (WayOutShut)
+                    if (WayOutShut || WaitsForClear(person))
                     {
                         // Nowhere to go yet: they stay where they were freed.
                         person.Path.Clear();
@@ -365,6 +437,10 @@ public sealed partial class People
                     ArriveIfSafe(person, body, messages);
                     break;
 
+                case PersonState.Told:
+                    StepTold(person, body, stepSeconds, events);
+                    break;
+
                 case PersonState.Ally:
                     StepAlly(person, body, stepSeconds, seconds, events);
                     break;
@@ -374,7 +450,12 @@ public sealed partial class People
                     // lifted off, as far as the mission is concerned, while you go on.
                     Walk(person, body, person.Path.Done ? 0f : WalkSpeed, stepSeconds, events);
                     person.SafeSeconds += stepSeconds;
-                    if (person.SafeSeconds >= GoneAfterSeconds)
+                    if (person.Def.Held is { Stays: true })
+                    {
+                        break;
+                    }
+
+                    if (Crowd is CrowdDef crowd && person.Def.Role == FigureRole.Civilian ? GoneFromTheStreet(person, body, crowd, player) : person.SafeSeconds >= GoneAfterSeconds)
                     {
                         body.Absent = true;
                     }
@@ -460,11 +541,24 @@ public sealed partial class People
         _doneUntilReleased = true;
         EndWarning(person);
         bool wayOut = _exitRooms.Length > 0;
-        person.State = person.Def.Follows || !wayOut ? PersonState.Following : PersonState.Leaving;
+        person.State = person.Def.Held is { Stays: true } ? PersonState.Safe : person.Def.Follows || !wayOut ? PersonState.Following : PersonState.Leaving;
         body.GivesWay = true;
+        body.Wears = null;
         _figures.Play(person.Figure, Idle, 0.4f);
-        messages.Add(person.State == PersonState.Following ? "HOSTAGE FREED: THEY WILL FOLLOW YOU"
-            : WayOutShut ? "HOSTAGE FREED: THEY WILL WAIT UNTIL THE WAY OUT IS OPEN" : "HOSTAGE FREED: THEY ARE MAKING FOR THE WAY OUT");
+        if (person.State == PersonState.Safe)
+        {
+            CountOneSafe(person, messages);
+        }
+        else
+        {
+            messages.Add(FreedMessage(person));
+        }
+
+        if (person.Def.Held is { Says.Length: > 0 } speaks)
+        {
+            _guards.Spoken.Add(new SpokenLine(SpeakerOf(person.Figure), speaks.Says, body.Position + Vector3.UnitY * MouthHeight, Shout: false, Story: true));
+        }
+
         return true;
     }
 
@@ -494,18 +588,26 @@ public sealed partial class People
             return;
         }
 
+        // Reeling from a bullet in the head he neither turns on them nor goes on counting (R39).
+        // Nor while a flash has blinded him or smoke has him lost (R40).
+        if (captor.Staggered || captor.Blind || captor.Lost)
+        {
+            return;
+        }
+
         if (person.WarningLeft <= 0f)
         {
             // Only once: a captor who has shouted and been stopped doesn't start again.
             bool inTheRoom = player.Alive && player.Room == body.Room && his.Room == body.Room;
             if (!person.Warned && inTheRoom && (captor.HasSpotted || _guards.AlarmOn))
             {
-                person.Warned = true;
+                WarnedForAll(person.Captor);
+                person.Threatened = true;
                 person.WarningLeft = _warningSeconds;
                 captor.TurnedOnHostage = true;
                 captor.HostageAt = body.Position;
                 _guards.Spoken.Add(new SpokenLine(person.Captor, HostageThreat[0], his.Position, Shout: true));
-                messages.Add("A HOSTAGE IS IN DANGER");
+                messages.Add(person.Def.Held is { Name.Length: > 0 } held ? $"{held.Name} IS IN DANGER" : "A HOSTAGE IS IN DANGER");
             }
 
             return;
@@ -522,14 +624,20 @@ public sealed partial class People
         mission.NoteGuardHit(person.Figure, tick);
         events.Add(new SimEvent(SimEventKind.GuardFired, person.Captor, _guards.MuzzleOf(person.Captor), 60f, Vector3.Normalize(body.Position + Vector3.UnitY - _guards.MuzzleOf(person.Captor))));
         _figures.Hurt(person.Figure, 1000f, seconds, events);
-        messages.Add("A HOSTAGE HAS BEEN KILLED");
+        if (person.Def.Held is not { Name.Length: > 0 })
+        {
+            // Someone with a name is said to be dead by it, whoever's doing it was (Step, above).
+            messages.Add("A HOSTAGE HAS BEEN KILLED");
+        }
     }
 
     private void EndWarning(Person person)
     {
         person.WarningLeft = 0f;
-        if (person.Captor >= 0)
+        if (person.Threatened)
         {
+            // Only the one he turned on lets him off: he may hold others too.
+            person.Threatened = false;
             _guards.All[person.Captor].TurnedOnHostage = false;
         }
     }
@@ -547,7 +655,7 @@ public sealed partial class People
     /// <summary>Drops someone to the floor with their hands over their head. A held hostage is already as low as they can get.</summary>
     private void Frighten(Person person)
     {
-        if (person.State is PersonState.Held or PersonState.Safe or PersonState.Dead or PersonState.Ally || _figures.States[person.Figure].IsDown)
+        if (person.Unafraid || person.State is PersonState.Held or PersonState.Safe or PersonState.Dead or PersonState.Ally or PersonState.Told || _figures.States[person.Figure].IsDown)
         {
             return;
         }
@@ -562,14 +670,14 @@ public sealed partial class People
             person.Speed = 0f;
             // Sat down they cower where they sit; in bed they lie still. Neither gets up and runs.
             bool sat = person.Def.Clip == "sit", inBed = person.Def.Clip == "asleep";
-            person.Fleeing = !sat && !inBed && person.Before == PersonState.Calm && PlanFlight(person);
+            person.Fleeing = !sat && !inBed && person.Before == PersonState.Calm && (Crowd is CrowdDef crowd ? !DropsFirst(crowd, person) && PlanWayOff(person) : PlanFlight(person));
             if (!person.Fleeing)
             {
                 _figures.Play(person.Figure, sat ? Poses.Find("sit_cower") : inBed ? Poses.Find("asleep") : Cower, 0.2f);
             }
         }
 
-        person.FrightLeft = FrightSeconds;
+        person.FrightLeft = Crowd is CrowdDef running ? (person.FrightLeft > 0f ? person.FrightLeft : running.CrouchSeconds) : FrightSeconds;
     }
 
     /// <summary>Whether a civilian can see the player's gun: near, in front of them or not, and with a clear line to it.</summary>
@@ -579,7 +687,48 @@ public sealed partial class People
         Vector3 to = eyes - player.Eye;
         float distance = to.Length();
         return distance < GunFrightMetres && distance > 1e-3f && Vector3.Dot(to / distance, player.Aim) > 0.6f
-            && _level.HasLineOfSight(_state, player.Eye, eyes, player.Room);
+            && _level.HasClearSight(_state, player.Eye, eyes, player.Room);
+    }
+
+    /// <summary>How far off someone notices a suitcase being opened into a gun, in metres. A first guess.</summary>
+    public const float CaseSeenMetres = 14f;
+
+    /// <summary>Whether someone going about their business can see the player's suitcase come open: in front of them, near enough, and nothing in the way.</summary>
+    private bool SeesCase(in PlayerSeen player, FigureState body)
+    {
+        Vector3 eyes = body.Position + Vector3.UnitY * 1.6f, chest = player.Feet + Vector3.UnitY * (player.Height * 0.6f);
+        Vector3 to = chest - eyes;
+        return to.Length() < CaseSeenMetres && to.X * -MathF.Sin(body.Yaw) + to.Z * -MathF.Cos(body.Yaw) > 0f
+            && _level.HasClearSight(_state, eyes, chest, body.Room);
+    }
+
+    /// <summary>
+    /// A flash has gone off in someone's face, or a stun grenade near someone the player is here for: they
+    /// drop where they are and stay there until it passes. An ally of the player's is made of sterner stuff.
+    /// </summary>
+    public void Daze(int figure, float seconds)
+    {
+        if (PersonOf(figure) is not Person person)
+        {
+            return;
+        }
+
+        Frighten(person);
+        if (person.State != PersonState.Cowering)
+        {
+            return;
+        }
+
+        if (person.Fleeing)
+        {
+            // Nobody runs who can't see where to.
+            person.Fleeing = false;
+            person.Path.Clear();
+            person.Speed = 0f;
+            _figures.Play(person.Figure, Cower, 0.2f);
+        }
+
+        person.FrightLeft = MathF.Max(person.FrightLeft, seconds);
     }
 
     /// <summary>A hostage who has reached the way out is safe: they stay there, and nothing more can happen to them in the count.</summary>
@@ -606,7 +755,6 @@ public sealed partial class People
             return;
         }
 
-        HostagesSafe++;
-        messages.Add($"HOSTAGE SAFE: {HostagesSafe} OF {Hostages}");
+        CountOneSafe(person, messages);
     }
 }

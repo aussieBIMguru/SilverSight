@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using SilverSight.Game.Screens;
+using SilverSight.Sim.Levels;
 
 namespace SilverSight;
 
@@ -28,13 +29,17 @@ public sealed partial class GameHost
             {
                 _creditsUp = false;
                 _creditsWatch.Reset();
-                _sounds.CreditsMusic(playing: false);
+                _sounds.StopCreditsMusic();
             }
 
             // The ending has begun, or the drawer offers the credits: they may be next.
-            if (_flow.Screen == FlowScreen.Ending || (_flow.Screen == FlowScreen.Files && _flow.CreditsEarned))
+            if (_flow.EndingNow is EndingScript script)
             {
-                _sounds.PrepareCredits();
+                _sounds.PrepareCredits(Ending.ActOf(script.Scene));
+            }
+            else if (_flow.Screen is FlowScreen.Files or FlowScreen.CreditsChoice && _flow.CreditsEarned)
+            {
+                _sounds.PrepareCredits(_flow.CreditsNextAct);
             }
 
             return;
@@ -44,14 +49,14 @@ public sealed partial class GameHost
         {
             // Opened part way through, for a picture: no music, since it could only start at the wrong bar.
             bool fromTheTop = _flow.Clock < FlowSounds.SkipSeconds;
-            _flow.CreditsHeld = fromTheTop && ReadsDevices && _sounds.CreditsAreComing();
+            _flow.CreditsHeld = fromTheTop && ReadsDevices && _sounds.CreditsAreComing(_flow.CreditsAct);
             if (_flow.CreditsHeld)
             {
                 return;
             }
 
             _creditsUp = true;
-            if (fromTheTop && _sounds.CreditsMusic(playing: true))
+            if (fromTheTop && _sounds.StartCreditsMusic(_flow.CreditsAct))
             {
                 _creditsWatch.Restart();
             }

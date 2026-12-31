@@ -76,7 +76,13 @@ public sealed partial class SoundDirector
     /// <summary>How loud a blizzard's gust is, and how many times louder the wind blows at the full of a whiteout. First guesses.</summary>
     public const float GustVolume = 0.7f, WhiteoutWindScale = 2.4f;
 
+    /// <summary>How loud the storm is under a roof, one doorway in and deeper than that, against the open air. First guesses.</summary>
+    public const float StormNextDoor = 0.8f, StormIndoors = 0.6f;
+
     private float _rain;
+
+    /// <summary>How loud lightning and thunder are for somebody with so much of the open air about them (<see cref="OpenAir"/>), and whether it comes through a roof (Gavin, of SIEGE).</summary>
+    public static (float Share, bool Muffled) StormFrom(float air) => air >= 1f ? (1f, false) : (air > 0f ? StormNextDoor : StormIndoors, true);
 
     private void LoadStorm()
     {
@@ -93,13 +99,11 @@ public sealed partial class SoundDirector
     {
         foreach (SimEvent simEvent in sim.Events)
         {
-            if (simEvent.Kind == SimEventKind.Lightning)
+            if (simEvent.Kind is SimEventKind.Lightning or SimEventKind.Thunder)
             {
-                _player.Play(Sounds.LightningCrack, CrackVolume);
-            }
-            else if (simEvent.Kind == SimEventKind.Thunder)
-            {
-                _player.Play(Sounds.Thunder, ThunderVolume);
+                (string sound, float volume) = simEvent.Kind == SimEventKind.Thunder ? (Sounds.Thunder, ThunderVolume) : (Sounds.LightningCrack, CrackVolume);
+                (float share, bool muffled) = StormFrom(OpenAir(sim.Level, sim.Level.FindRoom(sim.Player.Eye, sim.Player.Room)));
+                _player.Play(sound, volume * share, muffled: muffled);
             }
             else if (simEvent.Kind == SimEventKind.WhiteoutWarned)
             {

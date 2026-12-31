@@ -113,7 +113,10 @@ public static partial class Freighter
             (PartyFore, HoldOne, overalls, [(30.4f, 5.4f), (30.6f, 7.6f)]),
             (PartyHold, HoldTwo, overalls, [(49.4f, 10.6f), (49.4f, 12.6f)]),
             (PartyHatch, s.At(77.6f, 10.3f), oilskin, [(77.6f, 9.6f), (77.6f, 11f)]),
-            (PartyGangway, Gallery, oilskin, [(102f, 7.4f), (102f, 8.8f)]),
+
+            // Behind the house's front door, and out through it: the gallery is in plain view of whoever has just lowered the gangway,
+            // and there they came out of thin air (Gavin, 31 Dec 2026).
+            (PartyGangway, Alley, oilskin, [(104.4f, 7.6f), (105.6f, 8.3f)]),
             (PartyHouse, Passage, oilskin, [(123f, 10.3f), (121.4f, 10.3f)]),
             (PartyEngines, CatwalkStarboardAft, overalls, [(119.6f, 9.9f), (122.8f, 9.9f)]),
         ];
@@ -196,7 +199,7 @@ public static partial class Freighter
             new PartyDef(PartyFore) { Box = [13f, 0f, WellX, Beam], Heights = [MainY - 0.3f, MainY + 2f], Call = "TWO MORE, UP THE COMPANION" },
             new PartyDef(PartyHold) { Box = [31f, 2f, 47.5f, 14f], Heights = [HoldY - 0.3f, HoldY + 2f], Call = "MORE OF THEM, THROUGH THE BULKHEAD" },
             new PartyDef(PartyHatch) { After = "hatch", AfterSeconds = 3f, Call = "THE HATCH IS OPEN: THEY ARE COMING DOWN IT" },
-            new PartyDef(PartyGangway) { After = "gangway", AfterSeconds = GangwaySeconds + 1f, Call = "THEY ARE COMING OVER THE GANGWAY" },
+            new PartyDef(PartyGangway) { After = "gangway", AfterSeconds = GangwaySeconds + 1f, Call = "TWO MORE, OUT OF THE HOUSE AND OVER THE GANGWAY" },
             new PartyDef(PartyHouse) { Box = [FrontX, 2f, 120f, 14f], Heights = [UpperY - 0.3f, UpperY + 2f], Call = "MORE OF THEM, DOWN FROM THE BRIDGE" },
             new PartyDef(PartyEngines) { After = "engines", AfterSeconds = 4f, Call = "THE WATCH BELOW IS COMING UP" },
         ],

@@ -7,7 +7,7 @@ namespace SilverSight.TextureGen;
 /// birthday card, a postcard, a matchbook), the files on the long table, the stamp's mark, and a
 /// cufflink. All original designs.
 /// </summary>
-internal static class EndingPainters
+internal static partial class EndingPainters
 {
     private const int S = 64;
 
@@ -18,10 +18,15 @@ internal static class EndingPainters
     {
         ['A'] = ["010", "101", "111", "101", "101"],
         ['C'] = ["011", "100", "100", "100", "011"],
+        ['D'] = ["110", "101", "101", "101", "110"],
         ['E'] = ["111", "100", "110", "100", "111"],
         ['F'] = ["111", "100", "110", "100", "100"],
+        ['G'] = ["011", "100", "101", "101", "011"],
+        ['H'] = ["101", "101", "111", "101", "101"],
         ['I'] = ["111", "010", "010", "010", "111"],
         ['K'] = ["101", "101", "110", "101", "101"],
+        ['L'] = ["100", "100", "100", "100", "111"],
+        ['M'] = ["101", "111", "111", "101", "101"],
         ['N'] = ["111", "101", "101", "101", "101"],
         ['O'] = ["111", "101", "101", "101", "111"],
         ['P'] = ["111", "101", "111", "100", "100"],
@@ -30,13 +35,17 @@ internal static class EndingPainters
         ['T'] = ["111", "010", "010", "010", "010"],
         ['V'] = ["101", "101", "101", "101", "010"],
         ['W'] = ["101", "101", "101", "111", "101"],
+        ['?'] = ["111", "001", "011", "000", "010"],
     };
 
     /// <summary>How wide a word is drawn, in pixels, at a scale.</summary>
     private static int WidthOf(string word, int scale) => (word.Length * 4 - 1) * scale;
 
     /// <summary>Draws a word in the capitals above, its top left corner at a place.</summary>
-    private static void Word(Canvas canvas, string word, int x, int y, int scale, Rgba ink)
+    private static void Word(Canvas canvas, string word, int x, int y, int scale, Rgba ink) => TallWord(canvas, word, x, y, scale, scale, ink);
+
+    /// <summary>The same, each letter as many pixels to a cell across and down as it is told.</summary>
+    private static void TallWord(Canvas canvas, string word, int x, int y, int across, int down, Rgba ink)
     {
         foreach (char letter in word)
         {
@@ -48,13 +57,13 @@ internal static class EndingPainters
                     {
                         if (rows[row][column] == '1')
                         {
-                            canvas.Rect(x + column * scale, y + row * scale, scale, scale, ink);
+                            canvas.Rect(x + column * across, y + row * down, across, down, ink);
                         }
                     }
                 }
             }
 
-            x += 4 * scale;
+            x += 4 * across;
         }
     }
 

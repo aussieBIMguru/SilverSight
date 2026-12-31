@@ -104,6 +104,9 @@ public sealed class LairPlayTests(ITestOutputHelper output)
                     int left = sim.Devices.Charges;
                     run.Walk((pumps[i].StandX, pumps[i].Z));
                     run.UseAt(pumps[i].SpotX, pumps[i].Z, 5f, () => sim.Devices.Charges == left - 1);
+
+                    // Nobody is waiting for these, so nothing counts them down (it read CHARGE 166666:40).
+                    Assert.NotEqual(GameSim.FuseLabel, sim.Waiting?.Label);
                 }
 
                 run.Wait(0.2f);
@@ -234,6 +237,9 @@ public sealed class LairPlayTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>Duels fought at the same time: enough to help, few enough to leave the machine room for the other tests.</summary>
+    private const int FightsAtOnce = 4;
+
     [Theory]
     // (R36: forty-eight fights a row, not twelve, and the same shares asked: 8 and 7 in 12. In three
     // rounds the luck of a dozen fights swings from 6 to 11, whoever is fighting.)
@@ -248,12 +254,16 @@ public sealed class LairPlayTests(ITestOutputHelper output)
         // a near-perfect one on Covert Agent. The duel alone, fresh off the car, behind one vest where
         // the clearance has one to find, many times over with a different seed each; the bot stands in
         // the open, which nobody should. Rows with nothing asked of them are measurements.
-        Level level = LairTests.Build();
         BotSkill skill = BotSkill.All.Single(candidate => candidate.Name == player);
         int won = 0;
-        List<string> lines = [];
-        for (uint seed = 1; seed <= fights; seed++)
+        string[] lines = new string[fights];
+
+        // Each fight has its own level, sim and seed, so they can be fought side by side: the same fights
+        // with the same ends, in a quarter of the time (R40).
+        Parallel.For(1, fights + 1, new ParallelOptions { MaxDegreeOfParallelism = FightsAtOnce }, number =>
         {
+            uint seed = (uint)number;
+            Level level = LairTests.Build();
             // A sim of its own seed each time, so that his dice differ from fight to fight as well as the bot's.
             Difficulty difficulty = Difficulty.Find(clearance);
             GameSim sim = new(level, new Vector3(236f, Lair.FloorY, 9f), -MathF.PI / 2f, seed: seed * 97u + 3u, loadout: Bays.LoadoutOf(level, difficulty), difficulty: difficulty);
@@ -263,15 +273,15 @@ public sealed class LairPlayTests(ITestOutputHelper output)
             run.Walk((252.6f, 9f), LairFightTests.DuelStand);
             double began = sim.Seconds;
             bool beaten = FightCorvane(sim, skill, seed, DuelMostSeconds);
-            won += beaten ? 1 : 0;
-            lines.Add($"{(beaten ? "won" : sim.PlayerDead ? "died" : "timed out")} in {sim.Seconds - began:0} s, health {sim.Vitals.Health:0}+{sim.Vitals.Armour:0}, he had {sim.Guards.DuellistLeft:0} left; round {sim.DuelRound}, out {sim.DuelSpells} times; {sim.Mission.Stats.Hits} hits of {sim.Mission.Stats.Shots}; he fired {Fired(true, false)}, {Fired(true, true)} aimed true; his house guard {Fired(false, false)}, {Fired(false, true)}");
+            Interlocked.Add(ref won, beaten ? 1 : 0);
+            lines[number - 1] = ($"{(beaten ? "won" : sim.PlayerDead ? "died" : "timed out")} in {sim.Seconds - began:0} s, health {sim.Vitals.Health:0}+{sim.Vitals.Armour:0}, he had {sim.Guards.DuellistLeft:0} left; round {sim.DuelRound}, out {sim.DuelSpells} times; {sim.Mission.Stats.Hits} hits of {sim.Mission.Stats.Shots}; he fired {Fired(true, false)}, {Fired(true, true)} aimed true; his house guard {Fired(false, false)}, {Fired(false, true)}");
 
             int Fired(bool his, bool trueOnly) => sim.Events.Count(e => e.Kind == SimEventKind.GuardFired
                 && (e.Subject == LairRun.Figure(level, Lair.Corvane)) == his && (!trueOnly || e.Amount > 0.5f));
-        }
+        });
 
         output.WriteLine($"{clearance}: {player} beat Corvane {won} times in {fights}.");
-        lines.ForEach(output.WriteLine);
+        Array.ForEach(lines, output.WriteLine);
         Assert.True(won >= atLeast, $"On {clearance} a player who is {player} beat him {won} times in {fights}; {atLeast} were asked.");
     }
 }

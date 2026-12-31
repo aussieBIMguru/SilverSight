@@ -4,9 +4,9 @@ namespace SilverSight.Sim.World;
 
 /// <summary>
 /// Writes a level in C#: rooms as boxes or outlines, joined with <see cref="Link"/> and <see cref="Doorway"/>,
-/// which work out the portals. Used until the level designer takes over (BRIEF §7).
+/// which work out the portals. Every level in the game is written with it.
 /// </summary>
-public sealed class LevelBuilder
+public sealed partial class LevelBuilder
 {
     /// <summary>Edge index of a box room's north side (lowest Z).</summary>
     public const int North = 0;
@@ -31,6 +31,7 @@ public sealed class LevelBuilder
     private readonly List<string> _roomOrder = [];
     private readonly List<PortalDef> _portals = [];
     private readonly List<PropDef> _props = [];
+    private readonly List<PanelDef> _panels = [];
     private readonly List<PadDef> _pads = [];
     private readonly List<LadderDef> _ladders = [];
     private readonly List<SeatDef> _seats = [];
@@ -199,6 +200,12 @@ public sealed class LevelBuilder
                 float floor = MathF.Max(a.FloorAt(left), b.FloorAt(left + outward * gap));
                 string name = $"door.{roomA}.{roomB}";
 
+                // Two rooms may have more than one way between them (PLANE's two aisles): the second is numbered.
+                for (int nth = 2; _rooms.ContainsKey(name) || _rooms.ContainsKey(name + ".a"); nth++)
+                {
+                    name = $"door.{roomA}.{roomB}.{nth}";
+                }
+
                 RoomDef Slice(string id, float near, float far) => new()
                 {
                     Id = id,
@@ -306,6 +313,13 @@ public sealed class LevelBuilder
     public void Staged(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f) =>
         _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: true, Breaks: BarrierShots));
 
+    /// <summary>
+    /// Adds something turned that the sim takes away or brings in (<see cref="IceSiteDef"/>): drawn each frame and not built into its
+    /// room, as <see cref="Staged"/> is, and with <paramref name="solid"/> walked round as well. Only a blast of the player's shifts it.
+    /// </summary>
+    public void Shifts(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres, float yawDegrees, bool solid) =>
+        _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: !solid, Breaks: BarrierShots, YawDegrees: yawDegrees));
+
     /// <summary>Adds a fighter on the player's side (<see cref="AlliesDef"/>).</summary>
     public void Ally(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
         _figures.Add(new FigureDef(id, room, position, yawDegrees, "idle", outfit) { Role = FigureRole.Ally });
@@ -321,6 +335,9 @@ public sealed class LevelBuilder
     /// <summary>Adds something to look at that can't be got to, which may lie outside its room: a boat on the water, a rig's leg.</summary>
     public void Scenery(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f) =>
         _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: true));
+
+    /// <summary>Adds a flat face at any angle, only looked at.</summary>
+    public void Panel(PanelDef panel) => _panels.Add(panel);
 
     /// <summary>Adds a pad.</summary>
     public void Pad(string id, string room, Vector3 position, float yawDegrees) =>
@@ -357,8 +374,8 @@ public sealed class LevelBuilder
         _figures.Add(new FigureDef(id, room, position, yawDegrees, "idle", outfit ?? (guard.Kind == GuardKind.Officer ? "officer" : "guard"), guard));
 
     /// <summary>Adds a wall button.</summary>
-    public void Button(string id, string room, Vector3 position, ButtonAction action, string texture) =>
-        _buttons.Add(new ButtonDef(id, room, position, action, texture));
+    public void Button(string id, string room, Vector3 position, ButtonAction action, string texture, string prompt = "") =>
+        _buttons.Add(new ButtonDef(id, room, position, action, texture) { Prompt = prompt });
 
     /// <summary>Adds a device: a reader, a lock, a camera, a microphone or a breaker box.</summary>
     public void Device(DeviceDef device) => _devices.Add(device);
@@ -367,7 +384,7 @@ public sealed class LevelBuilder
     public void Item(string id, string room, Vector3 position, ItemKind kind, CardLevel card = CardLevel.None) =>
         _items.Add(new ItemDef(id, room, position, kind, card));
 
-    /// <summary>Gives a guard something that falls where he does: a uniform, a key.</summary>
+    /// <summary>Gives somebody, guard or not, something that falls where they do: a uniform, a key.</summary>
     public void Carried(string id, string guard, ItemKind kind)
     {
         FigureDef? who = _figures.Find(figure => figure.Id == guard);
@@ -403,6 +420,65 @@ public sealed class LevelBuilder
     public void Glass(string id, string room, Vector3 min, Vector3 max) =>
         _props.Add(new PropDef(id, room, min, max, "glass", 1f, Glass: true));
 
+    /// <summary>
+    /// Cuts a window that can be come in by (<see cref="BreachDef"/>) in the outside wall of a rectangular
+    /// room: an opening onto a sliver of open air, shut by a pane that breaks. Nobody climbs out of it. The
+    /// pane takes the id given; the sliver is <c>id.air</c>.
+    /// </summary>
+    /// <param name="id">The pane's id.</param>
+    /// <param name="room">The room.</param>
+    /// <param name="side">Which of its walls: <see cref="North"/>, <see cref="East"/>, <see cref="South"/> or <see cref="West"/>.</param>
+    /// <param name="from">Where the opening starts along that wall: an X for north and south, a Z for east and west.</param>
+    /// <param name="to">Where it ends.</param>
+    /// <param name="sill">Height of its sill, in the level's own heights.</param>
+    /// <param name="head">Height of its head.</param>
+    /// <param name="look">The look of the ledge outside.</param>
+    /// <param name="change">Optional tweak to the open air: its fog and light. It is under the sky already.</param>
+    public void BreachWindow(string id, string room, int side, float from, float to, float sill, float head, RoomLook look, Func<RoomDef, RoomDef>? change = null)
+    {
+        if (!_rooms.TryGetValue(room, out RoomDef? inside))
+        {
+            _problems.Add($"BreachWindow '{id}': room '{room}' doesn't exist yet.");
+            return;
+        }
+
+        const float Deep = 0.25f, GlassNear = 0.02f, GlassFar = 0.05f;
+        float west = inside.Outline.Min(p => p.X), east = inside.Outline.Max(p => p.X), north = inside.Outline.Min(p => p.Y), south = inside.Outline.Max(p => p.Y);
+        (float X0, float Z0, float X1, float Z1) Strip(float near, float far) => side switch
+        {
+            North => (from, north - far, to, north - near),
+            South => (from, south + near, to, south + far),
+            West => (west - far, from, west - near, to),
+            _ => (east + near, from, east + far, to),
+        };
+        (float X0, float Z0, float X1, float Z1) air = Strip(0f, Deep), glass = Strip(GlassNear, GlassFar);
+        string outside = Box($"{id}.air", air.X0, air.Z0, air.X1, air.Z1, sill, sill, look, def =>
+        {
+            RoomDef open = def with { OpenSky = true };
+            return change is null ? open : change(open);
+        });
+        int before = _portals.Count;
+        Link(room, outside, fence: true, head: head);
+        HideFences(before);
+        Glass(id, outside, new Vector3(glass.X0, sill, glass.Z0), new Vector3(glass.X1, head, glass.Z1));
+    }
+
+    /// <summary>Joins two rooms by an opening that is looked and shot through and not walked through, with nothing drawn across it: a counter, a window.</summary>
+    public void Hatch(string roomA, string roomB, float head)
+    {
+        int before = _portals.Count;
+        Link(roomA, roomB, fence: true, head: head);
+        HideFences(before);
+    }
+
+    private void HideFences(int from)
+    {
+        for (int i = from; i < _portals.Count; i++)
+        {
+            _portals[i] = _portals[i] with { FenceUnseen = true };
+        }
+    }
+
     /// <summary>Adds a laser beam.</summary>
     public void Laser(LaserDef laser) => _lasers.Add(laser);
 
@@ -423,19 +499,28 @@ public sealed class LevelBuilder
     /// <param name="role">Civilian or hostage.</param>
     /// <param name="captor">For a hostage: the id of the guard holding them, or null.</param>
     /// <param name="follows">For a hostage: true to follow once freed, false to run for the exit alone.</param>
-    public void Person(string id, string room, Vector3 position, float yawDegrees, string outfit, FigureRole role, string? captor = null, bool follows = true) =>
+    /// <param name="mayBeStunned">True for one whom it is no harm to knock out (<see cref="FigureDef.MayBeStunned"/>).</param>
+    public void Person(string id, string room, Vector3 position, float yawDegrees, string outfit, FigureRole role, string? captor = null, bool follows = true, bool mayBeStunned = false) =>
         _figures.Add(new FigureDef(id, room, position, yawDegrees, role == FigureRole.Hostage ? "held" : "idle", outfit)
         {
-            Role = role, Captor = captor, Follows = follows,
+            Role = role, Captor = captor, Follows = follows, MayBeStunned = mayBeStunned,
         });
 
     /// <summary>Adds a civilian who walks a round of pads, standing a while at each: a waiter, a guest taking a turn.</summary>
     public void Stroller(string id, string room, Vector3 position, float yawDegrees, string outfit, params string[] round) =>
         _figures.Add(new FigureDef(id, room, position, yawDegrees, "idle", outfit) { Role = FigureRole.Civilian, Round = round });
 
+    /// <summary>Adds somebody standing where they mean to stand, whom nothing frightens (<see cref="FigureDef.Steady"/>).</summary>
+    public void Host(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
+        _figures.Add(new FigureDef(id, room, position, yawDegrees, "idle", outfit) { Role = FigureRole.Civilian, Steady = true });
+
+    /// <summary>Adds somebody standing with their hands up, who goes on doing it (AIRPORT's handlers: a man with a gun has just been through).</summary>
+    public void Surrendered(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
+        _figures.Add(new FigureDef(id, room, position, yawDegrees, "surrender", outfit) { Role = FigureRole.Civilian, Steady = true });
+
     /// <summary>Adds a civilian sitting down: put them on the seat itself, facing the way they sit.</summary>
-    public void Seated(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
-        _figures.Add(new FigureDef(id, room, position, yawDegrees, "sit", outfit) { Role = FigureRole.Civilian });
+    public void Seated(string id, string room, Vector3 position, float yawDegrees, string outfit, bool mayBeStunned = false) =>
+        _figures.Add(new FigureDef(id, room, position, yawDegrees, "sit", outfit) { Role = FigureRole.Civilian, MayBeStunned = mayBeStunned });
 
     /// <summary>Adds a civilian lying asleep: put them on the bed itself, at its height. A fright gets them up.</summary>
     public void Asleep(string id, string room, Vector3 position, float yawDegrees, string outfit) =>
@@ -458,6 +543,7 @@ public sealed class LevelBuilder
         Rooms = [.. _roomOrder.Select(id => _rooms[id])],
         Portals = [.. _portals],
         Props = [.. _props],
+        Panels = [.. _panels],
         Pads = [.. _pads],
         Ladders = [.. _ladders],
         Seats = [.. _seats],

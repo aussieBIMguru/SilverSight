@@ -1,6 +1,6 @@
 namespace SilverSight.Game.Screens;
 
-/// <summary>The closing credits' scenes, in the order they play (R37).</summary>
+/// <summary>The closing credits' scenes, Act One's (R37) and then Act Two's (R59), each in the order they play.</summary>
 public enum ReelScene
 {
     /// <summary>The Meridian's mark is drawn on black and cut in two.</summary>
@@ -25,6 +25,29 @@ public enum ReelScene
     Homage,
     /// <summary>The game's name.</summary>
     Name,
+
+    /// <summary>Act Two's first: the mark drawn in frost, and cracked.</summary>
+    Frost,
+    /// <summary>Two birds crossing over the ice.</summary>
+    TwoBirds,
+    /// <summary>A pack of the agency's own cards, dealt face up.</summary>
+    Cards,
+    /// <summary>The long table, with fewer at it every bar.</summary>
+    Chairs,
+    /// <summary>A holiday, and what came over the headland.</summary>
+    Holiday,
+    /// <summary>A cell, a window, and somebody upside down outside it.</summary>
+    Prison,
+    /// <summary>Rockets leaving, and the clouds they leave filling the picture.</summary>
+    Clouds,
+    /// <summary>A plane taking off, and what goes off behind it. The first red in Act Two's reel.</summary>
+    Blast,
+    /// <summary>Both agents' marks as one, and the credit that sums it up.</summary>
+    Together,
+    /// <summary>What the game is a homage to, over the plane going home.</summary>
+    Dawn,
+    /// <summary>The game's name, and who will return.</summary>
+    Return,
 }
 
 /// <summary>One credit.</summary>
@@ -32,7 +55,7 @@ public enum ReelScene
 /// <param name="Name">Who did it.</param>
 public sealed record ReelCredit(string Role, string Name);
 
-/// <summary>Where a scene stands in the reel.</summary>
+/// <summary>Where a scene stands in its reel.</summary>
 /// <param name="Scene">Which.</param>
 /// <param name="Bar">The bar it starts on.</param>
 /// <param name="Bars">How many bars it lasts.</param>
@@ -45,29 +68,26 @@ public sealed record ReelPart(ReelScene Scene, int Bar, int Bars, IReadOnlyList<
 
     /// <summary>How many beats it lasts.</summary>
     public float Beats => Bars * CreditsReel.BeatsPerBar;
+
+    /// <summary>Seconds a beat of its reel lasts.</summary>
+    public float BeatSeconds { get; init; }
+
+    /// <summary>Beats after a pair's first credit that its second lands.</summary>
+    public float SecondCreditBeats { get; init; }
 }
 
 /// <summary>
-/// The closing credits as a timeline (R37): what is on when, in bars and beats. The picture
+/// An act's closing credits as a timeline (R37, R59): what is on when, in bars and beats. The picture
 /// (<see cref="ReelPainter"/>) and the music (<c>Music.RenderCredits</c>) both read it and nothing else,
 /// so a shot seen is a drum heard, and moving one moves both. Pure, so it is tested.
 /// </summary>
-public static class CreditsReel
+public sealed partial class CreditsReel
 {
-    /// <summary>Beats a minute. 120, so that a beat is half a second and a bar is two. A first guess, unheard.</summary>
-    public const float Tempo = 120f;
-
     /// <summary>Beats in a bar.</summary>
     public const int BeatsPerBar = 4;
 
-    /// <summary>Seconds a beat lasts.</summary>
-    public const float BeatSeconds = 60f / Tempo;
-
-    /// <summary>Bars a pair of credits is up for. The first lands on the pair's first beat, the second <see cref="SecondCreditBeats"/> later.</summary>
+    /// <summary>Bars a pair of credits is up for. The first lands on the pair's first beat, the second <see cref="ReelPart.SecondCreditBeats"/> later.</summary>
     public const int PairBars = 2;
-
-    /// <inheritdoc cref="PairBars"/>
-    public const float SecondCreditBeats = 2f;
 
     /// <summary>The most letters a role may have, so that it fits a 4:3 picture and the shape it is set in.</summary>
     public const int LongestRole = 32;
@@ -88,74 +108,64 @@ public static class CreditsReel
         new("THE WORLD OF JAMES BOND", "IAN FLEMING"),
     ];
 
-    /// <summary>What is said under <see cref="Thanks"/>, so that nobody takes the homage for a licence.</summary>
-    public static IReadOnlyList<string> NotAffiliated { get; } = ["SILVERSIGHT IS NOT AFFILIATED", "WITH OR ENDORSED BY ANY OF THEM"];
+    /// <summary>What is said under <see cref="Thanks"/>, so that nobody takes the homage for a licence, nor anybody in the story for themselves.</summary>
+    public static IReadOnlyList<string> NotAffiliated { get; } = ["SILVERSIGHT IS NOT AFFILIATED", "WITH OR ENDORSED BY ANY OF THEM", "PEOPLE AND EVENTS ARE FICTITIOUS"];
+
+    /// <summary>What Act One's says under the name where there is an Act Two to play (Gavin, 31 Dec 2026; "ACT 2 UNLOCKED" before that).</summary>
+    public const string ActTwoLine = "THE STORY CONTINUES IN ACT 2";
+
+    /// <summary>The scenes that say what the game is a homage to, and the ones with its name on: one of each to a reel.</summary>
+    public static bool IsName(ReelScene scene) => scene is ReelScene.Name or ReelScene.Return;
+
+    /// <summary>Act One's credits.</summary>
+    public static CreditsReel ActOne { get; } = new(120f, 2f, 9f, "SPARROW WILL BE BACK, TOKENS PERMITTING.", OneScenes());
+
+    /// <summary>Act Two's credits: quicker, so that thirty-six silly ones fit in two minutes.</summary>
+    public static CreditsReel ActTwo { get; } = new(132f, 1f, 12f, "THE REGISTRY WILL RETURN IN ACT 3", TwoScenes());
+
+    /// <summary>An act's credits.</summary>
+    public static CreditsReel Of(int act) => act == 2 ? ActTwo : ActOne;
+
+    private CreditsReel(float tempo, float secondCreditBeats, float thanksBeat, string lastLine, (ReelScene Scene, int Bars, float[] Hits, ReelCredit[] Credits)[] scenes)
+    {
+        Tempo = tempo;
+        ThanksBeat = thanksBeat;
+        LastLine = lastLine;
+        ReelPart[] parts = new ReelPart[scenes.Length];
+        int bar = 0;
+        for (int i = 0; i < scenes.Length; i++)
+        {
+            parts[i] = new ReelPart(scenes[i].Scene, bar, scenes[i].Bars, scenes[i].Hits, scenes[i].Credits) { BeatSeconds = BeatSeconds, SecondCreditBeats = secondCreditBeats };
+            bar += scenes[i].Bars;
+        }
+
+        Parts = parts;
+        Seconds = bar * BeatsPerBar * BeatSeconds;
+    }
+
+    /// <summary>Beats a minute. First guesses, unheard.</summary>
+    public float Tempo { get; }
+
+    /// <summary>Seconds a beat lasts.</summary>
+    public float BeatSeconds => 60f / Tempo;
 
     /// <summary>The beat of the homage's scene on which <see cref="Thanks"/> takes the place of <see cref="Homage"/>.</summary>
-    public const float ThanksBeat = 9f;
+    public float ThanksBeat { get; }
 
     /// <summary>The line under the name, at the very end.</summary>
-    public const string LastLine = "SPARROW WILL BE BACK, TOKENS PERMITTING.";
+    public string LastLine { get; }
 
     /// <summary>The scenes, end to end.</summary>
-    public static IReadOnlyList<ReelPart> Parts { get; } = Laid(
-        (ReelScene.Mark, 4, [8f], []),
-        (ReelScene.Duel, 6, [0f, 2f, 8f, 10f, 16f, 18f, 20f, 21f, 22f, 23f],
-        [
-            new("DIRECTED BY", Gavin), new("IDEAS BY", Gavin),
-            new("BRIEFING BY", Gavin), new("HUMAN TESTING BY", Gavin),
-            new("CODING BY", Claude), new("DEVELOPMENT BY", Claude),
-        ]),
-        (ReelScene.Sparrows, 6, [0f, 8f, 16f],
-        [
-            new("GRAPHICS BY", Claude), new("SOUND AND MUSIC BY", Claude),
-            new("TESTING BY", Claude), new("GAMEPLAY BY", Claude),
-            new("STUNT COORDINATION BY", Claude), new("CATERING BY", Claude),
-        ]),
-
-        // Each pair is one of each: a thing Gavin did, and Claude's side of it.
-        (ReelScene.Halves, 6, [0f, 2f, 8f, 10f, 16f, 18f],
-        [
-            new("HAVING EYES", Gavin), new("NEVER ONCE SEEING IT MOVE", Claude),
-            new("HAVING EARS", Gavin), new("COMPOSING WITHOUT ANY", Claude),
-            new("GOING TO BED", Gavin), new("CARRYING ON REGARDLESS", Claude),
-        ]),
-        (ReelScene.Devices, 6, [0f, 2f, 8f, 10f, 16f, 18f],
-        [
-            new("WEAPONS HANDLING, WITHOUT HANDS", Claude), new("GUNS THAT WENT PEW PEW", Claude),
-            new("SAYING THEY WENT PEW PEW", Gavin), new("BUGS BY", Claude),
-            new("BUG FIXES BY", Claude), new("BUGS IN THE BUG FIXES BY", Claude),
-        ]),
-        (ReelScene.Missiles, 6, [0f, 8f, 16f],
-        [
-            new("ROCKET SCIENCE BY", Claude), new("NOT A ROCKET SCIENTIST", Gavin),
-            new("COUNTING BACKWARDS FROM TEN", Claude), new("WRITING 2,900 TESTS", Claude),
-            new("READING 2,900 TESTS", "NOBODY"), new("SUPERVISING CLAUDE CODE", Claude),
-        ]),
-        (ReelScene.Money, 6, [0f, 2f, 4f, 6f, 8f, 10f, 12f, 14f, 16f, 18f, 20f, 22f],
-        [
-            new("FINANCED BY", "GAVIN'S WALLET"), new("TOKENS SPENT BY", Claude),
-            new("EXPLOSIONS BY", Claude), new("LARGER EXPLOSIONS BY", Claude),
-            new("INSURANCE", "DECLINED"), new("THE DOOR THAT WENT SKY HIGH", Claude),
-        ]),
-        (ReelScene.Volcano, 6, [0f, 8f, 16f, 20f],
-        [
-            new("VOLCANO WRANGLER", Claude), new("MR PEMBERTON'S OTHER ARM", Claude),
-            new("GRAVITY AND LAVA", Claude), new("CLAUDE CODE PLAYED BY", Claude),
-            new("THIS CREDIT", Claude), new("THE NEXT CREDIT", "ALSO CLAUDE CODE"),
-        ]),
-        (ReelScene.Everything, 4, [0f], [new("PRETTY MUCH EVERYTHING BY", Claude)]),
-        (ReelScene.Homage, 6, [0f], []),
-        (ReelScene.Name, 4, [0f], []));
+    public IReadOnlyList<ReelPart> Parts { get; }
 
     /// <summary>Seconds the whole reel lasts.</summary>
-    public static float Seconds { get; } = (Parts[^1].StartBeat + Parts[^1].Beats) * BeatSeconds;
+    public float Seconds { get; }
 
-    /// <summary>The part with a scene in it.</summary>
-    public static ReelPart PartOf(ReelScene scene) => Parts[(int)scene];
+    /// <summary>The part with a scene in it. The scene must be one of this act's.</summary>
+    public ReelPart PartOf(ReelScene scene) => Parts[scene - Parts[0].Scene];
 
     /// <summary>What is playing at a moment, and how many beats into it: the last part, once the reel is over.</summary>
-    public static ReelPart At(float seconds, out float beats)
+    public ReelPart At(float seconds, out float beats)
     {
         float beat = MathF.Max(0f, seconds) / BeatSeconds;
         int at = Parts.Count - 1;
@@ -176,7 +186,7 @@ public static class CreditsReel
     {
         const float pairBeats = PairBars * BeatsPerBar;
         int pair = (int)(beats / pairBeats), index = pair * 2 + slot;
-        since = beats - pair * pairBeats - slot * SecondCreditBeats;
+        since = beats - pair * pairBeats - slot * part.SecondCreditBeats;
         return since >= 0f && index < part.Credits.Count ? part.Credits[index] : null;
     }
 
@@ -190,18 +200,5 @@ public static class CreditsReel
         }
 
         return since;
-    }
-
-    private static ReelPart[] Laid(params (ReelScene Scene, int Bars, float[] Hits, ReelCredit[] Credits)[] scenes)
-    {
-        ReelPart[] parts = new ReelPart[scenes.Length];
-        int bar = 0;
-        for (int i = 0; i < scenes.Length; i++)
-        {
-            parts[i] = new ReelPart(scenes[i].Scene, bar, scenes[i].Bars, scenes[i].Hits, scenes[i].Credits);
-            bar += scenes[i].Bars;
-        }
-
-        return parts;
     }
 }

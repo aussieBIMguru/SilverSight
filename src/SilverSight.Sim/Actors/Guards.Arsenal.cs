@@ -75,7 +75,7 @@ public sealed partial class Guards
         GuardState guard = _guards[index];
         Vector2 push = new(body.Position.X - from.X, body.Position.Z - from.Z);
         push = push.LengthSquared() > 1e-6f ? Vector2.Normalize(push) : Vector2.Zero;
-        bool unaware = !guard.HasSpotted || guard.Mind == GuardMind.HandsUp;
+        bool unaware = !guard.HasSpotted || guard.Blind || guard.Lost || guard.Mind == GuardMind.HandsUp;
         if (!unaware)
         {
             NoteHurt(index, from);
@@ -113,9 +113,9 @@ public sealed partial class Guards
         {
             GuardState guard = _guards[i];
             FigureState body = _figures.States[guard.Figure];
-            if (body.IsDown || guard.Def.Dummy || guard.Posed || guard.Mind is GuardMind.Reserve or GuardMind.HandsUp
+            if (body.IsDown || guard.Senseless || guard.Posed || guard.Mind is GuardMind.Reserve or GuardMind.HandsUp
                 || Vector3.Distance(body.Position, position) > GrenadeScareMetres
-                || !_level.HasLineOfSight(_state, EyeOf(i), position + Vector3.UnitY * 0.15f, body.Room))
+                || guard.Blind || !_level.HasClearSight(_state, EyeOf(i), position + Vector3.UnitY * 0.15f, body.Room))
             {
                 continue;
             }
@@ -195,6 +195,9 @@ public sealed partial class Guards
         return guard.FleeLeft > 0f;
     }
 
+    /// <summary>Set by the sim while the player is shut in somewhere with nowhere to go (a lift): nobody throws a grenade in.</summary>
+    public bool HoldGrenades { get; set; }
+
     /// <summary>
     /// In a fight, with you out of sight behind something: now and then one soldier shouts and throws a
     /// grenade at where you were last seen, to move you (R9; rarely, and never on the easiest difficulty).
@@ -218,7 +221,7 @@ public sealed partial class Guards
         }
 
         float distance = Vector3.Distance(body.Position, _lastKnownPlayer);
-        if (guard.Grenades <= 0 || guard.Def.Kind == GuardKind.Officer || !guard.Armed
+        if (HoldGrenades || guard.Grenades <= 0 || guard.Def.Kind == GuardKind.Officer || !guard.Armed
             || guard.UnseenSeconds < ThrowAfterUnseen || _now - _lastThrowAt < ThrowEverySeconds
             || distance < ThrowNearest || distance > ThrowFurthest || _lastKnownRoom < 0)
         {

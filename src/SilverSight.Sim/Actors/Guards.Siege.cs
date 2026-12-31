@@ -16,10 +16,11 @@ public sealed partial class Guards
     /// <param name="towards">Where they run to.</param>
     /// <param name="room">The room that is in.</param>
     /// <param name="events">Where to report it.</param>
-    public int SendWave(int wave, Vector3 towards, int room, List<SimEvent> events)
+    /// <param name="most">How many may go at once: all of them unless told.</param>
+    public int SendWave(int wave, Vector3 towards, int room, List<SimEvent> events, int most = int.MaxValue)
     {
         int sent = 0;
-        for (int i = 0; i < _guards.Length; i++)
+        for (int i = 0; i < _guards.Length && sent < most; i++)
         {
             GuardState guard = _guards[i];
             if (guard.Wave != wave || guard.Mind != GuardMind.Reserve || _figures.States[guard.Figure].IsDown)
@@ -57,6 +58,59 @@ public sealed partial class Guards
             {
                 Hunt(i, towards, room);
             }
+        }
+    }
+
+    /// <summary>Whether any guard on his feet has the player in sight at this moment.</summary>
+    public bool AnyoneSeesThePlayer
+    {
+        get
+        {
+            for (int i = 0; i < _guards.Length; i++)
+            {
+                if (_guards[i].SeesPlayer && _guards[i].Mind != GuardMind.Reserve && !_figures.States[_guards[i].Figure].IsDown)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// The nearest few men of some waves come right up to a place, whatever they were about: to look over
+    /// or behind the thing somebody is hiding behind.
+    /// </summary>
+    /// <param name="firstWave">The lowest <see cref="GuardDef.Wave"/> number that may come.</param>
+    /// <param name="place">Where to.</param>
+    /// <param name="room">The room that is in.</param>
+    /// <param name="most">How many.</param>
+    public void ComeUpTo(int firstWave, Vector3 place, int room, int most)
+    {
+        float beyond = -1f;
+        for (int sent = 0; sent < most; sent++)
+        {
+            int best = -1;
+            float nearest = float.MaxValue;
+            for (int i = 0; i < _guards.Length; i++)
+            {
+                FigureState body = _figures.States[_guards[i].Figure];
+                float away = Vector3.DistanceSquared(body.Position, place);
+                if (_guards[i].Wave >= firstWave && !body.IsDown && !body.Absent && _guards[i].Mind is not (GuardMind.Reserve or GuardMind.Down or GuardMind.HandsUp) && !_guards[i].Asleep
+                    && away > beyond && away < nearest)
+                {
+                    (best, nearest) = (i, away);
+                }
+            }
+
+            if (best < 0)
+            {
+                return;
+            }
+
+            beyond = nearest;
+            Hunt(best, place, room);
         }
     }
 
@@ -179,7 +233,7 @@ public sealed partial class Guards
         {
             GuardState guard = _guards[i];
             FigureState body = _figures.States[guard.Figure];
-            if (guard.Mind is GuardMind.Reserve or GuardMind.Down || body.IsDown || body.Absent || guard.Def.Dummy)
+            if (guard.Mind is GuardMind.Reserve or GuardMind.Down || body.IsDown || body.Absent || guard.Senseless)
             {
                 continue;
             }
@@ -209,7 +263,7 @@ public sealed partial class Guards
         {
             GuardState guard = _guards[i];
             FigureState body = _figures.States[guard.Figure];
-            if (guard.Mind is GuardMind.Reserve or GuardMind.Down || body.IsDown || body.Absent || guard.Def.Dummy)
+            if (guard.Mind is GuardMind.Reserve or GuardMind.Down || body.IsDown || body.Absent || guard.Senseless)
             {
                 continue;
             }
@@ -257,11 +311,53 @@ public sealed partial class Guards
         return closest;
     }
 
+    /// <summary>A man on show stops performing: his night vision is down, he knows where the player is, and he comes for them.</summary>
+    public void EndPerformance(int index, Vector3 towards, int room)
+    {
+        if (index < 0 || !_guards[index].Performing)
+        {
+            return;
+        }
+
+        GuardState guard = _guards[index];
+        (guard.Performing, guard.NightEyes) = (false, true);
+        if (!_figures.States[guard.Figure].IsDown)
+        {
+            Hunt(index, towards, room);
+        }
+    }
+
     /// <summary>How far apart in height two things may be and still be on the same floor, in metres.</summary>
     public const float SameFloorMetres = 1.6f;
 
+    /// <summary>Sends so many of the men still up and not already busy, nearest first, to look for the player at a place.</summary>
+    public void SendNearest(int men, Vector3 towards, int room)
+    {
+        for (int sent = 0; sent < men; sent++)
+        {
+            int nearest = -1;
+            float best = float.MaxValue;
+            for (int i = 0; i < _guards.Length; i++)
+            {
+                GuardState guard = _guards[i];
+                float away = Vector3.DistanceSquared(_figures.States[guard.Figure].Position, towards);
+                if (guard.Mind is GuardMind.Post or GuardMind.Patrol && !guard.Senseless && !guard.HasSpotted && !_figures.States[guard.Figure].IsDown && away < best)
+                {
+                    (nearest, best) = (i, away);
+                }
+            }
+
+            if (nearest < 0)
+            {
+                return;
+            }
+
+            Hunt(nearest, towards, room);
+        }
+    }
+
     /// <summary>Sends one man running to a place to look for the player there.</summary>
-    private void Hunt(int index, Vector3 towards, int room)
+    public void Hunt(int index, Vector3 towards, int room)
     {
         GuardState guard = _guards[index];
         guard.Alert = true;

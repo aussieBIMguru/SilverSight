@@ -166,8 +166,8 @@ internal static class ArchivePainters
     }
 
     /// <summary>
-    /// The plate over the counter: brass, with a line of engraved marks that are no alphabet's and a
-    /// small device of a sparrow's wing between two rules.
+    /// The plate over the counter: brass, with the office's name engraved between two rules. (It had marks that were no alphabet's
+    /// until 31 Dec 2026, which nobody had seen: only the plate's top edge was ever drawn.)
     /// </summary>
     public static Canvas SignRegistry()
     {
@@ -175,17 +175,7 @@ internal static class ArchivePainters
         Canvas canvas = new Canvas(64, 16).Paint((x, y) => Worn(brass, x, y, 64, 8, 375, 0.05f));
         canvas.Rect(0, 0, 64, 1, lit).Rect(0, 15, 64, 1, dark).Rect(0, 0, 1, 16, lit).Rect(63, 0, 1, 16, dark);
         canvas.Rect(4, 3, 56, 1, dark).Rect(4, 12, 56, 1, dark);
-        for (int i = 0; i < 6; i++)
-        {
-            int x = 6 + i * 7 + (i > 2 ? 12 : 0);
-            canvas.Rect(x, 5, 1, 6, dark).Rect(x, 5, 4, 1, dark).Rect(x + (i % 3), 8, 3, 1, dark);
-            if (i % 2 == 0)
-            {
-                canvas.Rect(x + 4, 5, 1, 6, dark);
-            }
-        }
-
-        canvas.Rect(29, 6, 5, 1, dark).Rect(30, 7, 4, 1, dark).Rect(31, 8, 3, 1, dark).Rect(32, 9, 2, 1, dark);
+        RaidPainters.Word(canvas, "REGISTRY", 16, 5, 1, dark);
         return canvas.Quantise(Join(Ramp(brass, 5, 0.7f, 1.2f), [dark, lit]));
     }
 }

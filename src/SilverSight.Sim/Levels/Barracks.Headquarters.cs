@@ -60,7 +60,7 @@ public static partial class Barracks
 
         // The office door answers to the duty officer's card. Nobody else has one.
         b.Doorway(upper, office, new Vector2(104.15f, 66f), 1.2f, 2.1f, Frame, new DoorDef(DoorKind.Slide, "door_metal") { Locked = true, HoldSeconds = 6f });
-        b.Device(new DeviceDef { Id = "hq.office.reader", Room = upper, Position = new Vector3(104.33f, UpperY + 1.3f, 67.2f), Kind = DeviceKind.CardReader, Card = CardLevel.Blue, Door = new Vector2(104.15f, 66f) });
+        b.Device(new DeviceDef { Id = "hq.office.reader", Room = upper, Position = new Vector3(104.33f, UpperY + 1.3f, 67.2f), Kind = DeviceKind.CardReader, Card = CardLevel.Blue, Door = new Vector2(104.15f, 66f), Armoured = true });
         b.Doorway(office, bedroom, new Vector2(100f, 59.85f), 1.1f, 2.1f, Frame, Wooden);
 
         b.Lamp("hq.hall.lamp", hall, new Vector3(100f, Ceiling - 0.15f, 63f), WarmLamp, 7f);

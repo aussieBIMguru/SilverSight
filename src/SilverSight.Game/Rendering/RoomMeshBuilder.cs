@@ -66,7 +66,7 @@ public static class RoomMeshBuilder
         foreach (int index in room.Props)
         {
             PropDef prop = level.Props[index].Def;
-            if (prop.Glass || prop.Explosive || prop.Scenery || prop.Breaks > 0 || PropShape.Turned(prop) || MoverDef.Any(level.Def, prop.Id))
+            if (prop.Glass || prop.Explosive || prop.Scenery || prop.Model is not null || prop.Breaks > 0 || PropShape.Turned(prop) || MoverDef.Any(level.Def, prop.Id) || HelicopterDef.Any(level.Def, prop.Id) || SnowmobileDef.Hides(level.Def, prop.Id))
             {
                 // A pane is see-through and can be broken, and a fuel drum can go up: both are drawn each
                 // frame by the gear view, not baked. Scenery is seen from many rooms, and has a mesh of its
@@ -76,8 +76,16 @@ public static class RoomMeshBuilder
 
             MeshBuilder builder = For(meshes.Lit, prop.Texture);
             builder.MaxCellMetres = cell;
-            builder.AddBox(prop.Min.ToXna(), prop.Max.ToXna(), Color.White, prop.TextureMetres);
+            WholePictures.AddBox(builder, prop, prop.Min.ToXna(), prop.Max.ToXna());
             builder.MaxCellMetres = 0f;
+        }
+
+        foreach (PanelDef panel in level.Def.Panels)
+        {
+            if (level.RoomIndex(panel.Room) == room.Index)
+            {
+                AddPanel(meshes, level, state, panel, cell);
+            }
         }
 
         foreach (int index in room.Ladders)
@@ -136,22 +144,74 @@ public static class RoomMeshBuilder
     public static Dictionary<string, MeshBuilder> BuildScenery(Level level, Room room)
     {
         Dictionary<string, MeshBuilder> lit = new(StringComparer.OrdinalIgnoreCase);
-        float cell = MathF.Max(0.25f, room.Def.LightCell);
+        float cell = MathF.Max(0.25f, room.Def.SceneryCell > 0f ? room.Def.SceneryCell : room.Def.LightCell);
         foreach (int index in room.Props)
         {
             PropDef prop = level.Props[index].Def;
-            if (prop.Scenery && prop.Breaks == 0 && !prop.Glass && !prop.Explosive && !PropShape.Turned(prop) && !prop.Passing && !MoverDef.Any(level.Def, prop.Id))
+            if (prop.Scenery && prop.Model is null && prop.Breaks == 0 && !prop.Glass && !prop.Explosive && !PropShape.Turned(prop) && !prop.Passing && !MoverDef.Any(level.Def, prop.Id) && !HelicopterDef.Any(level.Def, prop.Id))
             {
                 // (Not one that can go, LevelBuilder.Staged: the gear view draws those one by one. Baked in
                 // here as well they were drawn twice, and FREIGHTER's boat still hung there once lowered.)
                 MeshBuilder builder = For(lit, prop.Texture);
                 builder.MaxCellMetres = cell;
-                builder.AddBox(prop.Min.ToXna(), prop.Max.ToXna(), Color.White, prop.TextureMetres);
+                WholePictures.AddBox(builder, prop, prop.Min.ToXna(), prop.Max.ToXna());
                 builder.MaxCellMetres = 0f;
             }
         }
 
         return lit;
+    }
+
+    /// <summary>
+    /// One free-standing face: measured along two axes of its own plane, one level and one up the slope, and cut
+    /// into cells by them, so that a leaning wall's boards stand upright on it and its light has shape.
+    /// </summary>
+    private static void AddPanel(RoomMeshes meshes, Level level, LevelState? state, PanelDef panel, float cell)
+    {
+        if (panel.Corners.Length < 3)
+        {
+            return;
+        }
+
+        N.Vector3 origin = panel.Corners[0], middle = N.Vector3.Zero;
+        N.Vector3 normal = N.Vector3.Normalize(N.Vector3.Cross(panel.Corners[1] - origin, panel.Corners[2] - origin));
+        normal = N.Vector3.Dot(normal, panel.Facing) < 0f ? -normal : normal;
+        N.Vector3 level1 = MathF.Abs(normal.Y) > 0.999f ? N.Vector3.UnitX : N.Vector3.Normalize(N.Vector3.Cross(N.Vector3.UnitY, normal));
+        N.Vector3 upward = N.Vector3.Cross(normal, level1);
+        foreach (N.Vector3 corner in panel.Corners)
+        {
+            middle += corner / panel.Corners.Length;
+        }
+
+        // Texture runs from the world's own origin, so that panels side by side in one plane share their boards.
+        N.Vector2 Flat(N.Vector3 p) => new(N.Vector3.Dot(p, level1), N.Vector3.Dot(p, upward));
+        N.Vector2 at = Flat(origin), centre = Flat(middle);
+        Vector3 World(N.Vector2 p) => (origin + level1 * (p.X - at.X) + upward * (p.Y - at.Y)).ToXna();
+        Vector2 Uv(N.Vector2 p) => panel.Centred
+            ? new Vector2((p.X - centre.X) / panel.TextureMetres + 0.5f, 0.5f - (p.Y - centre.Y) / panel.TextureMetres)
+            : new Vector2(p.X / panel.TextureMetres, -p.Y / panel.TextureMetres);
+        List<N.Vector2> shape = [.. panel.Corners.Select(Flat)];
+        List<float> across = GridCuts(shape.Min(p => p.X), shape.Max(p => p.X), cell), up = GridCuts(shape.Min(p => p.Y), shape.Max(p => p.Y), cell);
+        if (panel.GlowsWith is not string glows)
+        {
+            AddSplit(For(meshes.Lit, panel.Texture), shape, across, up, World, Uv, normal.ToXna());
+            return;
+        }
+
+        int lamp = -1;
+        for (int i = 0; i < level.Lamps.Count; i++)
+        {
+            lamp = level.Lamps[i].Def.Id == glows ? i : lamp;
+        }
+
+        MeshBuilder unlit = For(meshes.Unlit, panel.Texture);
+        Color colour = lamp >= 0 && (state is null || state.LampLit[lamp]) ? level.Lamps[lamp].Def.Colour.ToColour() : DeadLamp;
+        for (int i = 1; i + 1 < shape.Count; i++)
+        {
+            Vector3 a = World(shape[0]), b = World(shape[i]), c = World(shape[i + 1]);
+            bool front = Vector3.Dot(Vector3.Cross(b - a, c - a), normal.ToXna()) >= 0f;
+            unlit.AddTriangle(a, front ? b : c, front ? c : b, Uv(shape[0]), Uv(shape[front ? i : i + 1]), Uv(shape[front ? i + 1 : i]), colour);
+        }
     }
 
     private static void AddFloorAndCeiling(RoomMeshes meshes, Room room, float cell)
@@ -216,19 +276,15 @@ public static class RoomMeshBuilder
             return new Vector2(N.Vector2.Dot(plan, right) / metres, (floorY - p.Y) / metres);
         }
 
-        void Piece(MeshBuilder builder, float t0, float t1, float low0, float low1, float high, bool bothSides)
+        void Piece(MeshBuilder builder, float t0, float t1, float low0, float low1, float high0, float high1)
         {
-            if (t1 - t0 < MergeCuts || (high - low0 < MergeCuts && high - low1 < MergeCuts))
+            if (t1 - t0 < MergeCuts || (high0 - low0 < MergeCuts && high1 - low1 < MergeCuts))
             {
                 return;
             }
 
-            List<N.Vector2> shape = [new(t0, low0), new(t1, low1), new(t1, MathF.Max(high, low1)), new(t0, MathF.Max(high, low0))];
+            List<N.Vector2> shape = [new(t0, low0), new(t1, low1), new(t1, MathF.Max(high1, low1)), new(t0, MathF.Max(high0, low0))];
             AddSplit(builder, shape, along, up, World, Uv, inward);
-            if (bothSides)
-            {
-                AddSplit(builder, shape, along, up, World, Uv, -inward);
-            }
         }
 
         if (edge.Kind == EdgeKind.Rail && edge.Openings.Count == 0)
@@ -237,18 +293,20 @@ public static class RoomMeshBuilder
             float f0 = FloorAlong(0f), f1 = FloorAlong(edge.Length);
             List<N.Vector2> shape = [new(0f, f0), new(edge.Length, f1), new(edge.Length, f1 + railHeight), new(0f, f0 + railHeight)];
             MeshBuilder rail = For(meshes.Lit, room.Def.RailTexture);
-            Vector2 RailUv(N.Vector2 p) => new(p.X / railHeight, 1f - (p.Y - FloorAlong(p.X)) / railHeight);
+            float railMetres = room.Def.RailMetres ?? railHeight;
+            Vector2 RailUv(N.Vector2 p) => new(p.X / railMetres, 1f - (p.Y - FloorAlong(p.X)) / railMetres);
             AddSplit(rail, shape, along, up, World, RailUv, inward);
             AddSplit(rail, shape, along, up, World, RailUv, -inward);
             return;
         }
 
         MeshBuilder wall = For(meshes.Lit, edge.Texture);
-        float from = 0f;
+        List<float> stops = [0f, edge.Length];
+        List<Portal> over = [];
         foreach (EdgeOpening opening in edge.Openings)
         {
             Portal portal = level.Portals[opening.Portal];
-            if (portal.Def.Fence)
+            if (portal.Def is { Fence: true, FenceUnseen: false })
             {
                 // A fence across the opening: this room draws the side that faces it, the other room its own.
                 float fenceTop = MathF.Min(portal.Head, portal.Sill + railHeight);
@@ -257,17 +315,42 @@ public static class RoomMeshBuilder
                 AddSplit(For(meshes.Lit, room.Def.RailTexture), wire, along, up, World, WireUv, inward);
             }
 
-            Piece(wall, from, opening.T0, FloorAlong(from), FloorAlong(opening.T0), top, bothSides: false);
-            Piece(wall, opening.T0, opening.T1, FloorAlong(opening.T0), FloorAlong(opening.T1), MathF.Min(portal.Sill, top), bothSides: false);
-            if (portal.Head < top)
-            {
-                Piece(wall, opening.T0, opening.T1, portal.Head, portal.Head, top, bothSides: false);
-            }
-
-            from = opening.T1;
+            stops.Add(opening.T0);
+            stops.Add(opening.T1);
         }
 
-        Piece(wall, from, edge.Length, FloorAlong(from), FloorAlong(edge.Length), top, bothSides: false);
+        // The wall, a strip at a time between the sides of openings. One opening may stand over another (a tunnel's mouth,
+        // and the open air above the rock it is in), so each strip is what is left between them from the floor up.
+        SortAndMerge(stops);
+        for (int i = 0; i + 1 < stops.Count; i++)
+        {
+            (float t0, float t1) = (stops[i], stops[i + 1]);
+            float middle = (t0 + t1) / 2f, low0 = FloorAlong(t0), low1 = FloorAlong(t1);
+            over.Clear();
+            foreach (EdgeOpening opening in edge.Openings)
+            {
+                if (middle > opening.T0 && middle < opening.T1)
+                {
+                    over.Add(level.Portals[opening.Portal]);
+                }
+            }
+
+            over.Sort(static (x, y) => x.Sill.CompareTo(y.Sill));
+            foreach (Portal portal in over)
+            {
+                // Up to its sill, or to the ground beyond where that slopes along the opening and stands higher: the bank of a ramp.
+                float sill = MathF.Min(portal.Sill, top);
+                Room beyond = level.Rooms[portal.Other(room.Index)];
+                bool slopes = beyond.Def.FloorGradient != N.Vector2.Zero;
+                Piece(wall, t0, t1, low0, low1, slopes ? MathF.Max(sill, beyond.FloorAt(edge.A + edge.Direction * t0)) : sill, slopes ? MathF.Max(sill, beyond.FloorAt(edge.A + edge.Direction * t1)) : sill);
+                low0 = low1 = portal.Head;
+            }
+
+            if (over.Count == 0 || low0 < top)
+            {
+                Piece(wall, t0, t1, low0, low1, top, top);
+            }
+        }
     }
 
     /// <summary>

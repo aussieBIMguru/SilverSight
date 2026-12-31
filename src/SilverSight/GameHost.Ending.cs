@@ -40,7 +40,9 @@ public sealed partial class GameHost
         if (!ReferenceEquals(script, _endingShown))
         {
             _endingShown = script;
-            _options = _options with { Bay = Ending.BayOf(script.Scene, script.Facts), LevelName = null };
+
+            // No seconds to run before the first frame: that is for a level, and RunTheSetTo does it here with the script's own changes made.
+            _options = _options with { Bay = Ending.BayOf(script.Scene, script.Facts), LevelName = null, StartSeconds = 0f };
             _level = BuildRig();
             UseSim(NewSim());
             _sim.Guards.Frozen = true;
@@ -53,6 +55,10 @@ public sealed partial class GameHost
             _sounds?.LevelMusic(false);
             _sounds?.EndingMusic(seconds < FlowSounds.SkipSeconds ? script.Music : null);
             _endingHeard = seconds < FlowSounds.SkipSeconds ? -0.001f : seconds;
+            if (seconds >= FlowSounds.SkipSeconds)
+            {
+                RunTheSetTo(script, seconds);
+            }
         }
 
         // The set and the camera are where the script says they are at this moment, whatever came before.
@@ -83,14 +89,27 @@ public sealed partial class GameHost
         script.Heard(_endingHeard, seconds, _endingSounds);
         foreach (string sound in _endingSounds)
         {
-            bool spoken = sound.StartsWith("say_", StringComparison.Ordinal);
-            if (_sounds is not null && _sounds.Player.Has(sound) && (!spoken || _sounds.SpokenWords))
+            if (_sounds is not null)
             {
-                _sounds.Ui(sound);
+                SilverSight.Game.Audio.SoundDirector.PlayEndingSound(_sounds.Player, sound, _sounds.SpokenWords);
             }
         }
 
         _endingHeard = seconds;
+    }
+
+    /// <summary>For a picture taken part way through a scene: lets everything on its set that keeps its own time (a pose, the film on a screen) come to where it would be.</summary>
+    private void RunTheSetTo(EndingScript script, float seconds)
+    {
+        float step = (float)_clock.StepSeconds;
+        for (float at = 0f; at < seconds; at += step)
+        {
+            script.Apply(_sim, at);
+            _sim.Step(PlayerCommand.Idle, step);
+            _sim.Events.Clear();
+            _sim.Messages.Clear();
+            _sim.Guards.Spoken.Clear();
+        }
     }
 
     /// <summary>Over a scene of the ending: the line being said, as the game's own subtitle.</summary>

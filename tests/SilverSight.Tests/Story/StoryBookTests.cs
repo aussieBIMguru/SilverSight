@@ -1,6 +1,13 @@
+using System.Numerics;
+using SilverSight.Game;
+using SilverSight.Game.Screens;
+using SilverSight.Sim;
+using SilverSight.Sim.Core;
 using SilverSight.Sim.Levels;
+using SilverSight.Sim.Missions;
 using SilverSight.Sim.Story;
 using SilverSight.Sim.World;
+using SilverSight.Tests.Support;
 
 namespace SilverSight.Tests.Story;
 
@@ -142,9 +149,30 @@ public sealed class StoryBookTests
             }
         }
 
-        // Something is never lifted: the name.
-        Assert.True(before >= 1);
-        Assert.True(before <= 2);
+        // In the end nothing is left black: the name is said to be withheld, in type.
+        Assert.Equal(0, before);
+    }
+
+    /// <summary>Gavin, 31 Dec 2026, of three bars in Act Two that never lifted: "players will hunt for them otherwise".</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void EveryBar_CanBeLifted_ByAFileThatHasDoneEverything(int act)
+    {
+        List<StoryPage> pages = StoryBook.Pages(StoryProgress.Through(StoryProgress.Missions, evidence: true, clearance: 2), act);
+
+        Assert.DoesNotContain(pages, page => page.Locked);
+        Assert.Empty(pages.SelectMany(page => page.Lines.Where(line => line.Ink == StoryInk.Redacted).Select(_ => page.Id)));
+    }
+
+    [Fact]
+    public void ActTwosLastTwoBars_WaitForHaven_AndThenSayWhereSparrowWas_AndWhoIsLeft()
+    {
+        IEnumerable<string> Said(int missions) => StoryBook.Pages(StoryProgress.Through(missions, evidence: true, clearance: 2), 2).SelectMany(Shown);
+
+        Assert.DoesNotContain(Said(15), line => line.Contains("at their table", StringComparison.Ordinal) || line.Contains("one man", StringComparison.Ordinal));
+        Assert.Contains("Last known position: at their table", Said(16));
+        Assert.Contains("They answer to one man. He was not at Haven.", Said(16));
     }
 
     [Fact]
@@ -155,6 +183,29 @@ public sealed class StoryBookTests
         Assert.DoesNotContain(Archive(0).Lines, line => line.Text.StartsWith(log, StringComparison.Ordinal));
         Assert.Contains(Archive(1).Lines, line => line.Text.StartsWith(log, StringComparison.Ordinal));
     }
+
+    /// <summary>JUNGLE's page said "Not yet written up." until 31 Dec 2026.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void EveryClosedCase_HasItsAccount_AndItsClues(int act)
+    {
+        List<StoryPage> pages = StoryBook.Pages(StoryProgress.Through(StoryProgress.Missions, evidence: true), act);
+        for (int mission = 1; mission <= StoryProgress.Missions; mission++)
+        {
+            Assert.True(pages.Single(page => page.Kind == StoryPageKind.Account && page.Mission == mission).Lines.Count >= 4, $"Act {act}'s case {mission} has no account.");
+            Assert.Contains(pages, page => page.Kind == StoryPageKind.Clues && page.Mission == mission);
+        }
+    }
+
+    [Theory]
+    [InlineData(5, "")]
+    [InlineData(6, "UNDER REVIEW")]
+    [InlineData(7, "UNDER REVIEW")]
+    [InlineData(8, "")]
+    [InlineData(16, "")]
+    public void HaskIsUnderReview_OnlyUntilItIsKnownWhoseWorkTheFileWas(int closed, string stamp) =>
+        Assert.Equal(stamp, StoryBook.Pages(StoryProgress.Through(closed, evidence: false)).Single(page => page.Id == "hask").Stamp);
 
     [Fact]
     public void ALetterFoundEarly_NamesItsMan_BeforeHeHasAFace()
@@ -172,20 +223,52 @@ public sealed class StoryBookTests
         Assert.Equal(2, met.Lines.Count);
     }
 
-    [Fact]
-    public void TheEvidenceTheStoryExpects_IsWhatTheBuiltLevelsCallIt()
+    /// <summary>
+    /// Every mission of both acts has its evidence lying in its level, or on somebody in it. Without all
+    /// sixteen an act's last scene can't be earned: SAFEHOUSE, EMBASSY and ARCHIVE had none until 31 Dec 2026.
+    /// </summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void EveryMission_HasItsEvidenceInItsLevel(int act)
     {
-        // Missions 1 to 3 have theirs in the level today. 4 to 6 do not yet: their names are here for when they do.
-        (int Mission, LevelDef Level)[] built = [(1, Barracks.Build()), (2, Train.Build()), (3, Vienna.Build())];
-        foreach ((int mission, LevelDef level) in built)
+        IReadOnlyList<CaseEntry> cases = Cases.CasesOf(act);
+        Assert.Equal(StoryProgress.Missions, cases.Count);
+        List<string> missing = [];
+        foreach (CaseEntry entry in cases)
         {
-            string item = StoryBook.EvidenceItem(mission)!;
-            Assert.Contains(level.Items, thing => thing.Id == item && thing.Kind == ItemKind.Quest);
+            string? item = StoryBook.EvidenceItem(act, entry.Number);
+            LevelDef? level = Cases.LevelOf(entry, null);
+            if (item is null || level is null || level.Items.Count(thing => thing.Id == item && thing.Kind == ItemKind.Quest) != 1)
+            {
+                missing.Add($"{entry.Title}: {item ?? "no name"}");
+            }
         }
 
-        for (int mission = 1; mission <= 6; mission++)
-        {
-            Assert.NotNull(StoryBook.EvidenceItem(mission));
-        }
+        Assert.Empty(missing);
+    }
+
+    /// <summary>The three placed last can be walked up to and taken, and say what they are.</summary>
+    [Theory]
+    [InlineData(Safehouse.Bay, Safehouse.VisitorsBook, 0f, -1.9f, "TAKEN: VISITORS BOOK")]
+    [InlineData(Embassy.Bay, Embassy.GuestList, 1.9f, 0f, "TAKEN: GUEST LIST")]
+    [InlineData(Archive.Bay, Archive.CarbonSheet, 0.6f, -1.75f, "TAKEN: CARBON SHEET")]
+    public void TheEvidence_CanBeTaken_FromWhereAPlayerStands(string bay, string evidence, float dx, float dz, string says)
+    {
+        Level level = Bays.BuildRig(bay, RigTime.Night, -1, []);
+        ItemDef item = level.Def.Items.Single(thing => thing.Id == evidence);
+
+        // From just out of reach, walking half the way to it.
+        float floor = bay == Safehouse.Bay ? Safehouse.FloorY(1) : bay == Archive.Bay ? Archive.FirstY : 0f;
+        Vector3 start = new(item.Position.X + dx, floor, item.Position.Z + dz);
+        GameSim sim = Bays.NewSimAt(level, bay, Difficulty.Agent, start, 0f);
+        sim.Guards.Frozen = true;
+        sim.Devices.Paused = true;
+        Assert.DoesNotContain(evidence, sim.Devices.Quest);
+
+        WalkerBot bot = new(sim);
+        bot.WalkTo(item.Position.X + dx / 2f, item.Position.Z + dz / 2f, seconds: 4f);
+        Assert.True(sim.Devices.Quest.Contains(evidence), $"Not taken from {sim.Player.Position} in {bot.Room}.");
+        Assert.Contains(says, sim.Messages);
     }
 }

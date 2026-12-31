@@ -55,12 +55,18 @@ public sealed partial class GameSim
             return false;
         }
 
+        ShooterStrollDef? stroll = ambush.Stroll;
+        if (stroll is not null)
+        {
+            StepShooter(ambush, stroll, shooter, victim, stepSeconds);
+        }
+
         if (!_ambushFired)
         {
-            // Until it happens the one who fires is not there to be seen or shot, and nobody in the
-            // level has any reason to look at the player twice.
+            // Until it happens one who does not come on foot is not there to be seen or shot, and nobody
+            // in the level has any reason to look at the player twice.
             FigureState target = Figures.States[victim];
-            Figures.States[shooter].Absent = true;
+            Figures.States[shooter].Absent |= stroll is null;
             Guards.Unsuspecting = true;
             if (!target.IsAlive)
             {
@@ -78,7 +84,7 @@ public sealed partial class GameSim
             float distance = Vector3.Distance(target.Position, Player.Position);
             if (ambush.Word is null)
             {
-                if (distance <= ambush.TriggerMetres)
+                if (stroll is null && distance <= ambush.TriggerMetres)
                 {
                     FireAmbush(ambush, victim, shooter);
                 }
@@ -90,7 +96,7 @@ public sealed partial class GameSim
             if (_ambushSpoken)
             {
                 _ambushWait += stepSeconds;
-                if (_ambushWait >= ambush.ShotAfterSeconds)
+                if (stroll is null && _ambushWait >= ambush.ShotAfterSeconds)
                 {
                     FireAmbush(ambush, victim, shooter);
                 }
@@ -138,7 +144,7 @@ public sealed partial class GameSim
         }
 
         _ambushSeconds += stepSeconds;
-        if (!_ambushShot || _ambushSeconds >= ambush.ShooterLeavesSeconds)
+        if (stroll is null && (!_ambushShot || _ambushSeconds >= ambush.ShooterLeavesSeconds))
         {
             Figures.States[shooter].Absent = true;
         }

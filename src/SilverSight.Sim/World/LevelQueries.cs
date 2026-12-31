@@ -15,6 +15,8 @@ public enum RayHitKind
     Door,
     /// <summary>A prop.</summary>
     Prop,
+    /// <summary>A train on its way through.</summary>
+    Train,
 }
 
 /// <summary>The first thing a ray met.</summary>
@@ -44,17 +46,20 @@ public static class DoorRules
     /// <inheritdoc cref="WindowHalfWidth"/>
     public const float WindowTop = 1.85f;
 
+    /// <summary>The slot at the foot of a cell door that has one (<see cref="DoorDef.Slot"/>): its half-width, and its top above the sill, in metres. First guesses.</summary>
+    public const float SlotHalfWidth = 0.38f, SlotTop = 0.24f;
+
     /// <summary>
-    /// Whether a ray crossing a shut door goes through its vision panel: the door has one, and the ray
+    /// Whether a ray crossing a shut door goes through its vision panel, or the slot at its foot: the door has one, and the ray
     /// crosses within it.
     /// </summary>
     /// <param name="portal">The door's portal.</param>
     /// <param name="fromMiddle">How far along the doorway from its middle the ray crosses, in metres.</param>
     /// <param name="height">The height it crosses at.</param>
     public static bool ThroughWindow(Portal portal, float fromMiddle, float height) =>
-        portal.Def.Door is { Window: true }
-        && MathF.Abs(fromMiddle) <= WindowHalfWidth
-        && height >= portal.Sill + WindowBottom && height <= portal.Sill + WindowTop;
+        portal.Def.Door is { Window: true } door
+        && ((MathF.Abs(fromMiddle) <= WindowHalfWidth && height >= portal.Sill + WindowBottom && height <= portal.Sill + WindowTop)
+            || (door.Slot && MathF.Abs(fromMiddle) <= SlotHalfWidth && height <= portal.Sill + SlotTop));
 }
 
 public sealed partial class Level
@@ -134,20 +139,22 @@ public sealed partial class Level
     public bool RayCast(
         LevelState? state, Vector3 origin, Vector3 direction, float maxDistance, int startRoom, out RayHit hit, bool sight = false,
         bool light = false) =>
-        Walk(state, origin, direction, maxDistance, startRoom, out hit, sight, light, out _);
+        Walk(state, origin, direction, maxDistance, startRoom, out hit, sight, light, out _, out _);
 
     /// <summary>
     /// The ray walk behind <see cref="RayCast"/>. Besides the first hit, it says whether the ray left the
     /// level before going its distance: out of every room, over a rail, above an open-sky wall, or through
     /// more rooms than one ray will walk. A bullet that leaves has hit nothing. A look that leaves has not
     /// seen what lies beyond: what is past the edge of the rooms is not drawn, and must not be seen either.
+    /// And it says whether any room it went through is full of smoke, which stops eyes and nothing else.
     /// </summary>
     private bool Walk(
         LevelState? state, Vector3 origin, Vector3 direction, float maxDistance, int startRoom, out RayHit hit, bool sight, bool light,
-        out bool left)
+        out bool left, out bool smoked)
     {
         hit = default;
         left = false;
+        smoked = false;
 
         // A caller's room is trusted only if the origin is really in it: a point offset from a body (a
         // hand, a muzzle, a lean) may have crossed into the next room, and walking from the wrong room
@@ -165,9 +172,15 @@ public sealed partial class Level
         Vector2 direction2 = new(direction.X, direction.Z);
         float entered = 0f;
 
+        // A train on its way through stops eyes and bullets. Baked light is worked out once, with none there.
+        float train = state is { Trains.Count: > 0 } && !light ? NearestTrain(state, origin, direction) : float.MaxValue;
+        bool stopped = train < maxDistance;
+        maxDistance = stopped ? train : maxDistance;
+
         for (int hop = 0; hop < MaxRayRooms; hop++)
         {
             Room room = _rooms[roomIndex];
+            smoked |= state is not null && state.SmokeHides(roomIndex);
 
             // Where the ray leaves the outline: the nearest edge it crosses heading outward.
             float exit = float.MaxValue;
@@ -182,7 +195,15 @@ public sealed partial class Level
                 }
 
                 float t = Vector2.Dot(edge.A - origin2, edge.InwardNormal) / heading;
-                if (t < exit && t >= entered - 1e-3f)
+                if (t < entered - 1e-3f)
+                {
+                    continue;
+                }
+
+                // A straight wall may be several edges end to end, and the ray meets the line of all of them at once: it leaves by
+                // the one it is really in front of. (HAVEN: nobody could be shot in the last booth.)
+                bool same = exitEdge >= 0 && MathF.Abs(t - exit) < 1e-3f;
+                if (same ? !InFrontOf(room.Edges[exitEdge], origin2 + direction2 * exit) && InFrontOf(edge, origin2 + direction2 * t) : t < exit)
                 {
                     exit = t;
                     exitEdge = i;
@@ -197,6 +218,12 @@ public sealed partial class Level
 
             if (exitEdge < 0 || exit > maxDistance)
             {
+                if (stopped && exitEdge >= 0)
+                {
+                    hit = new RayHit(RayHitKind.Train, maxDistance, origin + direction * maxDistance, new Vector3(0f, 0f, direction.Z > 0f ? -1f : 1f), roomIndex, -1);
+                    return true;
+                }
+
                 return false;
             }
 
@@ -215,6 +242,14 @@ public sealed partial class Level
 
                 Portal portal = _portals[opening.Portal];
                 if (point.Y < portal.Sill || point.Y > portal.Head)
+                {
+                    // There may be another above it or below.
+                    continue;
+                }
+
+                // Ground beyond that slopes along the opening stands higher than its sill in places: that much of it is a bank.
+                Room onward = _rooms[portal.Other(roomIndex)];
+                if (onward.Def.FloorGradient != Vector2.Zero && point.Y < onward.FloorAt(new Vector2(point.X, point.Z)) - RayEpsilon)
                 {
                     break;
                 }
@@ -259,6 +294,48 @@ public sealed partial class Level
         return false;
     }
 
+    /// <summary>Whether a point on an edge's line is between its two ends.</summary>
+    private static bool InFrontOf(in RoomEdge edge, Vector2 point)
+    {
+        float along = Vector2.Dot(point - edge.A, edge.Direction);
+        return along >= 0f && along <= Vector2.Dot(edge.B - edge.A, edge.Direction);
+    }
+
+    /// <summary>How far along a ray the first train on its way through is; the largest number if it meets none. One it starts inside is passed over.</summary>
+    private static float NearestTrain(LevelState state, Vector3 origin, Vector3 direction)
+    {
+        float nearest = float.MaxValue;
+        for (int i = 0; i < state.Trains.Count; i++)
+        {
+            (Vector3 min, Vector3 max) = state.Trains[i];
+            float enter = float.MinValue, leave = float.MaxValue;
+            for (int axis = 0; axis < 3; axis++)
+            {
+                float o = origin[axis], d = direction[axis];
+                if (MathF.Abs(d) < 1e-7f)
+                {
+                    if (o < min[axis] || o > max[axis])
+                    {
+                        enter = float.MaxValue;
+                    }
+
+                    continue;
+                }
+
+                float a = (min[axis] - o) / d, b = (max[axis] - o) / d;
+                enter = MathF.Max(enter, MathF.Min(a, b));
+                leave = MathF.Min(leave, MathF.Max(a, b));
+            }
+
+            if (enter >= 0f && enter <= leave && enter < nearest)
+            {
+                nearest = enter;
+            }
+        }
+
+        return nearest;
+    }
+
     /// <summary>
     /// True if one point can be seen from another: nothing solid lies between them, and the line between
     /// them stays inside the level all the way. Rooms are looked up if not given.
@@ -272,8 +349,26 @@ public sealed partial class Level
             return true;
         }
 
-        bool blocked = Walk(state, from, offset / distance, distance - RayEpsilon, fromRoom, out _, sight: true, light: false, out bool left);
+        bool blocked = Walk(state, from, offset / distance, distance - RayEpsilon, fromRoom, out _, sight: true, light: false, out bool left, out _);
         return !blocked && !left;
+    }
+
+    /// <summary>
+    /// As <see cref="HasLineOfSight"/>, and no room on the way is full of smoke: what eyes and lenses use.
+    /// The other says only that nothing solid is in the way, which is what a hand reaching for a switch, a
+    /// blow or a blast needs; smoke stops none of those.
+    /// </summary>
+    public bool HasClearSight(LevelState? state, Vector3 from, Vector3 to, int fromRoom = -1)
+    {
+        Vector3 offset = to - from;
+        float distance = offset.Length();
+        if (distance < RayEpsilon)
+        {
+            return true;
+        }
+
+        bool blocked = Walk(state, from, offset / distance, distance - RayEpsilon, fromRoom, out _, sight: true, light: false, out bool left, out bool smoked);
+        return !blocked && !left && !smoked;
     }
 
     private static bool Holds(Room room, Vector3 point, float belowFloor)
@@ -323,7 +418,7 @@ public sealed partial class Level
             PropDef prop = _props[propIndex].Def;
 
             // A broken pane is gone; a whole one doesn't stop a look, only a bullet.
-            if ((state is not null && (state.PropGone[propIndex] || state.PropAway(propIndex))) || (sight && prop.Glass))
+            if ((state is not null && (state.PropGone[propIndex] || state.PropAway(propIndex))) || (sight && prop is { Glass: true, OneWay: false }) || prop.Swung)
             {
                 continue;
             }

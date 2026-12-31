@@ -14,7 +14,7 @@ namespace SilverSight.Game.Screens;
 /// <remarks>
 /// The hard rules of the opening's spy hold here too: no view down a gun barrel, no white dot crossing the
 /// screen, no blood running down, no dinner-jacket outline. This file is the kit; the scenes are in
-/// <c>ReelPainter.Mono.cs</c> and <c>ReelPainter.Colour.cs</c>.
+/// <c>ReelPainter.Mono.cs</c> and <c>ReelPainter.Colour.cs</c>, and Act Two's in <c>ReelPainter.Ice.cs</c> and <c>ReelPainter.Fire.cs</c>.
 /// </remarks>
 internal static partial class ReelPainter
 {
@@ -48,7 +48,17 @@ internal static partial class ReelPainter
             case ReelScene.Money: DrawMoney(canvas, part, beats, calm); break;
             case ReelScene.Volcano: DrawVolcano(canvas, part, beats, calm); break;
             case ReelScene.Everything: DrawEverything(canvas, part, beats); break;
-            case ReelScene.Homage: DrawHomage(canvas, beats); break;
+            case ReelScene.Homage: DrawHomage(canvas, part, beats); break;
+            case ReelScene.Frost: DrawFrost(canvas, part, beats); break;
+            case ReelScene.TwoBirds: DrawTwoBirds(canvas, part, beats); break;
+            case ReelScene.Cards: DrawCards(canvas, part, beats); break;
+            case ReelScene.Chairs: DrawChairs(canvas, part, beats); break;
+            case ReelScene.Holiday: DrawHoliday(canvas, part, beats); break;
+            case ReelScene.Prison: DrawPrison(canvas, part, beats); break;
+            case ReelScene.Clouds: DrawClouds(canvas, part, beats); break;
+            case ReelScene.Blast: DrawBlast(canvas, part, beats, calm); break;
+            case ReelScene.Together: DrawTogether(canvas, part, beats); break;
+            case ReelScene.Dawn: DrawDawn(canvas, part, beats); break;
         }
     }
 

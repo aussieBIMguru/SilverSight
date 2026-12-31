@@ -24,6 +24,7 @@ public static partial class PaperScreens
         Paper.Desk(canvas);
         int left = Left(canvas);
         IReadOnlyList<CaseEntry> desk = flow.Desk;
+        DrawActTabs(canvas, flow, left);
         int first = Math.Clamp(flow.Picked - TabRows / 2, 0, Math.Max(0, desk.Count - TabRows));
         for (int i = first; i < Math.Min(desk.Count, first + TabRows); i++)
         {
@@ -83,7 +84,8 @@ public static partial class PaperScreens
         }
 
         Paper.Note(canvas, flow.Note, 216);
-        Paper.Keys(canvas, desk.Count > 0 && desk[flow.Picked].Source == CaseSource.Story ? "Enter: read   Esc: clearance" : "Enter: open   Tab: straight in   Esc: clearance");
+        Paper.Keys(canvas, desk.Count > 0 && desk[flow.Picked].Source == CaseSource.Story ? (flow.Acts > 1 ? "Enter: read   A D: acts   Esc: clearance" : "Enter: read   Esc: clearance")
+            : flow.Acts > 1 ? "Enter: open   Tab: go in   A D: acts   Esc: back" : "Enter: open   Tab: straight in   Esc: clearance");
     }
 
     private static int IndexOfCase(IReadOnlyList<CaseEntry> desk, string id)
@@ -122,7 +124,7 @@ public static partial class PaperScreens
         return true;
     }
 
-    private static string NumberOf(CaseEntry entry) => entry.Number > 0 ? $"{entry.Number:00}" : entry.Source == CaseSource.StandIn ? "--" : entry.Source == CaseSource.Story ? "::" : "++";
+    private static string NumberOf(CaseEntry entry) => entry.Number > 0 ? $"{entry.Number:00}" : entry.Bonus || entry.Source == CaseSource.StandIn ? "--" : entry.Source == CaseSource.Story ? "::" : "++";
 
     /// <summary>The picked folder: closed with its stamp and best time, open with its photograph, or sealed with a number only.</summary>
     /// <summary>What a sealed bonus folder says under its seal.</summary>
@@ -133,7 +135,7 @@ public static partial class PaperScreens
         CaseState state = Cases.StateOf(entry, flow.Clearance, flow.File);
         Paper.Folder(canvas, at, 10, 62, lit: true);
         int x = at.X + 12, y = at.Y + 12;
-        Paper.Type(canvas, entry.Number > 0 ? $"CASE {entry.Number:00}" : entry.Source == CaseSource.StandIn ? "BONUS" : "LOCAL", at.X + 16, at.Y - 5, Paper.Ink);
+        Paper.Type(canvas, entry.Number > 0 ? $"CASE {entry.Number:00}" : entry.Bonus || entry.Source == CaseSource.StandIn ? "BONUS" : "LOCAL", at.X + 16, at.Y - 5, Paper.Ink);
 
         // The clearance everything here is for, stamped in the corner.
         Paper.Stamp(canvas, ClearanceNames[flow.Clearance].ToUpperInvariant(), new Vector2(at.Right - 52, at.Y + 16), 0.06f, Paper.StampBlue);
@@ -149,7 +151,7 @@ public static partial class PaperScreens
             canvas.Ring(seal, 9f, 1.5f, new Color(86, 14, 14));
             canvas.Line(seal - new Vector2(0f, 12f), seal + new Vector2(0f, 12f), 1.5f, new Color(86, 14, 14));
             Paper.Type(canvas, "SEALED", at.Center.X - 18, at.Bottom - 24, Paper.Ink);
-            if (entry.Id == Cases.RigId)
+            if (entry.Bonus)
             {
                 // A bonus file says how its seal is broken; a case in the campaign is simply next in turn.
                 Paper.Type(canvas, BonusSealedLine, at.Center.X - BonusSealedLine.Length * 3, at.Bottom - 13, Paper.Ink);
@@ -253,10 +255,21 @@ public static partial class PaperScreens
     /// <summary>One page of the dossier, as the layout placed it: heading, photograph, lines, signature, notes; and on the last page, the stamp's box.</summary>
     private static void DrawSide(HudCanvas canvas, ScreenFlow flow, CaseEntry entry, DossierSide side, Rectangle page, Texture2D? scene)
     {
+        if (side.Stone)
+        {
+            StonePage(canvas, side, page);
+            return;
+        }
+
         if (side.Heading.Length > 0)
         {
             Paper.Type(canvas, side.Heading, page.X + DossierLayout.TextLeft, page.Y + DossierLayout.Top);
             canvas.Rect(page.X + DossierLayout.TextLeft, page.Y + DossierLayout.Top + 10, page.Width - 2 * DossierLayout.TextLeft, 1, Paper.Faded);
+        }
+
+        if (side.Burnt)
+        {
+            BurntFoot(canvas, page);
         }
 
         if (side.Photo)
@@ -294,7 +307,7 @@ public static partial class PaperScreens
 
         if (side.SignatureY >= 0)
         {
-            Signature(canvas, page.X + DossierLayout.TextLeft, page.Y + side.SignatureY);
+            Signature(canvas, flow.Mission, page.X + DossierLayout.TextLeft, page.Y + side.SignatureY);
         }
 
         foreach (DossierSlip slip in side.Slips)
@@ -334,13 +347,13 @@ public static partial class PaperScreens
         }
     }
 
-    /// <summary>Ellery's signature and her office, under an order. Returns the y below it.</summary>
-    private static int Signature(HudCanvas canvas, int x, int y)
+    /// <summary>Whoever signed it, and their office, under an order. Returns the y below it.</summary>
+    private static int Signature(HudCanvas canvas, MissionDef? mission, int x, int y)
     {
         Color blueBlack = new(34, 44, 92);
-        canvas.Typed("M. Ellery", x + 8, y, blueBlack, slanted: true);
+        canvas.Typed(mission?.SignedBy ?? MissionDef.Ellery, x + 8, y, blueBlack, slanted: true);
         canvas.Line(new Vector2(x + 4, y + 10), new Vector2(x + 66, y + 8), 1f, blueBlack);
-        Paper.Type(canvas, "Section Chief", x + 8, y + 13, Paper.Faded);
+        Paper.Type(canvas, mission?.SignedAs ?? MissionDef.ElleryOffice, x + 8, y + 13, Paper.Faded);
         return y + 22;
     }
 
@@ -565,7 +578,7 @@ public static partial class PaperScreens
         Rectangle form = new(canvas.Width / 2 - 124, 10, 248, 206);
         Paper.Page(canvas, form, Paper.Sheet);
         int x = form.X + 12, y = form.Y + 10;
-        Paper.Type(canvas, "CASUALTY FORM", x, y);
+        Paper.Type(canvas, flow.FailedAlive ? "FAILURE REPORT" : "CASUALTY FORM", x, y);
         Paper.Type(canvas, "Registry form 7", form.Right - 104, y, Paper.Faded);
         canvas.Rect(x, y + 11, form.Width - 24, 1, Paper.Ink);
 
@@ -592,7 +605,7 @@ public static partial class PaperScreens
         }
 
         Paper.Clip(canvas, photo.X + 30, photo.Y - 5);
-        Paper.Stamp(canvas, "LOST IN THE FIELD", new Vector2(form.X + 92, form.Y + 122), -0.09f, Paper.StampRed, scale: 1);
+        Paper.Stamp(canvas, flow.FailedAlive ? "MISSION FAILED" : "LOST IN THE FIELD", new Vector2(form.X + 92, form.Y + 122), -0.09f, Paper.StampRed, scale: 1);
 
         // Three ways on, the first picked.
         string[] choices = ["Re-open the case", "Return to cases", "Quit to title"];
@@ -616,6 +629,36 @@ public static partial class PaperScreens
     /// <summary>The most rows of figures an after-action report with badges under them has room for.</summary>
     public const int ReportFigureRows = 10;
 
+    /// <summary>Where a line's value starts, in pixels from its label.</summary>
+    public const int ReportValueAt = 16 * PixelFont.Advance;
+
+    // The report's lines, with its hits drawn as figures: they take two rows.
+    private static void Figures(HudCanvas canvas, ScreenFlow flow, int lines, int rows, int x, int y)
+    {
+        for (int i = 0; i < lines && i < flow.Report.Count && rows > 0; i++)
+        {
+            if (flow.Hits is HitCount hits && flow.Report[i].StartsWith(MissionReport.HitsLabel, StringComparison.Ordinal))
+            {
+                Paper.Type(canvas, MissionReport.HitsLabel, x, y + (HitFigures.FigureHeight - PixelFont.GlyphHeight) / 2);
+                HitFigures.Draw(canvas, hits, x + ReportValueAt, y);
+                y += HitFigures.Rows * Paper.LinePitch;
+                rows -= HitFigures.Rows;
+                continue;
+            }
+
+            Paper.Type(canvas, flow.Report[i], x, y);
+            y += Paper.LinePitch;
+            rows--;
+        }
+    }
+
+    // Closed; or, where the mission ends some other way (PLANE), what it says of that, small enough to go on the form.
+    private static void ReportStamp(HudCanvas canvas, ScreenFlow flow, Vector2 at, int scale)
+    {
+        string? end = flow.Case is CaseEntry entry ? Cases.MissionOf(entry, null)?.EndStamp : null;
+        Paper.Stamp(canvas, end ?? "CLOSED", end is null ? at : at with { X = MathF.Min(at.X, canvas.Width / 2f + 62f) }, -0.14f, Paper.StampRed, end is null ? scale : 1);
+    }
+
     /// <summary>The after-action report: the mission loop's figures on the same form, the badges the run earned, and the stamp.</summary>
     private static void DrawReport(HudCanvas canvas, ScreenFlow flow)
     {
@@ -630,8 +673,8 @@ public static partial class PaperScreens
         IReadOnlyList<BadgeKind> offered = flow.BadgesOnOffer;
         if (offered.Count == 0 || flow.Case is null)
         {
-            Paper.Block(canvas, flow.Report, x, y + 36, (form.Height - 70) / Paper.LinePitch);
-            Paper.Stamp(canvas, "CLOSED", new Vector2(form.Right - 78, form.Bottom - 42), -0.14f, Paper.StampRed, scale: 3);
+            Figures(canvas, flow, flow.Report.Count, (form.Height - 70) / Paper.LinePitch, x, y + 36);
+            ReportStamp(canvas, flow, new Vector2(form.Right - 78, form.Bottom - 42), scale: 3);
             Paper.Keys(canvas, "Any key: back to the cases");
             return;
         }
@@ -644,8 +687,8 @@ public static partial class PaperScreens
             figures++;
         }
 
-        Paper.Block(canvas, flow.Report, x, y + 36, Math.Min(figures, ReportFigureRows));
-        Paper.Stamp(canvas, "CLOSED", new Vector2(form.Right - 64, form.Y + 110), -0.14f, Paper.StampRed, scale: 2);
+        Figures(canvas, flow, figures, ReportFigureRows, x, y + 36);
+        ReportStamp(canvas, flow, new Vector2(form.Right - 54, form.Y + 121), scale: 2);
         int badgesAt = form.Y + 46 + ReportFigureRows * Paper.LinePitch + 6;
         Paper.Type(canvas, "COMMENDATIONS", x, badgesAt);
         canvas.Rect(x, badgesAt + 10, form.Width - 24, 1, Paper.Faded);

@@ -19,6 +19,10 @@ public sealed partial class GameSim
         {
             ThrowLure();
         }
+        else if (Weapons.Current?.Definition.Id == Arsenal.Biscuit.Id)
+        {
+            ThrowBiscuit();
+        }
         else if (Weapons.Current?.Definition.Id == Arsenal.Nightcap.Id)
         {
             UseStun();
@@ -30,6 +34,10 @@ public sealed partial class GameSim
         else if (Weapons.Current?.Definition.Id == Arsenal.Detonator.Id)
         {
             UseDetonator();
+        }
+        else if (Weapons.Current?.Definition.Id == Arsenal.TripBomb.Id)
+        {
+            LayTripBomb();
         }
         else
         {

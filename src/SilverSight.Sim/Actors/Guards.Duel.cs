@@ -269,8 +269,16 @@ public sealed partial class Guards
                 Halt(index);
             }
 
+            if (!_duelEntering && _duelKeepsUp)
+            {
+                // Somebody who has come to be seen looks at whom they have come to meet.
+                Face(index, player.Feet);
+            }
+
             return;
         }
+
+        NoteTrail(player.Feet);
 
         // In a fight in rounds nothing hurts him while he is out of it, and no round costs him more
         // than its share: what a hit took beyond that is given back, and the round is lost.

@@ -1,6 +1,6 @@
 # Third-party notices
 
-SilverSight's own code, levels, art, sounds and music are original and under the [MIT License](LICENSE). This file lists what it uses that somebody else made. The full licence texts are in [`licenses/`](licenses), here and in the installed game.
+SilverSight's own code, levels, art, sounds and music are original and under the [PolyForm Noncommercial License 1.0.0](LICENSE) (MIT up to version 1.0.0). That licence covers none of what is listed here, which keeps its own. This file lists what it uses that somebody else made. The full licence texts are in [`licenses/`](licenses), here and in the installed game.
 
 ## In the game
 
@@ -9,10 +9,6 @@ SilverSight's own code, levels, art, sounds and music are original and under the
 | MonoGame 3.8.6.1 | MonoGame Foundation, Inc; portions by the Mono.Xna Team | [Ms-PL, and MIT for the Mono.Xna portions](licenses/MonoGame.txt) |
 | StbImageSharp and StbImageWriteSharp, inside MonoGame | StbSharp contributors, after Sean Barrett's stb | Public domain or MIT |
 | SharpDX 4.2.0, used by MonoGame | Alexandre Mutel | [MIT](licenses/SharpDX.txt) |
-| ImGui.NET 1.91.6.1 (the level designer's panels) | Eric Mellino and contributors | [MIT](licenses/ImGui.NET.txt) |
-| cimgui, used by ImGui.NET | Stephan Dilly | [MIT](licenses/cimgui.txt) |
-| Dear ImGui, inside cimgui | Omar Cornut | [MIT](licenses/DearImGui.txt) |
-| ProggyClean, Dear ImGui's default font | Tristan Grimmer | [MIT](licenses/ProggyClean.txt) |
 | .NET runtime and Windows Desktop runtime (in the installer's build only) | .NET Foundation and contributors; Microsoft | MIT. Their licences and notices are added to the installed game's `licenses` folder when a release is made |
 
 The game's own lettering is drawn in code and uses no font file.
@@ -53,6 +49,14 @@ SilverSight is a homage, and its closing credits and README name what it is a ho
 | James Bond, and the name GoldenEye | Ian Fleming, who created Bond and named his home in Jamaica Goldeneye |
 
 **SilverSight is not affiliated with, endorsed by or connected to** Rare, Nintendo, Microsoft, the Ian Fleming estate, the owners of the James Bond films and trademarks, or anyone else named here. All names and trademarks belong to their owners and are used only to acknowledge an influence. Nothing of theirs is in the game: no code, art, sound, music, levels, characters or story.
+
+## Fiction and likenesses
+
+SilverSight is a work of fiction. Its characters, agencies and events are invented, and any resemblance to real people, living or dead, or to real organisations is coincidental and not intended. Real places are used fictitiously. The voices are computer-generated and aren't meant to imitate anyone.
+
+## The SilverSight name
+
+SilverSight's licences cover copyright only. They give no right to use the SilverSight name or logo in a way that suggests a fork, or another game, is official or endorsed.
 
 ## Earlier work
 

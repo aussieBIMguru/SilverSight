@@ -20,6 +20,7 @@ public sealed partial class Mission
         Button,
         Prop,
         Figure,
+        Helicopter,
     }
 
     /// <summary>One thing an objective is about: what it is, where it is in its list, and its name.</summary>
@@ -27,6 +28,21 @@ public sealed partial class Mission
 
     // Jobs once done stay done: a copier collected again doesn't un-plant it. One bit per target.
     private readonly ulong[] _latched;
+
+    /// <summary>Whether anybody the rule counts has made the player out.</summary>
+    private static bool SeenByAnyBut(GameSim sim, string[] except)
+    {
+        IReadOnlyList<GuardState> guards = sim.Guards.All;
+        for (int i = 0; i < guards.Count; i++)
+        {
+            if (guards[i].HasSpotted && !guards[i].Senseless && Array.IndexOf(except, sim.Level.Figures[guards[i].Figure].Def.Id) < 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Where an open objective stands now.</summary>
     private ObjectiveState Judge(GameSim sim, int index)
@@ -51,7 +67,8 @@ public sealed partial class Mission
                 for (int i = 0; i < targets.Length; i++)
                 {
                     if (targets[i].Type == TargetType.Item && !sim.Devices.ItemTaken[targets[i].Index]
-                        && sim.Level.RoomIndex(sim.Level.Def.Items[targets[i].Index].Room) is >= 0 and int room && sim.State.RoomGone[room])
+                        && (sim.Level.Def.Items[targets[i].Index].Position.Y < sim.LeftBelowY
+                            || (sim.Level.RoomIndex(sim.Level.Def.Items[targets[i].Index].Room) is >= 0 and int room && sim.State.RoomGone[room])))
                     {
                         return ObjectiveState.Failed;
                     }
@@ -92,6 +109,9 @@ public sealed partial class Mission
                     _ => false,
                 });
 
+            case ObjectiveKind.Destroy when targets.Length > 0 && targets[0].Type == TargetType.Helicopter:
+                return JudgeHelicopters(sim, targets);
+
             case ObjectiveKind.Destroy:
                 return All(sim, index, targets, latch: true, static (sim, target) => target.Type == TargetType.Prop
                     ? sim.State.PropGone[target.Index]
@@ -115,11 +135,12 @@ public sealed partial class Mission
                 bool broken = objective.Rule switch
                 {
                     AvoidRule.Alarm => _ruleAlarm,
-                    AvoidRule.Seen => _ruleSeen,
+                    AvoidRule.Seen => objective.Except.Length == 0 ? _ruleSeen : SeenByAnyBut(sim, objective.Except),
                     AvoidRule.Kill => _ruleKill,
                     AvoidRule.HarmCivilian => _ruleHarm,
                     AvoidRule.Challenged => _ruleChallenged,
                     AvoidRule.CivilianDeaths => Stats.CiviliansKilled > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
+                    AvoidRule.CiviliansHurt => Stats.CiviliansHarmed > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
                     AvoidRule.GuardDeaths => Stats.Kills - Stats.CiviliansKilled - _exceptedKills > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
 
                     // Never broken: while you are followed the way out simply does not count (see Leave).
@@ -128,6 +149,10 @@ public sealed partial class Mission
                     AvoidRule.Made => _ruleMade,
                     AvoidRule.Caught => sim.TimesCaught > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
                     AvoidRule.Heard => sim.ShotsHeard > 0,
+                    AvoidRule.CalledIn => sim.CallIsOut,
+                    AvoidRule.Public => sim.PublicBroken,
+                    AvoidRule.WrongFace => sim.WrongFaces > 0,
+                    AvoidRule.Tanks => sim.TankBroken,
 
                     // Never broken here: its clock fails it (Mission.Clock.cs).
                     AvoidRule.OutOfTime => false,
@@ -138,10 +163,16 @@ public sealed partial class Mission
                     return ObjectiveState.Failed;
                 }
 
+                // Kept to, and over with, the moment somebody else fires: what is done next may wait for it.
+                if (objective.Rule is AvoidRule.Public or AvoidRule.WrongFace && sim.PublicIsOver)
+                {
+                    return ObjectiveState.Done;
+                }
+
                 return _until[index] >= 0 && _states[_until[index]] == ObjectiveState.Done ? ObjectiveState.Done : ObjectiveState.Open;
 
             case ObjectiveKind.Hold:
-                return sim.SiegeOver ? ObjectiveState.Done : ObjectiveState.Open;
+                return sim.SiegeOver || sim.HeldOut(objective.Id) ? ObjectiveState.Done : ObjectiveState.Open;
 
             case ObjectiveKind.Finale:
                 return sim.FinaleOver ? ObjectiveState.Done : ObjectiveState.Open;
@@ -149,8 +180,25 @@ public sealed partial class Mission
             case ObjectiveKind.Duel:
                 return sim.DuelBeaten ? ObjectiveState.Done : ObjectiveState.Open;
 
+            case ObjectiveKind.Station:
+                return All(sim, index, targets, latch: true, static (sim, target) => sim.StationOf(target.Name) == StationStage.Passed);
+
+            case ObjectiveKind.Screened:
+                return sim.Screening == ScreeningStage.Through ? ObjectiveState.Done : ObjectiveState.Open;
+
+            case ObjectiveKind.Tag:
+                return All(sim, index, targets, latch: true, static (sim, target) => sim.IsTagged(target.Name));
+
+            case ObjectiveKind.Board:
+                return sim.BoardingOver || sim.RideOver || sim.RampOver ? ObjectiveState.Done : ObjectiveState.Open;
+
+            case ObjectiveKind.Taken:
+                return sim.TakenOver ? ObjectiveState.Done : ObjectiveState.Open;
+
             case ObjectiveKind.Eliminate:
-                return All(sim, index, targets, latch: true, static (sim, target) => !sim.Figures.States[target.Index].IsAlive);
+                return objective.DownWillDo
+                    ? All(sim, index, targets, latch: true, static (sim, target) => sim.Figures.States[target.Index].IsDown)
+                    : All(sim, index, targets, latch: true, static (sim, target) => !sim.Figures.States[target.Index].IsAlive);
 
             case ObjectiveKind.Capture:
                 for (int i = 0; i < targets.Length; i++)
@@ -222,6 +270,24 @@ public sealed partial class Mission
         return sim.Devices.Keys.Contains(name);
     }
 
+    /// <summary>Any one of the helicopters named will do. Once the last of them has flown off, none can.</summary>
+    private static ObjectiveState JudgeHelicopters(GameSim sim, Target[] targets)
+    {
+        bool chance = false;
+        for (int i = 0; i < targets.Length; i++)
+        {
+            HelicopterStage stage = sim.HelicopterDoing(targets[i].Index);
+            if (stage is HelicopterStage.Falling or HelicopterStage.Sinking or HelicopterStage.Down)
+            {
+                return ObjectiveState.Done;
+            }
+
+            chance |= stage != HelicopterStage.Left;
+        }
+
+        return chance ? ObjectiveState.Open : ObjectiveState.Failed;
+    }
+
     /// <summary>True when the player stands in one of an objective's rooms.</summary>
     private static bool InOneOf(GameSim sim, Target[] rooms)
     {
@@ -245,7 +311,7 @@ public sealed partial class Mission
         {
             Target? target = objective.Kind switch
             {
-                ObjectiveKind.Reach or ObjectiveKind.Escape => level.RoomIndex(id) is >= 0 and int room ? new Target(TargetType.Room, room, id) : (Target?)null,
+                ObjectiveKind.Reach or ObjectiveKind.Escape or ObjectiveKind.Taken => level.RoomIndex(id) is >= 0 and int room ? new Target(TargetType.Room, room, id) : (Target?)null,
 
                 // Anything not lying about in the level is something handed over later: always a fair target.
                 ObjectiveKind.Collect => In(def.Items, id, item => item.Id, TargetType.Item) ?? new Target(TargetType.Carried, -1, id),
@@ -256,8 +322,11 @@ public sealed partial class Mission
                     ?? In(def.Lasers, id, laser => laser.Id, TargetType.Laser)
                     ?? In(def.Buttons, id, button => button.Id, TargetType.Button),
                 ObjectiveKind.Destroy => In(def.Devices, id, device => device.Id, TargetType.Device)
+                    ?? In(def.Helicopters, id, helicopter => helicopter.Id, TargetType.Helicopter)
                     ?? In(level.Props, id, prop => prop.Def.Id, TargetType.Prop),
                 ObjectiveKind.Avoid => null,
+                ObjectiveKind.Tag => In(level.Figures, id, figure => figure.Def.Id, TargetType.Figure) ?? In(level.Props, id, prop => prop.Def.Id, TargetType.Prop),
+                ObjectiveKind.Station => (def.Mission?.Course?.Stations ?? []).Any(station => station.Id == id) ? new Target(TargetType.Carried, -1, id) : null,
                 _ => In(level.Figures, id, figure => figure.Def.Id, TargetType.Figure),
             };
             if (target is Target known)
@@ -303,6 +372,13 @@ public sealed partial class Mission
         }
 
         int safe = sim.People.CountSafe(figures, out int dead, out int of);
+        if (objective.Allowed.Length > 0)
+        {
+            // Some may be lost, by clearance, but nobody left behind: done when everyone still alive is safe.
+            int allowed = objective.Allowed[Math.Min(_rank, objective.Allowed.Length - 1)];
+            return dead > allowed ? ObjectiveState.Failed : of > 0 && safe + dead >= of ? ObjectiveState.Done : ObjectiveState.Open;
+        }
+
         int needed = objective.Count > 0 ? Math.Min(objective.Count, of) : of;
         if (of - dead < needed)
         {

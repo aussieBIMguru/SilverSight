@@ -100,7 +100,7 @@ public sealed class BodyCollider
                     }
 
                     AddWall(edge, solidFrom, opening.T0);
-                    solidFrom = opening.T1;
+                    solidFrom = MathF.Max(solidFrom, opening.T1);
 
                     int other = portal.Other(current.Index);
                     if (!_rooms.Contains(other) && DistanceToSegment(plan, portal.A, portal.B) <= reach)
@@ -225,8 +225,9 @@ public sealed class BodyCollider
         foreach (int index in _portalsNear)
         {
             Portal portal = level.Portals[index];
-            if (DistanceToSegment(plan, portal.A, portal.B) < shape.Radius)
+            if (portal.Head > feetY && DistanceToSegment(plan, portal.A, portal.B) < shape.Radius)
             {
+                // (Not the mouth of a tunnel under the ledge being stood on.)
                 lowest = MathF.Min(lowest, portal.Head);
             }
         }

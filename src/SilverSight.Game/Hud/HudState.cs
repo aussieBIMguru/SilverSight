@@ -42,6 +42,18 @@ public readonly record struct HudState
     /// <summary>Whether the view is through a scope: the rest of the screen is masked.</summary>
     public bool Scope { get; init; }
 
+    /// <summary>Whether that scope is a launcher's: a window with a bracket that closes on what it has hold of.</summary>
+    public bool LauncherSight { get; init; }
+
+    /// <summary>How far it is locked on, 0 to 1; where what it has hold of is, as tangents; and how far off, in metres.</summary>
+    public float LockShare { get; init; }
+
+    /// <inheritdoc cref="LockShare"/>
+    public N.Vector2 LockTangents { get; init; }
+
+    /// <inheritdoc cref="LockShare"/>
+    public float LockMetres { get; init; }
+
     /// <summary>Health, 0 to 1.</summary>
     public float Health { get; init; }
 
@@ -72,11 +84,17 @@ public readonly record struct HudState
     /// <summary>How far through a job that takes time the prompt's device is, 0 to 1; 0 shows no bar.</summary>
     public float PromptProgress { get; init; }
 
+    /// <summary>True to draw the prompt lower, clear of what is going on in the middle of the view: two hands meeting (RETREAT).</summary>
+    public bool PromptLow { get; init; }
+
     /// <summary>False when the prompt names something you lack: drawn dimmer.</summary>
     public bool PromptPossible { get; init; }
 
     /// <summary>How far the picture has faded to black after dying, 0 to 1.</summary>
     public float DeathFade { get; init; }
+
+    /// <summary>How white a flashbang has left the view, 0 to 1. Grey and not white with flashes turned off.</summary>
+    public float WhiteOut { get; init; }
 
     /// <summary>How strong the red edge flash is, 0 to 1.</summary>
     public float HitFlash { get; init; }
@@ -102,6 +120,24 @@ public readonly record struct HudState
     /// <inheritdoc cref="Waiting"/>
     public float WaitingSeconds { get; init; }
 
+    /// <summary>True for a chance that is open now, false for one still to come, null for time running out (<see cref="SilverSight.Sim.Countdown.Chance"/>).</summary>
+    public bool? WaitingChance { get; init; }
+
+    /// <summary>A count kept at the top of the view, in capitals (TRIAL's targets), or null.</summary>
+    public string? Tally { get; init; }
+
+    /// <summary>Whoever the player is covering, in capitals, or null; what they are doing; how far they have got, 0 to 1; and what they have left, 0 to 1, where they can be hurt (HAVEN).</summary>
+    public string? Partner { get; init; }
+
+    /// <inheritdoc cref="Partner"/>
+    public PartnerDoing PartnerDoes { get; init; }
+
+    /// <inheritdoc cref="Partner"/>
+    public float PartnerProgress { get; init; }
+
+    /// <inheritdoc cref="Partner"/>
+    public float? PartnerHealth { get; init; }
+
     /// <summary>True while the player's uniform still fools the guards: said at the lower left, with how near one is to seeing through it.</summary>
     public bool Disguised { get; init; }
 
@@ -119,6 +155,15 @@ public readonly record struct HudState
 
     /// <summary>How near the most doubtful guard in sight is to seeing through the uniform, 0 to 1.</summary>
     public float Doubt { get; init; }
+
+    /// <summary>True with the scanner in the hand; how near the metal it feels is, 0 to 1; and whether that is straight ahead. What the beeps say, for anybody who can't hear them.</summary>
+    public bool Scanner { get; init; }
+
+    /// <inheritdoc cref="Scanner"/>
+    public float Radar { get; init; }
+
+    /// <inheritdoc cref="Scanner"/>
+    public bool RadarAhead { get; init; }
 
     /// <summary>What the player is doing that gives the uniform away, if anything: said beside the label.</summary>
     public SilverSight.Sim.Actors.DisguiseFault Fault { get; init; }
@@ -292,7 +337,17 @@ public sealed class HudDirector
                     _hitAngle = MathF.Atan2(-N.Vector3.Dot(simEvent.Direction, right), N.Vector3.Dot(simEvent.Direction, forward));
                     break;
 
-                case SimEventKind.WeaponSwitched:
+                case SimEventKind.FigureDown or SimEventKind.FigureKnockedOut:
+                    if (_fugitiveSaid is not null && _subtitle == _fugitiveSaid && Audio.SoundDirector.IsFugitives(sim.Level, SilverSight.Sim.Actors.People.SpeakerOf(simEvent.Subject)))
+                    {
+                        // Put down in the middle of it: the words go as the voice does.
+                        _subtitleLeft = 0f;
+                        _subtitle = null;
+                    }
+
+                    break;
+
+                case SimEventKind.WeaponSwitched or SimEventKind.FormChanged:
                     if (sim.Weapons.Phase != WeaponPhase.Holstered && sim.Weapons.Current is WeaponSlot slot)
                     {
                         Say(slot.Definition.Name);
@@ -310,7 +365,7 @@ public sealed class HudDirector
             if (message.StartsWith(SilverSight.Sim.Missions.Mission.RadioPrefix, StringComparison.Ordinal)
                 || message.StartsWith(SilverSight.Sim.Missions.Mission.SpeakerPrefix, StringComparison.Ordinal))
             {
-                ShowStory(message);
+                ShowStory(Captioned(sim.Level.Def.Mission, message));
                 continue;
             }
 
@@ -330,6 +385,7 @@ public sealed class HudDirector
             if (line.Story)
             {
                 ShowStory(line.Text);
+                _fugitiveSaid = Audio.SoundDirector.IsFugitives(sim.Level, line.Guard) ? _subtitle : _fugitiveSaid;
                 continue;
             }
 
@@ -349,10 +405,26 @@ public sealed class HudDirector
     }
 
     /// <summary>The least a line of the story stays up, the seconds before reading starts, the letters read in a second, and the most it stays. First guesses.</summary>
-    public const float StoryLeastSeconds = 3.5f, StoryLeadSeconds = 1.5f, StoryLettersPerSecond = 14f, StoryMostSeconds = 12f;
+    public const float StoryLeastSeconds = GameSim.ReadLeastSeconds, StoryLeadSeconds = GameSim.ReadLeadSeconds, StoryLettersPerSecond = GameSim.ReadLettersPerSecond, StoryMostSeconds = GameSim.ReadMostSeconds;
 
     /// <summary>Seconds a line of the story stays on screen: longer the more there is to read.</summary>
-    public static float StorySeconds(int letters) => Math.Clamp(StoryLeadSeconds + letters / StoryLettersPerSecond, StoryLeastSeconds, StoryMostSeconds);
+    public static float StorySeconds(int letters) => GameSim.ReadingSeconds(letters);
+
+    /// <summary>A radio line as its subtitle: with the name of whoever is speaking, where it isn't the player's own radio (<see cref="RadioCueDef.Caption"/>).</summary>
+    public static string Captioned(MissionDef? mission, string message)
+    {
+        // Over the radio, or over a building's loudspeakers, where somebody has them (HAVEN).
+        string prefix = message.StartsWith(SilverSight.Sim.Missions.Mission.SpeakerPrefix, StringComparison.Ordinal) ? SilverSight.Sim.Missions.Mission.SpeakerPrefix : SilverSight.Sim.Missions.Mission.RadioPrefix;
+        foreach (RadioCueDef cue in mission?.Cues ?? [])
+        {
+            if (cue.Caption is string who && message.StartsWith(prefix, StringComparison.Ordinal) && message.AsSpan(prefix.Length).Equals(cue.Line, StringComparison.OrdinalIgnoreCase))
+            {
+                return $"{who}: {message[prefix.Length..]}";
+            }
+        }
+
+        return mission?.RadioCaption is string always && prefix == SilverSight.Sim.Missions.Mission.RadioPrefix && message.StartsWith(prefix, StringComparison.Ordinal) ? $"{always}: {message[prefix.Length..]}" : message;
+    }
 
     /// <summary>Shows a line of the story as a subtitle: it replaces whatever was there and no guard's talk replaces it.</summary>
     private void ShowStory(string text)
@@ -377,6 +449,9 @@ public sealed class HudDirector
 
     /// <summary>How much further the words of a shout can be made out than other guards react to it.</summary>
     public const float ShoutCarries = 1.4f;
+
+    /// <summary>What the man who runs (<see cref="FugitiveDef"/>) was last shown saying.</summary>
+    private string? _fugitiveSaid;
 
     private string? _subtitle;
     private float _subtitleLeft;
@@ -434,8 +509,10 @@ public sealed class HudDirector
     public HudState Build(GameSim sim, N.Vector2 crosshair, bool scoped)
     {
         Devices gear = sim.Devices;
-        UsePrompt prompt = gear.Prompt.Text.Length > 0 ? gear.Prompt : sim.People.Prompt.Text.Length > 0 ? sim.People.Prompt
-            : sim.AmbushPrompt.Text.Length > 0 ? sim.AmbushPrompt : sim.SitPrompt;
+        UsePrompt prompt = sim.ScenePrompt.Text.Length > 0 ? sim.ScenePrompt : sim.OfferPrompt.Text.Length > 0 ? sim.OfferPrompt : gear.Prompt.Text.Length > 0 ? gear.Prompt
+            : sim.TrayPrompt.Text.Length > 0 ? sim.TrayPrompt : sim.ScanPrompt.Text.Length > 0 ? sim.ScanPrompt : sim.People.Prompt.Text.Length > 0 ? sim.People.Prompt
+            : sim.AmbushPrompt.Text.Length > 0 ? sim.AmbushPrompt : sim.RidePrompt.Text.Length > 0 ? sim.RidePrompt
+            : sim.TripPrompt.Text.Length > 0 ? sim.TripPrompt : sim.SitPrompt.Text.Length > 0 ? sim.SitPrompt : sim.ButtonPrompt;
         HudScreen screen = sim.PlayerDead ? HudScreen.None
             : gear.Mode == ScreenMode.Terminal ? HudScreen.Terminal
             : gear.Mode == ScreenMode.Safe ? HudScreen.Safe
@@ -457,10 +534,11 @@ public sealed class HudDirector
         }
 
         WeaponSlot? slot = sim.Weapons.Phase == WeaponPhase.Holstered ? null : sim.Weapons.Current;
+        N.Vector3 held = sim.LockOn >= 0 ? sim.HelicopterAt(sim.LockOn) - sim.ViewEye : N.Vector3.Zero;
         bool moving = new N.Vector2(sim.Player.Velocity.X, sim.Player.Velocity.Z).Length() > 1f;
         return new HudState
         {
-            ShowAmmo = slot is not null,
+            ShowAmmo = slot is { Definition.Inert: false },
             Magazine = (int)_shownMagazine,
             Reserve = slot?.Reserve ?? 0,
             RifleRound = slot is not null && slot.Definition.Mode != FireMode.Single,
@@ -470,6 +548,10 @@ public sealed class HudDirector
             FieldOfViewDegrees = sim.Aim.FieldOfViewDegrees,
             SpreadDegrees = sim.Weapons.SpreadDegrees(moving, sim.Aim.Aiming),
             Scope = scoped,
+            LauncherSight = slot is { Definition.Rocket: true },
+            LockShare = sim.Locked ? 1f : sim.LockOn >= 0 ? MathF.Min(sim.LockShare, 0.99f) : 0f,
+            LockTangents = TangentsOf(held, sim.Player.Yaw, sim.Player.Pitch),
+            LockMetres = held.Length(),
             Health = sim.Vitals.Health / PlayerVitals.MaxHealth,
             Armour = sim.Vitals.Armour / PlayerVitals.MaxArmour,
             // Dead: the dials stay up, empty, and the picture fades slowly; the way back is any key.
@@ -480,21 +562,32 @@ public sealed class HudDirector
             // A device's prompt if there is one; if not, a hostage's.
             Prompt = sim.PlayerDead || prompt.Text.Length == 0 ? null : prompt.Text,
             PromptProgress = prompt.Progress,
+            PromptLow = sim.OfferPrompt.Text.Length > 0,
             PromptPossible = prompt.Possible,
             Subtitle = _subtitleLeft > 0f ? _subtitle : null,
             SubtitleAlpha = MathF.Min(1f, _subtitleLeft / 0.5f),
             SubtitleShout = _subtitleShout,
+            WhiteOut = sim.WhiteOut,
             HitFlash = _hitLeft / HitFlashSeconds,
             HitAngle = _hitAngle,
-            MissionFailed = sim.Mission.Def is not null && !sim.Mission.CanBeCompleted && !sim.PlayerDead,
+            MissionFailed = sim.Mission.Def is not null && !sim.Mission.CanBeCompleted && !sim.PlayerDead && !sim.LastWordsBeingSaid,
             MissionFailedWhy = sim.Mission.Def is not null && !sim.PlayerDead ? sim.Mission.FailedBecause : null,
             Waiting = sim.PlayerDead ? null : sim.Waiting?.Label,
             WaitingSeconds = sim.Waiting?.Seconds ?? 0f,
+            WaitingChance = sim.Waiting?.Chance,
+            Tally = sim.PlayerDead ? null : sim.RoundShown,
+            Partner = !sim.PlayerDead && sim.Level.Def.Mission?.Partner is { Name.Length: > 0 } beside ? beside.Name : null,
+            PartnerDoes = sim.PartnerDoes,
+            PartnerProgress = sim.PartnerProgress,
+            PartnerHealth = sim.PartnerHealth,
             Disguised = sim.Guards.Disguised && !sim.PlayerDead,
             Passenger = !gear.HasUniform && sim.Level.Def.Mission?.PassengerCover == true,
             Seated = sim.PlayerSeated,
             CoverLabel = gear.HasUniform ? sim.Level.Def.Mission?.UniformName ?? "IN UNIFORM" : sim.Level.Def.Mission?.CoverName ?? "IN UNIFORM",
-            Doubt = sim.Guards.Doubt,
+            Doubt = MathF.Max(sim.Guards.Doubt, sim.Suspicion),
+            Scanner = sim.ScannerUp && !sim.PlayerDead,
+            Radar = sim.RadarNear,
+            RadarAhead = sim.RadarFaced,
             Fault = sim.Guards.Fault == SilverSight.Sim.Actors.DisguiseFault.Crouching && !sim.Guards.AnyoneSees ? SilverSight.Sim.Actors.DisguiseFault.None : sim.Guards.Fault,
             OutOfSight = sim.Guards.Fault == SilverSight.Sim.Actors.DisguiseFault.Crouching && !sim.Guards.AnyoneSees,
             Seconds = (float)sim.Seconds,
@@ -507,6 +600,14 @@ public sealed class HudDirector
             DialStage = gear.DialStage,
             DialNumbers = active?.Combination.Length ?? 0,
         };
+    }
+
+    /// <summary>Where something is in the view, as tangents off its centre: X right and Y up. Zero for something behind.</summary>
+    public static N.Vector2 TangentsOf(N.Vector3 to, float yaw, float pitch)
+    {
+        N.Vector3 forward = Spectator.Forward(yaw, pitch), right = Spectator.Right(yaw), up = N.Vector3.Cross(right, forward);
+        float ahead = N.Vector3.Dot(to, forward);
+        return ahead > 0.1f ? new N.Vector2(N.Vector3.Dot(to, right), N.Vector3.Dot(to, up)) / ahead : N.Vector2.Zero;
     }
 
     // The lines of the panel showing, kept between frames and rebuilt only when what they list changes.

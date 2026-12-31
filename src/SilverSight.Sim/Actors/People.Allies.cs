@@ -28,7 +28,8 @@ public sealed partial class People
     /// </summary>
     /// <param name="gun">The id of the gun they carry.</param>
     /// <param name="health">What each can take: a figure's usual is <see cref="Figures.FullHealth"/>.</param>
-    public void BringInAllies(string gun, float health)
+    /// <param name="helmets">True if a round in the head is only as bad as one anywhere else.</param>
+    public void BringInAllies(string gun, float health, bool helmets = false)
     {
         if (AlliesIn)
         {
@@ -48,6 +49,7 @@ public sealed partial class People
             body.Absent = false;
             body.GivesWay = true;
             body.Health = health;
+            body.HeadProof = helmets;
             _figures.SetGun(person.Figure, gun);
             _figures.Play(person.Figure, Idle, 0f);
         }
@@ -79,7 +81,7 @@ public sealed partial class People
 
     private void StepAlly(Person person, FigureState body, float stepSeconds, double seconds, List<SimEvent> events)
     {
-        if (!AlliesIn || body.Absent)
+        if (!AlliesIn || body.Absent || person.Led)
         {
             return;
         }
@@ -112,6 +114,12 @@ public sealed partial class People
         {
             person.Path.Clear();
             Walk(person, body, 0f, stepSeconds, events);
+            if (person.AllyFacing is float facing)
+            {
+                float turn = MathF.IEEERemainder(facing - body.Yaw, MathF.Tau), most = TurnRadiansPerSecond * stepSeconds;
+                _figures.Place(person.Figure, body.Position, body.Yaw + Math.Clamp(turn, -most, most), body.Room);
+            }
+
             return;
         }
 
@@ -125,6 +133,6 @@ public sealed partial class People
             }
         }
 
-        Walk(person, body, RunSpeed, stepSeconds, events);
+        Walk(person, body, person.AllySpeed, stepSeconds, events);
     }
 }

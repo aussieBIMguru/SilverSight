@@ -61,8 +61,10 @@ public sealed partial class GameSim
                 RunStepMetres = guardTuning.RunStepMetres * senses.StepNoiseScale,
                 DarkBelow = senses.DarkBelow > 0f ? senses.DarkBelow : guardTuning.DarkBelow,
                 LitAbove = senses.LitAbove > 0f ? senses.LitAbove : guardTuning.LitAbove,
+                AccuracyScale = guardTuning.AccuracyScale * (Difficulty.ArmourToFind ? senses.AimScale : senses.HardestAimScale),
             };
         }
+        _quietShotMetres = level.Def.Mission?.Senses?.QuietShotMetres ?? 0f;
         Level = level;
         State = new LevelState(level);
         Doors = new Doors(level, State);
@@ -74,11 +76,24 @@ public sealed partial class GameSim
         }
         Figures = new Figures(level);
         _random = new SimRandom(seed);
+        _pick = new SimRandom(seed * 2246822519u + 3266489917u);
 
         // Guards draw from their own stream, so a change to how they think never shifts where shots land.
         Guards = new Guards(level, State, Doors, Figures, new SimRandom(seed * 7919u + 17u), guardTuning);
+        Guards.LeaveOutBelow(Mission.RankOf(Difficulty.Name));
+        Guards.SightCapMetres = ClearAirSight;
+        if (level.Def.Mission?.Cabin is CabinDef cabin)
+        {
+            Guards.SetCover(cabin.Posts, cabin.Holders);
+
+            // Nobody who lives here throws one of those.
+            Guards.HoldGrenades = true;
+        }
+
         Devices = new Devices(level, State, Doors, Guards);
+        Devices.LeaveOutBelow(Mission.RankOf(Difficulty.Name));
         Mission = new Mission(level, Difficulty);
+        Devices.StillToDo = Mission.StillToDo;
         People = new People(level, State, Doors, Figures, Guards, Difficulty, Mission.SafeRooms(level), seed * 31u + 5u);
         if (!Difficulty.ArmourToFind)
         {
@@ -223,14 +238,25 @@ public sealed partial class GameSim
         Tick++;
         Seconds += stepSeconds;
         int messagesBefore = Messages.Count;
+        _commanded = command.Buttons;
 
         // Once the player is down nothing they press does anything; the world goes on without them.
-        // Nor in a mission's staged last moment (GameSim.Finale.cs).
-        PlayerCommand input = PlayerDead || FinaleHolds ? PlayerCommand.Idle : command;
+        // Nor in a mission's staged last moment (GameSim.Finale.cs), nor under a parachute (GameSim.Jump.cs).
+        // Nor once they are aboard a plane (GameSim.Boarding.cs).
+        // From coming in to be taken, they are walked to where they are to stand (GameSim.Cabin.cs).
+        // Nor on the way in by helicopter, and down its rope (GameSim.RopeIn.cs).
+        BeginRopeIn();
+        NoteUse(command);
+        // Nor while they are held at gunpoint, or run to a plane (GameSim.Capture.cs, GameSim.Ramp.cs).
+        // Nor in a scene played from their own eyes (GameSim.Scenes.cs).
+        BeginScenes();
+        PlayerCommand input = PlayerDead || FinaleHolds || Jumping || Boarded || RopingIn || InScene || RampStage == RampStage.Running ? PlayerCommand.Idle
+            : Captive ? WalkedTo(Level.Def.Mission!.Capture!.Stand) : TakenBegun ? WalkedIn() : command;
         DeadSeconds = PlayerDead ? DeadSeconds + stepSeconds : 0f;
         ShowInventory = input.IsHeld(CommandButtons.Inventory);
         StepBlasts(input, stepSeconds);
         StepTorch(input);
+        StepGoggles(input, stepSeconds);
 
         // At a terminal or a safe the controls go to it, and the body stands still. Whatever is still held
         // on getting up counts for nothing until it has been let go.
@@ -255,10 +281,32 @@ public sealed partial class GameSim
         }
 
         PlayerCommand acted = SeatedCommand(Aim.Step(input, gunUp ? Weapons.Current?.Definition : null, stepSeconds));
+        acted = SparesDogs(acted);
         StepLean(input, stepSeconds);
         Player.SpeedScale = (1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom) * WadeScale;
-        Player.Step(Level, State, acted, stepSeconds, Events);
-        StepFall();
+        if (Jumping)
+        {
+            StepJump(command.Buttons, stepSeconds);
+        }
+        else if (RopingIn)
+        {
+            Player.Look(command.LookYaw, command.LookPitch);
+        }
+        else if (InScene)
+        {
+            StepScenes(command, stepSeconds);
+        }
+        else if (!Boarded && !CarriedOnRamp)
+        {
+            Player.Step(Level, State, acted, stepSeconds, Events);
+            WatchTheEdge(command.Buttons);
+            StepFall();
+        }
+
+        // After the player has moved, and in place of their moving once they are aboard.
+        StepBoarding(stepSeconds);
+        StepRamp(acted, stepSeconds);
+
         Vitals.Step(stepSeconds);
 
         switch (Weapons.Step(acted, stepSeconds))
@@ -289,6 +337,7 @@ public sealed partial class GameSim
                 break;
             case WeaponSignal.GrenadePinPulled:
                 Events.Add(new SimEvent(SimEventKind.GrenadePin, -1, Player.Eye));
+                NotePin();
                 break;
             case WeaponSignal.GrenadeThrown:
                 ThrowGrenade();
@@ -296,53 +345,107 @@ public sealed partial class GameSim
             case WeaponSignal.ToolUsed:
                 UseTool();
                 break;
+            case WeaponSignal.ChangeStarted:
+                Events.Add(new SimEvent(SimEventKind.FormChanging, -1, Player.Eye, PlayerWeapons.ChangeSeconds, Detail: Weapons.CurrentIndex));
+                break;
+            case WeaponSignal.FormChanged:
+                Events.Add(new SimEvent(SimEventKind.FormChanged, -1, Player.Eye, Detail: Weapons.CurrentIndex));
+                break;
+            case WeaponSignal.ChangeRefused:
+                Messages.Add("NO SILENCER TO FIT");
+                break;
         }
 
+        StepWhiteOut(stepSeconds);
         StepThrown(stepSeconds);
+        StepTripBombs(stepSeconds);
 
         // Devices first: holding Use on a reader mustn't also open the door beside it with the same press.
         bool deviceTookUse = Devices.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use), usePressed, stepSeconds, Seconds, Events, Messages);
 
         StepSteamAndCouplings(input, stepSeconds);
+        deviceTookUse |= StepScreening(usePressed && !deviceTookUse, stepSeconds);
+        deviceTookUse |= StepRideOut(usePressed && !deviceTookUse, stepSeconds);
+        StepHunt(input.IsHeld(CommandButtons.Fire), stepSeconds);
         bool ambushTookUse = StepAmbush(usePressed && !deviceTookUse, stepSeconds);
         StepSiege(stepSeconds);
         StepLure(stepSeconds);
         StepHandovers();
         StepFinale(stepSeconds);
+        StepCabin(stepSeconds);
+        StepCapture(stepSeconds);
+        StepFugitive(stepSeconds);
         StepAllies(stepSeconds);
+        StepPartner(stepSeconds);
+        StepStormDoors(stepSeconds);
         StepParties(stepSeconds);
+        StepReinforcements(stepSeconds);
+        StepPursuit(stepSeconds);
+        StepBreaches();
+        StepHelicopters(stepSeconds);
+        StepLock(stepSeconds);
+        StepMouths(stepSeconds);
+        StepDogs(stepSeconds);
+        StepSleepers(stepSeconds);
+        StepPressure();
+        StepDrops();
+        StepRopeIn(command.Buttons, stepSeconds);
+        StepSleds(stepSeconds);
         StepLockdown();
         StepUnlocks();
+        StepDoorHolds();
+
+        // After the locks, so that whoever is let go looks for a way out through a door that is already open.
+        StepJailbreak();
+        StepHanging(stepSeconds);
+        StepOverwatch();
+        StepWallRun(stepSeconds);
+        StepWitnesses();
+        StepAlarmRunsOut(stepSeconds);
+        StepReception();
         StepChanges();
+        StepFilm();
+        StepPower();
         StepTide(stepSeconds);
         StepStorm();
         StepBlizzard();
         StepNests(stepSeconds);
+        StepCourse(stepSeconds);
+        StepHack(stepSeconds);
         StepRadioCues();
         StepClocks(stepSeconds);
         StepTannoy();
         StepReckoning();
         StepTurrets(stepSeconds);
+        StepDroneGuns(stepSeconds);
+        StepTanks(stepSeconds);
         StepSetPieces();
-        StepDestruct(stepSeconds);
+        StepDestruct();
+        StepFires(stepSeconds);
         StepTraps(stepSeconds);
         StepLeavers();
         StepOverhead();
         StepHazardsAndRides(input, stepSeconds);
+        StepTrains();
+        StepGlare(stepSeconds);
+        StepWires();
+        Guards.Headlamps = Headlamps;
         StepSnatch(stepSeconds);
+        StepStandoff(stepSeconds);
         StepMovers(stepSeconds);
 
         // A weapon left in the level comes to hand; a uniform is on from the moment it is taken.
         while (Devices.WeaponsFound.Count > 0)
         {
-            if (Arsenal.Find(Devices.WeaponsFound.Dequeue()) is WeaponDefinition left)
+            (string id, int count) = Devices.WeaponsFound.Dequeue();
+            if (Arsenal.Find(id) is WeaponDefinition left)
             {
-                TakeWeapon(left);
+                TakeWeapon(count > 0 ? left with { StartingMagazine = count } : left);
             }
         }
 
         bool wasDisguised = Guards.Disguised;
-        if (Devices.HasUniform && !Guards.WearsUniform && Weapons.Phase != WeaponPhase.Holstered)
+        if (Devices.HasUniform && !Guards.WearsUniform && !HandsInnocent)
         {
             // Said once, as the coat goes on: the one thing most likely to give it away at once.
             Messages.Add("PUT YOUR WEAPON AWAY");
@@ -361,15 +464,21 @@ public sealed partial class GameSim
         }
 
         // Then people: a hostage is freed by the same hold, unless a device already has it.
+        int spokenBefore = Guards.Spoken.Count;
         bool personTookUse = People.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use) && !deviceTookUse, stepSeconds, Seconds, Tick, Mission, Events, Messages);
-        bool sitTookUse = StepSitting(usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && Devices.Prompt.Text.Length == 0, stepSeconds);
-        if (usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !sitTookUse && !UseWhatIsAhead() && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
+        TakeTurnsToSpeak(spokenBefore);
+        bool bombTookUse = StepTakeTripBomb(input.IsHeld(CommandButtons.Use), !deviceTookUse && !personTookUse && !ambushTookUse, stepSeconds);
+        bool sitTookUse = StepSitting(usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && Devices.Prompt.Text.Length == 0, stepSeconds);
+        if (usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && !sitTookUse && !UseWhatIsAhead() && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
         {
             _reloadNextStep = true;
         }
 
         MakeFootstepNoise(stepSeconds);
+        Guards.HoldWave = WaveWouldBeSeen();
         Guards.Step(SeenPlayer(), stepSeconds, Seconds, Events);
+        ResolveBreaches();
+        ReportFallsFromRopes();
         if (wasDisguised && !Guards.Disguised)
         {
             Messages.Add(Devices.HasUniform ? "THE UNIFORM IS NO USE NOW" : "THEY KNOW YOUR FACE NOW");
@@ -397,16 +506,17 @@ public sealed partial class GameSim
 
         // Last, so it judges the step as it ended: what was done, who went down, what is left.
         Mission.Step(this, stepSeconds);
+        TakeTurnsOnTheAir(messagesBefore);
         NoteTheAir(messagesBefore);
     }
 
     /// <summary>
     /// Walking over a gun on the floor takes it: its magazine as ammunition if the player already carries
-    /// one like it, the gun itself if not.
+    /// one like it, the gun itself if not. Nobody aboard anything leans out for one.
     /// </summary>
     private void PickUpGuns()
     {
-        if (Guards.TakeGunNear(Player.Position, out string gunId) && Arsenal.Find(gunId) is WeaponDefinition found)
+        if (!Boarded && Guards.TakeGunNear(Player.Position, out string gunId) && Arsenal.Find(gunId) is WeaponDefinition found)
         {
             TakeWeapon(found);
         }
@@ -432,10 +542,11 @@ public sealed partial class GameSim
     {
         Vector3 velocity = Player.Velocity;
         // The kettle in the hand is a kettle: nobody takes it for a weapon.
-        bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing && Weapons.Current?.Definition.Kind != WeaponKind.Tool;
+        // Changing its silencer over, it is as plain to see as ever; a suitcase counts once it has come open.
+        bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing or WeaponPhase.Changing && Weapons.Current?.Definition.Kind != WeaponKind.Tool;
         return new PlayerSeen(
             Player.Position, ViewEye, Player.Height, Player.Room, new Vector2(velocity.X, velocity.Z).Length(),
-            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown, MathF.Abs(Lean) > 0.3f);
+            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown && !Jumping && !Boarded && !RopingIn && !Captive && !InScene && RampStage is not (RampStage.Running or RampStage.Landed or RampStage.Over), MathF.Abs(Lean) > 0.3f, Weapons.OpeningAGun);
     }
 
     /// <summary>
@@ -445,7 +556,7 @@ public sealed partial class GameSim
     private void KeepPlayerOffBodies()
     {
         float apart = Player.Tuning.Radius + Figures.BodyRadius;
-        for (int i = 0; i < Figures.States.Count; i++)
+        for (int i = 0; i < Figures.States.Count && !Boarded && !InScene && !CarriedOnRamp; i++)
         {
             FigureState figure = Figures.States[i];
             Vector2 offset = new(Player.Position.X - figure.Position.X, Player.Position.Z - figure.Position.Z);

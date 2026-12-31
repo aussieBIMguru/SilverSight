@@ -75,6 +75,21 @@ public sealed class SoundTests
         Assert.Equal(Synth.Render(new SfxPreset("plain", [voice])), Synth.Render(new SfxPreset("plain", [voice with { Sweep = -0.3f }])));
     }
 
+    [Fact]
+    public void AManFalling_ScreamsForAboutAsLongAsHeFalls_FadingAllTheWay()
+    {
+        SfxPreset preset = Sounds.Underworks.Single(one => one.Name == Sounds.FallScream);
+        Assert.DoesNotContain(Sounds.All, one => one.Name == preset.Name);
+        Assert.All(preset.Voices, voice => Assert.True(voice.Sweep > 0f));
+        short[] scream = Synth.Render(preset);
+        int second = Synth.DefaultSampleRate;
+        Assert.InRange(scream.Length / (float)second, 2.5f, 6f);
+        double first = Level(scream.AsSpan(second / 5, second / 2)), middle = Level(scream.AsSpan(second * 3 / 2, second / 2)), last = Level(scream.AsSpan(second * 5 / 2, second / 4));
+        Assert.True(first > 0.1 && middle > 0.02, $"{first:0.000}, {middle:0.000}");
+        Assert.True(first > middle && middle > last, $"{first:0.000}, {middle:0.000}, {last:0.000}");
+        Assert.True(scream.Max(sample => Math.Abs((int)sample)) < short.MaxValue);
+    }
+
     [Theory]
     [MemberData(nameof(Names))]
     public void Sound_IsAudible_NotClipped_AShortEffect_AndTheSameEveryTime(string name)

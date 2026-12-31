@@ -296,7 +296,7 @@ public static partial class Barracks
 
         // A beam across the gateway from post to post, high enough for a lorry's tilt.
         b.Scenery("gate.lintel", s.Yard.At(129.5f, 77f), new Vector3(129.36f, 3.3f, 73.45f), new Vector3(129.64f, 3.6f, 80.55f), "timber_wall", 1.2f);
-        b.Scenery("gate.board", s.Yard.At(129.5f, 77f), new Vector3(129.3f, 2.9f, 76.1f), new Vector3(129.34f, 3.3f, 77.9f), "sign_danger", 0.9f);
+        b.Scenery("gate.board", s.Yard.At(129.5f, 77f), new Vector3(129.3f, 2.8f, 76.7f), new Vector3(129.34f, 3.4f, 77.3f), "sign_danger", 0.6f);
 
         // The sentry box: a back and two sides, open towards the road, under its own roof.
         bool box = onGround("gate.box.back", 129.2f, 71.6f, 129.3f, 72.8f, 2.3f, "timber_wall", 1.2f, 0f, true);

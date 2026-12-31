@@ -11,7 +11,7 @@ public enum AmmoKind
     None,
     /// <summary>Pistol rounds: the Wren and the Halden.</summary>
     Pistol,
-    /// <summary>Machine-gun rounds: the Krieg, silenced or not, and the Kolt-Varga.</summary>
+    /// <summary>Machine-gun rounds: the Krieg, silenced or not, and the Klt-Varga.</summary>
     Machine,
     /// <summary>Magnum rounds: the Opus Magnum.</summary>
     Magnum,
@@ -19,6 +19,8 @@ public enum AmmoKind
     Rifle,
     /// <summary>Shotgun shells: the Harrow.</summary>
     Shell,
+    /// <summary>Rockets: the Anvil.</summary>
+    Rocket,
 }
 
 // The guns added after the first seven (R35). They are defined apart from the first file's lists, which
@@ -27,7 +29,7 @@ public static partial class Arsenal
 {
     /// <summary>
     /// The Krieg SMG, by Deutsche DMK (our own maker and name; Gavin, 25 Dec 2026): what you are usually
-    /// issued in place of the rifle. Faster and handier than the Kolt-Varga and easier to hold on a man,
+    /// issued in place of the rifle. Faster and handier than the Klt-Varga and easier to hold on a man,
     /// and as good across a room; down a long corridor the rifle is the better gun. Its numbers are
     /// first guesses, set so that the bots which fought the last levels with the rifle still can.
     /// </summary>
@@ -91,6 +93,7 @@ public static partial class Arsenal
         StartingReserve = 24,
         ShotsPerSecond = 1.8f,
         Damage = 62f,
+        HeadAlwaysKills = true,
         ReloadSeconds = 2.4f,
         ReloadClickSeconds = 1.6f,
         RaiseSeconds = 0.34f,
@@ -124,6 +127,7 @@ public static partial class Arsenal
         AmmoKind.Magnum => 6,
         AmmoKind.Rifle => 5,
         AmmoKind.Shell => 5,
+        AmmoKind.Rocket => 1,
         _ => 0,
     };
 
@@ -135,6 +139,7 @@ public static partial class Arsenal
         AmmoKind.Magnum => "MAGNUM ROUNDS",
         AmmoKind.Rifle => "RIFLE ROUNDS",
         AmmoKind.Shell => "SHELLS",
+        AmmoKind.Rocket => "ROCKETS",
         _ => string.Empty,
     };
 }

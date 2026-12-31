@@ -53,9 +53,27 @@ public sealed partial class GamePresenter : IDisposable
         _lines = new LineBatch(device);
         _setPieces = new SetPieceView(device, sim.Level, textures);
         _level.SetPieces = _setPieces;
+        _armoury = new ArmouryView(device, textures);
+        _level.Armoury = _armoury;
+        _trains = new TrainView(device, sim.Level, textures);
+        _level.Trains = _trains;
+        _helicopters = new HelicopterView(device, sim.Level, textures);
+        _level.Helicopters = _helicopters;
+        _speedboats = new SpeedboatView(device, sim.Level, textures);
+        _level.Speedboats = _speedboats;
+        _snowmobiles = new SnowmobileView(device, sim.Level, textures);
+        _level.Snowmobiles = _snowmobiles;
+        _dogs = new DogView(device, sim.Level, textures);
+        _level.Dogs = _dogs;
     }
 
     private readonly SetPieceView _setPieces;
+    private readonly ArmouryView _armoury;
+    private readonly TrainView _trains;
+    private readonly HelicopterView _helicopters;
+    private readonly SpeedboatView _speedboats;
+    private readonly SnowmobileView _snowmobiles;
+    private readonly DogView _dogs;
 
     /// <summary>The level view, for what was in view and how much was drawn.</summary>
     public LevelView Level => _level;
@@ -86,8 +104,25 @@ public sealed partial class GamePresenter : IDisposable
                     _effects.AddDust(sim.Level, sim.State, simEvent.Position, ViewShake.LandingRadius);
                     break;
 
+                case SimEventKind.DropWarning:
+                    // Grit out of the shaft men are about to come down (R46).
+                    _effects.AddDust(sim.Level, sim.State, simEvent.Position - N.Vector3.UnitY * 0.4f, DropGritMetres);
+                    break;
+
+                case SimEventKind.BurstWentOff:
+                    _effects.AddBurst(sim.Level, sim.State, simEvent.Position, (BurstKind)simEvent.Detail, simEvent.Amount);
+                    break;
+
+                case SimEventKind.LiftCarried:
+                    _effects.CarryMarks(sim.Level.Rooms[simEvent.Subject], simEvent.Amount);
+                    break;
+
+                case SimEventKind.WindowCrashed:
+                    _effects.AddShards(sim.Level, sim.State, simEvent.Position, simEvent.Direction);
+                    break;
+
                 case SimEventKind.PaneStarred:
-                    _effects.AddMark(sim.Level, sim.State, simEvent.Position, simEvent.Direction, SurfaceKind.Glass, simEvent.Amount);
+                    _effects.AddMark(sim.Level, sim.State, simEvent.Position, simEvent.Direction, SurfaceKind.Glass, simEvent.Amount, simEvent.Subject);
                     break;
 
                 case SimEventKind.GasVented:
@@ -97,6 +132,20 @@ public sealed partial class GamePresenter : IDisposable
                 case SimEventKind.LampBroken:
                     // Only noted here: a blast that breaks three lamps should bake their rooms once, not thrice.
                     _level.NoteLampBroken(simEvent.Subject);
+                    break;
+
+                case SimEventKind.PowerSwitched:
+                    _level.NotePowerSwitched();
+                    break;
+
+                case SimEventKind.FireCaught:
+                    // It goes up with a puff, and lights the place from then on.
+                    _effects.AddExplosion(sim.Level, sim.State, simEvent.Position + N.Vector3.UnitY * 0.6f, CatchPuffMetres);
+                    if (simEvent.Subject >= 0)
+                    {
+                        _level.NoteLampLit(simEvent.Subject);
+                    }
+
                     break;
 
                 case SimEventKind.Flash:
@@ -109,6 +158,14 @@ public sealed partial class GamePresenter : IDisposable
                     _effects.AddExplosion(sim.Level, sim.State, simEvent.Position, simEvent.Amount);
                     break;
 
+                case SimEventKind.IceBroken:
+                    _effects.AddIceBreak(simEvent.Position, simEvent.Amount);
+                    break;
+
+                case SimEventKind.Geyser:
+                    _effects.AddGeyser(simEvent.Position, simEvent.Amount);
+                    break;
+
                 case SimEventKind.GuardFired:
                     // A guard's shot: a flash at his muzzle. Its streak comes with the round's own event.
                     _lights.AddFlash(sim.Level, sim.State, simEvent.Position, GuardFlashRadius);
@@ -118,6 +175,7 @@ public sealed partial class GamePresenter : IDisposable
                     if (simEvent.Detail >= 0 && simEvent.Detail < sim.Weapons.Slots.Count)
                     {
                         _weapon.OnShot(sim.Weapons.Slots[simEvent.Detail].Definition);
+                        _effects.AddCase(sim, sim.Weapons.Slots[simEvent.Detail].Definition);
                     }
 
                     break;
@@ -129,17 +187,28 @@ public sealed partial class GamePresenter : IDisposable
                 case SimEventKind.Tracer:
                     (N.Vector3 from, N.Vector3 to) = TracerOf(simEvent);
                     _effects.AddTracer(from, to);
+                    if (EffectsView.SeaMetBy(sim.Level.Def.Sky, simEvent.Position, simEvent.Direction, simEvent.Amount, sim.Seconds) is N.Vector3 sea)
+                    {
+                        _effects.AddImpact(sim.Level, sim.State, sea, N.Vector3.UnitY, ImpactLooks.Of(sim.Level.Def.Sky.SeaTexture, SurfaceKind.Water), N.Vector3.Distance(sea, sim.ViewEye));
+                    }
+
                     break;
 
                 case SimEventKind.BulletHit:
-                    // A door moves, so a mark on one belongs to the door; everything else is marked in the world.
+                    if (simEvent.Subject >= 0 || (SurfaceKind)simEvent.Detail != SurfaceKind.Flesh)
+                    {
+                        // The player being hit names nobody, and would be a cloud in their own eyes.
+                        _effects.AddImpact(sim.Level, sim.State, simEvent.Position, simEvent.Direction, ImpactLooks.Of(simEvent.Texture, (SurfaceKind)simEvent.Detail), N.Vector3.Distance(simEvent.Position, sim.ViewEye));
+                    }
+
+                    // A door moves, so a mark on one belongs to the door; a mark on a prop goes with it (EffectsView.Marks.cs).
                     if (simEvent.Door >= 0)
                     {
                         _level.AddDoorMark(simEvent.Door, simEvent.Position, simEvent.Direction, (SurfaceKind)simEvent.Detail);
                     }
                     else
                     {
-                        _effects.AddMark(sim.Level, sim.State, simEvent.Position, simEvent.Direction, (SurfaceKind)simEvent.Detail);
+                        _effects.AddMark(sim.Level, sim.State, simEvent.Position, simEvent.Direction, (SurfaceKind)simEvent.Detail, prop: simEvent.Prop);
                     }
 
                     break;
@@ -172,6 +241,75 @@ public sealed partial class GamePresenter : IDisposable
         return (tracer.Position + right * BarrelFromEye.X + up * BarrelFromEye.Y + direction * ahead, to);
     }
 
+    /// <summary>How wide the grit falls from a shaft men are coming down, in metres.</summary>
+    public const float DropGritMetres = 0.9f;
+
+    /// <summary>Seconds between one puff of a trail and the next.</summary>
+    private const float TrailSeconds = 0.05f;
+
+    private float _trail;
+
+    /// <summary>What a rocket leaves behind it, and a helicopter that has been hit or lies burning.</summary>
+    private void Smoke(GameSim sim, float frameSeconds)
+    {
+        _trail += frameSeconds;
+        if (_trail < TrailSeconds)
+        {
+            return;
+        }
+
+        _trail = 0f;
+        Powder(sim);
+        foreach (ThrownThing thing in sim.Thrown)
+        {
+            if (thing.Kind == SilverSight.Sim.Weapons.WeaponKind.Rocket)
+            {
+                _effects.AddSmoke(thing.Position - thing.Velocity * 0.03f, 0.7f, 1.1f, new Color(176, 170, 160), burning: false);
+            }
+        }
+
+        for (int i = 0; i < sim.Level.Def.Helicopters.Count; i++)
+        {
+            HelicopterStage stage = sim.HelicopterDoing(i);
+            if (stage == HelicopterStage.Falling)
+            {
+                _effects.AddSmoke(sim.HelicopterPoint(i, new N.Vector3(0f, 1.1f, 1.6f)), 2.6f, 2f, new Color(44, 40, 38), burning: true);
+            }
+            else if (stage == HelicopterStage.Sinking)
+            {
+                // Steam, where what was burning meets the water.
+                _effects.AddSmoke(sim.HelicopterCrash(i) + N.Vector3.UnitY * 0.8f, 3f, 1.6f, new Color(206, 214, 222), burning: false);
+            }
+            else if (sim.TankBurns(i) && stage is HelicopterStage.Attacking or HelicopterStage.Hovering)
+            {
+                N.Vector3 tank = SilverSight.Sim.GameSim.TankPlace;
+                _effects.AddSmoke(sim.HelicopterPoint(i, tank with { X = tank.X * sim.CrewOf(i)!.TankHit, Z = tank.Z + 1f }), 1.4f, 1.3f, new Color(52, 48, 46), burning: true);
+            }
+            else if (stage == HelicopterStage.Down && !sim.HelicopterSinks(i) && sim.Level.Def.Helicopters[i].Gunners > 0 && (int)(sim.Seconds * 4.0) != (int)((sim.Seconds - TrailSeconds) * 4.0))
+            {
+                _effects.AddSmoke(sim.Level.Def.Helicopters[i].CrashAt + N.Vector3.UnitY * 1.4f, 2.4f, 3.4f, new Color(40, 36, 34), burning: true);
+            }
+        }
+    }
+
+    /// <summary>What a snowmobile with men on it throws up behind it, and what a wrecked one gives off.</summary>
+    private void Powder(GameSim sim)
+    {
+        for (int i = 0; i < sim.Level.Def.Sleds.Count; i++)
+        {
+            SledSeen sled = sim.SledAt(i);
+            N.Vector3 forward = new(-MathF.Sin(sled.Yaw), 0f, -MathF.Cos(sled.Yaw));
+            if (sled.Speed > 3f)
+            {
+                _effects.AddPowder(sled.At - forward * 1.5f + N.Vector3.UnitY * 0.2f, forward * sled.Speed);
+            }
+            else if (sled.Stage == SledStage.Wrecked && (int)(sim.Seconds * 3.0) != (int)((sim.Seconds - TrailSeconds) * 3.0))
+            {
+                _effects.AddSmoke(sled.At + N.Vector3.UnitY * 0.6f, 1.3f, 2.4f, new Color(44, 40, 38), burning: true);
+            }
+        }
+    }
+
     /// <summary>How far a guard's muzzle flash lights, in metres.</summary>
     public const float GuardFlashRadius = 5f;
 
@@ -181,7 +319,11 @@ public sealed partial class GamePresenter : IDisposable
         _sinceRedraw += frameSeconds;
         _lights.Update(frameSeconds);
         _effects.Update(frameSeconds);
+        Smoke(sim, frameSeconds);
         _weapon.Update(sim, frameSeconds, _turnRate);
+        _shake.Jolt(TrainView.ShakeAt(sim, sim.Player.Eye));
+        _shake.Jolt(PlaneShake(sim));
+        LaunchTrail(sim, frameSeconds);
         _shake.Update(frameSeconds);
         _setPieces.Update(sim, _effects, frameSeconds);
     }
@@ -217,6 +359,12 @@ public sealed partial class GamePresenter : IDisposable
     public CameraPose PlayerCamera(GameSim sim, float alpha, float pendingYaw, float pendingPitch, out N.Vector2 crosshair)
     {
         crosshair = N.Vector2.Zero;
+        if (sim.InScene)
+        {
+            // Not theirs to turn: a look would be there for a moment, and gone at the next step.
+            pendingYaw = pendingPitch = 0f;
+        }
+
         if (sim.Aim.Aiming && sim.Weapons.Current is WeaponSlot slot)
         {
             (crosshair, pendingYaw, pendingPitch) = PlayerAim.ApplyLook(
@@ -237,6 +385,7 @@ public sealed partial class GamePresenter : IDisposable
             Eye = camera.Eye + sim.LeanOffset + sim.SeatOffset - N.Vector3.UnitY * (DeathDropMetres * fallen),
             Yaw = camera.Yaw + joltYaw,
             Pitch = camera.Pitch + _weapon.CameraKickRadians + DeathTipRadians * fallen + joltPitch,
+            Roll = sim.PreviousViewRoll + (sim.ViewRoll - sim.PreviousViewRoll) * alpha,
         };
     }
 
@@ -267,6 +416,13 @@ public sealed partial class GamePresenter : IDisposable
         // Alarm beacons turn for the alarm, and for a place that is coming apart (DestructDef).
         _lights.AlarmOn = sim.State.AlarmOn || sim.DestructRunning;
         _setPieces.Read(sim);
+        _armoury.Read(sim, request.FirstPerson);
+        _trains.Read(sim);
+        _helicopters.Read(sim);
+        _speedboats.Read(sim);
+        _snowmobiles.Read(sim);
+        _dogs.Read(sim);
+        _lights.Headlamps = sim.Headlamps;
         _lights.Off = sim.State.MovingLightOff;
         _lights.Torches = sim.Guards;
         _lights.PlayerTorch = sim.TorchBeam(out SilverSight.Sim.World.LightBeam torch) ? torch : null;
@@ -274,7 +430,12 @@ public sealed partial class GamePresenter : IDisposable
         _lights.PlayerTorchSpill = sim.Level.Def.Mission?.Torch is SilverSight.Sim.World.TorchDef carried ? (carried.SpillShare, carried.SpillMetres) : (0f, 0f);
         _level.WaterY = sim.TideY;
         _level.SkyFlash = SkyFlash(sim);
-        _level.Whiteout = sim.WhiteoutStrength;
+        _level.Whiteout = MathF.Max(sim.WhiteoutStrength, WaveWhite(sim));
+        _level.SinceBlast = sim.SinceLanding;
+        _level.NightVision = request.FirstPerson ? sim.GogglesDown : 0f;
+        DrawFeed(sim, request.Look);
+        _level.WithTheEye = (sim.Jumping || sim.Boarded || sim.RopingIn || sim.RampMoving) && request.FirstPerson ? camera.Eye - sim.ViewEye : N.Vector3.Zero;
+        _snowmobiles.WithTheEye = _helicopters.WithTheEye = _level.WithTheEye;
         _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown, sim.Weapons);
         int triangles = _level.TriangleCount;
 
@@ -291,7 +452,7 @@ public sealed partial class GamePresenter : IDisposable
 
         _lines.Draw(_level.View, _level.Projection);
 
-        if (request.FirstPerson)
+        if (request.FirstPerson && !sim.Jumping && !sim.Boarded && !sim.RopingIn && !sim.InScene)
         {
             // The gun takes the light where the player stands: the room's, plus any beam he is caught in.
             N.Vector3 light = LightSampler.ForCharacter(sim.Level, sim.State, camera.Eye, camera.Room, out N.Vector3 towards);
@@ -314,5 +475,12 @@ public sealed partial class GamePresenter : IDisposable
         _effects.Dispose();
         _lines.Dispose();
         _setPieces.Dispose();
+        _armoury.Dispose();
+        _trains.Dispose();
+        _helicopters.Dispose();
+        _speedboats.Dispose();
+        _snowmobiles.Dispose();
+        _dogs.Dispose();
+        _feed?.Dispose();
     }
 }

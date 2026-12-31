@@ -180,7 +180,7 @@ internal static partial class ReelPainter
         canvas.FillHull([new(middle - 104f, height), new(middle - 104f, 222f), new(middle - 40f, 196f), new(middle + 30f, 222f), new(middle + 30f, height)], ink);
         canvas.FillHull([new(middle + 20f, height), new(middle + 20f, 214f), new(width + 10f, 214f), new(width + 10f, height)], ink);
         canvas.Rect((int)middle - 78, 192, 9, 22, ink);
-        Idle.Sample(beats * CreditsReel.BeatSeconds, Posed);
+        Idle.Sample(beats * part.BeatSeconds, Posed);
         Figure(canvas, Posed, new Vector2(middle + 104f, 215f), 27f, -1, ink);
 
         for (int slot = 0; slot < 2; slot++)
@@ -244,7 +244,7 @@ internal static partial class ReelPainter
         float roll = MathF.Atan2(axis.Y, axis.X) + MathF.PI / 2f;
         Pose.Blend(Poses.Stand, Poses.Aim, Arrive((beats % 4f) * 1.5f) * (1f - Arrive((beats % 4f - 2.5f) * 1.5f)), Posed);
         Figure(canvas, Posed, dark - axis * foot, scale, 1, White, roll, armed: true);
-        Idle.Sample(beats * CreditsReel.BeatSeconds, Posed);
+        Idle.Sample(beats * part.BeatSeconds, Posed);
         Figure(canvas, Posed, light + axis * foot, scale, 0, Black, roll + MathF.PI);
 
         if (CreditsReel.CreditAt(part, beats, 0, out float up) is ReelCredit his)

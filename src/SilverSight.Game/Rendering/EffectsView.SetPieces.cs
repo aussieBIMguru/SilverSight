@@ -41,6 +41,26 @@ public sealed partial class EffectsView
         _nextFire = (_nextFire + 1) % MaxFire;
     }
 
+    /// <summary>
+    /// One piece of fire thrown down out of something that burns as it goes up (HAVEN's missiles): white-hot at the mouth, wider and redder
+    /// the further it has got, and nowhere the same twice.
+    /// </summary>
+    /// <param name="mouth">The middle of where it comes out.</param>
+    /// <param name="across">Half how wide that is, in metres.</param>
+    /// <param name="rose">How far the mouth has come since last time, so that a fast one leaves no gaps.</param>
+    /// <param name="thrown">How fast it is thrown down, in metres a second.</param>
+    /// <param name="wide">How wide it gets.</param>
+    public void AddThrownFire(N.Vector3 mouth, float across, float rose, float thrown, float wide)
+    {
+        N.Vector3 off = new((Chance() * 2f - 1f) * across * 0.6f, -rose * Chance(), (Chance() * 2f - 1f) * across * 0.6f);
+        _fire[_nextFire] = new Puff
+        {
+            Position = mouth + off, Velocity = new N.Vector3(off.X * 2.4f, -thrown * (0.7f + 0.6f * Chance()), off.Z * 2.4f),
+            Life = FireSeconds * (0.9f + 0.6f * Chance()), From = across * 1.3f, To = wide * (0.7f + 0.5f * Chance()), Light = Color.White,
+        };
+        _nextFire = (_nextFire + 1) % MaxFire;
+    }
+
     /// <summary>A puff of gas: thick, pale and greenish, hanging where it is let in.</summary>
     public void AddGas(N.Vector3 position, float wide)
     {

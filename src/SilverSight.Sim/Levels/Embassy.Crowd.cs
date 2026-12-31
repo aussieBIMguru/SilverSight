@@ -9,6 +9,12 @@ namespace SilverSight.Sim.Levels;
 // frightened if it comes to that.
 public static partial class Embassy
 {
+    /// <summary>
+    /// The grey-haired man by the front door, who wishes you good evening and is never remarked on. He is the
+    /// Meridian (STORY §3, mission 5), and the same man, in the same look and voice, as in CHAMBERS and RETREAT.
+    /// </summary>
+    public const string GreyMan = "guest.grey";
+
     private static void BuildCrowd(Plan plan)
     {
         LevelBuilder b = plan.Builder;
@@ -76,5 +82,8 @@ public static partial class Embassy
             Stop("round.turn.hall", Hall, 23.6f, 3.4f, FaceSouth), Stop("round.turn.ballroom", Ballroom, 15.4f, 24.4f, FaceEast), Stop("round.turn.terrace", Terrace, 22.6f, 28.8f, FaceSouth));
         b.Stroller("guest.turn.2", TerraceWest, new Vector3(11.6f, 0f, 28.6f), FaceSouth, "evening_dress",
             Stop("round.air.terrace", TerraceWest, 11.6f, 28.6f, FaceSouth), Stop("round.air.fountain", Garden, 17.6f, 36f, FaceSouth), Stop("round.air.bench", Garden, 22.6f, 40f, FaceWest));
+
+        // Last of all, since everybody else's voice goes by their place in the list.
+        Stand(GreyMan, Hall, 23.8f, 1.6f, FaceWest, "meridian");
     }
 }

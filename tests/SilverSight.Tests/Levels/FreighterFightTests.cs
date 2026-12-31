@@ -309,7 +309,9 @@ public sealed class FreighterFightTests(ITestOutputHelper output)
             && bot.Go("the gangway", FreighterPlayTests.OverTheGangway)
             && bot.Go("the engine room", FreighterPlayTests.ToTheMaster[..^1])
             && bot.Wait("the engine room's fight", () => sim.Devices.Keys.Contains(Freighter.BridgeKey) || sim.Devices.ItemPosition(key) != level.Def.Items[key].Position, 40f)
-            && (sim.Devices.Keys.Contains(Freighter.BridgeKey) || bot.Go("the master's key", (105.3f, 8f), Lies(sim.Devices.ItemPosition(key))))
+
+            // It may fall against the casing, where nobody can stand on the very spot: near enough to have it is enough.
+            && (sim.Devices.Keys.Contains(Freighter.BridgeKey) || bot.Go("the master's key", (105.3f, 8f), Lies(sim.Devices.ItemPosition(key))) || sim.Devices.Keys.Contains(Freighter.BridgeKey))
             && bot.Go("back to the platform", (105.3f, 8f))
             && bot.Go("the starboard casing and the stair", FreighterPlayTests.ToTheBridgeDoor)
             && bot.Work("the bridge's lock", 110.33f, 9.5f, 1.3f, () => Device(Freighter.BridgeLock))
@@ -322,7 +324,7 @@ public sealed class FreighterFightTests(ITestOutputHelper output)
             && bot.Wait("the boat", () => sim.Mission.Outcome == MissionOutcome.Complete, 3f);
 
         int down = sim.Guards.All.Count(guard => sim.Figures.States[guard.Figure].IsDown);
-        return (done, $"{skill.Name} #{seed}: {(done ? "away in the boat" : bot.Alive ? "stopped at" : "died at")} {bot.Doing}, {sim.Seconds:0} s, {down} down, health {sim.Vitals.Health:0}, armour {sim.Vitals.Armour:0}.");
+        return (done, $"{skill.Name} #{seed}: {(done ? "away in the boat" : bot.Alive ? "stopped at" : "died at")} {bot.Doing}, {sim.Seconds:0} s, {down} down, health {sim.Vitals.Health:0}, armour {sim.Vitals.Armour:0}, at {sim.Player.Position:0.0}, key at {sim.Devices.ItemPosition(key):0.0}, near {string.Join(' ', sim.Guards.All.Where(guard => Vector3.Distance(sim.Figures.States[guard.Figure].Position, sim.Player.Position) < 4f).Select(guard => $"{guard.Id} {guard.Mind} {sim.Figures.States[guard.Figure].Position:0.0}"))}.");
     }
 
     [Fact]

@@ -57,7 +57,7 @@ public static partial class Archive
         b.Device(new DeviceDef
         {
             Id = CageReader, Room = floorNorth, Position = new Vector3(16f, StacksY + 1.2f, CageZ0 - Wall - 0.03f), Kind = DeviceKind.CardReader, Card = CardLevel.Red,
-            Door = new Vector2(15f, CageZ0 - Wall / 2f), Needed = true,
+            Door = new Vector2(15f, CageZ0 - Wall / 2f), Needed = true, Armoured = true,
         });
 
         // The middle tier: north, west and east of the floor.

@@ -318,7 +318,7 @@ public sealed partial class Level
 
             // An opening can't reach below the higher of its two floors or above the lower of its two
             // ceilings: a ray would pass under a floor or over a ceiling and never be stopped. The builder
-            // always gets this right; a level written by hand or by the designer may not.
+            // always gets this right; a level written by hand may not.
             // A floor that slopes along the opening is measured at its low end: two slopes that meet edge
             // to edge share a sill that follows them down.
             float highestFloor = MathF.Max(
@@ -352,7 +352,10 @@ public sealed partial class Level
         List<EdgeOpening> openings = room.Edges[edgeIndex].Openings;
         foreach (EdgeOpening other in openings)
         {
-            if (opening.T0 < other.T1 - OnEdgeTolerance && other.T0 < opening.T1 - OnEdgeTolerance)
+            // One over the other is no overlap: a tunnel's mouth in a rock face, and the open air above the face (QUARRY).
+            PortalDef mine = _portals[opening.Portal].Def, theirs = _portals[other.Portal].Def;
+            bool stacked = mine.SillY >= theirs.HeadY - OnEdgeTolerance || theirs.SillY >= mine.HeadY - OnEdgeTolerance;
+            if (!stacked && opening.T0 < other.T1 - OnEdgeTolerance && other.T0 < opening.T1 - OnEdgeTolerance)
             {
                 _problems.Add($"Portal '{portalId}' overlaps another portal on the same edge of room '{room.Def.Id}'.");
             }

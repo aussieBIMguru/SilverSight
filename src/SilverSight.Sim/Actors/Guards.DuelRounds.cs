@@ -42,7 +42,7 @@ public sealed partial class Guards
         for (int i = 0; i < _guards.Length; i++)
         {
             GuardState guard = _guards[i];
-            if (guard.Wave == wave && guard.Mind is GuardMind.Post or GuardMind.Patrol && !_figures.States[guard.Figure].IsDown)
+            if (guard.Wave == wave && guard.Drop == DropStage.None && guard.Mind is GuardMind.Post or GuardMind.Patrol && !_figures.States[guard.Figure].IsDown)
             {
                 Hunt(i, towards, room);
             }

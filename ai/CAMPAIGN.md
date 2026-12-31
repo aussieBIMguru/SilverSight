@@ -4,6 +4,8 @@
 
 **◆** marks Gavin's own missions. Everything else is a suggestion and can change. All names are placeholders.
 
+> **This file is Act One.** Act Two's missions and objectives are in [`ACT2.md`](ACT2.md) §2. Difficulty and unlocking below hold for both, except that Act Two has a ladder of its own.
+
 ## Story
 
 The plot, cast, dossier writing, clues, choices and ending are in [`STORY.md`](STORY.md). This file holds what each mission asks of the player.
@@ -40,7 +42,8 @@ Missions 15 and 16 split Gavin's single volcano mission, so each boss gets a fin
 | **Guard reaction** | 1.2 s | 0.7 s | 0.35 s |
 | **Guard accuracy** | × 0.6 | × 1 | × 1.2 |
 | **Damage to you** | × 0.6 | × 1 | × 1.3 |
-| **Guard health** | × 0.8 | × 1 | × 1.25; a head shot still kills |
+| **Guard health** | × 0.8 | × 1 | × 1.25 |
+| **Head shot on a guard who knows he is under attack** ◆ | Kills | Half the time staggers him, then kills | Staggers him, then kills |
 | **Hearing and sight** | Short | Normal | Long |
 | **Guards** | Fewer | Normal | A few more, better placed |
 | **Body armour** | Two vests | One | None |
@@ -108,7 +111,7 @@ Each mission teaches or stretches one or two devices, so they never all arrive a
 
 A long, dark vault corridor filled with red beams, in three stretches. The music drops to a heartbeat bass and the hum of the emitters.
 
-1. **Still beams.** Learn to duck, step over and weave.
+1. **Still beams.** Learn to duck and weave. None at foot level (Gavin, 28 Dec 2026).
 2. **Sweeping beams.** Walls of light move up and down the corridor on a steady beat. Read the rhythm, use the alcoves.
 3. **The changing grid.** The pattern switches every few seconds, with a click and a flicker as warning.
 

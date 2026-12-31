@@ -88,6 +88,17 @@ internal static class ViennaErrands
         }
     }
 
+    /// <summary>Stands still until the shot, which waits for the man across the water to come to his mark. False if it never comes.</summary>
+    public static bool UntilTheShot(GameSim sim)
+    {
+        for (int i = 0; i < 60 * 15 && !sim.AmbushFired; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        return sim.AmbushFired;
+    }
+
     /// <summary>From the start: in at the gate, across the first yard, and over the drop at the foot of the well.</summary>
     public static bool ToTheDrop(GameSim sim, WalkerBot bot, RoutePlanner planner) =>
         WalkBy(sim, bot, planner, 45.4f, 34f) && WalkBy(sim, bot, planner, 69.6f, 34.5f);

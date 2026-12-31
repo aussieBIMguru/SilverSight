@@ -10,7 +10,9 @@ public sealed class CreditsReelTests
 {
     private static readonly string[] Claude = ["CODING BY", "DEVELOPMENT BY", "GRAPHICS BY", "SOUND AND MUSIC BY", "TESTING BY", "GAMEPLAY BY", "STUNT COORDINATION BY"];
 
-    private static List<ReelCredit> All => [.. CreditsReel.Parts.SelectMany(part => part.Credits)];
+    private static readonly CreditsReel One = CreditsReel.ActOne;
+
+    private static List<ReelCredit> All => [.. One.Parts.SelectMany(part => part.Credits)];
 
     [Fact]
     public void EverybodyGavinAskedFor_IsCredited_InHisOrder_AndTheLastSumsItUp()
@@ -33,10 +35,15 @@ public sealed class CreditsReelTests
     {
         Assert.Equal(["RARE", "NINTENDO", "IAN FLEMING"], CreditsReel.Thanks.Select(credit => credit.Name));
         Assert.Contains("NOT AFFILIATED WITH OR ENDORSED BY", string.Join(' ', CreditsReel.NotAffiliated));
+        Assert.EndsWith("PEOPLE AND EVENTS ARE FICTITIOUS", string.Join(' ', CreditsReel.NotAffiliated));
 
         // The card stays up long enough to read once its last line has landed, and fits a 4:3 picture.
-        float left = CreditsReel.PartOf(ReelScene.Homage).Beats - 1f - CreditsReel.ThanksBeat - 4f;
-        Assert.True(left * CreditsReel.BeatSeconds >= 4.5f, $"{left * CreditsReel.BeatSeconds} s");
+        foreach ((CreditsReel reel, ReelScene scene) in ((CreditsReel, ReelScene)[])[(One, ReelScene.Homage), (CreditsReel.ActTwo, ReelScene.Dawn)])
+        {
+            float left = reel.PartOf(scene).Beats - 1f - reel.ThanksBeat - 4f;
+            Assert.True(left * reel.BeatSeconds >= 4.5f, $"{scene}: {left * reel.BeatSeconds} s");
+        }
+
         Assert.All(CreditsReel.Thanks.Select(credit => credit.Role).Concat(CreditsReel.NotAffiliated), line =>
         {
             Assert.True(line.Length <= CreditsReel.LongestRole, line);
@@ -47,24 +54,90 @@ public sealed class CreditsReelTests
     [Fact]
     public void TheReel_IsOneToTwoMinutes_WithNoGaps()
     {
-        Assert.InRange(CreditsReel.Seconds, 60f, 120f);
-        Assert.Equal(Enum.GetValues<ReelScene>(), CreditsReel.Parts.Select(part => part.Scene));
-        int bar = 0;
-        foreach (ReelPart part in CreditsReel.Parts)
-        {
-            Assert.Equal(bar, part.Bar);
-            Assert.All(part.Hits, hit => Assert.InRange(hit, 0f, part.Beats - 0.5f));
-            bar += part.Bars;
-        }
+        // Every scene there is belongs to one act's reel, in order.
+        Assert.Equal(Enum.GetValues<ReelScene>(), One.Parts.Concat(CreditsReel.ActTwo.Parts).Select(part => part.Scene));
+        Assert.InRange(One.Seconds, 60f, 120f);
 
-        Assert.Equal(ReelScene.Mark, CreditsReel.At(-1f, out _).Scene);
-        Assert.Equal(ReelScene.Name, CreditsReel.At(CreditsReel.Seconds + 5f, out _).Scene);
+        // Gavin, 31 Dec 2026, of Act Two's: "About 2 minutes".
+        Assert.InRange(CreditsReel.ActTwo.Seconds, 115f, 125f);
+        foreach (CreditsReel reel in (CreditsReel[])[One, CreditsReel.ActTwo])
+        {
+            int bar = 0;
+            foreach (ReelPart part in reel.Parts)
+            {
+                Assert.Equal(bar, part.Bar);
+                Assert.Same(part, reel.PartOf(part.Scene));
+                Assert.All(part.Hits, hit => Assert.InRange(hit, 0f, part.Beats - 0.5f));
+                bar += part.Bars;
+            }
+
+            Assert.Same(reel.Parts[0], reel.At(-1f, out _));
+            Assert.Same(reel.Parts[^1], reel.At(reel.Seconds + 5f, out _));
+        }
+    }
+
+    /// <summary>
+    /// Gavin, 31 Dec 2026: "same credits, but maybe for the sillier ones customize them ... stunt coordinator and onwards can change. The pretty
+    /// much everything by claude can change to LITERALLY EVERYTHING maybe".
+    /// </summary>
+    [Fact]
+    public void ActTwos_HasTheSameTenFirst_ThenItsOwn_AndLiterallyEverythingLast()
+    {
+        List<ReelCredit> two = [.. CreditsReel.ActTwo.Parts.SelectMany(part => part.Credits)];
+        Assert.Equal(All.TakeWhile(credit => credit.Role != "STUNT COORDINATION BY"), two.Take(10));
+        Assert.Equal(new ReelCredit("LITERALLY EVERYTHING BY", "CLAUDE CODE"), two[^1]);
+        Assert.InRange(two.Count - 11, 28, 40);
+        Assert.Equal(two.Count, two.Select(credit => credit.Role).Distinct().Count());
+        Assert.Equal("THE REGISTRY WILL RETURN IN ACT 3", CreditsReel.ActTwo.LastLine);
+
+        // No joke is told twice.
+        Assert.Empty(two.Skip(10).Select(credit => credit.Role).Intersect(All.Select(credit => credit.Role)));
+    }
+
+    /// <summary>Half of the first six were a name with nothing over it: black on black by day, and white on white by night.</summary>
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    [InlineData(true, 1)]
+    public void OverTheTwoBirds_EveryCreditShowsOnWhatItLiesOn(bool night, int slot)
+    {
+        Microsoft.Xna.Framework.Color ground = ReelPainter.BirdsGround(night, slot), ink = ReelPainter.BirdsInk(night, slot);
+        Assert.True(Math.Abs(ground.R - ink.R) > 150 && Math.Abs(ground.G - ink.G) > 150, $"{ink} on {ground}");
+    }
+
+    /// <summary>"viral clouds behind that fill the screen" (Gavin): they went off the top, and the end of the scene was empty.</summary>
+    [Theory]
+    [InlineData(320)]
+    [InlineData(426)]
+    public void TheClouds_FillThePicture_AndStay(int width)
+    {
+        const int height = 240, cell = 10;
+        foreach (float filled in (float[])[0.88f, 1f])
+        {
+            List<(Microsoft.Xna.Framework.Vector2 At, float Size)> clouds =
+            [
+                .. Enumerable.Range(0, ReelPainter.FarClouds).Select(i => ReelPainter.FarCloud(i, filled, width, height)),
+                .. Enumerable.Range(0, ReelPainter.NearClouds).Select(i => ReelPainter.NearCloud(i, filled, width, height)),
+            ];
+            int cells = 0, covered = 0;
+            for (int x = cell / 2; x < width; x += cell)
+            {
+                for (int y = cell / 2; y < height; y += cell)
+                {
+                    cells++;
+                    covered += clouds.Any(cloud => Microsoft.Xna.Framework.Vector2.Distance(cloud.At, new(x, y)) < cloud.Size * 0.8f) ? 1 : 0;
+                }
+            }
+
+            Assert.True(covered > cells * 0.95f, $"{covered} of {cells} covered at {filled}.");
+        }
     }
 
     [Fact]
     public void EveryPairedCredit_IsUpForThreeSecondsOrMore_AndFitsA4By3Picture()
     {
-        foreach (ReelPart part in CreditsReel.Parts.Where(part => part.Credits.Count > 1))
+        foreach (ReelPart part in One.Parts.Concat(CreditsReel.ActTwo.Parts).Where(part => part.Credits.Count > 1))
         {
             Dictionary<ReelCredit, float> up = [];
             const float step = 1f / 16f;
@@ -74,7 +147,7 @@ public sealed class CreditsReelTests
                 {
                     if (CreditsReel.CreditAt(part, beats, slot, out _) is ReelCredit credit)
                     {
-                        up[credit] = up.GetValueOrDefault(credit) + step * CreditsReel.BeatSeconds;
+                        up[credit] = up.GetValueOrDefault(credit) + step * part.BeatSeconds;
                     }
                 }
             }
@@ -83,7 +156,7 @@ public sealed class CreditsReelTests
             Assert.All(up.Values, seconds => Assert.True(seconds >= 2.99f, $"{part.Scene}: {seconds} s"));
         }
 
-        Assert.All(All, credit =>
+        Assert.All(All.Concat(CreditsReel.ActTwo.Parts.SelectMany(part => part.Credits)), credit =>
         {
             Assert.True(credit.Role.Length <= CreditsReel.LongestRole, credit.Role);
             Assert.True(HudCanvas.TextWidth(credit.Name.Length, 2) <= 200, credit.Name);
@@ -94,14 +167,48 @@ public sealed class CreditsReelTests
     [Fact]
     public void TheMusic_IsAsLongAsTheReel_AndStrikesOnEveryHit_AndHoldsItsBreathBeforeTheMissiles()
     {
-        short[] music = Music.RenderCredits();
-        const int rate = Synth.DefaultSampleRate;
-        Assert.Equal(CreditsReel.Seconds, music.Length / (float)rate, 2);
+        Func<float, float, float> Loud = StruckOnEveryHit(1);
 
-        // How loud it is for a stretch, from a time in beats.
+        // The breath, and the drop after it.
+        float drop = One.PartOf(ReelScene.Missiles).StartBeat;
+        Assert.True(Loud(drop - 0.5f, 0.45f) * 4f < Loud(drop, 4f), $"{Loud(drop - 0.5f, 0.45f):0} against {Loud(drop, 4f):0}");
+
+        // It builds: the colour half is louder than any of the black and white, and the end is quiet.
+        float Of(ReelScene scene) => Loud(One.PartOf(scene).StartBeat, One.PartOf(scene).Beats);
+        Assert.True(Of(ReelScene.Missiles) > Of(ReelScene.Duel));
+        Assert.True(Of(ReelScene.Sparrows) < Of(ReelScene.Duel));
+        Assert.True(Of(ReelScene.Volcano) > 1.5f * Of(ReelScene.Homage));
+        Assert.True(Loud(One.Seconds / One.BeatSeconds - 0.5f, 0.5f) < 200f);
+        Assert.InRange(Loud(0f, One.Seconds / One.BeatSeconds), Music.CreditsLevel * 0.9f, Music.CreditsLevel * 1.1f);
+    }
+
+    [Fact]
+    public void ActTwosMusic_StrikesOnEveryHit_AndHoldsItsBreathBeforeTheBlast_WhichIsTheLoudestThingInIt()
+    {
+        CreditsReel two = CreditsReel.ActTwo;
+        Func<float, float, float> Loud = StruckOnEveryHit(2);
+        ReelPart blast = two.PartOf(ReelScene.Blast);
+        float drop = blast.StartBeat + blast.Hits[1];
+        Assert.True(Loud(drop - 0.5f, 0.45f) * 4f < Loud(drop, 4f), $"{Loud(drop - 0.5f, 0.45f):0} against {Loud(drop, 4f):0}");
+
+        float Of(ReelScene scene) => Loud(two.PartOf(scene).StartBeat, two.PartOf(scene).Beats);
+        Assert.True(Of(ReelScene.Chairs) < Of(ReelScene.Holiday));
+        Assert.All(two.Parts.Where(part => part.Scene != ReelScene.Blast), part => Assert.True(Loud(drop, blast.Beats - blast.Hits[1]) > Of(part.Scene), $"{part.Scene}: {Of(part.Scene):0}"));
+        Assert.True(Loud(two.Seconds / two.BeatSeconds - 0.5f, 0.5f) < 200f);
+        Assert.InRange(Loud(0f, two.Seconds / two.BeatSeconds), Music.CreditsLevel * 0.9f, Music.CreditsLevel * 1.1f);
+    }
+
+    /// <summary>Renders an act's music, and sees that it is as long as its reel and strikes wherever the picture does. Gives back how loud it is for a stretch, in beats.</summary>
+    private static Func<float, float, float> StruckOnEveryHit(int act)
+    {
+        CreditsReel reel = CreditsReel.Of(act);
+        short[] music = Music.RenderCreditsOf(act);
+        const int rate = Synth.DefaultSampleRate;
+        Assert.Equal(reel.Seconds, music.Length / (float)rate, 2);
+
         float Loud(float beat, float beats)
         {
-            int from = Math.Max(0, (int)(beat * CreditsReel.BeatSeconds * rate)), to = Math.Min(music.Length, from + (int)(beats * CreditsReel.BeatSeconds * rate));
+            int from = Math.Max(0, (int)(beat * reel.BeatSeconds * rate)), to = Math.Min(music.Length, from + (int)(beats * reel.BeatSeconds * rate));
             double power = 0;
             for (int i = from; i < to; i++)
             {
@@ -112,28 +219,20 @@ public sealed class CreditsReelTests
         }
 
         // Something is struck on every hit: the moment after it is louder than the moment before.
-        foreach (ReelPart part in CreditsReel.Parts)
+        List<string> missed = [];
+        foreach (ReelPart part in reel.Parts)
         {
             foreach (float hit in part.Hits)
             {
                 float at = part.StartBeat + hit;
-                if (at > 0f)
+                if (at > 0f && Loud(at, 0.16f) <= 1.1f * Loud(at - 0.16f, 0.15f))
                 {
-                    Assert.True(Loud(at, 0.16f) > 1.1f * Loud(at - 0.16f, 0.15f), $"{part.Scene} at beat {hit}: {Loud(at - 0.16f, 0.15f):0} then {Loud(at, 0.16f):0}");
+                    missed.Add($"{part.Scene} at beat {hit}: {Loud(at - 0.16f, 0.15f):0} then {Loud(at, 0.16f):0}");
                 }
             }
         }
 
-        // The breath, and the drop after it.
-        float drop = CreditsReel.PartOf(ReelScene.Missiles).StartBeat;
-        Assert.True(Loud(drop - 0.5f, 0.45f) * 4f < Loud(drop, 4f), $"{Loud(drop - 0.5f, 0.45f):0} against {Loud(drop, 4f):0}");
-
-        // It builds: the colour half is louder than any of the black and white, and the end is quiet.
-        float Of(ReelScene scene) => Loud(CreditsReel.PartOf(scene).StartBeat, CreditsReel.PartOf(scene).Beats);
-        Assert.True(Of(ReelScene.Missiles) > Of(ReelScene.Duel));
-        Assert.True(Of(ReelScene.Sparrows) < Of(ReelScene.Duel));
-        Assert.True(Of(ReelScene.Volcano) > 1.5f * Of(ReelScene.Homage));
-        Assert.True(Loud(CreditsReel.Seconds / CreditsReel.BeatSeconds - 0.5f, 0.5f) < 200f);
-        Assert.InRange(Loud(0f, CreditsReel.Seconds / CreditsReel.BeatSeconds), Music.CreditsLevel * 0.9f, Music.CreditsLevel * 1.1f);
+        Assert.True(missed.Count == 0, string.Join("; ", missed));
+        return Loud;
     }
 }

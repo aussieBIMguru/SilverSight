@@ -33,6 +33,16 @@ public enum ObjectiveKind
     Finale,
     /// <summary>Done when the mission's duel is won (<see cref="DuelDef"/>): its man is beaten, whatever is done with him then. Its target is him.</summary>
     Duel,
+    /// <summary>Done when the mission's test of that name is passed (<see cref="StationDef"/>). Its target is the test.</summary>
+    Station,
+    /// <summary>Done when the player has been through customs and has their case again (<see cref="ScreeningDef"/>).</summary>
+    Screened,
+    /// <summary>Done when every target has been scanned and known: people wanted, or their marked bags (<see cref="HuntDef"/>).</summary>
+    Tag,
+    /// <summary>Done when the player is aboard the plane and it is away (<see cref="BoardingDef"/>), or has ridden out (<see cref="RideOutDef"/>). It ends the mission.</summary>
+    Board,
+    /// <summary>Done when the player has been taken (<see cref="TakenDef"/>). It ends the mission, as completed.</summary>
+    Taken,
 }
 
 /// <summary>What an <see cref="ObjectiveKind.Avoid"/> objective forbids.</summary>
@@ -58,6 +68,8 @@ public enum AvoidRule
     /// your own kills count: what a guard's bullet does is his doing.
     /// </summary>
     CivilianDeaths,
+    /// <summary>You may hurt no more civilians than the difficulty allows (<see cref="ObjectiveDef.Allowed"/>): people, whether they live or not. Stunned is not hurt.</summary>
+    CiviliansHurt,
     /// <summary>No floor of a place under siege may be lost: an attacker left standing at its heart (<see cref="SiegeDef.Floors"/>).</summary>
     LoseGround,
 
@@ -97,6 +109,18 @@ public enum AvoidRule
     /// lair blows". Nothing else breaks it; the clock fails it, with the clock's own reason.
     /// </summary>
     OutOfTime,
+
+    /// <summary>No call about you may get out by radio (<see cref="CallDef"/>). Being seen is not enough to break it.</summary>
+    CalledIn,
+
+    /// <summary>The public must not be frightened by you, nor security sure of you, while you are among them (<see cref="HuntDef"/>).</summary>
+    Public,
+
+    /// <summary>Nobody may be scanned who was not wanted (<see cref="HuntDef"/>).</summary>
+    WrongFace,
+
+    /// <summary>No tank may be broken (<see cref="TanksDef"/>).</summary>
+    Tanks,
 }
 
 /// <summary>
@@ -184,6 +208,39 @@ public sealed record AmbushDef(string Victim, string Shooter)
 
     /// <summary>Seconds between the word being given and the shot. A first guess.</summary>
     public float ShotAfterSeconds { get; init; } = 2f;
+
+    /// <summary>How the shooter comes, passes the time and goes, or null for one who is simply there at the shot and gone <see cref="ShooterLeavesSeconds"/> after it.</summary>
+    public ShooterStrollDef? Stroll { get; init; }
+}
+
+/// <summary>
+/// A shooter in plain sight (VIENNA; Gavin, 31 Dec 2026: "ideally he strolls by then runs off"). Out of a door once the player
+/// has the word, to and fro along the far side like anybody out for the air; on the word he stops at his mark, which is where
+/// the level stands him, turns, fires, tips his hat to the player and runs back to the door. Nothing the player does hurts him.
+/// </summary>
+/// <param name="Door">Where he comes from and goes back to: against a door, so that he is not seen to appear.</param>
+/// <param name="From">One end of his stroll.</param>
+/// <param name="To">The other end.</param>
+/// <remarks>All in a straight line with his mark: he walks by no planner. Every number is a first guess until played.</remarks>
+public sealed record ShooterStrollDef(System.Numerics.Vector3 Door, System.Numerics.Vector3 From, System.Numerics.Vector3 To)
+{
+    /// <summary>How fast he strolls, and how fast he runs, in metres a second.</summary>
+    public float StrollSpeed { get; init; } = 1.3f;
+
+    /// <inheritdoc cref="StrollSpeed"/>
+    public float RunSpeed { get; init; } = 4.6f;
+
+    /// <summary>Seconds he has the gun up before he fires, and seconds from the shot to the hat.</summary>
+    public float AimSeconds { get; init; } = 0.9f;
+
+    /// <inheritdoc cref="AimSeconds"/>
+    public float LowerSeconds { get; init; } = 0.8f;
+
+    /// <summary>The id of the gun in his hand for the shot.</summary>
+    public string Gun { get; init; } = "opus_magnum";
+
+    /// <summary>What the screen says as he tips his hat.</summary>
+    public string HatMessage { get; init; } = string.Empty;
 }
 
 /// <summary>One objective, as data.</summary>
@@ -201,6 +258,12 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
     /// <summary>The id of an objective that must be done before this one is given, or null. Until then it isn't shown.</summary>
     public string? After { get; init; }
 
+    /// <summary>True for one that nobody could have ordered beforehand, or that would give the story away: it is not in the mission's folder, and is first read when it is given.</summary>
+    public bool NotInFolder { get; init; }
+
+    /// <summary>With <see cref="After"/>, for one about several devices: it is given once this many are dealt with (SURFACE's helicopters, one for each outpost). 0 waits for all of it.</summary>
+    public int AfterCount { get; init; }
+
     /// <summary>
     /// For a rule: the id of an objective that lifts it when done, or null to last the whole mission. "No
     /// alarm before the safe"; "kill nobody until you are cleared to".
@@ -215,13 +278,16 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
 
     /// <summary>
     /// For <see cref="AvoidRule.CivilianDeaths"/>: how many are allowed on each difficulty, easiest first.
-    /// A difficulty past the end of the list allows none.
+    /// A difficulty past the end of the list allows none. For <see cref="ObjectiveKind.Rescue"/> (SIEGE):
+    /// how many may die, easiest first, the last number standing for any harder; everyone else must be
+    /// safe, so that nobody alive is left behind.
     /// </summary>
     public int[] Allowed { get; init; } = [];
 
     /// <summary>
     /// For <see cref="AvoidRule.GuardDeaths"/>: ids of figures whose deaths this rule does not count,
-    /// though they are set against you: a hired watcher among police.
+    /// though they are set against you: a hired watcher among police. For <see cref="AvoidRule.HarmCivilian"/>:
+    /// ids of bystanders the rule isn't about. For <see cref="AvoidRule.Seen"/>: ids of guards who may see you, being past what it asks.
     /// </summary>
     public string[] Except { get; init; } = [];
 
@@ -232,10 +298,19 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
     public string[] ExceptRooms { get; init; } = [];
 
     /// <summary>
+    /// For <see cref="AvoidRule.Made"/>: true where those rooms are ones the player may be seen in, whoever sees them and from
+    /// wherever (MANSION, which asks it of one floor), and a camera that raises the alarm counts as somebody.
+    /// </summary>
+    public bool WherePlayerIs { get; init; }
+
+    /// <summary>
     /// Ids of figures who must be alive for this to be done: someone to speak to, someone to be given
     /// something by. If one dies before it is done, it has failed.
     /// </summary>
     public string[] NeedsAlive { get; init; } = [];
+
+    /// <summary>For <see cref="ObjectiveKind.Eliminate"/>: true where a man knocked out is as good as dead, because what matters is that he is not standing there.</summary>
+    public bool DownWillDo { get; init; }
 
     /// <summary>A line from your handler when this is done, or when this rule lifts; null for none.</summary>
     public string? Radio { get; init; }
@@ -289,11 +364,66 @@ public sealed record MissionDef(string Title)
     /// </summary>
     public string? SafeAfter { get; init; }
 
+    /// <summary>Whole buildings' lights that can be cut (CHAMBERS). Empty for none.</summary>
+    public PowerCutDef[] PowerCuts { get; init; } = [];
+
+    /// <summary>Alarms that ring of themselves as objectives are done (FORTRESS). Empty for none.</summary>
+    public BellDef[] Bells { get; init; } = [];
+
+    /// <summary>A television camera and the screens it is shown on, live (CHAMBERS); null for none.</summary>
+    public LiveFeedDef? Feed { get; init; }
+
+    /// <summary>A hall held on television, and the one way to break it (CHAMBERS); null for none.</summary>
+    public StandoffDef? Standoff { get; init; }
+
+    /// <summary>Night vision goggles, on the Gadget button (CHAMBERS); null for none.</summary>
+    public GogglesDef? Goggles { get; init; }
+
     /// <summary>A torch the player carries and switches with the Gadget button (CAVES); null for none.</summary>
     public TorchDef? Torch { get; init; }
 
     /// <summary>Men who come looking for the player as they get on (JUNGLE). Empty for none.</summary>
     public PartyDef[] Parties { get; init; } = [];
+
+    /// <summary>Men on ropes who crash in through the windows as the player reaches a room (R40). Empty for none.</summary>
+    public BreachDef[] Breaches { get; init; } = [];
+
+    /// <summary>Switches thrown as somebody on the radio says (QUARRY); null for none.</summary>
+    public HackDef? Hack { get; init; }
+
+    /// <summary>Tunnels that men come out of while the alarm is on (QUARRY). Empty for none.</summary>
+    public MouthDef[] Mouths { get; init; } = [];
+
+    /// <summary>Floors that ring the alarm until an objective is done (MANSION), or null for none.</summary>
+    public PressureDef? Pressure { get; init; }
+
+    /// <summary>People asleep who may be woken (MANSION), or null for none.</summary>
+    public SleepersDef? Sleepers { get; init; }
+
+    /// <summary>Men who come down ropes from overhead (R46). Empty for none.</summary>
+    public DropDef[] Drops { get; init; } = [];
+
+    /// <summary>Whose job it is, as the paperwork has it: who the equipment is signed out to.</summary>
+    public string Agent { get; init; } = "SPARROW";
+
+    /// <summary>True where the only orders are a sheet somebody pulled out of a fire (SIEGE): its foot is burnt away, and the words stop above it.</summary>
+    public bool Burnt { get; init; }
+
+    /// <summary>True where there is no paper at all, only what the player scratched on a wall (ESCAPE): the first page of the dossier is that wall.</summary>
+    public bool Scratched { get; init; }
+
+    /// <summary>Patches of floor that burn from the start (SIEGE's typing pool). Empty for none. A place that is coming apart has its own (<see cref="DestructDef.Fires"/>).</summary>
+    public FireDef[] Fires { get; init; } = [];
+
+    /// <summary>Men waiting further on, warned or not by what the player has done by then (SIEGE's ground floor), or null.</summary>
+    public ReceptionDef? Reception { get; init; }
+
+    /// <summary>
+    /// The id of the objective that puts a friend on the radio, or null for one there from the start
+    /// (SIEGE: Hask, once he has reached the roof). Until it is done no radio line is said: a cue waits,
+    /// and what is done is only noted. Something <see cref="RadioCueDef.Seen"/> is not the radio.
+    /// </summary>
+    public string? RadioAfter { get; init; }
 
     /// <summary>Doors that are let go when an objective is done (SUMMIT's dome, shut until the dish is down). Empty for none.</summary>
     public UnlockDef[] Unlocks { get; init; } = [];
@@ -353,6 +483,12 @@ public sealed record MissionDef(string Title)
     /// </summary>
     public string[] FleeTo { get; init; } = [];
 
+    /// <summary>Set for a street full of people who run at the first shot and do not come back; null for the plain rules.</summary>
+    public CrowdDef? Crowd { get; init; }
+
+    /// <summary>Set for men who follow the player along a line of stages; null for none.</summary>
+    public PursuitDef? Pursuit { get; init; }
+
     /// <summary>What some of the people say to the player in passing, while nothing is wrong (<c>People.Talk.cs</c>).</summary>
     public SmallTalkDef[] SmallTalk { get; init; } = [];
 
@@ -411,6 +547,15 @@ public sealed record MissionDef(string Title)
     /// <summary>Who is on your radio, by name in lower case: "hask" as a rule, "ellery" when she takes it over herself (STORY, mission 7).</summary>
     public string Handler { get; init; } = "hask";
 
+    /// <summary>Who signs an order as a rule, and as what: the first act's, all of them.</summary>
+    public const string Ellery = "M. Ellery", ElleryOffice = "Section Chief";
+
+    /// <summary>Who signed this one, and as what. In Act Two it is Hask, who is Chief now (ACT2_STORY §2).</summary>
+    public string SignedBy { get; init; } = Ellery;
+
+    /// <inheritdoc cref="SignedBy"/>
+    public string SignedAs { get; init; } = ElleryOffice;
+
     /// <summary>What your handler says as you come to places, or as people go down: each once.</summary>
     public RadioCueDef[] Cues { get; init; } = [];
 
@@ -429,11 +574,86 @@ public sealed record MissionDef(string Title)
     /// <summary>A ride in a car while the land goes by, or null (LAIR).</summary>
     public RideDef? Ride { get; init; }
 
+    /// <summary>A lift somebody else is working, that stops where it is told, or null (RAID).</summary>
+    public LiftDef? Lift { get; init; }
+
+    /// <summary>A radio call the player must stop from getting out, or null (RAID).</summary>
+    public CallDef? Call { get; init; }
+
+    /// <summary>Beams a friend on the radio holds off for the player, or null (RAID's vault).</summary>
+    public BeamsDef? Beams { get; init; }
+
+    /// <summary>The parachute jump the mission ends with, or null (RAID's roof).</summary>
+    public JumpDef? Jump { get; init; }
+
     /// <summary>A fight with one man that ends in a choice, or null (LAIR).</summary>
     public DuelDef? Duel { get; init; }
 
+    /// <summary>Customs the player has to get their case through (AIRPORT); null for none.</summary>
+    public ScreeningDef? Screening { get; init; }
+
+    /// <summary>People to be found in a crowd, and the one who runs (AIRPORT); null for none.</summary>
+    public HuntDef? Hunt { get; init; }
+
+    /// <summary>A moving plane to get aboard at the end (AIRPORT); null for none.</summary>
+    public BoardingDef? Boarding { get; init; }
+
+    /// <summary>For a fight in an aeroplane in the air: the seats, the side door, and what a grenade does (PLANE). Null for none.</summary>
+    public CabinDef? Cabin { get; init; }
+
+    /// <summary>A copy the player has to stay with (PLANE). Null for none.</summary>
+    public StayDef? Stay { get; init; }
+
+    /// <summary>For a mission that ends with the player taken (PLANE). Null for none.</summary>
+    public TakenDef? Taken { get; init; }
+
+    /// <summary>A wireless that is the mission's music for a while (RETREAT). Null for none.</summary>
+    public WirelessDef? Wireless { get; init; }
+
+    /// <summary>Every cell let go at once (ESCAPE). Null for none.</summary>
+    public JailbreakDef? Jailbreak { get; init; }
+
+    /// <summary>A friend with a rifle who clears the way (ESCAPE). Null for none.</summary>
+    public OverwatchDef? Overwatch { get; init; }
+
+    /// <summary>Somebody let down on a rope and drawn up again, for whoever is looking (ESCAPE). Null for nobody.</summary>
+    public HangingDef? Hanging { get; init; }
+
+    /// <summary>A machine the player rides out on, from their own eyes, at the end (ESCAPE). Null for none.</summary>
+    public RideOutDef? RideOut { get; init; }
+
+    /// <summary>Scenes played from the player's own eyes, with the controls taken from them (RESCUE). Empty for none.</summary>
+    public SceneDef[] Scenes { get; init; } = [];
+
+    /// <summary>Somebody who runs for it while the player clears the way with a rifle (RESCUE). Null for nobody.</summary>
+    public WallRunDef? WallRun { get; init; }
+
+    /// <summary>For a mission in which nobody may live to say who the player is (RESCUE). Null for none.</summary>
+    public WitnessDef? Witness { get; init; }
+
+    /// <summary>Somebody who fights beside the player (HAVEN). Null for nobody.</summary>
+    public PartnerDef? Partner { get; init; }
+
+    /// <summary>A scene in which the player is held at gunpoint and freed (HAVEN). Null for none.</summary>
+    public CaptureDef? Capture { get; init; }
+
+    /// <summary>Somebody who keeps ahead of the player from room to room (HAVEN). Null for nobody.</summary>
+    public FugitiveDef? Fugitive { get; init; }
+
+    /// <summary>The back of a plane, held until it goes (HAVEN). Null for none.</summary>
+    public RampDef? Ramp { get; init; }
+
+    /// <summary>A start in a helicopter, and down a rope (SURFACE). Null for a mission that starts on its feet.</summary>
+    public RopeInDef? RopeIn { get; init; }
+
+    /// <summary>What is stamped across the last view, and heads the report, when the mission is completed. Null for the usual words.</summary>
+    public string? EndStamp { get; init; }
+
     /// <summary>Something carried that opens a card's door without the card, or null (LAIR's Tie Clip).</summary>
     public BypassDef? Bypass { get; init; }
+
+    /// <summary>A run of tests the player is set, and the rescue back through them, or null (TRIAL).</summary>
+    public CourseDef? Course { get; init; }
 
     /// <summary>Things that come down as the player passes (<see cref="FallDef"/>; COUNTDOWN's flame trench). Empty for none.</summary>
     public FallDef[] Falls { get; init; } = [];
@@ -445,6 +665,24 @@ public sealed record MissionDef(string Title)
     /// gate) sets this above them, so that they keep their posts and only the parties come.
     /// </summary>
     public int PartiesPressFrom { get; init; }
+
+    /// <summary>The id of the objective whose doing sets the theme going at the full for the rest of the mission; null for none.</summary>
+    public string? FullMusicFrom { get; init; }
+
+    /// <summary>Seconds an alarm rings before it stops by itself, for a place with no switch to stop it at; 0 for never.</summary>
+    public float AlarmSeconds { get; init; }
+
+    /// <summary>
+    /// True where the radio says one thing at a time: a line that comes while another is being said waits
+    /// for it (RAID, where the lift, the beams, the cues and the objectives all have something to say).
+    /// </summary>
+    public bool RadioTakesTurns { get; init; }
+
+    /// <summary>With <see cref="RadioTakesTurns"/>, true where the people who are let go wait for each other to finish as well, and the radio for them (RETREAT).</summary>
+    public bool FreedTakeTurns { get; init; }
+
+    /// <summary>Who the subtitles say is on the radio, in capitals, where the player knows them; null for "RADIO".</summary>
+    public string? RadioCaption { get; init; }
 
     /// <summary>
     /// True where a freed hostage who goes alone makes for whichever of <see cref="SafeRooms"/> is the
@@ -458,6 +696,24 @@ public sealed record MissionDef(string Title)
 
     /// <summary>Guns on mounts that turn to a target and fire when given an order (<see cref="TurretDef"/>, R36). Empty for none.</summary>
     public TurretDef[] Turrets { get; init; } = [];
+
+    /// <summary>Guns that work themselves, hidden behind panels (<see cref="DroneGunDef"/>, R55). Empty for none.</summary>
+    public DroneGunDef[] DroneGuns { get; init; } = [];
+
+    /// <summary>Tanks that must not be broken (<see cref="TanksDef"/>, R55); or null.</summary>
+    public TanksDef? Tanks { get; init; }
+
+    /// <summary>Fuel that takes the whole place with it if the player sets it off (<see cref="FuelDef"/>); or null.</summary>
+    public FuelDef? Fuel { get; init; }
+
+    /// <summary>Men who keep coming from one moment to another (<see cref="ReinforcementsDef"/>, R55). Empty for none.</summary>
+    public ReinforcementsDef[] Reinforcements { get; init; } = [];
+
+    /// <summary>Doors shut on the player for a while once something is done (<see cref="DoorHoldDef"/>, R55). Empty for none.</summary>
+    public DoorHoldDef[] DoorHolds { get; init; } = [];
+
+    /// <summary>Doors the player's allies blow in (<see cref="StormDoorsDef"/>, R55); or null.</summary>
+    public StormDoorsDef? StormDoors { get; init; }
 
     /// <summary>Somebody's end, staged, once an objective is done (<see cref="ReckoningDef"/>, R36); or null.</summary>
     public ReckoningDef? Reckoning { get; init; }
@@ -482,6 +738,9 @@ public sealed record LoadoutItem(string Weapon, int Count = 0)
     /// it was issued, that item is taken out of the level before play.
     /// </summary>
     public string? Drop { get; init; }
+
+    /// <summary>True to issue it without the means to change its form: a pistol whose silencer is not issued yet (R40).</summary>
+    public bool FormLocked { get; init; }
 
     /// <summary>Whether this is issued at a clearance.</summary>
     public bool IssuedAt(Core.Difficulty difficulty)
@@ -553,6 +812,15 @@ public sealed record HandoverDef(string Who, string Line)
 /// </summary>
 public sealed record SensesDef
 {
+    /// <summary>
+    /// What their chance to hit is multiplied by on clearances where there is armour to find, for a level with less of it lying
+    /// about than it was balanced for (UNDERWORKS). The hardest clearance has none to miss, and is left as it is.
+    /// </summary>
+    public float AimScale { get; init; } = 1f;
+
+    /// <summary>The same for the hardest clearance, for a level that gives the player less to fight with than usual (AIRPORT, out of a suitcase).</summary>
+    public float HardestAimScale { get; init; } = 1f;
+
     /// <summary>How far they see, in metres; 0 for the usual.</summary>
     public float SightMetres { get; init; }
 
@@ -573,6 +841,12 @@ public sealed record SensesDef
 
     /// <summary>Multiplies how far the player's footsteps carry: below 1 is quieter.</summary>
     public float StepNoiseScale { get; init; } = 1f;
+
+    /// <summary>
+    /// From further off than this, in metres, a silenced round tells nobody where it came from: they look round the man it
+    /// hit (MANSION, whose marksmen are taken from a wood). 0 for the usual, where whoever sees him hit knows.
+    /// </summary>
+    public float QuietShotMetres { get; init; }
 
     /// <summary>
     /// The brightness under which someone counts as in the dark, and over which as lit; 0 for the usual

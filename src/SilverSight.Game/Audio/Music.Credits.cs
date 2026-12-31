@@ -34,20 +34,21 @@ public static partial class Music
     /// <summary>Renders the closing credits' piece: exactly as long as the reel.</summary>
     public static short[] RenderCredits(int sampleRate = Synth.DefaultSampleRate)
     {
-        Orchestra play = new(CreditsReel.BeatSeconds);
-        PlayMark(play, CreditsReel.PartOf(ReelScene.Mark));
-        PlayDuel(play, CreditsReel.PartOf(ReelScene.Duel));
-        PlaySparrows(play, CreditsReel.PartOf(ReelScene.Sparrows));
-        PlayHalves(play, CreditsReel.PartOf(ReelScene.Halves));
-        PlayDevices(play, CreditsReel.PartOf(ReelScene.Devices));
-        PlayFull(play, CreditsReel.PartOf(ReelScene.Missiles), raise: 0, choir: false);
-        PlayFull(play, CreditsReel.PartOf(ReelScene.Money), raise: 2, choir: false);
-        PlayFull(play, CreditsReel.PartOf(ReelScene.Volcano), raise: 5, choir: true);
-        PlayTheEnd(play);
+        CreditsReel reel = CreditsReel.ActOne;
+        Orchestra play = new(reel.BeatSeconds);
+        PlayMark(play, reel.PartOf(ReelScene.Mark));
+        PlayDuel(play, reel.PartOf(ReelScene.Duel));
+        PlaySparrows(play, reel.PartOf(ReelScene.Sparrows));
+        PlayHalves(play, reel.PartOf(ReelScene.Halves));
+        PlayDevices(play, reel.PartOf(ReelScene.Devices));
+        PlayFull(play, reel.PartOf(ReelScene.Missiles), raise: 0, choir: false);
+        PlayFull(play, reel.PartOf(ReelScene.Money), raise: 2, choir: false);
+        PlayFull(play, reel.PartOf(ReelScene.Volcano), raise: 5, choir: true);
+        PlayTheEnd(play, reel);
 
         // Kept low going in, so that the clip inside the renderer is not leaned on: the master does the levelling.
         short[] rendered = Synth.Render(new SfxPreset(Credits, play.Voices) { Volume = 0.16f, TailSeconds = 1.4f, TailAmount = 0.35f }, sampleRate);
-        return MasterPiece(ToLoop(rendered, CreditsReel.Seconds, sampleRate), CreditsLevel);
+        return MasterPiece(ToLoop(rendered, reel.Seconds, sampleRate), CreditsLevel);
     }
 
     private static void PlayMark(Orchestra play, ReelPart part)
@@ -174,7 +175,7 @@ public static partial class Music
             {
                 // The question, low; and the same shape turned over about its first note, high, two beats behind it.
                 play.Bow(note - 12 + raise, at + from, held * 0.95f, 0.55f);
-                float answer = from + CreditsReel.SecondCreditBeats;
+                float answer = from + part.SecondCreditBeats;
                 if (answer < 8f)
                 {
                     play.Chime(86 - (note - 62) + raise, at + answer, MathF.Min(held, 8f - answer), 0.42f);
@@ -300,10 +301,10 @@ public static partial class Music
         play.Roll(part.StartBeat + part.Beats - 2f, 2f, 0.15f, 0.5f);
     }
 
-    private static void PlayTheEnd(Orchestra play)
+    private static void PlayTheEnd(Orchestra play, CreditsReel reel)
     {
         // Everything: one stroke and its bell, then the four notes over the fifth that is nobody's key but theirs.
-        ReelPart part = CreditsReel.PartOf(ReelScene.Everything);
+        ReelPart part = reel.PartOf(ReelScene.Everything);
         float start = part.StartBeat;
         play.Boom(start, 1f);
         play.Hit(start, 38, 1f);
@@ -317,7 +318,7 @@ public static partial class Music
         }
 
         // The homage: the motif in no hurry on one horn, and home to D major.
-        part = CreditsReel.PartOf(ReelScene.Homage);
+        part = reel.PartOf(ReelScene.Homage);
         start = part.StartBeat;
         play.Hold([38, 45, 50, 53], start, 4f, 0.22f);
         play.Hold([33, 45, 49, 52], start + 4f, 4f, 0.22f);
@@ -343,7 +344,7 @@ public static partial class Music
         play.Roll(start + part.Beats - 3f, 3f, 0.06f, 0.35f);
 
         // The name: the title's own chord, by everyone, left to ring.
-        part = CreditsReel.PartOf(ReelScene.Name);
+        part = reel.PartOf(ReelScene.Name);
         start = part.StartBeat;
         play.Boom(start, 1f);
         play.Hit(start, 38, 1f);

@@ -27,7 +27,7 @@ public static class LightSampler
         }
 
         Room owner = level.Rooms[room];
-        Vector3 total = owner.Def.Ambient;
+        Vector3 total = owner.Def.Ambient * (state?.AmbientShare[room] ?? 1f);
 
         // Start a little off the surface and a touch towards the room's middle, so a point on a wall, in a
         // corner or on a portal's line is safely inside its room.
@@ -91,7 +91,7 @@ public static class LightSampler
         }
 
         Room owner = level.Rooms[room];
-        Vector3 total = owner.Def.Ambient;
+        Vector3 total = owner.Def.Ambient * (state?.AmbientShare[room] ?? 1f);
         Vector3 weighted = Vector3.Zero;
         foreach (int lampIndex in owner.LightSources)
         {

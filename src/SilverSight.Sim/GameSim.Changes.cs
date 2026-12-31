@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Core;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 
@@ -48,13 +49,17 @@ public sealed partial class GameSim
 
             if (_changeBegan[i] < 0f)
             {
-                if (Mission.StateOf(change.After) != ObjectiveState.Done && !IsGone(change.WhenGone))
+                if (!ChangeIsDue(i, change) && !IsGone(change.WhenGone) && !DeviceWorked(change.WhenWorked))
                 {
                     continue;
                 }
 
                 _changeBegan[i] = (float)Seconds;
                 ChangesUnderWay++;
+                if (change.Rumble > 0f)
+                {
+                    Events.Add(new SimEvent(SimEventKind.Rumble, -1, Player.Position, change.Rumble));
+                }
             }
 
             // What travels is drawn part of the way there, and the rest waits for it to arrive.
@@ -70,12 +75,50 @@ public sealed partial class GameSim
             ChangesUnderWay--;
             SetGone(change.Hides, gone: true);
             SetGone(change.Shows, gone: false);
+            bool lostAny = false;
+            foreach (string lost in change.Loses)
+            {
+                lostAny |= !IsTaken(lost);
+                Devices.WithholdItem(lost);
+            }
+
+            foreach (string ruined in change.Ruins)
+            {
+                Devices.Ruin(ruined);
+            }
+
+            if (lostAny && change.LosesMessage.Length > 0)
+            {
+                Messages.Add(change.LosesMessage);
+            }
+
             if (change.Message.Length > 0)
             {
                 Messages.Add(change.Message);
             }
         }
     }
+
+    /// <summary>Whether a change's objective has been done, or enough of its devices have, for as long as the change waits.</summary>
+    private bool ChangeIsDue(int index, SceneChangeDef change)
+    {
+        if (change.AfterCount <= 0)
+        {
+            return ObjectiveDoneFor(change.After, change.AfterSeconds) || (change.WhenClockOut is string clock && ClockOutFor(clock, change.AfterSeconds));
+        }
+
+        if (!HasReached(change.After, change.AfterCount))
+        {
+            return false;
+        }
+
+        // Counted from the step it was first seen to be enough.
+        _changeReached ??= new double[Level.Def.Mission!.Changes.Length];
+        _changeReached[index] = _changeReached[index] > 0.0 ? _changeReached[index] : Math.Max(Seconds, 1e-3);
+        return Seconds - _changeReached[index] >= change.AfterSeconds;
+    }
+
+    private double[]? _changeReached;
 
     /// <summary>Whether a prop, by id, is gone. Null, or a name the level has no prop for, is not.</summary>
     private bool IsGone(string? prop)
@@ -96,14 +139,23 @@ public sealed partial class GameSim
     {
         foreach (string id in props)
         {
-            for (int i = 0; i < Level.Props.Count; i++)
+            foreach (int prop in PropsCalled(id))
             {
-                if (Level.Props[i].Def.Id == id)
-                {
-                    State.PropGone[i] = gone;
-                }
+                State.PropGone[prop] = gone;
             }
         }
+    }
+
+    private Dictionary<string, int[]>? _propsCalled;
+
+    /// <summary>
+    /// The places in the level's list of every prop of an id. Kept: a change that moves a hundred of them did it by looking through
+    /// three thousand for each, sixty times a second.
+    /// </summary>
+    private int[] PropsCalled(string id)
+    {
+        _propsCalled ??= Enumerable.Range(0, Level.Props.Count).GroupBy(prop => Level.Props[prop].Def.Id).ToDictionary(group => group.Key, group => group.ToArray());
+        return _propsCalled.TryGetValue(id, out int[]? found) ? found : [];
     }
 
     /// <summary>Draws each prop of a list, by its id, this far from its own place.</summary>
@@ -116,12 +168,9 @@ public sealed partial class GameSim
 
         foreach (string id in props)
         {
-            for (int i = 0; i < Level.Props.Count; i++)
+            foreach (int prop in PropsCalled(id))
             {
-                if (Level.Props[i].Def.Id == id)
-                {
-                    State.PropShift[i] = by;
-                }
+                State.PropShift[prop] = by;
             }
         }
     }

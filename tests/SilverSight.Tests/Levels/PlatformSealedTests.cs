@@ -12,7 +12,8 @@ namespace SilverSight.Tests.Levels;
 /// <summary>
 /// PLATFORM: a card reader shot off the wall with work still to do behind its door fails the mission at
 /// once and says so (Gavin, 24 Dec 2026: "It should fail the mission yes"); with that work already done,
-/// or another way round still open, it fails nothing.
+/// or another way round still open, it fails nothing. The campaign's own readers have been steel since R61, so this is the rule for one
+/// that isn't, on PLATFORM with the steel taken off.
 /// </summary>
 public sealed class PlatformSealedTests(ITestOutputHelper output)
 {
@@ -20,11 +21,37 @@ public sealed class PlatformSealedTests(ITestOutputHelper output)
 
     private static GameSim Start(string difficulty, out Level level)
     {
-        level = Bays.BuildRig(PlatformRig.Bay, RigTime.Night, -1, []);
+        level = Level.Build(WithoutSteel(Bays.BuildRig(PlatformRig.Bay, RigTime.Night, -1, []).Def));
         GameSim sim = Bays.NewSim(level, PlatformRig.Bay, Difficulty.Find(difficulty));
         sim.Guards.Frozen = true;
         sim.Step(PlayerCommand.Idle, Step);
         return sim;
+    }
+
+    /// <summary>A level whose readers and locks can be shot off the wall.</summary>
+    internal static LevelDef WithoutSteel(LevelDef level) => level with { Devices = [.. level.Devices.Select(device => device with { Armoured = false })] };
+
+    /// <summary>A stray shot can no longer lock anybody out: every reader and lock with a door is steel, or is opened by shooting it (Gavin, R61: "this makes every needed one safe").</summary>
+    [Fact]
+    public void NoReaderInTheCampaign_CanBeShotOffTheWall_AndSealItsDoor()
+    {
+        List<string> soft = [];
+        int seen = 0;
+        IEnumerable<object[]> levels = Screens.DossierLayoutTests.BuiltLevels;
+        foreach (string bay in levels.Select(row => (string)row[0]).Where(bay => bay != "all"))
+        {
+            foreach (DeviceDef device in Bays.BuildRig(bay, RigTime.Night, -1, []).Def.Devices.Where(one => one.Kind is DeviceKind.CardReader or DeviceKind.KeyLock && one.Door is not null))
+            {
+                seen++;
+                if (!device.Armoured && !device.ShotOpens)
+                {
+                    soft.Add($"{bay}: {device.Id}");
+                }
+            }
+        }
+
+        Assert.True(seen > 20, $"only {seen} readers were found");
+        Assert.True(soft.Count == 0, string.Join(", ", soft));
     }
 
     private static void Break(GameSim sim, Level level, string reader)

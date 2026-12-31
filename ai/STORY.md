@@ -2,6 +2,8 @@
 
 *Version 0.5 · 25 Dec 2026 · **The whole plot, twists included.** Agreed with Gavin through five sets of questions, and since: Tower and Caves (24 Dec), Workshop and Freighter (25 Dec). Objectives, difficulty and unlocking are in [`CAMPAIGN.md`](CAMPAIGN.md).*
 
+> **This is Act One's plot.** Act Two carries on from §5's last scene, where the file slid across the table is marked SPARROW: [`ACT2_STORY.md`](ACT2_STORY.md). The voices in §6 hold for both.
+
 ## 1. The story in one page
 
 It's the mid-1990s. The cold war is over and nobody has told the people who made money from it.
@@ -110,7 +112,7 @@ Each lists the turn it adds, the fair clue (**C**), the hidden evidence (**E**),
 
 **5. Embassy.** A party. Photograph Varrick's ledger. No weapons unless it goes wrong.
 - *Turn:* WARDEN is on the Registry's own payroll.
-- **C** WARDEN's payments fall on dates when Ellery was on leave, listed in the staff newsletter from Mission 1. **E** The guest list. **S** A grey-haired guest's cufflink. **He is the Meridian**, and he wishes you good evening.
+- **C** WARDEN's payments fall on dates when Ellery was on leave, listed in the staff newsletter from Mission 1. **E** The guest list. **S** A grey-haired guest's cufflink. **He is the Meridian**, and he wishes you good evening. (He stands inside the front door; put in on 31 Dec 2026.)
 - **Quill's gadget: Opera Glasses.** A camera that also reads lips across a ballroom, badly. The mistranslations are the joke and one of them isn't a mistake.
 - *Marsh:* "Black tie suits you. I had the seams let out where it counts: under the holster."
 
@@ -210,7 +212,7 @@ Every version is a win. The peace is real, and temporary.
 
 - **One joke per page, at most.** If a page is frightening, no joke.
 - **Marsh** is suggestive and never crude. She's always in control, she jabs at Sparrow's vanity rather than anyone's body, and Sparrow's replies lose. Nothing beyond what a mid-90s teatime spy film would allow.
-- **Quill** never says a thing is dangerous. He says what happened to Pemberton. We never meet Pemberton, until a one-armed man waves in the final office scene.
+- **Quill** never says a thing is dangerous. He says what happened to Pemberton. We never meet Pemberton in Act One, until a one-armed man waves in the final office scene. In Act Two he is met in TRIAL, seen and never heard (D-362).
 - **Hask** shows he cares by complaining.
 - **Ellery** is never sinister before Mission 8. On a second play, everything she says should mean two things, and some of it should sound like someone asking for help.
 - **Corvane** is never rude. **Varrick** is never quiet.

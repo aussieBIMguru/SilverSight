@@ -16,6 +16,15 @@ public static partial class Sounds
     /// <summary>A gadget picked up: something with weight, and a small pip as it wakes.</summary>
     public const string PickGadget = "pick_gadget";
 
+    /// <summary>Body armour put on: a zip.</summary>
+    public const string PickArmour = "pick_armour";
+
+    /// <summary>One beat of your own heart, when you are badly hurt.</summary>
+    public const string Heartbeat = "heartbeat";
+
+    /// <summary>What is heard under a shot when few are left in the gun.</summary>
+    public const string LastRounds = "last_rounds";
+
     /// <summary>Papers picked up.</summary>
     public const string PickPaper = "pick_paper";
 
@@ -122,6 +131,34 @@ public static partial class Sounds
             new SynthVoice { Wave = Waveform.Square, Frequency = 1320f, Duty = 0.5f, Volume = 0.25f, Delay = 0.1f, Attack = 0.002f, Decay = 0.02f, Sustain = 0.6f, Hold = 0.03f, Release = 0.03f, Lowpass = 3600f },
         ])
         { Volume = 0.6f },
+
+        // A vest going on (Gavin, 1 Jan 2027: "a zipping up noise like youre putting it on"): cloth, the teeth of the zip running up, faster
+        // and higher, and the tab dropping at the top.
+        new SfxPreset(PickArmour,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 900f, Volume = 0.5f, Attack = 0.02f, Decay = 0.09f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 700f },
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 95f, Sweep = 2.7f, Volume = 0.42f, Delay = 0.13f, Attack = 0.03f, Decay = 0.05f, Sustain = 0.85f, Hold = 0.3f, Release = 0.02f, Lowpass = 5200f, Highpass = 1300f, Drive = 1.6f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 3200f, Sweep = 1.9f, Volume = 0.4f, Delay = 0.13f, Attack = 0.04f, Decay = 0.05f, Sustain = 0.8f, Hold = 0.29f, Release = 0.03f, Lowpass = 5000f, Highpass = 1500f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 2300f, Duty = 0.3f, Volume = 0.3f, Delay = 0.53f, Attack = 0.0005f, Decay = 0.018f, Sustain = 0f, Hold = 0f, Release = 0.01f, Lowpass = 4200f },
+        ])
+        { Volume = 0.75f },
+
+        // Two soft thumps close together, heard from the inside: you are badly hurt.
+        new SfxPreset(Heartbeat,
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 74f, Sweep = 0.6f, Volume = 1f, Attack = 0.006f, Decay = 0.1f, Sustain = 0f, Hold = 0f, Release = 0.04f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 62f, Sweep = 0.6f, Volume = 0.75f, Delay = 0.2f, Attack = 0.006f, Decay = 0.12f, Sustain = 0f, Hold = 0f, Release = 0.05f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 400f, Volume = 0.3f, Attack = 0.004f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.02f, Lowpass = 200f },
+        ])
+        { Volume = 1f },
+
+        // The magazine running out, heard under the shot: a dry, hollow tick with nothing behind it.
+        new SfxPreset(LastRounds,
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 1450f, Sweep = 0.8f, Duty = 0.3f, Volume = 0.5f, Delay = 0.03f, Attack = 0.0005f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.01f, Lowpass = 3800f, Highpass = 700f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 5200f, Volume = 0.4f, Delay = 0.03f, Attack = 0.0005f, Decay = 0.015f, Sustain = 0f, Hold = 0f, Release = 0.01f, Lowpass = 4600f, Highpass = 1800f },
+        ])
+        { Volume = 0.7f },
 
         new SfxPreset(PickPaper,
         [

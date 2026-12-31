@@ -9,7 +9,8 @@
       "SkyTexture": "sky",
       "SeaFlow": [0, 0],
       "SeaTint": [1, 1, 1],
-      "SeaSway": null
+      "SeaSway": null,
+      "Aurora": null
     },
     "Id": "halcyon",
     "Rooms": [
@@ -19,6 +20,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.6,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, -2],
@@ -30,6 +33,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -51,6 +55,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, -8.3],
@@ -62,6 +68,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -83,6 +90,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [6.3, -8.3],
@@ -94,6 +103,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -115,6 +125,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0.3],
@@ -126,6 +138,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -147,6 +160,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -158,6 +173,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -179,6 +195,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -190,6 +208,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -211,6 +230,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -222,6 +243,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -243,6 +265,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -254,6 +278,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -275,6 +300,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -286,6 +313,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -307,6 +335,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [6.3, 0.3],
@@ -318,6 +348,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -339,6 +370,8 @@
         ],
         "FloorY": -0.2,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -350,6 +383,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -371,6 +405,8 @@
         ],
         "FloorY": -0.4,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -382,6 +418,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -403,6 +440,8 @@
         ],
         "FloorY": -0.6,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -414,6 +453,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -435,6 +475,8 @@
         ],
         "FloorY": -0.8,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -446,6 +488,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -467,6 +510,8 @@
         ],
         "FloorY": -1,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -478,6 +523,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -499,6 +545,8 @@
         ],
         "FloorY": -1.2,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -510,6 +558,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -531,6 +580,8 @@
         ],
         "FloorY": -1.4,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -542,6 +593,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -563,6 +615,8 @@
         ],
         "FloorY": -1.6,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -574,6 +628,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -595,6 +650,8 @@
         ],
         "FloorY": -1.8000001,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -606,6 +663,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -627,6 +685,8 @@
         ],
         "FloorY": -2,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -638,6 +698,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -659,6 +720,8 @@
         ],
         "FloorY": -2.2,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -670,6 +733,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -691,6 +755,8 @@
         ],
         "FloorY": -2.4,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -702,6 +768,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -723,6 +790,8 @@
         ],
         "FloorY": -2.6000001,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -734,6 +803,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -755,6 +825,8 @@
         ],
         "FloorY": -2.8,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -766,6 +838,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -787,6 +860,8 @@
         ],
         "FloorY": -3,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -798,6 +873,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -819,6 +895,8 @@
         ],
         "FloorY": -3.2,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [6.3, 4.3],
@@ -830,6 +908,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -851,6 +930,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -862,6 +943,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -883,6 +965,8 @@
         ],
         "FloorY": -3.2,
         "CeilingY": -0.4,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0.3],
@@ -894,6 +978,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -915,6 +1000,8 @@
         ],
         "FloorY": -3.2,
         "CeilingY": -1.2,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -926,6 +1013,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -947,6 +1035,8 @@
         ],
         "FloorY": -3.2,
         "CeilingY": -1.2,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -958,6 +1048,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -979,6 +1070,8 @@
         ],
         "FloorY": -3.2,
         "CeilingY": -0.4,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [6.3, 5.6],
@@ -990,6 +1083,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [
@@ -1015,6 +1109,8 @@
         ],
         "FloorY": -3.2,
         "CeilingY": -1.2,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -1026,6 +1122,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1047,6 +1144,8 @@
         ],
         "FloorY": -3.2,
         "CeilingY": -1.2,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -1058,6 +1157,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1079,6 +1179,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 4.5,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-14.3, -1.7],
@@ -1090,6 +1192,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1111,6 +1214,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -1122,6 +1227,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1143,6 +1249,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -1154,6 +1262,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1175,6 +1284,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 4.5,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, -0.3],
         "FloorAnchor": [-14.3, -1.7],
@@ -1186,6 +1297,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1207,6 +1319,8 @@
         ],
         "FloorY": 1.5,
         "CeilingY": 4.5,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-14.3, -8.3],
@@ -1218,6 +1332,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1239,6 +1354,8 @@
         ],
         "FloorY": 0.25,
         "CeilingY": 4.5,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -1250,6 +1367,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1271,6 +1389,8 @@
         ],
         "FloorY": 0.5,
         "CeilingY": 4.5,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -1282,6 +1402,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1303,6 +1424,8 @@
         ],
         "FloorY": 0.75,
         "CeilingY": 4.5,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -1314,6 +1437,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1335,6 +1459,8 @@
         ],
         "FloorY": 1,
         "CeilingY": 4.5,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -1346,6 +1472,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1367,6 +1494,8 @@
         ],
         "FloorY": 1.25,
         "CeilingY": 4.5,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -1378,6 +1507,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1399,6 +1529,8 @@
         ],
         "FloorY": 1.5,
         "CeilingY": 4.5,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -1410,6 +1542,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1431,6 +1564,8 @@
         ],
         "FloorY": 1.5,
         "CeilingY": 4.5,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-12, -6.7],
@@ -1442,6 +1577,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1463,6 +1599,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 4.5,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-9.7, -6.7],
@@ -1474,6 +1612,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1495,6 +1634,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.4,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-7.9, -5],
@@ -1506,6 +1647,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1527,6 +1669,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.4,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-7.9, -5.9],
@@ -1538,6 +1682,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1559,6 +1704,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.4,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-5.4, -5],
@@ -1570,6 +1717,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1591,6 +1739,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.4,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-5.4, -3.2],
@@ -1602,6 +1752,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1623,6 +1774,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.4,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-2.9, -2.3],
@@ -1634,6 +1787,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1655,6 +1809,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 1.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-8.5, -4],
@@ -1666,6 +1822,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1687,6 +1844,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3.6,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": true,
         "FloorGradient": [0, 0],
         "FloorAnchor": [14.3, -10],
@@ -1700,6 +1859,7 @@
         ],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1721,6 +1881,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3.6,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": true,
         "FloorGradient": [0, 0],
         "FloorAnchor": [22.3, -10],
@@ -1734,6 +1896,7 @@
         ],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1755,6 +1918,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3.6,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": true,
         "FloorGradient": [0, 0],
         "FloorAnchor": [14.3, 0],
@@ -1768,6 +1933,7 @@
         ],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1789,6 +1955,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3.6,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": true,
         "FloorGradient": [0, 0],
         "FloorAnchor": [22.3, 0],
@@ -1802,6 +1970,7 @@
         ],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1823,6 +1992,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3.6,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": true,
         "FloorGradient": [0, 0],
         "FloorAnchor": [30.3, 0],
@@ -1837,6 +2008,7 @@
         ],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1858,6 +2030,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 4.8,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": true,
         "FloorGradient": [0.4, 0],
         "FloorAnchor": [30.3, -6],
@@ -1869,6 +2043,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1890,6 +2065,8 @@
         ],
         "FloorY": 1.2,
         "CeilingY": 4.8,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": true,
         "FloorGradient": [0, 0],
         "FloorAnchor": [33.3, -10],
@@ -1904,6 +2081,7 @@
         ],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1925,6 +2103,8 @@
         ],
         "FloorY": 1.2,
         "CeilingY": 4.8,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": true,
         "FloorGradient": [0, 0],
         "FloorAnchor": [30.3, -10],
@@ -1938,6 +2118,7 @@
         ],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1959,6 +2140,8 @@
         ],
         "FloorY": 1.2,
         "CeilingY": 4.8,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": true,
         "FloorGradient": [0, 0],
         "FloorAnchor": [30.3, -3],
@@ -1970,6 +2153,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -1991,6 +2175,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2002,6 +2188,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2023,6 +2210,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2034,6 +2223,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2055,6 +2245,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.8,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [4.4, 6.1],
@@ -2066,6 +2258,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2087,6 +2280,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2098,6 +2293,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2119,6 +2315,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2130,6 +2328,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2151,6 +2350,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [11, 8.4],
@@ -2162,6 +2363,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2183,6 +2385,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [7.7, 8.4],
@@ -2194,6 +2398,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2215,6 +2420,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [4.4, 8.4],
@@ -2226,6 +2433,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2247,6 +2455,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2258,6 +2468,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2279,6 +2490,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2290,6 +2503,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2311,6 +2525,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2322,6 +2538,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2343,6 +2560,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2354,6 +2573,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2375,6 +2595,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3.6,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-12, 12.2],
@@ -2386,6 +2608,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2407,6 +2630,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2418,6 +2643,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2439,6 +2665,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2450,6 +2678,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2471,6 +2700,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3.2,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, -16.6],
@@ -2482,6 +2713,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2503,6 +2735,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2514,6 +2748,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2535,6 +2770,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2546,6 +2783,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2567,6 +2805,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-21.6, -1.2],
@@ -2578,6 +2818,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2599,6 +2840,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2610,6 +2853,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2631,6 +2875,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2642,6 +2888,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2663,6 +2910,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3.2,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-5.6, 5.6],
@@ -2674,6 +2923,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2695,6 +2945,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3.2,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-10.2, 5.6],
@@ -2706,6 +2958,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2727,6 +2980,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3.2,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-14, 5.6],
@@ -2738,6 +2993,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2759,6 +3015,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.8,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-0.3, 8],
@@ -2770,6 +3028,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2791,6 +3050,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2802,6 +3063,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2823,6 +3085,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2834,6 +3098,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2855,6 +3120,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2866,6 +3133,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2887,6 +3155,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2898,6 +3168,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2919,6 +3190,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2930,6 +3203,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2951,6 +3225,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2962,6 +3238,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -2983,6 +3260,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -2994,6 +3273,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -3015,6 +3295,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -3026,6 +3308,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -3047,6 +3330,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -3058,6 +3343,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -3079,6 +3365,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -3090,6 +3378,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -3111,6 +3400,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.8,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-0.3, 5.6],
@@ -3122,6 +3413,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -3143,6 +3435,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -3154,6 +3448,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -3175,6 +3470,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -3186,6 +3483,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -3207,6 +3505,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 3,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [-22, 5.6],
@@ -3218,6 +3518,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -3239,6 +3540,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -3250,6 +3553,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -3271,6 +3575,8 @@
         ],
         "FloorY": 0,
         "CeilingY": 2.1,
+        "SceneryCell": 0,
+        "SceneryInside": false,
         "OpenSky": false,
         "FloorGradient": [0, 0],
         "FloorAnchor": [0, 0],
@@ -3282,6 +3588,7 @@
         "RailEdges": [],
         "RailHeight": 1.1,
         "RailTexture": "railing",
+        "RailMetres": null,
         "HeardBelow": false,
         "SeenFromAbove": false,
         "EdgeTextures": [],
@@ -3308,7 +3615,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.store.a|door.corridor.store.b",
@@ -3327,9 +3635,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.store.b|store",
@@ -3340,7 +3651,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "corridor|door.corridor.control",
@@ -3351,7 +3663,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.control|control",
@@ -3362,7 +3675,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "corridor|door.corridor.mess.a",
@@ -3373,7 +3687,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.mess.a|door.corridor.mess.b",
@@ -3392,9 +3707,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.mess.b|mess",
@@ -3405,7 +3723,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.1|stairs.2",
@@ -3416,7 +3735,8 @@
         "SillY": -0.2,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.2|stairs.3",
@@ -3427,7 +3747,8 @@
         "SillY": -0.4,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.3|stairs.4",
@@ -3438,7 +3759,8 @@
         "SillY": -0.6,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.4|stairs.5",
@@ -3449,7 +3771,8 @@
         "SillY": -0.8,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.5|stairs.6",
@@ -3460,7 +3783,8 @@
         "SillY": -1,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.6|stairs.7",
@@ -3471,7 +3795,8 @@
         "SillY": -1.2,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.7|stairs.8",
@@ -3482,7 +3807,8 @@
         "SillY": -1.4,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.8|stairs.9",
@@ -3493,7 +3819,8 @@
         "SillY": -1.6,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.9|stairs.10",
@@ -3504,7 +3831,8 @@
         "SillY": -1.8000001,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.10|stairs.11",
@@ -3515,7 +3843,8 @@
         "SillY": -2,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.11|stairs.12",
@@ -3526,7 +3855,8 @@
         "SillY": -2.2,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.12|stairs.13",
@@ -3537,7 +3867,8 @@
         "SillY": -2.4,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.13|stairs.14",
@@ -3548,7 +3879,8 @@
         "SillY": -2.6000001,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.14|stairs.15",
@@ -3559,7 +3891,8 @@
         "SillY": -2.8,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "corridor|door.corridor.stairs.top",
@@ -3570,7 +3903,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.stairs.top|stairs.top",
@@ -3581,7 +3915,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.top|stairs.1",
@@ -3592,7 +3927,8 @@
         "SillY": 0,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.15|stairs.bottom",
@@ -3603,7 +3939,8 @@
         "SillY": -3,
         "HeadY": 3,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.bottom|door.stairs.bottom.pump.a",
@@ -3614,7 +3951,8 @@
         "SillY": -3.2,
         "HeadY": -1.2,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.stairs.bottom.pump.a|door.stairs.bottom.pump.b",
@@ -3633,9 +3971,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.stairs.bottom.pump.b|pump",
@@ -3646,7 +3987,8 @@
         "SillY": -3.2,
         "HeadY": -1.2,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "stairs.bottom|door.stairs.bottom.landing.a",
@@ -3657,7 +3999,8 @@
         "SillY": -3.2,
         "HeadY": -1.2,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.stairs.bottom.landing.a|door.stairs.bottom.landing.b",
@@ -3676,9 +4019,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.stairs.bottom.landing.b|landing",
@@ -3689,7 +4035,8 @@
         "SillY": -3.2,
         "HeadY": -1.2,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "corridor|door.corridor.move.hall.a",
@@ -3700,7 +4047,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.move.hall.a|door.corridor.move.hall.b",
@@ -3719,9 +4067,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.move.hall.b|move.hall",
@@ -3732,7 +4083,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.hall|move.ramp",
@@ -3743,7 +4095,8 @@
         "SillY": 0,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.ramp|move.gantry",
@@ -3754,7 +4107,8 @@
         "SillY": 1.5,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.steps.1|move.steps.2",
@@ -3765,7 +4119,8 @@
         "SillY": 0.5,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.steps.2|move.steps.3",
@@ -3776,7 +4131,8 @@
         "SillY": 0.75,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.steps.3|move.steps.4",
@@ -3787,7 +4143,8 @@
         "SillY": 1,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.steps.4|move.steps.5",
@@ -3798,7 +4155,8 @@
         "SillY": 1.25,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.steps.5|move.steps.6",
@@ -3809,7 +4167,8 @@
         "SillY": 1.5,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.hall|move.steps.1",
@@ -3820,7 +4179,8 @@
         "SillY": 0.25,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.steps.6|move.landing",
@@ -3831,7 +4191,8 @@
         "SillY": 1.5,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.landing|move.gantry",
@@ -3842,7 +4203,8 @@
         "SillY": 1.5,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.hall|move.shaft",
@@ -3853,7 +4215,8 @@
         "SillY": 0,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.shaft|move.gantry",
@@ -3864,7 +4227,8 @@
         "SillY": 1.5,
         "HeadY": 4.5,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.hall|move.zig.1",
@@ -3875,7 +4239,8 @@
         "SillY": 0,
         "HeadY": 2.4,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.zig.1|move.zig.2",
@@ -3886,7 +4251,8 @@
         "SillY": 0,
         "HeadY": 2.4,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.zig.2|move.zig.3",
@@ -3897,7 +4263,8 @@
         "SillY": 0,
         "HeadY": 2.4,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.zig.3|move.zig.4",
@@ -3908,7 +4275,8 @@
         "SillY": 0,
         "HeadY": 2.4,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.zig.4|move.zig.5",
@@ -3919,7 +4287,8 @@
         "SillY": 0,
         "HeadY": 2.4,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.zig.5|move.hall",
@@ -3938,9 +4307,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.shaft|move.vent",
@@ -3951,7 +4323,8 @@
         "SillY": 0,
         "HeadY": 1.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.vent|move.zig.1",
@@ -3962,7 +4335,8 @@
         "SillY": 0,
         "HeadY": 1.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "corridor|door.corridor.deck.1.a",
@@ -3973,7 +4347,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.deck.1.a|door.corridor.deck.1.b",
@@ -3992,9 +4367,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.corridor.deck.1.b|deck.1",
@@ -4005,7 +4383,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.1|deck.2",
@@ -4016,7 +4395,8 @@
         "SillY": 0,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.1|deck.4",
@@ -4027,7 +4407,8 @@
         "SillY": 0,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.2|deck.5",
@@ -4038,7 +4419,8 @@
         "SillY": 0,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.4|deck.5",
@@ -4049,7 +4431,8 @@
         "SillY": 0,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.5|deck.6",
@@ -4060,7 +4443,8 @@
         "SillY": 0,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.2|deck.ramp",
@@ -4071,7 +4455,8 @@
         "SillY": 0,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.2|deck.pad.b",
@@ -4082,7 +4467,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.2|deck.pad.c",
@@ -4093,7 +4479,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.ramp|deck.pad.a",
@@ -4104,7 +4491,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.ramp|deck.pad.b",
@@ -4115,7 +4503,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.ramp|deck.pad.c",
@@ -4126,7 +4515,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.pad.a|deck.pad.b",
@@ -4137,7 +4527,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.pad.a|deck.pad.c",
@@ -4148,7 +4539,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.pad.c|deck.6",
@@ -4159,7 +4551,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "deck.pad.a|deck.6",
@@ -4170,7 +4563,8 @@
         "SillY": 1.2,
         "HeadY": 60,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "light.hall|door.light.hall.deck.4.a",
@@ -4181,7 +4575,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.hall.deck.4.a|door.light.hall.deck.4.b",
@@ -4200,9 +4595,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.hall.deck.4.b|deck.4",
@@ -4213,7 +4611,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "light.hall|door.light.hall.light.bright",
@@ -4224,7 +4623,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.hall.light.bright|light.bright",
@@ -4235,7 +4635,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "light.hall|door.light.hall.light.dark",
@@ -4246,7 +4647,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.hall.light.dark|light.dark",
@@ -4257,7 +4659,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "light.hall|door.light.hall.light.red.a",
@@ -4268,7 +4671,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.hall.light.red.a|door.light.hall.light.red.b",
@@ -4287,9 +4691,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.hall.light.red.b|light.red",
@@ -4300,7 +4707,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "light.bright|door.light.bright.range.a",
@@ -4311,7 +4719,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.bright.range.a|door.light.bright.range.b",
@@ -4330,9 +4739,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.light.bright.range.b|range",
@@ -4343,7 +4755,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "store|door.store.dummy.hall.a",
@@ -4354,7 +4767,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.store.dummy.hall.a|door.store.dummy.hall.b",
@@ -4373,9 +4787,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.store.dummy.hall.b|dummy.hall",
@@ -4386,7 +4803,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.hall|door.move.hall.barracks.a",
@@ -4397,7 +4815,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.move.hall.barracks.a|door.move.hall.barracks.b",
@@ -4416,9 +4835,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.move.hall.barracks.b|barracks",
@@ -4429,7 +4851,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "move.hall|door.move.hall.wing.lobby.a",
@@ -4440,7 +4863,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.move.hall.wing.lobby.a|door.move.hall.wing.lobby.b",
@@ -4459,9 +4883,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.move.hall.wing.lobby.b|wing.lobby",
@@ -4472,7 +4899,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "wing.lobby|door.wing.lobby.wing.office.a",
@@ -4483,7 +4911,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.lobby.wing.office.a|door.wing.lobby.wing.office.b",
@@ -4502,9 +4931,12 @@
           "Locked": true,
           "OneWay": false,
           "Window": true,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.lobby.wing.office.b|wing.office",
@@ -4515,7 +4947,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "wing.office|door.wing.office.wing.vault.a",
@@ -4526,7 +4959,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.office.wing.vault.a|door.wing.office.wing.vault.b",
@@ -4545,9 +4979,12 @@
           "Locked": true,
           "OneWay": false,
           "Window": true,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.office.wing.vault.b|wing.vault",
@@ -4558,7 +4995,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "wing.lobby|door.wing.lobby.wing.closet.a",
@@ -4569,7 +5007,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.lobby.wing.closet.a|door.wing.lobby.wing.closet.b",
@@ -4588,9 +5027,12 @@
           "Locked": true,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.lobby.wing.closet.b|wing.closet",
@@ -4601,7 +5043,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "wing.office|door.wing.office.wing.lobby.a",
@@ -4612,7 +5055,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.office.wing.lobby.a|door.wing.office.wing.lobby.b",
@@ -4631,9 +5075,12 @@
           "Locked": false,
           "OneWay": true,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.office.wing.lobby.b|wing.lobby",
@@ -4644,7 +5091,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "wing.lobby|door.wing.lobby.wing.plant.a",
@@ -4655,7 +5103,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.lobby.wing.plant.a|door.wing.lobby.wing.plant.b",
@@ -4674,9 +5123,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.lobby.wing.plant.b|wing.plant",
@@ -4687,7 +5139,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "wing.vault|door.wing.vault.wing.lasers.a",
@@ -4698,7 +5151,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.vault.wing.lasers.a|door.wing.vault.wing.lasers.b",
@@ -4717,9 +5171,12 @@
           "Locked": false,
           "OneWay": false,
           "Window": false,
-          "ShutsOnAlarm": false
+          "ShutsOnAlarm": false,
+          "Secret": false,
+          "Slot": false
         },
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       },
       {
         "Id": "door.wing.vault.wing.lasers.b|wing.lasers",
@@ -4730,7 +5187,8 @@
         "SillY": 0,
         "HeadY": 2.1,
         "Door": null,
-        "Fence": false
+        "Fence": false,
+        "FenceUnseen": false
       }
     ],
     "Props": [
@@ -4746,7 +5204,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "corridor.sign.stairs",
@@ -4760,7 +5221,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "control.window",
@@ -4774,7 +5238,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "store.crate.1",
@@ -4788,7 +5255,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "store.crate.2",
@@ -4802,7 +5272,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "store.crate.3",
@@ -4816,7 +5289,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "store.crate.4",
@@ -4830,7 +5306,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "store.crate.5",
@@ -4844,7 +5323,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "control.desk.1",
@@ -4858,7 +5340,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "control.desk.2",
@@ -4872,7 +5357,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "mess.table.1",
@@ -4886,7 +5374,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "mess.table.2",
@@ -4900,7 +5391,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "pump.tank.1",
@@ -4914,7 +5408,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "pump.tank.2",
@@ -4928,7 +5425,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "landing.launch",
@@ -4942,7 +5442,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "landing.launch.cabin",
@@ -4956,7 +5459,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "landing.crate.1",
@@ -4970,7 +5476,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "landing.crate.2",
@@ -4984,7 +5493,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "landing.drum",
@@ -4998,7 +5510,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "move.box.step",
@@ -5012,7 +5527,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "move.box.jump",
@@ -5026,7 +5544,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "move.box.high",
@@ -5040,7 +5561,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "move.gap.near",
@@ -5054,7 +5578,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "move.gap.far",
@@ -5068,7 +5595,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.container",
@@ -5082,7 +5612,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.crate.1",
@@ -5096,7 +5629,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.crate.2",
@@ -5110,7 +5646,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.crate.3",
@@ -5124,7 +5663,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.pipes",
@@ -5138,7 +5680,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.drum.1",
@@ -5152,7 +5697,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.drum.2",
@@ -5166,7 +5714,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.screen",
@@ -5180,7 +5731,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.ramp.paint",
@@ -5194,7 +5748,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "light.pillar",
@@ -5208,7 +5765,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "light.crate",
@@ -5222,7 +5782,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "light.drum",
@@ -5236,7 +5799,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "deck.mast",
@@ -5250,7 +5816,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.bench",
@@ -5264,7 +5833,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.board.3",
@@ -5278,7 +5850,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.board.8",
@@ -5292,7 +5867,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.board.15",
@@ -5306,7 +5884,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.board.30",
@@ -5320,7 +5901,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.panel.concrete_wall",
@@ -5334,7 +5918,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.panel.hull_plate",
@@ -5348,7 +5935,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.panel.crate_wood",
@@ -5362,7 +5952,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "range.panel.glass",
@@ -5376,7 +5969,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "dummy.crate",
@@ -5390,7 +5986,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "wing.lobby.crate",
@@ -5404,7 +6003,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "wing.office.desk",
@@ -5418,7 +6020,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "wing.office.screen",
@@ -5432,7 +6037,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "wing.vault.crate",
@@ -5446,7 +6054,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "wing.generator.body",
@@ -5460,7 +6071,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "wing.drum.1",
@@ -5474,7 +6088,10 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       },
       {
         "Id": "wing.drum.2",
@@ -5488,9 +6105,13 @@
         "Scenery": false,
         "Breaks": 0,
         "YawDegrees": 0,
-        "Passing": false
+        "Passing": false,
+        "OneWay": false,
+        "Swung": false,
+        "Model": null
       }
     ],
+    "Panels": [],
     "Pads": [
       {
         "Id": "start",
@@ -5751,6 +6372,7 @@
       }
     ],
     "RoundsLeave": false,
+    "WaysRoundSolidFirst": false,
     "Seats": [],
     "Lamps": [
       {
@@ -6239,7 +6861,10 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "light.guard.bright",
@@ -6252,7 +6877,10 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "light.officer.bright",
@@ -6265,7 +6893,10 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "light.guard.dark",
@@ -6278,7 +6909,10 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "light.guard.red",
@@ -6291,7 +6925,10 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "deck.crew.woman",
@@ -6304,7 +6941,10 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "deck.dress",
@@ -6317,7 +6957,10 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "deck.coat.woman",
@@ -6330,7 +6973,10 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "deck.crew",
@@ -6343,7 +6989,10 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "deck.officer",
@@ -6356,7 +7005,10 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "range.guard.3",
@@ -6369,7 +7021,10 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "range.guard.8",
@@ -6382,7 +7037,10 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "range.guard.15",
@@ -6395,7 +7053,10 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "range.guard.30",
@@ -6408,7 +7069,10 @@
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "dummy.soldier.1",
@@ -6430,12 +7094,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "dummy.officer.1",
@@ -6457,12 +7134,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "dummy.soldier.2",
@@ -6484,12 +7174,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "dummy.soldier.3",
@@ -6511,12 +7214,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "dummy.officer.2",
@@ -6538,12 +7254,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "dummy.soldier.wall",
@@ -6565,12 +7294,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "dummy.pacer",
@@ -6595,12 +7337,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "reserve.1",
@@ -6622,12 +7377,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "reserve.2",
@@ -6649,12 +7417,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "reserve.3",
@@ -6676,12 +7457,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "reserve.4",
@@ -6703,12 +7497,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "reserve.5",
@@ -6730,12 +7537,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "reserve.6",
@@ -6757,12 +7577,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "guard.corridor",
@@ -6787,12 +7620,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "guard.control",
@@ -6816,12 +7662,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "guard.wanderer",
@@ -6846,12 +7705,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "guard.mess",
@@ -6875,12 +7747,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "guard.stairs",
@@ -6905,12 +7790,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "guard.hall",
@@ -6936,12 +7834,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "guard.deck.one",
@@ -6968,12 +7879,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "guard.deck.two",
@@ -7000,12 +7924,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "guard.rail",
@@ -7029,12 +7966,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "guard.cargo",
@@ -7059,12 +8009,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "guard.officer",
@@ -7089,12 +8052,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "wing.guard.office",
@@ -7119,12 +8095,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "wing.guard.vault",
@@ -7148,12 +8137,25 @@
           "Seated": false,
           "ChecksFaces": false,
           "Torch": false,
-          "Nest": null
+          "Performs": false,
+          "Nest": null,
+          "From": "agent",
+          "Health": 1,
+          "Aim": 1,
+          "Watcher": false,
+          "NeverYields": false,
+          "RunsForAlarmAfter": null,
+          "NightEyes": false,
+          "AnswersWithin": 0,
+          "AnswersOwnFloor": false
         },
         "Role": "None",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "crew.hand",
@@ -7166,7 +8168,10 @@
         "Role": "Hostage",
         "Captor": "guard.mess",
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "crew.engineer",
@@ -7179,7 +8184,10 @@
         "Role": "Hostage",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       },
       {
         "Id": "crew.doctor",
@@ -7192,7 +8200,10 @@
         "Role": "Civilian",
         "Captor": null,
         "Follows": true,
-        "Round": []
+        "Held": null,
+        "Round": [],
+        "Steady": false,
+        "MayBeStunned": false
       }
     ],
     "Buttons": [
@@ -7201,49 +8212,56 @@
         "Room": "range",
         "Position": [21.97, 1.3, 14.2],
         "Action": "Hurt",
-        "Texture": "button_hurt"
+        "Texture": "button_hurt",
+        "Prompt": ""
       },
       {
         "Id": "range.button.heal",
         "Room": "range",
         "Position": [21.97, 1.3, 15.2],
         "Action": "Heal",
-        "Texture": "button_heal"
+        "Texture": "button_heal",
+        "Prompt": ""
       },
       {
         "Id": "range.button.armour",
         "Room": "range",
         "Position": [21.97, 1.3, 16.2],
         "Action": "Armour",
-        "Texture": "button_armour"
+        "Texture": "button_armour",
+        "Prompt": ""
       },
       {
         "Id": "range.button.ammo",
         "Room": "range",
         "Position": [21.97, 1.3, 17.2],
         "Action": "Ammo",
-        "Texture": "button_ammo"
+        "Texture": "button_ammo",
+        "Prompt": ""
       },
       {
         "Id": "alarm.corridor",
         "Room": "corridor",
         "Position": [13.97, 1.3, -0.2],
         "Action": "Alarm",
-        "Texture": "button_hurt"
+        "Texture": "button_hurt",
+        "Prompt": ""
       },
       {
         "Id": "alarm.deck",
         "Room": "deck.4",
         "Position": [14.33, 1.3, 3.4],
         "Action": "Alarm",
-        "Texture": "button_hurt"
+        "Texture": "button_hurt",
+        "Prompt": ""
       },
       {
         "Id": "wing.alarm",
         "Room": "wing.lobby",
         "Position": [-0.63, 1.3, 7.6],
         "Action": "Alarm",
-        "Texture": "button_hurt"
+        "Texture": "button_hurt",
+        "Prompt": ""
       }
     ],
     "Devices": [
@@ -7269,11 +8287,21 @@
         "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "CopySeconds": 0,
+        "From": "agent",
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
+        "WantsDone": [],
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7298,11 +8326,21 @@
         "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "CopySeconds": 0,
+        "From": "agent",
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
+        "WantsDone": [],
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7327,11 +8365,21 @@
         "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "CopySeconds": 0,
+        "From": "agent",
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
+        "WantsDone": [],
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7359,11 +8407,21 @@
         "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "CopySeconds": 0,
+        "From": "agent",
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
+        "WantsDone": [],
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7388,11 +8446,21 @@
         "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "CopySeconds": 0,
+        "From": "agent",
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
+        "WantsDone": [],
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7417,11 +8485,21 @@
         "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "CopySeconds": 0,
+        "From": "agent",
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
+        "WantsDone": [],
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7440,9 +8518,7 @@
           "wing.laser.1",
           "wing.laser.2",
           "wing.laser.3",
-          "wing.laser.4",
-          "wing.laser.5",
-          "wing.laser.6"
+          "wing.laser.4"
         ],
         "YawDegrees": 0,
         "SweepDegrees": 80,
@@ -7456,11 +8532,21 @@
         "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "CopySeconds": 0,
+        "From": "agent",
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
+        "WantsDone": [],
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
+        "Bare": false,
         "Needed": true,
         "Armoured": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7485,11 +8571,21 @@
         "Behind": null,
         "Plant": "Charge",
         "FuseSeconds": 6,
+        "CopySeconds": 0,
+        "From": "agent",
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
+        "WantsDone": [],
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7505,9 +8601,7 @@
           "wing.laser.1",
           "wing.laser.2",
           "wing.laser.3",
-          "wing.laser.4",
-          "wing.laser.5",
-          "wing.laser.6"
+          "wing.laser.4"
         ],
         "YawDegrees": 0,
         "SweepDegrees": 80,
@@ -7557,11 +8651,21 @@
         "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "CopySeconds": 0,
+        "From": "agent",
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
+        "WantsDone": [],
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7586,11 +8690,21 @@
         "Behind": null,
         "Plant": "Copier",
         "FuseSeconds": 6,
+        "CopySeconds": 0,
+        "From": "agent",
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
+        "WantsDone": [],
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7615,11 +8729,21 @@
         "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "CopySeconds": 0,
+        "From": "agent",
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
+        "WantsDone": [],
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7644,11 +8768,21 @@
         "Behind": null,
         "Plant": "Tracker",
         "FuseSeconds": 6,
+        "CopySeconds": 0,
+        "From": "agent",
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
+        "WantsDone": [],
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       },
       {
@@ -7677,11 +8811,21 @@
         "Behind": null,
         "Plant": "Bug",
         "FuseSeconds": 6,
+        "CopySeconds": 0,
+        "From": "agent",
         "Trip": false,
         "RestoreSeconds": 0,
         "Says": null,
+        "Wants": null,
+        "WantsPrompt": "",
+        "WantsDone": [],
+        "Set": null,
+        "LastSays": null,
+        "LastUseSeconds": 0,
+        "Bare": false,
         "Needed": false,
         "Armoured": false,
+        "ChargeOnly": false,
         "ShotOpens": false
       }
     ],
@@ -7693,7 +8837,10 @@
         "Kind": "Jammer",
         "Card": "None",
         "Weapon": null,
-        "CarriedBy": null
+        "CarriedBy": null,
+        "OnEveryClearance": false,
+        "Count": 0,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.card.blue",
@@ -7702,7 +8849,10 @@
         "Kind": "Card",
         "Card": "Blue",
         "Weapon": null,
-        "CarriedBy": null
+        "CarriedBy": null,
+        "OnEveryClearance": false,
+        "Count": 0,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.decoder",
@@ -7711,7 +8861,10 @@
         "Kind": "Decoder",
         "Card": "None",
         "Weapon": null,
-        "CarriedBy": null
+        "CarriedBy": null,
+        "OnEveryClearance": false,
+        "Count": 0,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.key.closet",
@@ -7720,7 +8873,10 @@
         "Kind": "Key",
         "Card": "None",
         "Weapon": null,
-        "CarriedBy": null
+        "CarriedBy": null,
+        "OnEveryClearance": false,
+        "Count": 0,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.card.amber",
@@ -7729,7 +8885,10 @@
         "Kind": "Card",
         "Card": "Amber",
         "Weapon": null,
-        "CarriedBy": null
+        "CarriedBy": null,
+        "OnEveryClearance": false,
+        "Count": 0,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.card.red",
@@ -7738,7 +8897,10 @@
         "Kind": "Card",
         "Card": "Red",
         "Weapon": null,
-        "CarriedBy": null
+        "CarriedBy": null,
+        "OnEveryClearance": false,
+        "Count": 0,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.kit.bug",
@@ -7747,7 +8909,10 @@
         "Kind": "Bug",
         "Card": "None",
         "Weapon": null,
-        "CarriedBy": null
+        "CarriedBy": null,
+        "OnEveryClearance": false,
+        "Count": 0,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.kit.tracker",
@@ -7756,7 +8921,10 @@
         "Kind": "Tracker",
         "Card": "None",
         "Weapon": null,
-        "CarriedBy": null
+        "CarriedBy": null,
+        "OnEveryClearance": false,
+        "Count": 0,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.kit.copier",
@@ -7765,7 +8933,10 @@
         "Kind": "Copier",
         "Card": "None",
         "Weapon": null,
-        "CarriedBy": null
+        "CarriedBy": null,
+        "OnEveryClearance": false,
+        "Count": 0,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.kit.charge",
@@ -7774,7 +8945,10 @@
         "Kind": "Charge",
         "Card": "None",
         "Weapon": null,
-        "CarriedBy": null
+        "CarriedBy": null,
+        "OnEveryClearance": false,
+        "Count": 0,
+        "BackAfterSeconds": 0
       },
       {
         "Id": "wing.code.safe",
@@ -7783,15 +8957,18 @@
         "Kind": "Code",
         "Card": "None",
         "Weapon": null,
-        "CarriedBy": null
+        "CarriedBy": null,
+        "OnEveryClearance": false,
+        "Count": 0,
+        "BackAfterSeconds": 0
       }
     ],
     "Lasers": [
       {
         "Id": "wing.laser.1",
         "Room": "wing.lasers",
-        "From": [-15.3, 0.3, 5.65],
-        "To": [-15.3, 0.3, 8.55],
+        "From": [-15.6, 1.5, 5.65],
+        "To": [-15.6, 1.5, 8.55],
         "Pattern": "Hold",
         "Travel": [0, 0, 0],
         "PeriodSeconds": 4,
@@ -7802,11 +8979,11 @@
       {
         "Id": "wing.laser.2",
         "Room": "wing.lasers",
-        "From": [-16.5, 1.5, 5.65],
-        "To": [-16.5, 1.5, 8.55],
-        "Pattern": "Hold",
-        "Travel": [0, 0, 0],
-        "PeriodSeconds": 4,
+        "From": [-17.4, 0.8, 5.65],
+        "To": [-17.4, 0.8, 8.55],
+        "Pattern": "Sweep",
+        "Travel": [0, 1, 0],
+        "PeriodSeconds": 5,
         "OnShare": 0.5,
         "Phase": 0,
         "WarnSeconds": 0.6
@@ -7814,32 +8991,8 @@
       {
         "Id": "wing.laser.3",
         "Room": "wing.lasers",
-        "From": [-17.7, 0.3, 5.65],
-        "To": [-17.7, 0.3, 8.55],
-        "Pattern": "Hold",
-        "Travel": [0, 0, 0],
-        "PeriodSeconds": 4,
-        "OnShare": 0.5,
-        "Phase": 0,
-        "WarnSeconds": 0.6
-      },
-      {
-        "Id": "wing.laser.4",
-        "Room": "wing.lasers",
-        "From": [-18.9, 0.3, 5.65],
-        "To": [-18.9, 0.3, 8.55],
-        "Pattern": "Sweep",
-        "Travel": [0, 1.4, 0],
-        "PeriodSeconds": 5,
-        "OnShare": 0.5,
-        "Phase": 0,
-        "WarnSeconds": 0.6
-      },
-      {
-        "Id": "wing.laser.5",
-        "Room": "wing.lasers",
-        "From": [-20, 1, 5.65],
-        "To": [-20, 1, 8.55],
+        "From": [-19.2, 1, 5.65],
+        "To": [-19.2, 1, 8.55],
         "Pattern": "Switch",
         "Travel": [0, 0, 0],
         "PeriodSeconds": 3.2,
@@ -7848,10 +9001,10 @@
         "WarnSeconds": 0.6
       },
       {
-        "Id": "wing.laser.6",
+        "Id": "wing.laser.4",
         "Room": "wing.lasers",
-        "From": [-21.2, 1, 5.65],
-        "To": [-21.2, 1, 8.55],
+        "From": [-21, 1, 5.65],
+        "To": [-21, 1, 8.55],
         "Pattern": "Switch",
         "Travel": [0, 0, 0],
         "PeriodSeconds": 3.2,
@@ -7877,13 +9030,17 @@
           ],
           "From": "agent",
           "After": null,
+          "NotInFolder": false,
+          "AfterCount": 0,
           "Until": null,
           "Rule": "Alarm",
           "Count": 0,
           "Allowed": [],
           "Except": [],
           "ExceptRooms": [],
+          "WherePlayerIs": false,
           "NeedsAlive": [],
+          "DownWillDo": false,
           "Radio": null,
           "Before": []
         },
@@ -7894,13 +9051,17 @@
           "Targets": [],
           "From": "agent",
           "After": null,
+          "NotInFolder": false,
+          "AfterCount": 0,
           "Until": null,
           "Rule": "Alarm",
           "Count": 0,
           "Allowed": [],
           "Except": [],
           "ExceptRooms": [],
+          "WherePlayerIs": false,
           "NeedsAlive": [],
+          "DownWillDo": false,
           "Radio": null,
           "Before": []
         },
@@ -7911,13 +9072,17 @@
           "Targets": [],
           "From": "agent",
           "After": null,
+          "NotInFolder": false,
+          "AfterCount": 0,
           "Until": null,
           "Rule": "HarmCivilian",
           "Count": 0,
           "Allowed": [],
           "Except": [],
           "ExceptRooms": [],
+          "WherePlayerIs": false,
           "NeedsAlive": [],
+          "DownWillDo": false,
           "Radio": null,
           "Before": []
         },
@@ -7930,13 +9095,17 @@
           ],
           "From": "secret",
           "After": null,
+          "NotInFolder": false,
+          "AfterCount": 0,
           "Until": null,
           "Rule": "Alarm",
           "Count": 0,
           "Allowed": [],
           "Except": [],
           "ExceptRooms": [],
+          "WherePlayerIs": false,
           "NeedsAlive": [],
+          "DownWillDo": false,
           "Radio": null,
           "Before": []
         },
@@ -7949,13 +9118,17 @@
           ],
           "From": "secret",
           "After": null,
+          "NotInFolder": false,
+          "AfterCount": 0,
           "Until": null,
           "Rule": "Alarm",
           "Count": 0,
           "Allowed": [],
           "Except": [],
           "ExceptRooms": [],
+          "WherePlayerIs": false,
           "NeedsAlive": [],
+          "DownWillDo": false,
           "Radio": null,
           "Before": []
         },
@@ -7966,13 +9139,17 @@
           "Targets": [],
           "From": "covert",
           "After": null,
+          "NotInFolder": false,
+          "AfterCount": 0,
           "Until": "files",
           "Rule": "Alarm",
           "Count": 0,
           "Allowed": [],
           "Except": [],
           "ExceptRooms": [],
+          "WherePlayerIs": false,
           "NeedsAlive": [],
+          "DownWillDo": false,
           "Radio": "Files received. Make all the noise you like.",
           "Before": []
         },
@@ -7987,13 +9164,17 @@
           ],
           "From": "agent",
           "After": null,
+          "NotInFolder": false,
+          "AfterCount": 0,
           "Until": null,
           "Rule": "Alarm",
           "Count": 0,
           "Allowed": [],
           "Except": [],
           "ExceptRooms": [],
+          "WherePlayerIs": false,
           "NeedsAlive": [],
+          "DownWillDo": false,
           "Radio": null,
           "Before": []
         }
@@ -8019,8 +9200,25 @@
       "Kit": [],
       "SafeRooms": [],
       "SafeAfter": null,
+      "PowerCuts": [],
+      "Bells": [],
+      "Feed": null,
+      "Standoff": null,
+      "Goggles": null,
       "Torch": null,
       "Parties": [],
+      "Breaches": [],
+      "Hack": null,
+      "Mouths": [],
+      "Pressure": null,
+      "Sleepers": null,
+      "Drops": [],
+      "Agent": "SPARROW",
+      "Burnt": false,
+      "Scratched": false,
+      "Fires": [],
+      "Reception": null,
+      "RadioAfter": null,
       "Unlocks": [],
       "Restricted": [],
       "PassengerCover": false,
@@ -8032,6 +9230,8 @@
       "Ambush": null,
       "CrowdCover": false,
       "FleeTo": [],
+      "Crowd": null,
+      "Pursuit": null,
       "SmallTalk": [],
       "Handovers": [],
       "Senses": null,
@@ -8046,24 +9246,64 @@
       "Allies": null,
       "Finale": null,
       "Handler": "hask",
+      "SignedBy": "M. Ellery",
+      "SignedAs": "Section Chief",
       "Cues": [],
       "Clocks": [],
       "Tannoy": null,
       "Leavers": [],
       "Changes": [],
       "Ride": null,
+      "Lift": null,
+      "Call": null,
+      "Beams": null,
+      "Jump": null,
       "Duel": null,
+      "Screening": null,
+      "Hunt": null,
+      "Boarding": null,
+      "Cabin": null,
+      "Stay": null,
+      "Taken": null,
+      "Wireless": null,
+      "Jailbreak": null,
+      "Overwatch": null,
+      "Hanging": null,
+      "RideOut": null,
+      "Scenes": [],
+      "WallRun": null,
+      "Witness": null,
+      "Partner": null,
+      "Capture": null,
+      "Fugitive": null,
+      "Ramp": null,
+      "RopeIn": null,
+      "EndStamp": null,
       "Bypass": null,
+      "Course": null,
       "Falls": [],
       "PartiesPressFrom": 0,
+      "FullMusicFrom": null,
+      "AlarmSeconds": 0,
+      "RadioTakesTurns": false,
+      "FreedTakeTurns": false,
+      "RadioCaption": null,
       "NearestSafeRoom": false,
       "Boards": [],
       "Turrets": [],
+      "DroneGuns": [],
+      "Tanks": null,
+      "Fuel": null,
+      "Reinforcements": [],
+      "DoorHolds": [],
+      "StormDoors": null,
       "Reckoning": null,
       "Destruct": null
     },
+    "Film": null,
     "Passing": null,
     "NoFallDamage": false,
+    "HazeMetres": 0,
     "Siege": null,
     "Storm": null,
     "Blizzard": null,
@@ -8072,9 +9312,17 @@
     "Traps": [],
     "Overhead": null,
     "RailCar": null,
+    "Helicopters": [],
+    "Dogs": [],
+    "Trains": [],
+    "LiveRails": [],
+    "Wires": [],
     "DeadlyFloors": null,
     "Snatch": null,
     "Movers": [],
+    "Speedboats": [],
+    "Snowmobiles": [],
+    "Sleds": [],
     "SoldierGun": "kolt_varga_74",
     "OfficerGun": "wren9"
   }

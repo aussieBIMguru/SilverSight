@@ -179,6 +179,10 @@ public enum SimEventKind
     RailCarStopped,
     /// <summary>A ride (RideDef) has set off, or has arrived. Amount is 1 for setting off and 0 for arriving.</summary>
     RideMoved,
+    /// <summary>A lift (LiftDef) has set off from a stop, or has got to one. Subject is the stop; Amount is 1 for setting off and 0 for arriving.</summary>
+    LiftMoved,
+    /// <summary>The player, and all that lies in the lift's car with them, has been moved to the next car (LiftDef). Subject is the room they were in; Amount how far up, in metres.</summary>
+    LiftCarried,
     /// <summary>A place has begun to come apart (<c>DestructDef</c>, R36; COUNTDOWN's way out): its alarm starts.</summary>
     DestructBegan,
     /// <summary>The whole place shudders (<c>DestructDef</c>): felt and heard wherever the player is. Amount is how hard, 0 to 1.</summary>
@@ -187,6 +191,112 @@ public enum SimEventKind
     GasVented,
     /// <summary>Armoured glass struck from behind: it stars and holds (<c>ReckoningDef.Stars</c>). Position and Direction are its face; Amount is half the star's width, in metres.</summary>
     PaneStarred,
+    /// <summary>What is in hand has begun to change to its other form (R40). Detail is the weapon slot; Amount how long it takes, in seconds.</summary>
+    FormChanging,
+    /// <summary>What is in hand has become its other form. Detail is the weapon slot.</summary>
+    FormChanged,
+    /// <summary>A flashbang, stun grenade or smoke bomb went off. Detail is its <c>BurstKind</c>; Amount its reach in metres.</summary>
+    BurstWentOff,
+    /// <summary>A trip bomb was fixed to a wall. Direction is the way its beam goes; Amount the seconds until it is live.</summary>
+    TripBombLaid,
+    /// <summary>A trip bomb has gone live.</summary>
+    TripBombArmed,
+    /// <summary>The player took a trip bomb back.</summary>
+    TripBombTaken,
+    /// <summary>A man has come down a rope outside a window. Subject is his figure; Amount the seconds until he swings.</summary>
+    RopeDown,
+    /// <summary>A man on a rope has come through the glass. Subject is his figure; Direction the way in.</summary>
+    WindowCrashed,
+    /// <summary>A man who came in by a window has hit the floor. Subject is his figure.</summary>
+    BreachLanded,
+    /// <summary>The player has gone over the edge with a parachute (<c>JumpDef</c>; RAID's roof).</summary>
+    JumpBegan,
+    /// <summary>The parachute has opened.</summary>
+    CanopyOpened,
+    /// <summary>A building's power went off, or came back: Subject is which cut, Amount 1 for on and 0 for off.</summary>
+    PowerSwitched,
+    /// <summary>The player's goggles pulled down (Amount 1) or pushed up (0).</summary>
+    GogglesSwitched,
+    /// <summary>A train has come on to its line (<c>TrainDef</c>), still some way off. Subject is the line; Direction.X the way it is going.</summary>
+    TrainComing,
+    /// <summary>The player has touched a live rail. Subject is the rail; Position where.</summary>
+    LiveRailShock,
+    /// <summary>Men are about to come down a rope (<c>DropDef</c>): a clang overhead and falling grit. Position is where it hangs from; Amount the seconds until the first of them.</summary>
+    DropWarning,
+    /// <summary>A helicopter goes on to what it does next (<c>HelicopterDef</c>). Subject is its place in the level's list; Position where it is; Detail the <c>HelicopterStage</c>.</summary>
+    Helicopter,
+    /// <summary>A man has started down a rope. Subject is his figure; Position where it hangs from.</summary>
+    RopeSlide,
+    /// <summary>Somebody has walked into a wire with tins on it. Subject is the wire; Position where.</summary>
+    TinsRattled,
+    /// <summary>Somebody beats on a door that has been shut on them (<c>UnlockDef.ShutsBehind</c>). Subject is the door; Position where.</summary>
+    DoorPounded,
+    /// <summary>One of a course's tests (<c>StationDef</c>) has been passed. Subject is which.</summary>
+    StationPassed,
+    /// <summary>One of a course's tests has been failed. Subject is which.</summary>
+    StationFailed,
+    /// <summary>A painted board has swung up (<c>BoardDef</c>). Subject is which; Position its head.</summary>
+    BoardUp,
+    /// <summary>A painted board has been knocked down by a shot in the head. Subject is which.</summary>
+    BoardDown,
+    /// <summary>Somebody at the other end of the radio taps on the microphone (<c>HackStep.Taps</c>).</summary>
+    RadioTap,
+    /// <summary>The launcher's sight has a helicopter in it. Subject is which; Amount how far it is locked on, 0 to 1.</summary>
+    LockTone,
+    /// <summary>A dog on the player's trail barks (<c>DogDef</c>). Subject is which; Position its mouth.</summary>
+    DogBarked,
+    /// <summary>Somebody asleep has stirred. Subject is the figure; Position where; Amount 1 if they have woken.</summary>
+    SleeperStirred,
+    /// <summary>A dog has found a biscuit. Subject is which; Position where.</summary>
+    DogFed,
+    /// <summary>A man killed on a rope over a drop falls, screaming (<c>DropLine.HangsAtY</c>). Subject is his figure; Position where from; Amount the seconds until he is at the bottom.</summary>
+    FallScream,
+    /// <summary>A tray has gone onto the belt at customs, or been stopped on it (<c>ScreeningDef</c>). Position where; Amount 1 if it was stopped.</summary>
+    TrayMoved,
+    /// <summary>The scanner's radar has beeped (<c>HuntDef</c>). Amount is how near the metal is, 0 to 1; Detail 1 if the player faces it.</summary>
+    RadarBeep,
+    /// <summary>A face has been scanned. Subject is the figure, or −1 for a bag; Position where; Amount 1 if it was wanted.</summary>
+    FaceScanned,
+    /// <summary>The public has been frightened by the player, or by the one who runs. Position where from.</summary>
+    CrowdPanicked,
+    /// <summary>The plane has started to move, been reached, left the ground, and shut its ramp (<c>BoardingDef</c>). Detail 0 to 3; Position the ramp's foot.</summary>
+    PlaneMoved,
+    /// <summary>A side door has been let go, has opened, and has shut again (<c>BlowoutDef</c>). Detail 1 to 3; Position the hole.</summary>
+    SideDoor,
+    /// <summary>The player has come to where they are taken (<c>TakenDef</c>).</summary>
+    TakenBegan,
+    /// <summary>Somebody is behind the player, and nothing they press does anything now.</summary>
+    TakenHeld,
+    /// <summary>The player has shaken a hand held out to them (<c>OfferDef</c>). Subject is the figure whose it is.</summary>
+    HandShaken,
+    /// <summary>A friend's red light has settled on somebody (<c>OverwatchDef</c>). Subject is the figure; Position where.</summary>
+    Marked,
+    /// <summary>That friend has fired. Subject is the figure shot; Position the rifle; Amount the metres; Direction the way.</summary>
+    MarkShot,
+    /// <summary>The player has got on the machine they leave by (<c>RideOutDef</c>). Subject is its prop; Position its middle.</summary>
+    RideBegan,
+    /// <summary>A drone gun's panel has begun to slide (<c>DroneGunDef</c>). Subject is which; Position the gun; Amount the seconds until it is out.</summary>
+    DroneGunComesOut,
+    /// <summary>A drone gun's barrels have begun to spin up. Subject is which; Position the gun; Amount the seconds until its first round.</summary>
+    DroneGunSpins,
+    /// <summary>A drone gun has stopped to reload. Subject is which; Position the gun; Amount the seconds it takes.</summary>
+    DroneGunReloads,
+    /// <summary>A drone gun has been shot to pieces. Subject is which; Position the gun.</summary>
+    DroneGunBroken,
+    /// <summary>A friend has taken a drone gun over. Subject is which; Position the gun.</summary>
+    DroneGunJoined,
+    /// <summary>A helicopter has gone through the ice (<c>IceSiteDef</c>). Subject is which; Position the middle of the hole; Amount how far out it goes.</summary>
+    IceBroken,
+    /// <summary>It has blown up at the bottom, and the water comes up. Subject is which; Position the hole; Amount how far out it goes.</summary>
+    Geyser,
+    /// <summary>A snowmobile with men on it goes on to what it does next (<c>SledDef</c>). Subject is its place in the level's list; Position where it is; Detail the <c>SledStage</c>.</summary>
+    Sled,
+    /// <summary>What the last clock counted to has come down behind the plane (<c>RampDef</c>). Position where; Amount how far off, in metres.</summary>
+    MissileLanded,
+    /// <summary>The wave of it has caught the plane up. Position the player; Amount the seconds it shakes for.</summary>
+    BlastWave,
+    /// <summary>A patch of floor has caught fire (<c>SpreadDef</c>; HAVEN's way out). Subject is the lamp that is its light, or −1; Position its middle.</summary>
+    FireCaught,
 }
 
 /// <summary>One event.</summary>
@@ -200,9 +310,18 @@ public enum SimEventKind
 /// For a bullet strike, the door it landed on, or −1. A door moves, so anything left on it has to be fixed
 /// to the door, not to the world.
 /// </param>
+/// <param name="Prop">
+/// For a bullet strike, the prop it landed on, or −1. A prop may be moved, broken or taken away, and what is left on it goes with
+/// it. <see cref="OnTheMove"/> for something with no place in the level at all, which keeps no mark.
+/// </param>
+/// <param name="Texture">For a bullet strike on the level, the texture of what it landed on: what flies off it depends on that. Null for anything else.</param>
 public readonly record struct SimEvent(
     SimEventKind Kind, int Subject, Vector3 Position, float Amount = 0f, Vector3 Direction = default, int Detail = 0,
-    int Door = -1);
+    int Door = -1, int Prop = -1, string? Texture = null)
+{
+    /// <summary>As a strike's <see cref="Prop"/>: it landed on something that is never still (a helicopter, a snowmobile, a train, a drone gun on its mount).</summary>
+    public const int OnTheMove = -2;
+}
 
 /// <summary>
 /// The sim's own random numbers: a small generator seeded once, so a run can be replayed exactly. Nothing in

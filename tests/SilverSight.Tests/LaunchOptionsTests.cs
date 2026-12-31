@@ -24,6 +24,29 @@ public sealed class LaunchOptionsTests
     }
 
     [Fact]
+    public void Tap_TakesButtonsAndAMoment_AndAWarningWithout()
+    {
+        LaunchOptions options = LaunchOptions.Parse(["--tap", "fire,aim@1.5"]);
+        Assert.Equal((SilverSight.Sim.Input.CommandButtons.Fire | SilverSight.Sim.Input.CommandButtons.Aim, 1.5f), (options.Tap, options.TapAt));
+        Assert.Empty(options.Warnings);
+
+        Assert.Single(LaunchOptions.Parse(["--tap", "fire"]).Warnings);
+        Assert.Equal(SilverSight.Sim.Input.CommandButtons.None, LaunchOptions.Parse([]).Tap);
+    }
+
+    [Fact]
+    public void Hold_TakesButtons_AndAMomentToStartIfGivenOne()
+    {
+        LaunchOptions options = LaunchOptions.Parse(["--hold", "use@54.2"]);
+        Assert.Equal((SilverSight.Sim.Input.CommandButtons.Use, 54.2f), (options.Hold, options.HoldFrom));
+        Assert.Empty(options.Warnings);
+        options = LaunchOptions.Parse(["--hold", "fire,aim"]);
+        Assert.Equal((SilverSight.Sim.Input.CommandButtons.Fire | SilverSight.Sim.Input.CommandButtons.Aim, 0f), (options.Hold, options.HoldFrom));
+        Assert.Single(LaunchOptions.Parse(["--hold", "use@soon"]).Warnings);
+        Assert.Equal(SilverSight.Sim.Input.CommandButtons.None, LaunchOptions.Parse(["--hold", "use@-1"]).Hold);
+    }
+
+    [Fact]
     public void View_ReadsPositionAndDegrees_InAnyCulture()
     {
         LaunchOptions options = LaunchOptions.Parse(["--view", "0,1.6,-9.5,180,-10"]);
@@ -50,6 +73,13 @@ public sealed class LaunchOptionsTests
         Assert.Equal(new ViewPlacement(new Vector3(2f, 0f, 3f), 90f, -5f), options.At);
         Assert.Equal(["terminal.3", "terminal.2"], options.Worked);
         Assert.Equal(2, LaunchOptions.Parse(["--at", "1,2", "--worked"]).Warnings.Count);
+    }
+
+    [Fact]
+    public void Drop_NamesGunsToLayOnTheFloor()
+    {
+        Assert.Equal(["krieg", "crimson8"], LaunchOptions.Parse(["--drop", "krieg, crimson8"]).Drop);
+        Assert.Single(LaunchOptions.Parse(["--drop"]).Warnings);
     }
 
     [Fact]

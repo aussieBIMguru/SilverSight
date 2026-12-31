@@ -136,7 +136,20 @@ public sealed record LaserDef
 /// for a thing that lies where the level put it.
 /// </param>
 public sealed record ItemDef(
-    string Id, string Room, Vector3 Position, ItemKind Kind, CardLevel Card = CardLevel.None, string? Weapon = null, string? CarriedBy = null);
+    string Id, string Room, Vector3 Position, ItemKind Kind, CardLevel Card = CardLevel.None, string? Weapon = null, string? CarriedBy = null)
+{
+    /// <summary>True for a vest that is there on every clearance, the hardest too: the one before a fight at the end of a level with no way back to it (UNDERWORKS).</summary>
+    public bool OnEveryClearance { get; init; }
+
+    /// <summary>For a weapon that is thrown: how many lie there; 0 for the usual handful.</summary>
+    public int Count { get; init; }
+
+    /// <summary>
+    /// Seconds after it is taken until there is another in its place, once the player is out of reach of it; 0 for never.
+    /// For guns by a fight that has to be won and can't be left: without one, somebody who had missed too often had nothing left to win it with.
+    /// </summary>
+    public float BackAfterSeconds { get; init; }
+}
 
 /// <summary>The kinds of device: things you use, break, jam or switch (ENGINE §8).</summary>
 public enum DeviceKind
@@ -265,8 +278,26 @@ public sealed record DeviceDef
     /// <summary>For a plant spot: which gadget goes on it.</summary>
     public ItemKind Plant { get; init; } = ItemKind.Bug;
 
-    /// <summary>For a charge's spot: seconds from planting to the bang. 0 waits for the detonator (the Gadget button).</summary>
+    /// <summary>
+    /// A fuse for a charge that is not to go off in this mission at all (LAIR's pumps): longer than anyone
+    /// plays, and never counted down on screen. A plain number, not infinity, which a level file can't hold.
+    /// </summary>
+    public const float NotThisMission = 1e7f;
+
+    /// <summary>
+    /// For a charge's spot: seconds from planting to the bang. 0 waits for the detonator (the Gadget button);
+    /// <see cref="NotThisMission"/> never goes off here.
+    /// </summary>
     public float FuseSeconds { get; init; } = 6f;
+
+    /// <summary>
+    /// For a copier's spot: how long the copy takes, counted down on screen (UNDERWORKS; Gavin, 29 Dec 2026: "make the
+    /// data copier timed"). 0 takes the usual time, and shows no count.
+    /// </summary>
+    public float CopySeconds { get; init; }
+
+    /// <summary>For a gadget's spot: the lowest difficulty it is there to be worked on, by id. Below that it is only a thing in a room, and offers nothing.</summary>
+    public string From { get; init; } = "agent";
 
     /// <summary>
     /// For a charge's spot: true for a trip charge. Once set it waits, and goes off when anyone hostile
@@ -287,6 +318,33 @@ public sealed record DeviceDef
     /// </summary>
     public DeviceWords? Says { get; init; }
 
+    /// <summary>For a recorder: the id of a quest item that must be in the player's pocket before it can be worked, or null; and what the prompt says until then.</summary>
+    public string? Wants { get; init; }
+
+    /// <inheritdoc cref="Wants"/>
+    public string WantsPrompt { get; init; } = string.Empty;
+
+    /// <summary>
+    /// For a recorder: ids of objectives that must be done before it can be worked, where the clearance has them; <see cref="WantsPrompt"/> says so
+    /// until then (RESCUE: nobody goes up to the gantry without what they came to the courtyard for, since there is no coming back).
+    /// </summary>
+    public string[] WantsDone { get; init; } = [];
+
+    /// <summary>
+    /// For a recorder: the name of a set of them that may be worked in any order, or null; and what the last one left is called and how long
+    /// it takes, where that is another job (SURFACE: the last relay takes the QuillWorm, whichever it is).
+    /// </summary>
+    public string? Set { get; init; }
+
+    /// <inheritdoc cref="Set"/>
+    public DeviceWords? LastSays { get; init; }
+
+    /// <inheritdoc cref="Set"/>
+    public float LastUseSeconds { get; init; }
+
+    /// <summary>True for a thing the level draws for itself, where the usual box on the wall would be wrong: a doorbell, a loose panel of tiles.</summary>
+    public bool Bare { get; init; }
+
     /// <summary>
     /// True when a mission needs this thing whole. Destroying it is said at once, on screen and as an event,
     /// so an objective that depended on it can fail on the spot rather than leave you locked out.
@@ -300,6 +358,9 @@ public sealed record DeviceDef
     /// PRISON: "I also often failed the mission randomly ... wasn't clear").
     /// </summary>
     public bool Armoured { get; init; }
+
+    /// <summary>True for a thing only a charge the player plants will break, no bullet, rocket or grenade: the generator the charges are fetched for (QUARRY).</summary>
+    public bool ChargeOnly { get; init; }
 
     /// <summary>
     /// For a key lock: true for a padlock or a bolt on the outside of a door, which a round or a blast

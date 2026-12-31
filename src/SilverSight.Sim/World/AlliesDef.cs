@@ -29,6 +29,12 @@ public sealed record AlliesDef(string[] Who, string After)
     /// <summary>What each of them can take: picked men, harder to put down than the camp's (whose is 100).</summary>
     public float Health { get; init; } = 180f;
 
+    /// <summary>
+    /// True for a team in helmets: a round in the head costs one of them what it would anywhere else. Without it one lucky shot in the
+    /// hall took a man out of FORTRESS's team however much he could stand (the review of R55 lost between one and three in most runs).
+    /// </summary>
+    public bool Helmets { get; init; }
+
     /// <summary>How far they see and shoot, in metres.</summary>
     public float RangeMetres { get; init; } = 34f;
 
@@ -73,7 +79,10 @@ public sealed record PartyDef(int Wave)
     /// <summary>The id of an objective: they set out once it is done. Null for none.</summary>
     public string? After { get; init; }
 
-    /// <summary>Seconds after <see cref="After"/> is done before they set out.</summary>
+    /// <summary>The id of a plant spot: they set out once something has been put on it, a copier say (UNDERWORKS). Null for none.</summary>
+    public string? AfterPlanting { get; init; }
+
+    /// <summary>Seconds after <see cref="After"/> is done, or <see cref="AfterPlanting"/>, before they set out.</summary>
     public float AfterSeconds { get; init; }
 
     /// <summary>What the screen says as they set out; empty says nothing.</summary>

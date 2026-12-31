@@ -50,33 +50,7 @@ public sealed partial class GameSim
     {
         PlayerTuning tuning = Player.Tuning;
         Vector3 eye = Player.Eye;
-        Vector3 forward = Spectator.Forward(Player.Yaw, 0f);
-
-        int button = -1;
-        float nearest = tuning.UseReach;
-        for (int i = 0; i < Level.Def.Buttons.Count; i++)
-        {
-            Vector3 to = Level.Def.Buttons[i].Position - eye;
-            float distance = to.Length();
-            Vector3 flat = new(to.X, 0f, to.Z);
-            bool ahead = flat.LengthSquared() < 0.01f || Vector3.Dot(Vector3.Normalize(flat), forward) >= tuning.UseConeCosine;
-
-            // An alarm button with no alarm ringing has nothing for the player to do: it must not take
-            // the press from the door beside it. (TRAIN's first door forward had one in its doorway
-            // and would not open: second review, 24 Dec 2026.)
-            if (Level.Def.Buttons[i].Action == ButtonAction.Alarm && !Guards.AlarmOn && !Guards.IsAlarmButtonBroken(i))
-            {
-                continue;
-            }
-
-            if (distance < nearest && ahead
-                && Level.HasLineOfSight(State, eye, Level.Def.Buttons[i].Position - Vector3.Normalize(to) * ButtonSightStopsShort, Player.Room))
-            {
-                nearest = distance;
-                button = i;
-            }
-        }
-
+        int button = ButtonAhead();
         if (button >= 0)
         {
             PressButton(button);
@@ -84,15 +58,28 @@ public sealed partial class GameSim
         }
 
         int door = Doors.FindUsable(eye, Player.Yaw, Player.Room, tuning.UseReach, tuning.UseConeCosine);
-        if (door < 0)
+        if (door < 0 || (State.DoorLocked[door] && Level.Portals[Level.Doors[door]].Def.Door!.Secret))
         {
             return false;
         }
 
-        // A shutter on its motor is not stopped by a hand: once it is going up it goes up (PRISON).
-        if (Doors.Phase(door) is DoorPhase.Opening or DoorPhase.Open && Level.Portals[Level.Doors[door]].Def.Door is { OpenSeconds: > SlowDoorSeconds })
+        // The lift's doors are not worked by hand, open or shut: shut on oneself they never opened again (the hostile review of RAID).
+        if (_liftDoors is not null && Array.IndexOf(_liftDoors, door) >= 0)
         {
-            Messages.Add(Doors.Phase(door) == DoorPhase.Open ? "IT IS UP" : "IT IS RISING");
+            TryLiftDoor(door);
+            return true;
+        }
+
+        // A shutter on its motor is not stopped by a hand: once it is going up it goes up (PRISON).
+        if (Doors.Phase(door) is DoorPhase.Opening or DoorPhase.Open && Level.Portals[Level.Doors[door]].Def.Door is { OpenSeconds: > SlowDoorSeconds } slow)
+        {
+            Messages.Add((Doors.Phase(door) == DoorPhase.Open, slow.Kind == DoorKind.Lift) switch
+            {
+                (true, true) => "IT IS UP",
+                (false, true) => "IT IS RISING",
+                (true, false) => "IT IS OPEN",
+                _ => "IT IS OPENING",
+            });
             return true;
         }
 
@@ -108,6 +95,45 @@ public sealed partial class GameSim
         }
 
         return true;
+    }
+
+    /// <summary>What Use would do at the button ahead, where it says so (<see cref="ButtonDef.Prompt"/>) and would do it now.</summary>
+    public Gear.UsePrompt ButtonPrompt => (CourseRescueOn || HackOn) && ButtonAhead() is >= 0 and int button && Level.Def.Buttons[button] is { Prompt.Length: > 0 } def
+        && (def.Action == ButtonAction.Beams ? _beamsFor <= 0f && _beamsRest <= 0f : def.Action != ButtonAction.Guns || !_gunsOn)
+            ? new Gear.UsePrompt(def.Prompt, 0f, true) : Gear.UsePrompt.None;
+
+    /// <summary>The nearest button within reach and ahead of the player, or -1.</summary>
+    private int ButtonAhead()
+    {
+        PlayerTuning tuning = Player.Tuning;
+        Vector3 eye = Player.Eye;
+        Vector3 forward = Spectator.Forward(Player.Yaw, 0f);
+        int button = -1;
+        float nearest = tuning.UseReach;
+        for (int i = 0; i < Level.Def.Buttons.Count; i++)
+        {
+            Vector3 to = Level.Def.Buttons[i].Position - eye;
+            float distance = to.Length();
+            Vector3 flat = new(to.X, 0f, to.Z);
+            bool ahead = flat.LengthSquared() < 0.01f || Vector3.Dot(Vector3.Normalize(flat), forward) >= tuning.UseConeCosine;
+
+            // An alarm button with no alarm ringing has nothing for the player to do: it must not take
+            // the press from the door beside it. (TRAIN's first door forward had one in its doorway
+            // and would not open: second review, 24 Dec 2026.)
+            if (Level.Def.Buttons[i].Action == ButtonAction.Alarm && !Guards.AlarmOn && !Guards.IsAlarmButtonDead(i))
+            {
+                continue;
+            }
+
+            if (distance < nearest && ahead
+                && Level.HasLineOfSight(State, eye, Level.Def.Buttons[i].Position - Vector3.Normalize(to) * ButtonSightStopsShort, Player.Room))
+            {
+                nearest = distance;
+                button = i;
+            }
+        }
+
+        return button;
     }
 
     /// <summary>A door that takes longer than this to open is a motor's, not a hand's: Use does not turn it back, in seconds.</summary>
@@ -150,12 +176,28 @@ public sealed partial class GameSim
                 Messages.Add("AMMUNITION");
                 break;
 
+            case ButtonAction.Beams:
+                PressBeams();
+                break;
+
+            case ButtonAction.Switch:
+                ThrowSwitch(index);
+                break;
+
+            case ButtonAction.Guns:
+                PressGuns();
+                break;
+
+            case ButtonAction.Breach:
+                SpringNextBreach();
+                break;
+
             case ButtonAction.Alarm:
                 // The player can shut the alarm off at a button, but has no reason to raise it. A button that
                 // has been shot out does nothing for anyone.
-                if (Guards.IsAlarmButtonBroken(index))
+                if (Guards.IsAlarmButtonDead(index))
                 {
-                    Messages.Add("BROKEN");
+                    Messages.Add(Guards.IsAlarmButtonBroken(index) ? "BROKEN" : "DEAD");
                 }
                 else if (Guards.AlarmOn)
                 {

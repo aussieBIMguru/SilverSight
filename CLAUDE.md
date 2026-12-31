@@ -1,6 +1,6 @@
 # SilverSight
 
-A late-90s-style first-person spy shooter in C# / .NET 10 / MonoGame, with its own engine and an in-engine level designer. Owner: Gavin Nicholls.
+A late-90s-style first-person spy shooter in C# / .NET 10 / MonoGame, with its own engine. Owner: Gavin Nicholls.
 
 ## Start of every session
 
@@ -18,6 +18,7 @@ A late-90s-style first-person spy shooter in C# / .NET 10 / MonoGame, with its o
 | `ai/ENGINE.md` | How the engine is put together, and how each system is proven | Update when a system's design changes |
 | `ai/STORY.md` | Plot, cast, clues, dossier writing, endings, music | Agreed with Gavin; ask before changing the plot |
 | `ai/CAMPAIGN.md` | Mission objectives, difficulty, unlocking, level kits | Gavin's own missions are marked ◆; ask before changing those |
+| `ai/ACT2.md`, `ai/ACT2_STORY.md` | Act Two: what it is, its objectives and what must be built; its plot | ◆ is Gavin's, ask before changing it; ◇ is a default. A mission's detail moves to its round file once that is written |
 | `ai/KICKOFF.md` | The order of the rounds, and how to start each | Update the table when a round closes or the order changes |
 | `ai/HANDOVER.md` | Where things stand now | Rewrite in place; keep it under about 200 lines |
 | `ai/DECISIONS.md` | Judgement calls | Add rows; never rewrite old ones, supersede them |

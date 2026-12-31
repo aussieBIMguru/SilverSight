@@ -23,7 +23,7 @@ public sealed class EndingTests
     private static bool HasProp(LevelDef level, string id) => level.Props.Any(prop => prop.Id == id);
 
     private static string AllWords(EndingFacts facts) =>
-        string.Join(" ", Enum.GetValues<EndingScene>().SelectMany(scene => EndingScript.For(scene, facts).Lines).Select(line => line.Text));
+        string.Join(" ", Ending.ScenesOf(1).SelectMany(scene => EndingScript.For(scene, facts).Lines).Select(line => line.Text));
 
     public static TheoryData<EndingScene, EndingFacts> EveryVersion()
     {
@@ -145,11 +145,27 @@ public sealed class EndingTests
 
     // ---- What every version has ---------------------------------------------------------------------
 
+    /// <summary>Gavin: "slight pause in outro between the chair line and the hask line about the summit ... it seems like pemberton talks but he shouldnt".</summary>
+    [Fact]
+    public void Hask_LetsTheChairLie_BeforeTheSummit_AndPembertonIsDoneWavingBeforeAnybodySpeaks()
+    {
+        EndingScript office = EndingScript.For(EndingScene.Office, Nothing);
+        Assert.Equal(2, office.Lines.Count);
+        double Over(EndingLine line) => line.At + SilverSight.Tests.Levels.HavenScriptTests.Seconds(Voices.Name(line.Voice, line.Text));
+        Assert.InRange(office.Lines[1].At - Over(office.Lines[0]), 1.2, 2.6);
+
+        EndingCue still = Assert.Single(office.Cues, cue => cue.Kind == EndingCueKind.Pose && cue.Target == Ending.Pemberton);
+        Assert.True(still.At + still.Seconds < office.Lines[0].At, "He is still waving as Hask begins.");
+
+        // And nobody speaks over the desk.
+        Assert.True(Over(office.Lines[1]) <= office.Cues.Single(cue => cue.Kind == EndingCueKind.Sound).At);
+    }
+
     [Fact]
     public void TheThreeScenes_SayAndShowWhatTheStoryGivesThem()
     {
         Assert.Equal("Do come home. Somebody has to sign for the damage, and I've put your name down.", Assert.Single(EndingScript.For(EndingScene.Escape, Nothing).Lines).Text);
-        Assert.Contains(EndingScript.For(EndingScene.Office, Nothing).Lines, line => line.Text == "The summit goes ahead. Everyone is pleased and nobody is certain.");
+        Assert.Contains(EndingScript.For(EndingScene.Office, Nothing).Lines, line => line.Text.StartsWith("The summit goes ahead", StringComparison.Ordinal));
 
         // The room: stamped, then another slid over, then the cufflink; and not a word said.
         EndingScript room = EndingScript.For(EndingScene.Room, Nothing);
@@ -187,7 +203,16 @@ public sealed class EndingTests
         Assert.Equal((scene, facts), (read, done));
 
         EndingScript script = EndingScript.For(scene, facts);
-        Assert.All(script.Cues.Where(cue => cue.Kind is EndingCueKind.Show or EndingCueKind.Hide or EndingCueKind.Slide), cue => Assert.True(HasProp(def, cue.Target), cue.Target));
+        Assert.All(script.Cues.Where(cue => cue.Kind == EndingCueKind.Slide), cue => Assert.True(HasProp(def, cue.Target), cue.Target));
+        Assert.All(script.Cues.Where(cue => cue.Kind is EndingCueKind.Show or EndingCueKind.Hide), cue => Assert.True(HasProp(def, cue.Target) || def.Figures.Any(figure => figure.Id == cue.Target), cue.Target));
+        Assert.All(script.Cues.Where(cue => cue.Kind == EndingCueKind.Pose), cue =>
+        {
+            Assert.Contains(def.Figures, figure => figure.Id == cue.Target);
+            Assert.Equal(cue.Clip, Poses.Find(cue.Clip).Name);
+        });
+        Assert.All(script.Cues.Where(cue => cue.Kind == EndingCueKind.Light), cue => Assert.Contains(level.MovingLights, light => light.Def.Id == cue.Target));
+        Assert.True(script.Cues.Zip(script.Cues.Skip(1)).All(pair => pair.First.At <= pair.Second.At), "The cues are out of order.");
+        Assert.All(def.Figures, figure => Assert.Equal((figure.Clip, figure.Outfit), (Poses.Find(figure.Clip).Name, Outfit.Find(figure.Outfit).Name)));
         Assert.True(script.Camera.Zip(script.Camera.Skip(1)).All(pair => pair.First.At <= pair.Second.At));
         Assert.All(script.Lines, line => Assert.True(line.At + line.Seconds <= script.Seconds, line.Text));
         for (float t = 0f; t <= script.Seconds; t += 0.1f)
@@ -195,8 +220,9 @@ public sealed class EndingTests
             Assert.True(level.FindRoom(script.CameraAt(t).Eye, -1) >= 0, $"At {t:0.0} s the camera is outside the set.");
         }
 
-        Assert.Equal(1f, script.BlackAt(0f), 3);
-        Assert.Equal(1f, script.BlackAt(script.Seconds), 3);
+        // Out of black and into it, or else through static: never a plain picture that is simply there.
+        Assert.True(script.BlackAt(0f) > 0.999f || script.StaticAt(0f), "It starts on a plain picture.");
+        Assert.True(script.BlackAt(script.Seconds) > 0.999f || script.StaticAt(script.Seconds), "It ends on a plain picture.");
         Assert.Equal(0f, script.BlackAt(script.Seconds / 2f));
     }
 
@@ -238,13 +264,13 @@ public sealed class EndingTests
         HashSet<BodyPart> without = [.. FigureView.BuildParts(whole.Skeleton, Outfit.PembertonLook).Select(part => part.Part)];
 
         Assert.Equal([BodyPart.LowerArmLeft, BodyPart.HandLeft], with.Except(without).Order());
-        Assert.Single(Outfit.All, outfit => outfit.EmptySleeve);
+        Assert.Equal(Outfit.PembertonLook.Name, Assert.Single(Outfit.All, outfit => outfit.EmptySleeve).Name);
     }
 
     [Fact]
     public void EveryLine_IsAmongTheVoicesLines()
     {
-        Assert.Equal(4, EndingScript.EveryLine().Count);
+        Assert.Equal(4 + 16, EndingScript.EveryLine().Count);
         Assert.All(EndingScript.EveryLine(), line => Assert.Contains(Voices.AllLines(), spoken => spoken.Voice == line.Voice && spoken.Text == line.Text));
     }
 
@@ -274,6 +300,10 @@ public sealed class EndingTests
             (Music.EndingEscape, EndingScene.Escape, Nothing, Music.EndingEscapeLevel),
             (Music.EndingRoom, EndingScene.Room, Nothing, Music.EndingRoomLevel),
             (Music.EndingRoomLong, EndingScene.Room, Nothing with { AllEvidence = true }, Music.EndingRoomLevel),
+            (Music.EndingNews, EndingScene.News, Nothing, Music.EndingNewsLevel),
+            (Music.EndingWorkshop, EndingScene.Workshop, Nothing, Music.EndingWorkshopLevel),
+            (Music.EndingHandshake, EndingScene.Handshake, Nothing, Music.EndingHandshakeLevel),
+            (Music.EndingTable, EndingScene.Table, Nothing, Music.EndingRoomLevel),
         ])
         {
             EndingScript script = EndingScript.For(scene, facts);

@@ -48,13 +48,19 @@ public sealed record LaunchOptions
     public ViewPlacement? At { get; init; }
 
     /// <summary>
-    /// Devices already dealt with, by id and in order (<c>--worked id,id</c>), before <c>--time</c> is run:
+    /// Devices, tests and objectives already dealt with, by id and in order (<c>--worked id,id</c>), before <c>--time</c> is run:
     /// for a picture of a mission part-way through, which no launch could reach before.
     /// </summary>
     public IReadOnlyList<string> Worked { get; init; } = [];
 
     /// <summary>Guards neither sense, decide nor walk; they still react to being hit.</summary>
     public bool FreezeGuards { get; init; }
+
+    /// <summary>The player is made whole after every step of <c>--time</c>, so that a fight can be looked at.</summary>
+    public bool Unhurt { get; init; }
+
+    /// <summary>Walk forward for the whole of <c>--time</c>: into a lift, or over an edge (RAID's roof).</summary>
+    public bool Forward { get; init; }
 
     /// <summary>Most guards to leave in the level; −1 leaves them all, 0 gives an empty rig.</summary>
     public int MaxGuards { get; init; } = -1;
@@ -74,6 +80,12 @@ public sealed record LaunchOptions
     /// <summary>Ids of lamps to break before the first frame, to see a room without them.</summary>
     public IReadOnlyList<string> BreakLamps { get; init; } = [];
 
+    /// <summary>
+    /// Ids of guns to lay on the floor as if guards had dropped them (<c>--drop krieg,longacre</c>), a metre apart from three
+    /// metres in front of where the player stands: for a picture of them.
+    /// </summary>
+    public IReadOnlyList<string> Drop { get; init; } = [];
+
     /// <summary>Keep a flash burning in front of the camera, to see what a muzzle flash lights.</summary>
     public bool Flash { get; init; }
 
@@ -83,8 +95,20 @@ public sealed record LaunchOptions
     /// <summary>The gun to have in hand at the first frame, 1 to 9; 0 leaves the first.</summary>
     public int Weapon { get; init; }
 
-    /// <summary>Buttons held for the whole of a smoke run, to picture firing or aiming.</summary>
+    /// <summary>Buttons held for the whole of a smoke run, <c>--time</c> included, to picture firing or aiming.</summary>
     public SilverSight.Sim.Input.CommandButtons Hold { get; init; }
+
+    /// <summary>When they start to be held, in seconds of <c>--time</c> (<c>--hold use@54</c>): 0 for from the start.</summary>
+    public float HoldFrom { get; init; }
+
+    /// <summary>
+    /// Buttons pressed and let go once, part-way through <c>--time</c> (<c>--tap fire@1.5</c>): to picture a
+    /// thing thrown or laid, which wants a fresh press with it already in the hand.
+    /// </summary>
+    public SilverSight.Sim.Input.CommandButtons Tap { get; init; }
+
+    /// <summary>When <see cref="Tap"/> is pressed, in seconds of <c>--time</c>.</summary>
+    public float TapAt { get; init; }
 
     /// <summary>Draw the HUD from made-up state instead of the game's, to see every part of it at once.</summary>
     public bool HudDemo { get; init; }
@@ -120,29 +144,6 @@ public sealed record LaunchOptions
     /// <summary>Seconds a bench spends at each view (<c>--bench-seconds n</c>).</summary>
     public float BenchSeconds { get; init; } = 3f;
 
-    /// <summary>Open the level designer instead of playing (<c>--edit [name]</c>).</summary>
-    public bool Edit { get; init; }
-
-    /// <summary>
-    /// With <see cref="Edit"/>: the name of the level in <c>assets/levels/custom</c> to open, or to start if
-    /// there is none of that name. Null opens the rig to look at, which can't be saved over.
-    /// </summary>
-    public string? EditName { get; init; }
-
-    /// <summary>
-    /// With <see cref="Edit"/> in a smoke run: a pretend pointer for the panels (<c>--pointer x1,y1,x2,y2</c>,
-    /// in window pixels). It rests at the first place, presses the left button there, and drags to the second,
-    /// so a still can show a pick or a drag without a real mouse being touched.
-    /// </summary>
-    public (int FromX, int FromY, int ToX, int ToY)? Pointer { get; init; }
-
-    /// <summary>
-    /// With <see cref="Edit"/> in a smoke run: play the level from the designer after a few frames, as F5
-    /// does (<c>--edit-play</c>), and with <c>--edit-play back</c> come back from it a few frames later, as
-    /// Escape does. For stills of both, with no key pressed.
-    /// </summary>
-    public string? EditPlay { get; init; }
-
     /// <summary>
     /// With <see cref="Paused"/>: how many pages on from its first the wrist computer opens
     /// (<c>--wrist objectives|briefing|kit|status|menu</c>, which also pauses).
@@ -167,10 +168,10 @@ public sealed record LaunchOptions
     /// <summary>Skip the credits and the spy: open on the title (<c>--no-intro</c>).</summary>
     public bool NoIntro { get; init; }
 
-    /// <summary>With <see cref="Edit"/>: the designer tool to start with, by name (<c>--tool room</c>).</summary>
-    public string? Tool { get; init; }
+    /// <summary>Show Act Two's tab and its credits line in a copy built for release, which says nothing of it (<c>--act-two</c>).</summary>
+    public bool ActTwo { get; init; }
 
-    /// <summary>Play a designed level instead of the rig (<c>--level name</c>): one from <c>assets/levels/custom</c>.</summary>
+    /// <summary>Play a level from a file instead of the rig (<c>--level name</c>): one from <c>assets/levels/custom</c>.</summary>
     public string? LevelName { get; init; }
 
     /// <summary>
@@ -183,6 +184,9 @@ public sealed record LaunchOptions
     /// <summary>When set, write every sound as a WAV file into this folder and exit without opening a window.</summary>
     public string? DumpSoundsPath { get; init; }
 
+    /// <summary>Writes Eaglet's candidate riffs to this folder to be listened to, then exits (<c>--dump-riffs</c>).</summary>
+    public string? DumpRiffsPath { get; init; }
+
     /// <summary>Makes every spoken line's clip with the speech program at this path, then exits (<c>--make-voices</c>).</summary>
     public string? MakeVoicesWith { get; init; }
 
@@ -192,7 +196,7 @@ public sealed record LaunchOptions
     /// <summary>
     /// Reads the arguments: <c>--smoke [file.png]</c>, <c>--bay name</c>, <c>--view x,y,z,yaw,pitch</c>
     /// (degrees), <c>--4x3</c>, <c>--map</c>, <c>--doors-open</c>, <c>--break lampId,lampId</c>,
-    /// <c>--flash</c>, <c>--time seconds</c>, <c>--weapon n</c>, <c>--hold fire,aim</c> and
+    /// <c>--flash</c>, <c>--time seconds</c>, <c>--weapon n</c>, <c>--hold fire,aim</c> (or <c>--hold use@3</c>, from then on) and
     /// <c>--hud-demo</c>. Unknown arguments are ignored; malformed ones are skipped with a warning.
     /// </summary>
     public static LaunchOptions Parse(IReadOnlyList<string> args)
@@ -295,6 +299,14 @@ public sealed record LaunchOptions
                     options = options with { Frighten = true };
                     break;
 
+                case "--forward":
+                    options = options with { Forward = true };
+                    break;
+
+                case "--unhurt":
+                    options = options with { Unhurt = true };
+                    break;
+
                 case "--freeze-guards":
                     options = options with { FreezeGuards = true };
                     break;
@@ -363,6 +375,10 @@ public sealed record LaunchOptions
                     options = options with { Screen = HasValue(args, i) ? args[++i].ToLowerInvariant() : "title" };
                     break;
 
+                case "--act-two":
+                    options = options with { ActTwo = true };
+                    break;
+
                 case "--no-intro":
                     options = options with { NoIntro = true };
                     break;
@@ -407,42 +423,6 @@ public sealed record LaunchOptions
 
                     break;
 
-                case "--edit":
-                    options = options with { Edit = true, EditName = HasValue(args, i) ? args[++i] : null };
-                    break;
-
-                case "--pointer":
-                    int[] places = HasValue(args, i)
-                        ? [.. args[i + 1].Split(',').Select(part => int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out int pixel) ? pixel : -1)]
-                        : [];
-                    if (places.Length == 4 && places.All(pixel => pixel >= 0))
-                    {
-                        options = options with { Pointer = (places[0], places[1], places[2], places[3]) };
-                        i++;
-                    }
-                    else
-                    {
-                        warnings.Add("--pointer needs four window pixels, e.g. --pointer 300,200,420,260");
-                    }
-
-                    break;
-
-                case "--edit-play":
-                    options = options with { EditPlay = HasValue(args, i) ? args[++i] : "stay" };
-                    break;
-
-                case "--tool":
-                    if (HasValue(args, i))
-                    {
-                        options = options with { Tool = args[++i] };
-                    }
-                    else
-                    {
-                        warnings.Add("--tool needs a designer tool's name, e.g. --tool room");
-                    }
-
-                    break;
-
                 case "--level":
                     if (HasValue(args, i))
                     {
@@ -471,6 +451,10 @@ public sealed record LaunchOptions
 
                     break;
 
+                case "--dump-riffs":
+                    options = options with { DumpRiffsPath = HasValue(args, i) ? args[++i] : Path.Combine("artifacts", "eaglet") };
+                    break;
+
                 case "--dump-sounds":
                     options = options with { DumpSoundsPath = HasValue(args, i) ? args[++i] : "sounds" };
                     break;
@@ -489,14 +473,32 @@ public sealed record LaunchOptions
                     break;
 
                 case "--hold":
-                    if (HasValue(args, i) && TryParseButtons(args[i + 1], out SilverSight.Sim.Input.CommandButtons buttons))
+                    string[] hold = HasValue(args, i) ? args[i + 1].Split('@') : [];
+                    float holdFrom = 0f;
+                    if (hold.Length is 1 or 2 && TryParseButtons(hold[0], out SilverSight.Sim.Input.CommandButtons buttons)
+                        && (hold.Length == 1 || (float.TryParse(hold[1], NumberStyles.Float, CultureInfo.InvariantCulture, out holdFrom) && holdFrom >= 0f)))
                     {
-                        options = options with { Hold = buttons };
+                        options = options with { Hold = buttons, HoldFrom = holdFrom };
                         i++;
                     }
                     else
                     {
-                        warnings.Add("--hold needs button names, e.g. --hold fire,aim");
+                        warnings.Add("--hold needs button names, e.g. --hold fire,aim or --hold use@3");
+                    }
+
+                    break;
+
+                case "--tap":
+                    string[] tap = HasValue(args, i) ? args[i + 1].Split('@') : [];
+                    if (tap.Length == 2 && TryParseButtons(tap[0], out SilverSight.Sim.Input.CommandButtons tapped)
+                        && float.TryParse(tap[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float tapAt) && tapAt >= 0f)
+                    {
+                        options = options with { Tap = tapped, TapAt = tapAt };
+                        i++;
+                    }
+                    else
+                    {
+                        warnings.Add("--tap needs button names and a time, e.g. --tap fire@1.5");
                     }
 
                     break;
@@ -509,6 +511,18 @@ public sealed record LaunchOptions
                     else
                     {
                         warnings.Add("--break needs lamp ids, e.g. --break light.hall.1,light.hall.2");
+                    }
+
+                    break;
+
+                case "--drop":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { Drop = args[++i].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) };
+                    }
+                    else
+                    {
+                        warnings.Add("--drop needs gun ids, e.g. --drop krieg,longacre");
                     }
 
                     break;
@@ -533,7 +547,7 @@ public sealed record LaunchOptions
                     }
                     else
                     {
-                        warnings.Add("--worked needs device ids, e.g. --worked terminal.3,terminal.2");
+                        warnings.Add("--worked needs the ids of devices, tests or objectives, e.g. --worked terminal.3,terminal.2");
                     }
 
                     break;

@@ -46,7 +46,7 @@ public sealed class SeenCueTests
     public void NothingNoticed_IsGivenAVoice_SoItNeedsNoClip()
     {
         IReadOnlyList<VoiceLine> clips = Voices.AllLines();
-        foreach (CaseEntry entry in (CaseEntry[])[.. Cases.Campaign, Cases.Rig])
+        foreach (CaseEntry entry in (CaseEntry[])[.. Cases.Campaign, .. Cases.ActTwo.Where(entry => entry.Built), Cases.Rig])
         {
             foreach (RadioCueDef cue in Cases.MissionOf(entry, null)!.Cues.Where(cue => cue.Seen))
             {
@@ -55,20 +55,22 @@ public sealed class SeenCueTests
         }
     }
 
-    public static TheoryData<string> DeskCases => [.. Cases.Campaign.Select(entry => entry.Id), Cases.RigId];
+    public static TheoryData<string> DeskCases => [.. Cases.Campaign.Concat(Cases.ActTwo.Where(entry => entry.Built)).Select(entry => entry.Id), Cases.RigId];
 
     [Theory]
     [MemberData(nameof(DeskCases))]
     public void EveryLineNoticed_IsNoticedSomewhereTheLevelHas_AndFitsOneLine(string id)
     {
-        CaseEntry entry = Cases.Campaign.FirstOrDefault(found => found.Id == id) ?? Cases.Rig;
+        CaseEntry entry = Cases.Campaign.Concat(Cases.ActTwo).FirstOrDefault(found => found.Id == id) ?? Cases.Rig;
         LevelDef level = Cases.LevelOf(entry, null)!;
         HashSet<string> rooms = [.. level.Rooms.Select(room => room.Id)];
         foreach (RadioCueDef cue in level.Mission!.Cues.Where(cue => cue.Seen))
         {
             Assert.InRange(cue.Line.Length, 1, RadioCueDef.SeenLetters);
             Assert.DoesNotContain(cue.Line, c => c is '"' or ';');
-            Assert.True(cue.Rooms.Length > 0 || cue.Box.Length == 4, $"'{cue.Line}' is noticed nowhere.");
+            // On coming somewhere, or on picking something up that the level has.
+            bool held = cue.WhenTaken is string taken && level.Items.Any(item => item.Id == taken);
+            Assert.True(cue.Rooms.Length > 0 || cue.Box.Length == 4 || held, $"'{cue.Line}' is noticed nowhere.");
             Assert.All(cue.Rooms, room => Assert.True(rooms.Contains(room), $"'{cue.Line}' is noticed in '{room}', which {entry.Title} does not have."));
         }
     }

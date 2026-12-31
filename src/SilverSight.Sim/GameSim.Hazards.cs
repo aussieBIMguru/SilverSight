@@ -42,14 +42,17 @@ public sealed partial class GameSim
         StepDeadlyFloors();
         StepRailCar();
         StepRide(stepSeconds);
+        StepCall(stepSeconds);
+        StepLift(stepSeconds);
+        StepBeams(stepSeconds);
         StepDuel(stepSeconds);
         StepBypass(input);
     }
 
     /// <summary>The player dies of something that is not a wound: the floor, a car.</summary>
-    private void KillPlayer(string message, Vector3 towardsHarm)
+    private void KillPlayer(string message, Vector3 towardsHarm, string cause)
     {
-        if (PlayerDead)
+        if (PlayerDead || (LosingThePlace && cause != _placeCause))
         {
             return;
         }
@@ -59,7 +62,7 @@ public sealed partial class GameSim
             Messages.Add(message);
         }
 
-        HurtPlayer(CertainDeath, towardsHarm, Player.Position, wound: false);
+        HurtPlayer(CertainDeath, towardsHarm, Player.Position, wound: false, cause);
     }
 
     /// <summary>Someone else dies of the same: nobody's doing, least of all the player's.</summary>
@@ -91,7 +94,7 @@ public sealed partial class GameSim
         if (!PlayerDead && InDeadlyFloor(Player.Position, Player.Room, deadly.ReachMetres))
         {
             DeadlyFloorDeaths++;
-            KillPlayer(deadly.Message, -Vector3.UnitY);
+            KillPlayer(deadly.Message, -Vector3.UnitY, DeathCauses.Lava);
         }
 
         for (int i = 0; i < Figures.States.Count; i++)
@@ -207,7 +210,7 @@ public sealed partial class GameSim
             if (onLine && CarReaches(car, x, Player.Position, Player.Tuning.Radius, Player.Height))
             {
                 RailCarStruck++;
-                KillPlayer(car.StruckMessage, new Vector3(-way, 0f, 0f));
+                KillPlayer(car.StruckMessage, new Vector3(-way, 0f, 0f), DeathCauses.WorksCar);
             }
 
             for (int i = 0; i < Figures.States.Count; i++)

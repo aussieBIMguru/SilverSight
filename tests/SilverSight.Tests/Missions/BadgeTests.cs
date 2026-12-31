@@ -219,13 +219,77 @@ public sealed class BadgeTests : IDisposable
         Assert.True(new FileCabinet(_folder).Load(0, out _)!.HasBadge(barracks.Id, BadgeKind.NeverSeen));
     }
 
-    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Summit.Bay, Prison.Bay, Tower.Bay, Caves.Bay, Workshop.Bay, Freighter.Bay, SilverSight.Sim.Levels.Countdown.Bay, Lair.Bay, PlatformRig.Bay];
+    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Summit.Bay, Prison.Bay, Tower.Bay, Caves.Bay, Workshop.Bay, Freighter.Bay, SilverSight.Sim.Levels.Countdown.Bay, Lair.Bay, PlatformRig.Bay, Siege.Bay, Streets.Bay, Raid.Bay, Chambers.Bay, Subway.Bay, Trial.Bay, Quarry.Bay, Mansion.Bay, Underworks.Bay, Airport.Bay, SilverSight.Sim.Levels.Plane.Bay, Retreat.Bay, Escape.Bay, Fortress.Bay, Surface.Bay, Haven.Bay, Rescue.Bay];
+
+    /// <summary>
+    /// The set each mission was given when all of them were gone through (Gavin, 28 Dec 2026: "remove any
+    /// badges that arent suited"): s never seen, k no kills, a no alarm, h none harmed, t on time.
+    /// </summary>
+    [Theory]
+    [InlineData(Barracks.Bay, "skaht")]
+    [InlineData(Train.Bay, "skaht")]
+    [InlineData(Vienna.Bay, "skht")]
+    [InlineData(Embassy.Bay, "skaht")]
+    [InlineData(Archive.Bay, "sht")]
+    [InlineData(Tower.Bay, "ht")]
+    [InlineData(Siege.Bay, "ht")]
+    [InlineData(Streets.Bay, "ht")]
+    [InlineData(Raid.Bay, "ht")]
+    [InlineData(Chambers.Bay, "aht")]
+
+    // Gavin, 31 Dec 2026: "i question if these are fair or logically possible".
+    [InlineData(PlatformRig.Bay, "aht")]
+    [InlineData(Mansion.Bay, "aht")]
+
+    // Everybody who has seen Sparrow has to go, and it is Sparrow who rings the bell.
+    [InlineData(Rescue.Bay, "ht")]
+    public void AMission_OffersTheBadgesThatSuitIt(string bay, string letters)
+    {
+        CaseEntry entry = Cases.WithLevel(bay) ?? Cases.Rig;
+        IEnumerable<BadgeKind> wanted = letters.Select(letter => Badges.Plain["skaht".IndexOf(letter)]);
+        Assert.Equal([.. wanted, BadgeKind.SilverSight], Badges.OnOffer(Cases.LevelOf(entry, null)!));
+    }
+
+    /// <summary>The same words, of two whose other badges are not at issue.</summary>
+    [Fact]
+    public void ShipyardAndQuarry_AskForNothingThatTheyDoNotAllow()
+    {
+        Assert.DoesNotContain(BadgeKind.NoKills, Badges.OnOffer(Cases.LevelOf(Cases.WithLevel(Shipyard.Bay)!, null)!));
+        Assert.Contains(BadgeKind.NeverSeen, Badges.OnOffer(Cases.LevelOf(Cases.WithLevel(Shipyard.Bay)!, null)!));
+        Assert.Empty(Badges.OnOffer(Cases.LevelOf(Cases.WithLevel(Quarry.Bay)!, null)!).Intersect([BadgeKind.NoKills, BadgeKind.NeverSeen]));
+    }
+
+    /// <summary>
+    /// Gavin's own times for Act Two on Secret Agent, 31 Dec 2026, some of them "blitzed": "they should indicate lower level of posible time to hit, some are very
+    /// large vs these". Each target is one that they beat, and not by much.
+    /// </summary>
+    [Fact]
+    public void ActTwosTimesToBeat_AreALittleOverGavinsOwn()
+    {
+        int[] his = [260, 165, 456, 236, 260, 202, 293, 273, 400, 188, 132, 324, 175, 467, 287, 426];
+        CaseEntry[] cases = [.. Cases.ActTwo.Take(his.Length)];
+        Assert.All(cases.Zip(his), pair =>
+        {
+            float target = Cases.LevelOf(pair.First, null)!.Mission!.TargetSeconds;
+            Assert.True(target >= pair.Second * 1.2f && target <= pair.Second * 1.36f, $"{pair.First.Title}:{target} s against {pair.Second}.");
+        });
+    }
+
+    /// <summary>An alarm loses "Never seen", so a mission that rings one itself cannot offer it (QUARRY did).</summary>
+    [Theory]
+    [MemberData(nameof(BuiltLevels))]
+    public void AMissionThatRingsItsOwnAlarm_DoesNotOfferNeverSeen(string bay)
+    {
+        CaseEntry entry = Cases.Campaign.Concat(Cases.ActTwo).Append(Cases.Rescue).FirstOrDefault(found => found.Level == bay) ?? Cases.Rig;
+        LevelDef level = Cases.LevelOf(entry, null)!;
+        Assert.True(level.Mission!.Hack?.AlarmAfter is null || !Badges.OnOffer(level).Contains(BadgeKind.NeverSeen));
+    }
 
     [Theory]
     [MemberData(nameof(BuiltLevels))]
     public void EveryBuiltCase_ShowsOnlyBadgesItsOwnDataAllows(string bay)
     {
-        CaseEntry entry = Cases.Campaign.FirstOrDefault(found => found.Level == bay) ?? Cases.Rig;
+        CaseEntry entry = Cases.Campaign.Concat(Cases.ActTwo).Append(Cases.Rescue).FirstOrDefault(found => found.Level == bay) ?? Cases.Rig;
         LevelDef level = Cases.LevelOf(entry, null)!;
         IReadOnlyList<BadgeKind> offered = Badges.OnOffer(level);
         MissionDef mission = level.Mission!;

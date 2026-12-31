@@ -10,7 +10,17 @@ namespace SilverSight.Sim.Gear;
 /// <param name="Room">The room that is in.</param>
 /// <param name="Radius">How far it reaches, in metres.</param>
 /// <param name="Damage">What it does at its centre; it falls away to nothing at the radius.</param>
-public readonly record struct Blast(Vector3 Position, int Room, float Radius, float Damage);
+public readonly record struct Blast(Vector3 Position, int Room, float Radius, float Damage)
+{
+    /// <summary>True when a guard threw what went off: whoever it hurts is his doing, and nothing a mission wants blown up goes by it.</summary>
+    public bool ByGuard { get; init; }
+
+    /// <summary>True for a place going up by itself (<see cref="DestructDef.Bursts"/>): nobody set it off, so nobody answers for what it reaches.</summary>
+    public bool ByPlace { get; init; }
+
+    /// <summary>True for a charge the player planted: some things nothing else will break (<see cref="DeviceDef.ChargeOnly"/>).</summary>
+    public bool Planted { get; init; }
+}
 
 // Planting (R8): bugs, trackers, the data copier and charges go on marked spots. Being seen at it gives you
 // away. Charges go off on a fuse or on the detonator; generators die to a blast and take their circuit with them.
@@ -48,6 +58,18 @@ public sealed partial class Devices
             }
 
             return waiting;
+        }
+    }
+
+    /// <summary>A device is of no more use, by id: what it was fixed to has gone.</summary>
+    internal void Ruin(string id)
+    {
+        for (int i = 0; i < _status.Length; i++)
+        {
+            if (_level.Def.Devices[i].Id == id)
+            {
+                _status[i].State = DeviceState.Broken;
+            }
         }
     }
 
@@ -96,7 +118,7 @@ public sealed partial class Devices
                 if ((onFuse && status.Timer <= 0f) || (!onFuse && (detonate || tripped)))
                 {
                     status.State = DeviceState.Broken;
-                    PendingBlasts.Add(new Blast(def.Position, status.Room, ChargeRadius, ChargeDamage));
+                    PendingBlasts.Add(new Blast(def.Position, status.Room, ChargeRadius, ChargeDamage) { Planted = true });
                 }
             }
         }
@@ -112,7 +134,12 @@ public sealed partial class Devices
                 : (string.Empty, 0f, UseAnswer.Nothing);
         }
 
-        // Kept behind something still shut: there is nothing here to work on yet.
+        // Kept behind something still shut, or for a harder clearance: there is nothing here to work on.
+        if (status.LeftOut)
+        {
+            return (string.Empty, 0f, UseAnswer.Nothing);
+        }
+
         if (def.Behind is not null && !IsOpened(def.Behind))
         {
             return (string.Empty, 0f, UseAnswer.Nothing);
@@ -173,7 +200,7 @@ public sealed partial class Devices
                 break;
             case ItemKind.Copier:
                 HasCopier = false;
-                status.Timer = CopierSeconds;
+                status.Timer = def.CopySeconds > 0f ? def.CopySeconds : CopierSeconds;
                 messages.Add("COPYING");
                 break;
             case ItemKind.Camera:
@@ -209,7 +236,7 @@ public sealed partial class Devices
             Vector3 to = def.Position - player.Eye;
             float distance = to.Length();
             Vector3 flat = new(to.X, 0f, to.Z);
-            if (def.Kind != DeviceKind.PlantSpot || def.Plant != ItemKind.Camera || _status[i].Planted || distance >= nearest
+            if (def.Kind != DeviceKind.PlantSpot || def.Plant != ItemKind.Camera || _status[i].Planted || _status[i].LeftOut || distance >= nearest
                 || (def.Behind is not null && !IsOpened(def.Behind))
                 || (flat.LengthSquared() > 0.01f && Vector3.Dot(Vector3.Normalize(flat), forward) < UseConeCosine)
                 || !_level.HasLineOfSight(_state, player.Eye, def.Position - Vector3.Normalize(to) * SightStopsShort, player.Room))
@@ -236,6 +263,20 @@ public sealed partial class Devices
         _guards.CaughtInSpotlight();
         Plant(best, events, messages);
         return true;
+    }
+
+    /// <summary>Whether something is on the plant spot with an id just now.</summary>
+    internal bool IsPlanted(string id)
+    {
+        for (int i = 0; i < _status.Length; i++)
+        {
+            if (_level.Def.Devices[i].Id == id)
+            {
+                return _status[i].Planted;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Whether the device with an id has been opened: a safe, a reader, a lock.</summary>

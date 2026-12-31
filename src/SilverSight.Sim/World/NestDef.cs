@@ -42,6 +42,12 @@ public sealed record NestDef(NestKind Kind)
     /// </summary>
     public float DarkAbove { get; init; } = 0.55f;
 
+    /// <summary>
+    /// Seconds a marksman looks for whoever just missed him, or hit him and left him standing: for that long he finds them
+    /// whatever the light and whichever way he was faced, however quiet the gun. 0 for one who doesn't notice (SHIPYARD's).
+    /// </summary>
+    public float WokenSeconds { get; init; }
+
     /// <summary>A marksman's seconds of aim, glint showing and beam on you, before he fires.</summary>
     public float AimSeconds { get; init; } = 1.5f;
 
@@ -96,6 +102,12 @@ public sealed record StormDef
     /// drawing any attention regardless"). 0 leaves the weapon's own.
     /// </summary>
     public float LoudShotMetres { get; init; }
+
+    /// <summary>
+    /// True where hiding shots under the thunder is what the mission is about, so the screen says when one
+    /// is heard. False for a storm that is only weather (SIEGE, which is a fight from the first minute).
+    /// </summary>
+    public bool TellsOfShots { get; init; } = true;
 
     /// <summary>Seconds a flash lights the sky for: two strokes, the second fading.</summary>
     public float FlashSeconds { get; init; } = 0.6f;
@@ -199,11 +211,119 @@ public sealed record RadioCueDef(string Line)
     /// <summary>The id of a figure who must still be up for a room's line to be said, or null: no warning of a man already dealt with.</summary>
     public string? Unless { get; init; }
 
+    /// <summary>The id of an objective that must still be to do for the line to be said, or null: no orders for what has been done.</summary>
+    public string? UnlessDone { get; init; }
+
+    /// <summary>The hardest clearance it is said at, or null for all of them: something only the easier ones see happen (SURFACE's doors, on Agent).</summary>
+    public string? Upto { get; init; }
+
+    /// <summary>The easiest clearance it is said at.</summary>
+    public string From { get; init; } = "agent";
+
+    /// <summary>
+    /// True for the second breath of a line too long for one: said next after the line listed before this one, wherever the player has gone
+    /// meanwhile. Whoever breaks in may still come between. With nothing said before it, it is never said.
+    /// </summary>
+    public bool Follows { get; init; }
+
+    /// <summary>
+    /// True for what the place's own loudspeakers say, and not the radio (SURFACE's launch notice). It waits for nobody, and whoever is on the
+    /// radio waits for it. Give it the base's voice as its <see cref="Voice"/>, so that a clip is made.
+    /// </summary>
+    public bool Loudspeaker { get; init; }
+
+    /// <summary>The id of a helicopter: said when it has gone through the ice, or come down. Null for none.</summary>
+    public string? WhenHelicopterDown { get; init; }
+
+    /// <summary>The id of an item that must still be lying there for the line to be said, or null: no word of a key already in the pocket, or a book gone up with its van.</summary>
+    public string? UnlessTaken { get; init; }
+
+    /// <summary>The wave of a party (<see cref="PartyDef"/>) that must not have set out yet for the line to be said, or null: no "it's very quiet" once the ambush is sprung.</summary>
+    public int? UnlessPartyOut { get; init; }
+
+    /// <summary>True for the last that is heard of whoever is on the radio: after it only a cue with a <see cref="Voice"/> of its own is said.</summary>
+    public bool LosesRadio { get; init; }
+
+    /// <summary>True for a line that is not said while there is anything left to do but be taken (<see cref="TakenDef"/>). It waits: come back with the rest done and it is said then.</summary>
+    public bool WhenOnlyTheEndIsLeft { get; init; }
+
+    /// <summary>True for a line that is only right while the pursuit has not broken loose (<see cref="PursuitDef"/>): how to walk, who is folding a newspaper.</summary>
+    public bool WhileQuiet { get; init; }
+
     /// <summary>
     /// The id of a figure who is gone from the level from this moment, or null: someone glimpsed a long
     /// way off, who is not there when you arrive. With this, <see cref="Line"/> may be empty.
     /// </summary>
     public string? Hides { get; init; }
+
+    /// <summary>The id of an objective that must be done before the line can be said at all, or null: something true only on the way back (TRIAL).</summary>
+    public string? OnlyAfter { get; init; }
+
+    /// <summary>True for a line said only if the mission's time to beat has been beaten so far; false, only if it hasn't; null, either way.</summary>
+    public bool? InTime { get; init; }
+
+    /// <summary>The id of an objective: said once it is done, wherever the player is. Null for none.</summary>
+    public string? WhenDone { get; init; }
+
+    /// <summary>With <see cref="WhenDone"/>, for an objective about several devices: said once this many are dealt with. 0 waits for all of it.</summary>
+    public int DoneCount { get; init; }
+
+    /// <summary>The id of an item: said once it has been taken. Null for none.</summary>
+    public string? WhenTaken { get; init; }
+
+    /// <summary>The id of a helicopter: said when it is first on its way. Null for none.</summary>
+    public string? WhenHelicopter { get; init; }
+
+    /// <summary>The id of a helicopter: said when it has put its men down and turns to fight. Null for none.</summary>
+    public string? WhenHelicopterFights { get; init; }
+
+    /// <summary>True to say it while a helicopter is on its way in or hanging there, none has been brought down, and there is a rocket left or none has been fired.</summary>
+    public bool WhileHelicopter { get; init; }
+
+    /// <summary>True to say it once a man has fallen from a rope over a drop (<see cref="DropLine.HangsAtY"/>), <see cref="AfterSeconds"/> after the first of them (UNDERWORKS).</summary>
+    public bool WhenFallen { get; init; }
+
+    /// <summary>True to say it once the plane has begun to roll (<see cref="BoardingDef"/>), which is when it was first seen (AIRPORT).</summary>
+    public bool WhenPlaneRolls { get; init; }
+
+    /// <summary>
+    /// With <see cref="WhenDone"/>: seconds after it was first seen done before the line is said (SUBWAY's man behind his eleven
+    /// locks). With <see cref="OnlyAfter"/>: the soonest it may be said after that, wherever it is said (UNDERWORKS' corridor).
+    /// </summary>
+    public float AfterSeconds { get; init; }
+
+    /// <summary>True for somebody who breaks in on the line before it, and doesn't wait for the end of it. For a mission whose radio takes turns.</summary>
+    public bool CutsIn { get; init; }
+
+    /// <summary>
+    /// Above 0 for somebody who breaks in on the very line listed before this one: that many seconds after it began, and not at all if it
+    /// was never said. MANSION's correction means nothing without the slip it corrects. Give it <see cref="CutsIn"/> as well.
+    /// </summary>
+    public float IntoLineBefore { get; init; }
+
+    /// <summary>
+    /// The id of a scene (<see cref="SceneDef"/>): said <see cref="AfterSeconds"/> into it, and at no other time. It waits for nobody: the
+    /// scene's own clock keeps its lines apart. Null for none.
+    /// </summary>
+    public string? InScene { get; init; }
+
+    /// <summary>Who the subtitle says is speaking, in capitals, where it is not the player's own radio; null for "RADIO".</summary>
+    public string? Caption { get; init; }
+
+    /// <summary>
+    /// The id of a clock (<see cref="ClockDef"/>): said once it has run out, over everything, whatever else was being said (HAVEN's last
+    /// words). A clock with any of these is not a time to be shot in: the player is not hurt from then on. Null for none.
+    /// </summary>
+    public string? WhenClockOut { get; init; }
+
+    /// <summary>The id of a clock: said once it is running with <see cref="ClockSeconds"/> or less left on it, as soon as the air is clear. Null for none.</summary>
+    public string? WhenClockLeft { get; init; }
+
+    /// <inheritdoc cref="WhenClockLeft"/>
+    public float ClockSeconds { get; init; }
+
+    /// <summary>True to say it when the player first harms a bystander (STREETS), wherever they are.</summary>
+    public bool WhenHarmed { get; init; }
 
     /// <summary>Seconds into the mission before which it is not said.</summary>
     public float NotBefore { get; init; }
@@ -214,6 +334,12 @@ public sealed record RadioCueDef(string Line)
     /// 2026: "the mission briefing gives away too much of what to do"). Keep it to <see cref="SeenLetters"/>.
     /// </summary>
     public bool Seen { get; init; }
+
+    /// <summary>
+    /// The voice it is said in, where it is not the usual one on this mission's radio: somebody else's
+    /// words, picked up (SIEGE). Null for the usual. The name is one the game's voices know: the sim only carries it.
+    /// </summary>
+    public string? Voice { get; init; }
 
     /// <summary>The most letters of a <see cref="Seen"/> line: it is one line on the screen, not a wrapped subtitle.</summary>
     public const int SeenLetters = 60;

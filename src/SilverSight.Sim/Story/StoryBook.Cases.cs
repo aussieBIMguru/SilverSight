@@ -79,7 +79,15 @@ public static partial class StoryBook
             "She warned of a guard before any camera could have shown him.",
             "A matchbook: a time, and a crate number.",
             "A running man drops what is in his hand. Try under the last lamp. O."),
-        null, // 8: JUNGLE
+        // JUNGLE: written 31 Dec 2026, when a read-through found its page blank; for Gavin to read.
+        new("JUNGLE",
+            "Up a river bed to a camp. The gate was blown, and commandos came in by it. The plans were taken.",
+            "The camp fell. Then the commandos turned their guns on Sparrow. The Chief, on the radio, said she was sorry.",
+            "Nobody filed a report. I have pieced this together since. O.", true,
+            "The commandos wore no unit badges, and their sergeant would not give his name.",
+            "A crate manifest, from the lorry at the gate. It is marked \"return to sender\".",
+            "Drivers leave their paperwork lying where they unload. Try behind the lorry, outside the gate. O."),
+
         // No folder went with this one (STORY, mission 9): the account is Marsh's alone, written after.
         new("PRISON",
             "No order was cut. Sparrow was held in a prison that is on nobody's books, staffed by hired men and women in black.",
@@ -142,7 +150,7 @@ public static partial class StoryBook
         // COUNTDOWN: its words are R31's, for Gavin to read.
         new("COUNTDOWN",
             "Down the silo by its three gantries with the count running. The count was stopped. Varrick was in the pit, behind glass.",
-            "He telephoned somebody for more time and was not given it. His floor went, and he with it.",
+            "He telephoned somebody for more time and was not given it. Then the guns in his own booth turned round.",
             "The boat has gone back where I found it. Nobody has asked. O.", true,
             "He was more frightened of the telephone than of Sparrow.",
             "The exchange's slip from his booth. The number he dialled is not a number any exchange admits to.",
@@ -150,14 +158,16 @@ public static partial class StoryBook
     ];
 
     /// <summary>The sheets for the missions: an account and a page of clues each, the account's tab locked until the mission is closed.</summary>
-    private static IEnumerable<StorySheet> CaseSheets()
+    /// <param name="written">An act's words, a mission each.</param>
+    /// <param name="prefix">What its sheets' names begin with, to tell one act's from another's.</param>
+    private static IEnumerable<StorySheet> CaseSheets(CaseWords?[] written, string prefix)
     {
         for (int mission = 1; mission <= StoryProgress.Missions; mission++)
         {
-            CaseWords? words = Written[mission - 1];
+            CaseWords? words = written[mission - 1];
             StoryGate closed = After(mission);
             string tab = $"CASE {mission:00}";
-            yield return new StorySheet($"case.{mission:00}.account", StoryPageKind.Account, mission)
+            yield return new StorySheet($"{prefix}case.{mission:00}.account", StoryPageKind.Account, mission)
             {
                 Gate = closed,
                 LockedHeading = tab,
@@ -186,7 +196,7 @@ public static partial class StoryBook
             clues.Add(Faded(EvidenceLabel));
             clues.Add(Typed(words.Found, new StoryGate(Evidence: mission)));
             clues.Add(Marsh(words.Riddle, new StoryGate(Missed: mission)));
-            yield return new StorySheet($"case.{mission:00}.clues", StoryPageKind.Clues, mission)
+            yield return new StorySheet($"{prefix}case.{mission:00}.clues", StoryPageKind.Clues, mission)
             {
                 Gate = closed,
                 Headings = [Typed($"{tab}: ON FILE")],

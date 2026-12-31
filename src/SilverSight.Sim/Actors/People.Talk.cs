@@ -124,7 +124,7 @@ public sealed partial class People
                 continue;
             }
 
-            if (guard.HasSpotted || guard.Mind is GuardMind.Investigate or GuardMind.Search or GuardMind.Spotted or GuardMind.RunForAlarm or GuardMind.CheckBody)
+            if (guard.HasSpotted || guard.Mind is GuardMind.Investigate or GuardMind.Search or GuardMind.Spotted or GuardMind.RunForAlarm or GuardMind.CheckBody or GuardMind.Cover)
             {
                 return false;
             }

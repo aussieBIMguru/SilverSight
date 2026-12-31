@@ -23,11 +23,47 @@ public sealed record UnlockDef(string After, Vector2 Door, float Y)
     /// </summary>
     public int Wave { get; init; }
 
+    /// <summary>
+    /// True for a door that is shut to guards as well until then (FORTRESS's gates, held by the power): a lock is nothing to them, and the
+    /// men above came down through the gates and left them standing open for a player who had not cut the power.
+    /// </summary>
+    public bool HoldsGuards { get; init; }
+
     /// <summary>True for a door that opens by itself as it lets go (COUNTDOWN's shutters): nobody has to try it to find out.</summary>
     public bool Opens { get; init; }
 
     /// <summary>Seconds after the objective is done before the door lets go: for something that has first to arrive (FREIGHTER's boat, going down its falls).</summary>
     public float AfterSeconds { get; init; }
+
+    /// <summary>The id of a room the player must have come into before the wait of <see cref="AfterSeconds"/> begins, or null: an inner door that waits for the outer one (SUBWAY).</summary>
+    public string? WhenIn { get; init; }
+
+    /// <summary>
+    /// The id of the room behind the door, if it is to be shut and locked again once the player is well inside, or null.
+    /// It stays open while anything is still to do on this side of it, so that nobody is shut in with the job half done.
+    /// </summary>
+    public string? ShutsBehind { get; init; }
+
+    /// <summary>What the screen's count calls the wait of <see cref="AfterSeconds"/>, in capitals; empty shows no count.</summary>
+    public string Label { get; init; } = string.Empty;
+
+    /// <summary>
+    /// The clearances this one is for, by id: the easiest and the hardest. Two for one door, with different waits, let a harder clearance
+    /// hold out for it (SURFACE, where the bunker opens at once on Agent).
+    /// </summary>
+    public string From { get; init; } = "agent";
+
+    /// <inheritdoc cref="From"/>
+    public string Upto { get; init; } = "covert";
+
+    /// <summary>The id of an <see cref="ObjectiveKind.Hold"/> objective that is done as this lets go, or null: hold out until the doors open.</summary>
+    public string? Ends { get; init; }
+
+    /// <summary>
+    /// True for a door that also waits until nothing is left to do but leave (RAID's stage off the roof):
+    /// there is no way back from the far side of it. Come up to it sooner and the screen says what is left.
+    /// </summary>
+    public bool WhenOnlyLeavingIsLeft { get; init; }
 
     /// <summary>
     /// True if the men of <see cref="Wave"/> are brought out only when the door has come up far enough

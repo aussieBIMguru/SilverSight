@@ -63,7 +63,7 @@ public sealed partial class GameSim
                 return;
             }
 
-            People.BringInAllies(def.Gun, def.Health);
+            People.BringInAllies(def.Gun, def.Health, def.Helmets);
             _allyLine = 0;
             if (def.Call.Length > 0)
             {
@@ -82,6 +82,12 @@ public sealed partial class GameSim
                 _allyWanted = line;
                 break;
             }
+        }
+
+        if (Level.Def.Mission.StormDoors is not null)
+        {
+            // Doors to be blown: they stand to them until then, and go in the moment they are down, whoever is with them.
+            _allyWanted = DoorsStormed ? Math.Max(_allyWanted, Math.Min(1, _allyLineCentres.Length - 1)) : 0;
         }
 
         if (_allyLine < _allyWanted && Seconds >= _allyMoveAt)
@@ -215,8 +221,9 @@ public sealed partial class GameSim
         float reach = hitWorld ? worldHit.Distance : GuardShotRange;
         bool hitFigure = Figures.RayCast(muzzle, aim, reach, Seconds, out int figure, out BodyHit bodyHit) && figure != ally.Figure;
 
-        // He holds his fire with the player in the lane, or anyone who is not one of the enemy.
-        if ((!PlayerDead && RayHitsPlayer(muzzle, aim, distance + 6f, out _)) || (hitFigure && Guards.GuardOf(figure) < 0))
+        // He holds his fire with the player in the lane, or anyone who is not one of the enemy. A partner, who is behind the
+        // player for most of a mission, shoots past them: held back, they would hardly fire in any corridor.
+        if ((!PlayerDead && ally.Figure != PartnerFigure && RayHitsPlayer(muzzle, aim, distance + 6f, out _)) || (hitFigure && Guards.GuardOf(figure) < 0))
         {
             return;
         }
@@ -237,7 +244,7 @@ public sealed partial class GameSim
         }
         else if (hitWorld)
         {
-            StrikeWorld(worldHit);
+            StrikeWorld(worldHit, byGuard: true);
         }
     }
 
@@ -292,7 +299,7 @@ public sealed partial class GameSim
 
             Vector3 chest = Guards.BodyOf(g).Position + Vector3.UnitY * AllyChestHeight;
             float distance = Vector3.DistanceSquared(eye, chest);
-            if (distance < best && Level.HasLineOfSight(State, eye, chest, body.Room))
+            if (distance < best && Level.HasClearSight(State, eye, chest, body.Room))
             {
                 best = distance;
                 nearest = g;
@@ -318,7 +325,7 @@ public sealed partial class GameSim
 
             Vector3 chest = body.Position + Vector3.UnitY * AllyChestHeight;
             float distance = Vector3.DistanceSquared(eye, chest);
-            if (distance < best && Level.HasLineOfSight(State, eye, chest, guard.Room))
+            if (distance < best && Level.HasClearSight(State, eye, chest, guard.Room))
             {
                 best = distance;
                 nearest = i;

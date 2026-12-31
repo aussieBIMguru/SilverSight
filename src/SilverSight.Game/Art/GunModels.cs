@@ -16,7 +16,7 @@ public sealed record GunModel(
 /// service pistol, assault rifle, scoped bolt rifle) without copying any real or fictional weapon. In a
 /// gun's own space the barrel points along −Z, +Y is up and the origin is where the hand grips.
 /// </summary>
-public static class GunModels
+public static partial class GunModels
 {
     private const string Steel = "gun_steel";
     private const string Black = "gun_black";
@@ -53,7 +53,7 @@ public static class GunModels
         "nightcap" => Nightcap(),
         "blinker" => Blinker(),
         "detonator" => Detonator(),
-        _ => Wren9(),
+        _ => BuildActTwo(weaponId) ?? Wren9(),
     };
 
     /// <summary>The pump shotgun: a fat barrel over a tube, a wooden slide under the left hand, a plain stock.</summary>
@@ -342,7 +342,7 @@ public static class GunModels
         private bool _twoHands;
 
         /// <summary>Adds a box by its middle and size, optionally tipped about its own middle.</summary>
-        public void Box(string texture, float x, float y, float z, float width, float height, float length, float pitch = 0f, float yaw = 0f)
+        public void Box(string texture, float x, float y, float z, float width, float height, float length, float pitch = 0f, float yaw = 0f, float roll = 0f)
         {
             if (!_builders.TryGetValue(texture, out MeshBuilder? builder))
             {
@@ -354,8 +354,25 @@ public static class GunModels
             Vector3 half = new(width / 2f, height / 2f, length / 2f);
             builder.AddBox(-half, half, Color.White, TextureMetres);
             builder.TransformFrom(first,
-                Matrix.CreateRotationX(MathHelper.ToRadians(pitch)) * Matrix.CreateRotationY(MathHelper.ToRadians(yaw)) *
+                Matrix.CreateRotationZ(MathHelper.ToRadians(roll)) * Matrix.CreateRotationX(MathHelper.ToRadians(pitch)) * Matrix.CreateRotationY(MathHelper.ToRadians(yaw)) *
                 Matrix.CreateTranslation(x, y, z));
+        }
+
+        /// <summary>A round bar lying along the gun: four boxes through one another make its eight sides.</summary>
+        public void Tube(string texture, float x, float y, float z0, float z1, float radius)
+        {
+            const float side = 0.8284f;
+            for (int i = 0; i < 4; i++)
+            {
+                Box(texture, x, y, (z0 + z1) / 2f, radius * 2f, radius * side, z1 - z0, roll: i * 45f);
+            }
+        }
+
+        /// <summary>The sleeve of a left arm that comes across from below to a grip well out in front.</summary>
+        public void ForeArm(float x, float y, float z)
+        {
+            _twoHands = true;
+            Box(Sleeve, x, y, z, 0.085f, 0.085f, 0.44f, pitch: -26f, yaw: 24f);
         }
 
         /// <summary>The right hand on the grip, and its sleeve running back out of view.</summary>

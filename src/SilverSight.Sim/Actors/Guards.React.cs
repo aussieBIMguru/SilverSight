@@ -17,6 +17,25 @@ public sealed partial class Guards
     /// <summary>Height on the torso, from its joint, below which a hit counts as the stomach.</summary>
     private const float StomachBelow = 0.2f;
 
+    /// <summary>How heavy a reaction a bullet in the head that didn't kill is: nothing interrupts it.</summary>
+    internal const int StaggerWeight = 4;
+
+    /// <summary>The least time between one man complaining of being shot by his own side and the next who does, in seconds: in a crowd it was all that was ever said.</summary>
+    public const double ComplaintGapSeconds = 25.0;
+
+    /// <summary>
+    /// One in this many of those who are shot dead has a word to say, and never within so many seconds of the last who did
+    /// ("maybe 1 in 4 ... and theres a timer that stops another playing too soon in case were mowing some down": Gavin, 1 Jan 2027).
+    /// Everyone else only cries out. The seconds are a first guess.
+    /// </summary>
+    public const int LastWordsEvery = 4;
+
+    /// <inheritdoc cref="LastWordsEvery"/>
+    public const double LastWordsGapSeconds = 20.0;
+
+    private int _shotDead = LastWordsEvery / 2;
+    private double _nextLastWords;
+    private double _nextComplaint;
     private readonly PoseClip[] _falls = new PoseClip[8];
     private int _lastFall = -1;
 
@@ -36,15 +55,18 @@ public sealed partial class Guards
     /// </param>
     /// <param name="events">Where to report what happens.</param>
     /// <param name="byGuard">
-    /// True when another guard fired it by accident. He reacts and can die of it like any hit, but nobody
-    /// takes it for the enemy's work: no hunt for the shooter, and a word for him instead.
+    /// True when it was not the player's round. He reacts and can die of it like any hit, but nobody hunts the player for it.
+    /// </param>
+    /// <param name="ownSide">
+    /// True when one of his own side fired it, by accident: he has a word for him. Not for a round from the player's side (Gavin,
+    /// 30 Dec 2026: "when hakced guns hit eneies they say wtach your shots").
     /// </param>
     public void OnShot(
         int figure, in FigureHit hit, BodyPart part, Vector3 localPoint, Vector3 shotDirection, Vector3 shotFrom,
-        float roundDamage, List<SimEvent> events, bool byGuard = false)
+        float roundDamage, List<SimEvent> events, bool byGuard = false, bool ownSide = false)
     {
         int index = GuardOf(figure);
-        if (index < 0)
+        if (index < 0 || InTheScene(index))
         {
             return;
         }
@@ -59,7 +81,16 @@ public sealed partial class Guards
 
         if (hit.WentDown)
         {
-            _figures.Play(figure, ChooseFall(body, hit.Zone, part, localPoint, along, big), 0.08f);
+            PoseClip fall = ChooseFall(body, hit.Zone, part, localPoint, along, big);
+            if (HasLastWords(index, body, forward, big))
+            {
+                // Down on their knees first, whatever they were hit in: there is time to say it.
+                fall = ReactionClips.DeathKnees;
+                _lastFall = FallNumber(fall);
+                Say(index, Pick(GuardLines.LastWords), shout: true);
+            }
+
+            _figures.Play(figure, fall, 0.08f);
 
             // A man who slumps in his seat is not shoved along the floor by the round.
             if (body.DownClip is null)
@@ -70,7 +101,7 @@ public sealed partial class Guards
             DropGun(index, push, nearby: true, events);
             if (!byGuard)
             {
-                WitnessFall(index, shotFrom, _level.FindRoom(shotFrom, body.Room));
+                RouseNear(index, shotFrom, fell: true, victimAnswers: false);
             }
 
             return;
@@ -81,15 +112,22 @@ public sealed partial class Guards
             return;
         }
 
-        if (byGuard)
+        if (ownSide && _now >= _nextComplaint)
         {
+            _nextComplaint = _now + ComplaintGapSeconds;
             Say(index, Pick(GuardLines.WatchIt), shout: true);
         }
-        else
+
+        if (!byGuard)
         {
             NoteHurt(index, shotFrom);
+            PutUnderFire(guard, guard.Interest, guard.InterestRoom);
+            RouseNear(index, shotFrom, fell: false, victimAnswers: !hit.Staggered);
         }
-        ReactionKind kind = hit.Zone == HitZone.Hat ? ReactionKind.HatOff
+
+        guard.HeadStaggered |= hit.Staggered;
+        ReactionKind kind = hit.Staggered ? ReactionKind.HeadStagger
+            : hit.Zone == HitZone.Hat ? ReactionKind.HatOff
             : big ? ReactionKind.BigHit
             : part switch
             {
@@ -111,16 +149,43 @@ public sealed partial class Guards
         }
 
         guard.Knock += push * (big ? Tuning.BigKnockMetres : Tuning.KnockMetres);
+        if (guard.Drop == DropStage.Hanging || guard.Ride != RideSeat.None)
+        {
+            // He is not on his legs, and his gun is on its strap: a hit only holds his fire (Guards.Hang.cs).
+            return;
+        }
+
         if (kind == ReactionKind.Leg)
         {
             guard.KneeLeft = Tuning.KneeSeconds;
             guard.Limping = true;
             guard.Stance = leftLeg ? ReactionClips.KneeLeft : ReactionClips.KneeRight;
         }
-        else if (kind == ReactionKind.GunArm && guard.Armed && _random.NextFloat() < Tuning.DropGunChance)
+        else if (kind == ReactionKind.GunArm && guard.Armed && !NeverPutDown(index) && _random.NextFloat() < Tuning.DropGunChance)
         {
             DropGun(index, push, nearby: false, events);
         }
+    }
+
+    /// <summary>
+    /// Somebody has been shot dead: whether they have last words, as some do now and then. They go down on their knees to say them, a head
+    /// shot too (Gavin, 1 Jan 2027), so there must be room ahead for that, and nobody does who is thrown off their feet by a heavy round,
+    /// or is in a seat. Only from a round, so never for a knock-out, a blade or a blast; and not for a duellist, who has lines of their
+    /// own. All of them count towards the next. Called out, not talked: at a talking level they were lost under the gun.
+    /// </summary>
+    private bool HasLastWords(int index, FigureState body, Vector2 forward, bool big)
+    {
+        GuardState guard = _guards[index];
+        if (index == _duellist || guard.Def.Dummy || guard.Def.Watcher || ++_shotDead < LastWordsEvery || _now < _nextLastWords
+            || big || body.DownClip is not null || guard.Drop == DropStage.Hanging || guard.Ride != RideSeat.None
+            || ClearAhead(body, forward) < ReactionClips.RoomInFront(ReactionClips.DeathKnees))
+        {
+            return false;
+        }
+
+        _shotDead = 0;
+        _nextLastWords = _now + LastWordsGapSeconds;
+        return true;
     }
 
     /// <summary>
@@ -143,7 +208,7 @@ public sealed partial class Guards
 
         GuardState guard = _guards[index];
         FigureState body = _figures.States[figure];
-        if (body.IsDown)
+        if (body.IsDown || NeverPutDown(index))
         {
             return false;
         }
@@ -152,7 +217,7 @@ public sealed partial class Guards
         push = push.LengthSquared() > 1e-6f ? Vector2.Normalize(push) : Vector2.Zero;
         Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
 
-        if (certain || !guard.HasSpotted || guard.Mind == GuardMind.HandsUp)
+        if (certain || !guard.HasSpotted || guard.Blind || guard.Lost || guard.Mind == GuardMind.HandsUp)
         {
             _figures.KnockOut(figure, seconds, events);
 
@@ -191,7 +256,7 @@ public sealed partial class Guards
     public void OnBlast(int figure, Vector3 from, bool died, List<SimEvent> events)
     {
         int index = GuardOf(figure);
-        if (index < 0)
+        if (index < 0 || InTheScene(index))
         {
             return;
         }
@@ -250,6 +315,12 @@ public sealed partial class Guards
         guard.ReactionLeft -= stepSeconds;
         if (guard.ReactionLeft <= 0f)
         {
+            if (guard.ReactionWeight >= StaggerWeight)
+            {
+                // His head clears: the gun comes up again.
+                CarryGunFor(index);
+            }
+
             guard.ReactionWeight = 0;
             _figures.Play(guard.Figure, guard.Stance ?? Idle, 0.3f);
         }
@@ -270,14 +341,16 @@ public sealed partial class Guards
         GuardState guard = _guards[index];
         int weight = kind switch
         {
+            ReactionKind.HeadStagger => StaggerWeight,
             ReactionKind.BigHit => 3,
             ReactionKind.Stomach or ReactionKind.Leg => 2,
             _ => 1,
         };
 
         bool interrupts = guard.ReactionLeft > 0f && weight > guard.ReactionWeight;
-        if (!interrupts && guard.SinceReaction < Tuning.ReactionLockSeconds)
+        if (weight < StaggerWeight && !interrupts && (guard.Staggered || guard.SinceReaction < Tuning.ReactionLockSeconds))
         {
+            // Nothing lighter cuts a stagger short: it is the time you have to fire again.
             return false;
         }
 
@@ -294,10 +367,17 @@ public sealed partial class Guards
         // A guard hit in the middle of a burst stops firing.
         StopFiring(guard);
         guard.LastReaction = (int)kind * 2 + version;
-        guard.ReactionLeft = versions[version].Length;
+        PoseClip clip = guard.Drop == DropStage.Hanging ? BreachClips.RopeHit : guard.Ride != RideSeat.None ? RideClips.Hit : versions[version];
+        guard.ReactionLeft = clip.Length;
         guard.ReactionWeight = weight;
         guard.SinceReaction = 0f;
-        _figures.Play(guard.Figure, versions[version], 0.07f);
+        _figures.Play(guard.Figure, clip, 0.07f);
+        if (weight >= StaggerWeight)
+        {
+            // Both hands are free to go to his head.
+            _figures.SetArms(guard.Figure, null);
+        }
+
         events.Add(new SimEvent(SimEventKind.FigureFlinched, guard.Figure, _figures.States[guard.Figure].Position, Detail: (int)kind));
         return true;
     }

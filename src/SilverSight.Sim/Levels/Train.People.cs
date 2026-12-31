@@ -114,7 +114,8 @@ public static partial class Train
         // The steward in his white jacket at the galley; the guard at his desk; the driver and the
         // fireman in dark coats, the fireman at the firebox and out of the way of the side door.
         b.Person("steward", Inside(Dining), At(Dining, 4.9f, 1.3f), East, "coat_man", FigureRole.Civilian);
-        b.Seated("guard", Inside(Van), At(Van, VanOffice, 0.6f), South, "clerk");
+        // (The telegram is on the guard's own desk, so putting him to sleep for it is fair, as with BARRACKS' clerk: Gavin, 31 Dec 2026.)
+        b.Seated("guard", Inside(Van), At(Van, VanOffice, 0.6f), South, "clerk", mayBeStunned: true);
         b.Person("driver", Cab, At(Engine, 15.2f, -1f), West, "hired_hat", FigureRole.Civilian);
         b.Person("fireman", Cab, At(Engine, 15.3f, 1.25f), West, "hired", FigureRole.Civilian);
 

@@ -31,6 +31,9 @@ public sealed record MistDef(Vector3 Position)
     /// <summary>The mist's colour, each part 0 to 1: white, or white as the light of the place has it.</summary>
     public Vector3 Colour { get; init; } = new(0.9f, 0.92f, 0.9f);
 
+    /// <summary>How far off the water that makes it is heard falling, in the open, in metres. 0, as a rule, for spray with no sound of its own.</summary>
+    public float HeardMetres { get; init; }
+
     /// <summary>
     /// Where one of the puffs is at a moment, how wide it is, and how far through its life (0 just born,
     /// 1 gone). The same for the same clock, always.

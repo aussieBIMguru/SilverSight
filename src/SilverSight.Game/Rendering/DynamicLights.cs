@@ -130,6 +130,16 @@ public sealed class DynamicLights
             }
         }
 
+        // A train's headlamps: there is no brighter light down there, so they come before any other.
+        for (int i = 0; i < (Headlamps?.Count ?? 0) && count < into.Length; i++)
+        {
+            if (Headlamps![i].Rooms[room])
+            {
+                LightBeam lamp = Headlamps[i].Beam;
+                into[count++] = new ShaderLight(lamp.Position.ToXna(), lamp.Direction.ToXna(), lamp.Colour.ToXna(), lamp.Range, lamp.ConeCosine);
+            }
+        }
+
         // The player's own torch: in the room it is held in and those its light reaches into.
         if (PlayerTorch is LightBeam own && PlayerTorchRooms is List<int> lit && count < into.Length)
         {
@@ -188,6 +198,9 @@ public sealed class DynamicLights
 
     /// <summary>The guards, whose torches are drawn as lights; null for none. Set from the sim before each redraw.</summary>
     public SilverSight.Sim.Actors.Guards? Torches { get; set; }
+
+    /// <summary>The headlamps of trains on their lines; the sim's own list. Set from the sim before each redraw.</summary>
+    public List<SilverSight.Sim.TrainHeadlamp>? Headlamps { get; set; }
 
     /// <summary>Whether the alarm is on: alarm beacons are drawn only then. Set from the sim before each redraw.</summary>
     public bool AlarmOn { get; set; }

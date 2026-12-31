@@ -62,6 +62,8 @@ public enum SkirtLength
     Knee,
     /// <summary>To the ankle.</summary>
     Long,
+    /// <summary>Over the hips and no further: a parka (SURFACE).</summary>
+    Hip,
 }
 
 /// <summary>One part of a skeleton.</summary>
@@ -107,16 +109,20 @@ public sealed class Skeleton
     public bool HasSkirt { get; }
 
     /// <summary>The skeleton for a body and what hangs from its hips. All are made once and shared.</summary>
-    public static Skeleton For(BodyBuild build, SkirtLength skirt) => Builds[(int)build * 3 + (int)skirt];
+    public static Skeleton For(BodyBuild build, SkirtLength skirt) => Builds[(int)build * SkirtCount + (int)skirt];
+
+    /// <summary>How many lengths of skirt there are.</summary>
+    private const int SkirtCount = (int)SkirtLength.Hip + 1;
 
     private static Skeleton[] CreateAll()
     {
-        Skeleton[] all = new Skeleton[6];
-        foreach (BodyBuild build in Enum.GetValues<BodyBuild>())
+        BodyBuild[] builds = Enum.GetValues<BodyBuild>();
+        Skeleton[] all = new Skeleton[builds.Length * SkirtCount];
+        foreach (BodyBuild build in builds)
         {
             foreach (SkirtLength skirt in Enum.GetValues<SkirtLength>())
             {
-                all[(int)build * 3 + (int)skirt] = Create(build, skirt);
+                all[(int)build * SkirtCount + (int)skirt] = Create(build, skirt);
             }
         }
 
@@ -169,6 +175,7 @@ public sealed class Skeleton
         {
             SkirtLength.Knee => new Bone(BodyPart.Skirt, BodyPart.Pelvis, new Vector3(0f, 0.06f, 0f), new Vector3(-0.2f, -0.62f, -0.165f), new Vector3(0.2f, 0f, 0.165f), 0.86f, 1f, Rounded: true),
             SkirtLength.Long => new Bone(BodyPart.Skirt, BodyPart.Pelvis, new Vector3(0f, 0.06f, 0f), new Vector3(-0.29f, -0.99f, -0.27f), new Vector3(0.29f, 0f, 0.27f), 0.6f, 1f, Rounded: true),
+            SkirtLength.Hip => new Bone(BodyPart.Skirt, BodyPart.Pelvis, new Vector3(0f, 0.06f, 0f), new Vector3(-0.21f, -0.32f, -0.16f), new Vector3(0.21f, 0f, 0.16f), 0.86f, 1f, Rounded: true),
             _ => new Bone(BodyPart.Skirt, BodyPart.Pelvis, Vector3.Zero, Vector3.Zero, Vector3.Zero),
         });
 

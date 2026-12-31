@@ -125,8 +125,9 @@ public static partial class Summit
         float mid = (TunnelNorth + TunnelSouth) / 2f;
         b.Lamp("tunnel.lamp.west", s.At(41f, mid, "tunnel.lamp.west"), new Vector3(41f, LegBY + 3.2f, mid), WarmLamp * 0.8f, 8f);
         b.Lamp("tunnel.lamp.east", s.At(51f, mid, "tunnel.lamp.east"), new Vector3(51f, LegBY + 3.2f, mid), WarmLamp * 0.8f, 8f);
-        s.Show("tunnel.sign.west", TunnelWest - 0.12f, TunnelNorth + 1.5f, TunnelWest - 0.05f, TunnelSouth - 1.5f, 3.5f, 4.1f, "sign_danger", 2f);
-        s.Show("tunnel.sign.east", TunnelEast + 0.05f, TunnelNorth + 1.5f, TunnelEast + 0.12f, TunnelSouth - 1.5f, 3.5f, 4.1f, "sign_danger", 2f);
+        // (On the lintel's face: they were inside it until the review of signs, 31 Dec 2026.)
+        s.Show("tunnel.sign.west", TunnelWest - 0.36f, mid - 0.4f, TunnelWest - 0.3f, mid + 0.4f, 3.42f, 4.22f, "sign_danger", 0.8f);
+        s.Show("tunnel.sign.east", TunnelEast + 0.3f, mid - 0.4f, TunnelEast + 0.36f, mid + 0.4f, 3.42f, 4.22f, "sign_danger", 0.8f);
         s.Show("tunnel.lintel.west", TunnelWest - 0.3f, TunnelNorth - 0.4f, TunnelWest, TunnelSouth + 0.4f, 3.4f, 3.9f, "concrete_wall", 2f);
         s.Show("tunnel.lintel.east", TunnelEast, TunnelNorth - 0.4f, TunnelEast + 0.3f, TunnelSouth + 0.4f, 3.4f, 3.9f, "concrete_wall", 2f);
 
@@ -145,7 +146,7 @@ public static partial class Summit
         }
 
         Window("station.window.east", StationBox.X1 + Wall, 14f, StationBox.X1 + Wall + 0.06f, 15.8f);
-        s.Show("station.sign", StationBox.X1 + Wall, 8.6f, StationBox.X1 + Wall + 0.06f, 13.4f, 2.6f, 3.2f, "sign_14", 4.8f);
+        s.Show("station.sign", StationBox.X1 + Wall, 9.9f, StationBox.X1 + Wall + 0.06f, 12.1f, 2.32f, 2.87f, "sign_cable", 2.2f);
         foreach (float x in (float[])[14f, 19f, 24f, 29f])
         {
             Window($"staff.window.north.{x:0}", x, StaffBox.Z0 - Wall - 0.06f, x + 1.8f, StaffBox.Z0 - Wall);

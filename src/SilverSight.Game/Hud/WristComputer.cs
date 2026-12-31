@@ -230,6 +230,23 @@ public sealed class WristComputer
         _ => "( )",
     };
 
+    /// <summary>What an objective's second and later rows start with, which puts them under its words and not its mark.</summary>
+    private const string UnderTheWords = "    ";
+
+    /// <summary>
+    /// How the objective a row belongs to stands: '+' done, 'X' failed, or a space for anything else. A row that carries on from the
+    /// one above stands as that one does, so that the whole of a long objective is coloured and not only its first row.
+    /// </summary>
+    public static char StandingOf(IReadOnlyList<string> lines, int row)
+    {
+        while (row > 0 && lines[row].StartsWith(UnderTheWords, StringComparison.Ordinal))
+        {
+            row--;
+        }
+
+        return lines[row].StartsWith("(+)", StringComparison.Ordinal) ? '+' : lines[row].StartsWith("(X)", StringComparison.Ordinal) ? 'X' : ' ';
+    }
+
     /// <summary>Breaks a line at spaces so no piece is wider than the screen.</summary>
     public static void Wrap(string text, List<string> into, int width = LineWidth, string indent = "")
     {
@@ -266,7 +283,7 @@ public sealed class WristComputer
             ObjectiveState state = mission.StateOf(i);
             if (state != ObjectiveState.Waiting)
             {
-                Wrap($"{MarkOf(state)} {mission.Objectives[i].Text.ToUpperInvariant()}", _lines, LineWidth, "    ");
+                Wrap($"{MarkOf(state)} {mission.Objectives[i].Text.ToUpperInvariant()}", _lines, LineWidth, UnderTheWords);
             }
         }
 
@@ -280,6 +297,9 @@ public sealed class WristComputer
 /// <summary>The results page (BRIEF §10): what the player did, as lines.</summary>
 public static class MissionReport
 {
+    /// <summary>What the line of hits begins with: the after-action form draws that one as figures.</summary>
+    public const string HitsLabel = "HITS";
+
     /// <summary>A time as minutes and seconds.</summary>
     public static string Clock(float seconds)
     {
@@ -308,7 +328,7 @@ public static class MissionReport
             WristComputer.Pair("TIME", Clock(stats.Seconds) + (target > 0f ? $"   TO BEAT {Clock(target)}" : string.Empty)),
             WristComputer.Pair("SHOTS", $"{stats.Shots}"),
             WristComputer.Pair("ACCURACY", stats.Shots == 0 ? "NO SHOT FIRED" : $"{MathF.Round(stats.Accuracy * 100f):0}%"),
-            WristComputer.Pair("HITS", $"HEAD {stats.HeadHits}  BODY {stats.BodyHits}  LIMB {stats.LimbHits}"),
+            WristComputer.Pair(HitsLabel, $"HEAD {stats.HeadHits}  BODY {stats.BodyHits}  LIMB {stats.LimbHits}"),
             WristComputer.Pair("KILLS", $"{stats.Kills}"),
             WristComputer.Pair("KNOCKED OUT", $"{stats.KnockOuts}"),
             WristComputer.Pair("ALARMS", $"{stats.Alarms}"),

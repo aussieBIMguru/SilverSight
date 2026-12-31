@@ -15,6 +15,9 @@ public sealed class SitePhotoTests
     /// <summary>Every case that is played: the sixteen and the rig. The story's folder is read, not played, and has no site.</summary>
     public static TheoryData<string> DeskCases => [.. Cases.All(null).Where(entry => entry.Source != CaseSource.Story).Select(entry => entry.Id)];
 
+    /// <summary>Act Two's, and its bonus. They were looked for one at a time, mission by mission, and MANSION had none (Gavin, 1 Jan 2027).</summary>
+    public static TheoryData<string> ActTwoCases => [.. Cases.ActTwo.Append(Cases.Rescue).Select(entry => entry.Id)];
+
     private static string PhotoOf(CaseEntry entry)
     {
         // As the dossier looks it up: a stand-in by its id, a campaign case by its level's one-word name.
@@ -31,9 +34,10 @@ public sealed class SitePhotoTests
 
     [Theory]
     [MemberData(nameof(DeskCases))]
+    [MemberData(nameof(ActTwoCases))]
     public void EveryCaseOnTheDesk_HasASitePhotograph_ThatIsAPictureOfTheGamesOwnSize(string id)
     {
-        CaseEntry entry = Cases.All(null).Single(found => found.Id == id);
+        CaseEntry entry = Cases.All(null).Concat(Cases.ActTwo).Append(Cases.Rescue).First(found => found.Id == id);
         string file = PhotoOf(entry);
         Assert.True(File.Exists(file), $"{entry.Title} has no site photograph: {file}");
 
@@ -51,7 +55,7 @@ public sealed class SitePhotoTests
     [Fact]
     public void NoTwoCasesShareAPhotograph()
     {
-        string[] files = [.. Cases.All(null).Where(entry => entry.Source != CaseSource.Story).Select(PhotoOf)];
+        string[] files = [.. Cases.All(null).Where(entry => entry.Source != CaseSource.Story).Concat(Cases.ActTwo).Append(Cases.Rescue).DistinctBy(entry => entry.Id).Select(PhotoOf)];
         Assert.Equal(files.Length, files.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.Equal(files.Length, files.Select(file => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)))).Distinct().Count());
     }

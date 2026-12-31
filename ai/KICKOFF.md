@@ -23,7 +23,7 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R8](rounds/R8_DEVICES_GADGETS.md)** | Terminals, safes, planting, explosions, lasers | Fable | Closed 23 Dec; played, "ok for now" |
 | **[R9](rounds/R9_ARSENAL.md)** | Knife, shotgun, grenades, pickups, gamepad | Fable | Closed 23 Dec; played, "ok for now" |
 | **[R10](rounds/R10_ENGINE_PROOF.md)** | Review, the `all` bay, speed, sign-off | Fable | Built 23 Dec; **waiting for Gavin to play it and sign off the engine** |
-| **[R11](rounds/R11_DESIGNER.md)** | Level designer | Fable | Built 23 Dec without the sign-off, this once (D-120); **waiting for Gavin to use it** |
+| **[R11](rounds/R11_DESIGNER.md)** | Level designer | Fable | Built 23 Dec without the sign-off, this once (D-120); never used, and taken out in R60 |
 | **[R12](rounds/R12_MISSION_LOOP.md)** | Mission loop: objectives, wrist computer, results, hostages (M7); more looks and types of people, planned from the campaign ([`LOOKS.md`](LOOKS.md)) | Fable | Built 23 Dec without the sign-off, this once (D-120); **waiting for Gavin to play it** |
 | **[R13](rounds/R13_BARRACKS.md)** | Mission 1: BARRACKS (M8). Option A, built after eight staged questions | Fable | Built 23 Dec 2026; **waiting for Gavin to play it** |
 | **[R14](rounds/R14_FRONT_END.md)** | Front end: credits, the spy, title, files, clearance, cases, dossier, death, report (the screens of M9) | Fable | **Building**, started 23 Dec on Gavin's word (D-124); P0 first, then stop to show him a page |
@@ -51,11 +51,41 @@ Change the number, the name and the model to match the table. If a limit stops i
 | **[R36](rounds/R36_FINALE.md)** | LAIR's ride and duel, COUNTDOWN's clock and escape, the ending, PLATFORM as a bonus | Fable, then Opus | Built and merged 26 Dec 2026; waiting for Gavin to play |
 | **[R37](rounds/R37_CREDITS.md)** | The closing credits: a 007-style reel cut to its own music | Opus | Built 26 Dec 2026; Gavin has watched it and loved it |
 | **[R38](rounds/R38_RELEASE.md)** | The public release: README, licences, installer, icon | Opus | Built 26 Dec 2026 |
-| R39 on | How guards react (alertness, head shots, bodies); then the finish | | |
+| **[R39](rounds/R39_GUARD_SENSE.md)** | How guards react (alertness, head shots, bodies), from Gavin's notes and answers | Opus | Built 27 Dec 2026; Gavin: "that worked perfectly". Before Act Two's levels, so they are balanced once |
+
+### Act Two
+
+Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Read both before any of these. Gavin settled the open questions for R40 to R44 the same day, so they can run unattended.
+
+| Round | What | Model | Before it starts |
+|---|---|---|---|
+| **[R40](rounds/R40_ARMOURY_TWO.md)** | The Crimson 8, the suitcase gun, the Special button, trip bombs, flashbang, stun, smoke; the window ambush; Eaglet's riff | Opus (Gavin, 27 Dec 2026) | Done 27 Dec 2026; played by Gavin. The riff in use (*surge*) was written from his notes and he hasn't heard it yet |
+| **[R41](rounds/R41_SIEGE.md)** | Act Two 1: SIEGE ◆. The Registry, roof to stacks and out | Opus (Gavin, 27 Dec 2026) | Done 27 Dec 2026; played and passed by Gavin |
+| **[R42](rounds/R42_STREETS.md)** | Act Two 2: STREETS ◆. A run through the city to a helicopter | Opus | Done 28 Dec 2026; played and passed by Gavin |
+| **[R43](rounds/R43_RAID.md)** | Act Two 3: RAID ◆. Loading dock, lift control, the lift, vault, roof | Opus | Done 28 Dec 2026; played by Gavin, his five points dealt with |
+| **[R44](rounds/R44_CHAMBERS.md)** | Act Two 4: CHAMBERS ◆. The council, in the dark | Fable | Done 28 Dec 2026; played and passed by Gavin |
+| **[R45](rounds/R45_ACT_TWO_DESK.md)** | Act Two on the desk behind a switch (**done for the first four**); the first four reviewed together | Opus | The review is still to do; Gavin went on to SUBWAY first (D-350) |
+| **[R46](rounds/R46_SUBWAY.md)** | Act Two 5: SUBWAY ◆. Between the trains to Quill's door | Opus | Built 28 Dec 2026, reviewed twice; played and passed by Gavin |
+| **[R47](rounds/R47_TRIAL.md)** | Act Two 6: TRIAL ◆. Quill's three tests, then a rescue back through them | Opus | Built 28 Dec 2026 to Gavin's own brief, reviewed twice; played and passed by Gavin |
+| **[R48](rounds/R48_QUARRY.md)** | Act Two 7: QUARRY ◆. Down unseen, the relay, and back up under helicopters | Opus | Built 28 Dec 2026, reviewed three times; played, changed to his feedback and passed by Gavin |
+| **[R49](rounds/R49_MANSION.md)** | Act Two 8: MANSION ◆. Snipers, gardens, down through the house | Opus | Built, reviewed, reworked to three lots of his feedback, and passed by Gavin (29 Dec 2026) |
+| **[R50](rounds/R50_UNDERWORKS.md)** | Act Two 9: UNDERWORKS ◆. Caves, a shelter, and Sparrow | Opus | Built 29 Dec 2026 to Gavin's own brief, reviewed, and played twice ("awesome"); the timed copy he then asked for is in, not yet played |
+| **[R51](rounds/R51_AIRPORT.md)** | Act Two 10: AIRPORT ◆. Customs, a crowd, and a plane that won't wait | Opus | Built 29 Dec 2026 to Gavin's own brief, reviewed twice and played ("near perfect"); his three points are in, not yet played |
+| **[R52](rounds/R52_PLANE.md)** | Act Two 11: PLANE ◆. Through the hold unseen, three bays of seats, a side door, and nobody flying it | Opus | Built 29 Dec 2026 to Gavin's own brief, reviewed twice, and passed by him ("great yes thats done") |
+| **[R53](rounds/R53_RETREAT.md)** | Act Two 12: RETREAT ◆. A holiday as Sparrow, cut short, and a handshake | Opus | Built 29 Dec 2026 to Gavin's own brief, unattended, and reviewed twice; played by him, his nine points done, those not yet played |
+| **[R54](rounds/R54_ESCAPE.md)** | Act Two 13: ESCAPE ◆ (planned as CELLS). A cell, a voice, a castle in the snow, a snowmobile | Opus | Built 30 Dec 2026 to Gavin's own brief, unattended, and reviewed twice; played by him ("generally amazing") |
+| **[R55](rounds/R55_FORTRESS.md)** | Act Two 14: FORTRESS ◆ (planned as BASE). Terraces and drone guns, a villa in the dark, a laboratory, and back to the boat | Opus | Built 30 Dec 2026 to Gavin's own brief, unattended, and reviewed twice; played by him once ("generally decent"), and his eleven points dealt with since |
+| **[R56](rounds/R56_SURFACE.md)** | Act Two 15: SURFACE ◆. A snowfield, three outposts in any order, helicopters through the ice, and the bunker's doors | Opus | Closed 30 Dec 2026: built to Gavin's own brief, reviewed, and passed by Gavin |
+| **[R57](rounds/R57_HAVEN.md)** | Act Two 16, the last: HAVEN ◆. Down to three missiles, Stroud, and out before one comes back | Opus | Built 30 Dec 2026 to Gavin's own brief, unattended, and reviewed twice; played by him ("otherwise, perfect"), and his five points dealt with since |
+| **[R58](rounds/R58_RESCUE.md)** | Act Two's bonus: RESCUE ◆ (planned as FLEDGLING). ESCAPE through Sparrow's eyes | Opus | Built 31 Dec 2026 to Gavin's own brief, unattended, and reviewed twice; played and passed by him ("that plays very well") |
+| **[R59](rounds/R59_EPILOGUE.md)** | Act Two's ending ◆ (the news, the workshop, the promotion, the table) and the second credits ◆ | Opus | Built 31 Dec 2026 to Gavin's own brief, unattended; passed by him |
+| **[R60](rounds/R60_DESIGNER.md)** | The level designer comes out | Opus | Closed 31 Dec 2026, unattended. A player's own levels are still read |
+| **[R61](rounds/R61_RELEASE.md)** | Release 2.0.0: last fixes, a new licence, the README and the installer | Opus | Closed 31 Dec 2026, unattended. Pushing and publishing are Gavin's |
+| R62 on | Not started. Act Three's plan is [`ACT3.md`](ACT3.md), with questions for Gavin in its §6; what was put off is in the backlog | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 
-R29 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
+Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
 
 ## Rules for every round
 

@@ -71,7 +71,7 @@ public sealed partial class Guards
         Vector3 chest = player.Feet + Vector3.UnitY * (player.Height * SightHeights[1]);
         Vector3 light = LightSampler.ForCharacter(_level, _state, chest, player.Room, out _)
             + MovingLights.LightAt(_level, seconds, chest, player.Room, _state)
-            + TorchLightOn(chest, player.Room);
+            + TorchLightOn(chest, player.Room) + HeadlampLightOn(chest, player.Room);
         float brightness = (light.X + light.Y + light.Z) / 3f;
         float lit = Math.Clamp((brightness - Tuning.DarkBelow) / (Tuning.LitAbove - Tuning.DarkBelow), 0f, 1f);
         _playerDark = 1f - lit;
@@ -104,10 +104,14 @@ public sealed partial class Guards
 
         // In the dark he sees less far; under the open sky at night, not as much less.
         bool outdoors = player.Room >= 0 && _level.Rooms[player.Room].Def.OpenSky;
-        float rangeScale = 1f + ((outdoors ? Tuning.OutdoorDarkScale : Tuning.DarkScale) - 1f) * _playerDark;
+        float dark = guard.NightEyes ? 0f : _playerDark;
+        float rangeScale = 1f + ((outdoors ? Tuning.OutdoorDarkScale : Tuning.DarkScale) - 1f) * dark;
         float timeScale = 0f;
+        // With the power cut there is next to nothing to see by, unless something is shining on them.
+        bool powerCut = player.Room >= 0 && _state.AmbientShare[player.Room] < 1f && dark > 0.5f;
+        float cap = powerCut ? MathF.Min(SightCapMetres, Tuning.PowerCutSightMetres) : SightCapMetres;
         float torchScale = PlayerTorchSeenScale > 0f ? PlayerTorchSeenScale : 1f;
-        if (player.Alive && distance < MathF.Min(SightCapMetres, Tuning.SightMetres * Tuning.SenseRangeScale * rangeScale * torchScale) && distance > 0.01f)
+        if (player.Alive && distance < MathF.Min(cap, Tuning.SightMetres * Tuning.SenseRangeScale * rangeScale * torchScale) && distance > 0.01f)
         {
             // Where you are in his view: clear, at the edge, or out of it.
             Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
@@ -128,7 +132,7 @@ public sealed partial class Guards
             Vector3 target = ray == 0 ? player.Eye : player.Feet + Vector3.UnitY * (player.Height * SightHeights[ray]);
             // Steam hides whoever is in it, and blinds whoever stands in it.
             bool steamed = (player.Room >= 0 && _state.Steam[player.Room] > 0f) || (body.Room >= 0 && _state.Steam[body.Room] > 0f);
-            bool seen = !steamed && _level.HasLineOfSight(_state, eye, target, body.Room);
+            bool seen = !steamed && _level.HasClearSight(_state, eye, target, body.Room);
             guard.ClearRays = seen ? guard.ClearRays | (1 << ray) : guard.ClearRays & ~(1 << ray);
         }
         else
@@ -155,6 +159,12 @@ public sealed partial class Guards
             guard.UnseenSeconds = 0f;
             guard.Interest = player.Feet;
             guard.InterestRoom = player.Room;
+            if (player.OpeningCase && Disguised)
+            {
+                // Nobody opens a gun out of their luggage by mistake. That cover is over, for him and for good.
+                BreakCover();
+                guard.Notice = 1f;
+            }
 
             float time = NoticeSecondsAt(distance) / rangeScale * timeScale;
             time *= player.Crouched ? Tuning.CrouchTimeScale : 1f;
@@ -218,7 +228,7 @@ public sealed partial class Guards
             Vector2 flat = new(to.X, to.Z);
             float distance = to.Length();
             bool ahead = flat.LengthSquared() < 0.25f || Vector2.Dot(Vector2.Normalize(flat), forward) >= cone;
-            if (distance < Tuning.BodySightMetres && ahead && _level.HasLineOfSight(_state, eye, lying, body.Room))
+            if (distance < Tuning.BodySightMetres && ahead && _level.HasClearSight(_state, eye, lying, body.Room))
             {
                 guard.BodiesSeen[i] = true;
                 guard.FoundBody = i;
@@ -268,7 +278,7 @@ public sealed partial class Guards
         WakeSleepersNear(position, room, loudnessMetres);
 
         // Everyone who hears it is alert from now on. The nearest few who aren't already busy go and look.
-        SendToLook(position, room, loudnessMetres, position, room, except: -1);
+        SendToLook(position, room, loudnessMetres, position, room, except: -1, Cause.Shot);
     }
 
     /// <summary>Whether a guard on his feet, who can sense, hears a noise; and how well.</summary>
@@ -277,7 +287,7 @@ public sealed partial class Guards
         strength = 0f;
         GuardState guard = _guards[index];
         FigureState body = _figures.States[guard.Figure];
-        if (guard.Def.Dummy || body.IsDown || guard.Posed || guard.Mind == GuardMind.Reserve)
+        if (guard.Senseless || body.IsDown || guard.Posed || guard.Mind == GuardMind.Reserve)
         {
             return false;
         }
@@ -292,49 +302,5 @@ public sealed partial class Guards
 
         strength = SoundPaths.Heard(_level, _state, position, room, loudnessMetres, ear, body.Room).Strength;
         return strength > 0f;
-    }
-
-    /// <summary>
-    /// A man goes down in front of other guards. Any who saw it and can see who did it have spotted them;
-    /// any who saw only the fall go to look.
-    /// </summary>
-    private void WitnessFall(int victim, Vector3 shotFrom, int shotFromRoom)
-    {
-        FigureState fallen = _figures.States[_guards[victim].Figure];
-        Vector3 chest = fallen.Position + Vector3.UnitY;
-        for (int i = 0; i < _guards.Length; i++)
-        {
-            GuardState guard = _guards[i];
-            FigureState body = _figures.States[guard.Figure];
-            if (i == victim || guard.Def.Dummy || body.IsDown || guard.Posed || guard.Mind is GuardMind.HandsUp or GuardMind.Reserve)
-            {
-                continue;
-            }
-
-            Vector3 eye = body.Position + Vector3.UnitY * Tuning.EyeHeight;
-            Vector3 to = chest - eye;
-            Vector2 flat = new(to.X, to.Z);
-            Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
-            bool inView = flat.LengthSquared() < 0.25f
-                || Vector2.Dot(Vector2.Normalize(flat), forward) >= MathF.Cos(Tuning.EdgeDegrees * MathF.PI / 180f);
-            if (to.Length() > Tuning.SightMetres || !inView || !_level.HasLineOfSight(_state, eye, chest, body.Room))
-            {
-                continue;
-            }
-
-            guard.Alert = true;
-            guard.BodiesSeen[_guards[victim].Figure] = true;
-            if (guard.SeesPlayer)
-            {
-                guard.Notice = 1f;
-            }
-            else if (!guard.HasSpotted)
-            {
-                guard.Notice = MathF.Max(guard.Notice, Suspicious);
-                guard.Interest = shotFromRoom >= 0 ? shotFrom : fallen.Position;
-                guard.InterestRoom = shotFromRoom >= 0 ? shotFromRoom : fallen.Room;
-                guard.Searches = true;
-            }
-        }
     }
 }

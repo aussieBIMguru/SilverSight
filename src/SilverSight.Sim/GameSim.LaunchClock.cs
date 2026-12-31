@@ -63,6 +63,67 @@ public sealed partial class GameSim
         }
     }
 
+    // When the mission ends for a clock that has run out, and what it says of why.
+    private double _failsAt = double.MaxValue;
+    private string _failsFor = string.Empty;
+
+    /// <summary>Seconds before a clock with a <see cref="ClockDef.Taunt"/> runs out from which the loudspeakers' man holds his tongue: longer than any line of his. A first guess.</summary>
+    public const float TauntHushSeconds = 10f;
+
+    /// <summary>Whether the man on the loudspeakers is saving his breath for a clock about to run out, or has had his last word on one that did.</summary>
+    private bool TauntHush()
+    {
+        ClockDef[] clocks = Level.Def.Mission?.Clocks ?? [];
+        for (int i = 0; _clockPhase is not null && i < clocks.Length; i++)
+        {
+            if (clocks[i].Taunt.Length > 0 && (_clockPhase[i] == ClockPhase.RanOut || (_clockPhase[i] == ClockPhase.Running && _clockLeft![i] < TauntHushSeconds)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether a clock with last words of its own (<see cref="RadioCueDef.WhenClockOut"/>) has run out: all that is left is to hear them.</summary>
+    public bool LastWordsBeingSaid
+    {
+        get
+        {
+            RadioCueDef[] cues = _failsAt < double.MaxValue ? Level.Def.Mission?.Cues ?? [] : [];
+            for (int i = 0; i < cues.Length; i++)
+            {
+                if (cues[i].WhenClockOut is string clock && ClockPhaseOf(clock) == ClockPhase.RanOut)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>Seconds after the last of a clock's last words has been said that the mission is lost. A first guess.</summary>
+    private const float LastWordsBreathSeconds = 2f;
+
+    private bool _lastWordsBegun;
+
+    /// <summary>
+    /// Whether a clock's last words may be said now. Whatever was waiting to be said is dropped as they begin, once, and whoever is speaking is
+    /// cut in on; after that each waits for the one before it to have been heard. (They used to clear the air each time, and so lost the first of themselves.)
+    /// </summary>
+    private bool LastWordsMayBeSaid()
+    {
+        if (!_lastWordsBegun)
+        {
+            _lastWordsBegun = true;
+            _radioWaiting?.Clear();
+            _airClearAt = Math.Min(_airClearAt, Math.Max(Seconds, _cutInAt));
+        }
+
+        return _radioWaiting is not { Count: > 0 };
+    }
+
     private int ClockIndex(string id)
     {
         ClockDef[] clocks = Level.Def.Mission?.Clocks ?? [];
@@ -80,7 +141,19 @@ public sealed partial class GameSim
     private void StepClocks(float stepSeconds)
     {
         ClockDef[] clocks = Level.Def.Mission?.Clocks ?? [];
-        if (clocks.Length == 0 || PlayerDead || Mission.Outcome != MissionOutcome.Playing)
+        if (PlayerDead || Mission.Outcome != MissionOutcome.Playing)
+        {
+            return;
+        }
+
+        // A clock's doing, or the loss of a partner (GameSim.Partner.cs).
+        if (Seconds >= _failsAt)
+        {
+            Mission.EndFailed(_failsFor);
+            return;
+        }
+
+        if (clocks.Length == 0)
         {
             return;
         }
@@ -200,7 +273,8 @@ public sealed partial class GameSim
                 }
             }
 
-            _clockLeft[i] -= stepSeconds;
+            // Stood still while the player is in no position to do anything about it (GameSim.Ramp.cs).
+            _clockLeft[i] -= _clockHeld ? 0f : stepSeconds;
             if (_clockWarned![i] < clock.WarnAt.Length && _clockLeft[i] <= clock.WarnAt[_clockWarned[i]])
             {
                 // Only the nearest warning is said, when several are passed at once.
@@ -214,7 +288,8 @@ public sealed partial class GameSim
                 Messages.Add(clock.WarnLine(warned) is { Length: > 0 } aloud ? Mission.SpeakerPrefix + aloud.ToUpperInvariant() : $"{clock.Label}: {warned:0} SECONDS");
             }
 
-            if (_clockLeft[i] > 0f)
+            // On the very step it reaches nothing the mission has still to judge what was finished in it: a last dose given then is in time.
+            if (_clockLeft[i] > stepSeconds * -0.5f)
             {
                 continue;
             }
@@ -237,13 +312,29 @@ public sealed partial class GameSim
 
             Events.Add(new SimEvent(SimEventKind.ClockRanOut, i, Player.Position));
             Mission.FailByClock(this, clock.Fails, clock.Why);
+            if (clock.Taunt.Length > 0 && Level.Def.Mission?.Tannoy is TannoyDef tannoy && FigureIndex(tannoy.Who) is >= 0 and int who && Figures.States[who].IsAlive)
+            {
+                TannoyLast = clock.Taunt;
+                SayOverSpeakers(who, clock.Taunt);
+            }
+
+            if (clock.EndsAfterSeconds > 0f)
+            {
+                (_failsAt, _failsFor) = (Seconds + clock.EndsAfterSeconds, clock.Why);
+                if (LastWordsBeingSaid)
+                {
+                    // All the screen says until they have been said: what the mission failed for is told when it is over.
+                    Messages.Add(clock.Why);
+                }
+            }
+
             if (clock.Kills)
             {
                 // The place goes up with whoever is still in it (R36). R31 let the player walk on so
                 // that the reason stayed on screen; here the reason is the last thing the screen says.
                 // Killed first and blown up after: the blast alone would do it without a word said.
                 ClockDeaths++;
-                KillPlayer(clock.Why, System.Numerics.Vector3.UnitY);
+                KillPlayer(clock.Why, System.Numerics.Vector3.UnitY, DeathCauses.Blast);
                 Explode(Player.Position + System.Numerics.Vector3.UnitY * 0.6f, ClockBlastMetres, CertainDeath);
             }
         }

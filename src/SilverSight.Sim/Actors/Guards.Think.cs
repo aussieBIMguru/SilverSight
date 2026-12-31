@@ -17,7 +17,7 @@ public sealed partial class Guards
     private Vector3[] _alarmStands = [];
     private int[] _alarmButtons = [];
     private int _lastChat = -1;
-    private int _barkTurn;
+    private readonly Dictionary<string[], int> _lineTurns = [];
 
     /// <summary>True while the alarm is ringing.</summary>
     public bool AlarmOn { get; private set; }
@@ -85,6 +85,12 @@ public sealed partial class Guards
         if (guard.Mind == GuardMind.Spotted)
         {
             StopFiring(guard);
+
+            // Nor is he behind anything: should he fight again it is from where he then is.
+            if (index < _covers.Length)
+            {
+                _covers[index] = default;
+            }
         }
 
         guard.Mind = mind;
@@ -108,7 +114,8 @@ public sealed partial class Guards
         {
             GuardMind.HandsUp => GuardClips.HandsUpArms,
             _ when !guard.Armed => null,
-            GuardMind.Spotted => GuardClips.AimArms,
+            _ when guard.Drop == DropStage.Hanging => BreachClips.RopeAimArms,
+            GuardMind.Spotted or GuardMind.Cover => GuardClips.AimArms,
             GuardMind.Investigate or GuardMind.Search => GuardClips.HalfRaisedArms,
             GuardMind.CheckBody or GuardMind.RunForAlarm or GuardMind.FetchGun => null,
             _ => guard.Alert || guard.Wary ? GuardClips.ReadyArms : null,
@@ -120,12 +127,32 @@ public sealed partial class Guards
     private void Say(int index, string text, bool shout)
     {
         GuardState guard = _guards[index];
+        if (guard.Def.Watcher)
+        {
+            return;
+        }
+
         guard.LastLine = text;
         Spoken.Add(new SpokenLine(index, text, EyeOf(index), shout));
     }
 
-    /// <summary>One of a few lines for the same moment, taken in turn so the same one isn't heard twice running.</summary>
-    private string Pick(string[] lines) => lines[_barkTurn++ % lines.Length];
+    /// <summary>
+    /// One of a few lines for the same moment, taken in turn so that none is heard twice until all have been. Each level begins at a place
+    /// of its own, or the first man to see you would say the same thing in every one. No random number is drawn: it would change the fights.
+    /// </summary>
+    private string Pick(string[] lines)
+    {
+        if (!_lineTurns.TryGetValue(lines, out int turn))
+        {
+            foreach (char letter in _level.Def.Id)
+            {
+                turn = (turn * 31 + letter) & 0xFFFF;
+            }
+        }
+
+        _lineTurns[lines] = turn + 1;
+        return lines[turn % lines.Length];
+    }
 
     /// <summary>One guard's decisions for this step. Each state says what he does and how he leaves it.</summary>
     private void Think(int index, in PlayerSeen player, float stepSeconds, double seconds, List<SimEvent> events)
@@ -135,7 +162,7 @@ public sealed partial class Guards
         guard.ReplanIn -= stepSeconds;
 
         // A dummy only walks his route.
-        if (guard.Def.Dummy)
+        if (guard.Senseless)
         {
             ThinkCalm(index, stepSeconds);
             return;
@@ -162,7 +189,11 @@ public sealed partial class Guards
             }
             else if (guard.FoundBody >= 0 && !busy && guard.Mind != GuardMind.CheckBody)
             {
-                StartCheckBody(index);
+                ComeOnBody(index);
+            }
+            else if (guard.Def.RunsForAlarmAfter is float after)
+            {
+                BreakOffForAlarm(index, after, stepSeconds);
             }
         }
 
@@ -186,7 +217,10 @@ public sealed partial class Guards
                 ThinkCurious(index);
                 break;
             case GuardMind.Investigate:
-                ThinkInvestigate(index);
+                ThinkInvestigate(index, stepSeconds);
+                break;
+            case GuardMind.Cover:
+                ThinkCover(index);
                 break;
             case GuardMind.Search:
                 ThinkSearch(index, stepSeconds);
@@ -271,7 +305,7 @@ public sealed partial class Guards
             return;
         }
 
-        if (!guard.Def.Dummy)
+        if (!guard.Senseless)
         {
             if (TryStartChat(index))
             {

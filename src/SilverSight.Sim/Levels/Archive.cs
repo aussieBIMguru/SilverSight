@@ -46,6 +46,9 @@ public static partial class Archive
         DutyLog = "archive.duty_log", DutyLogSpot = "marsh.terminal.copier", GridSwitch = "duty.switch", FuseBoard = "boiler.fuses", CageReader = "cage.reader",
         Marsh = "marsh", TheChief = "chief", Recorder = "watch.recorder", DropStun = "roof.drop.nightcap", DropJammer = "roof.drop.blinker";
 
+    /// <summary>The hidden evidence (STORY, mission 6): a carbon with Ellery's initials, on the middle desk of the typing pool.</summary>
+    public const string CarbonSheet = "archive.carbon_sheet";
+
     /// <summary>How many upright beams make one of the grid's two curtains, and how far apart they stand, in metres.</summary>
     public const int CurtainBeams = 5;
 
@@ -69,30 +72,31 @@ public static partial class Archive
     /// <summary>Seconds the grid stays out after its switch or the fuse board is worked. A first guess.</summary>
     public const float GridOutSeconds = 60f;
 
-    private const float Wall = 0.3f, Storey = 3.3f, StacksCeiling = -3.7f, BelowCeiling = -0.3f;
-    private const float FaceNorth = 0f, FaceWest = 90f, FaceEast = -90f, FaceSouth = 180f;
-    private const int North = LevelBuilder.North, East = LevelBuilder.East, South = LevelBuilder.South, West = LevelBuilder.West;
+    // What SIEGE, which is this house after an attack, builds with too (R41) is internal; the rest is this level's own.
+    internal const float Wall = 0.3f, Storey = 3.3f, StacksCeiling = -3.7f, BelowCeiling = -0.3f;
+    internal const float FaceNorth = 0f, FaceWest = 90f, FaceEast = -90f, FaceSouth = 180f;
+    internal const int North = LevelBuilder.North, East = LevelBuilder.East, South = LevelBuilder.South, West = LevelBuilder.West;
 
     private static readonly RoomLook Public = new("stucco", "floor_tiles", "ceiling_plaster");
     private static readonly RoomLook Office = new("wallpaper", "parquet", "ceiling_plaster");
     private static readonly RoomLook Panelled = new("carriage_panel", "carpet_red", "ceiling_plaster");
-    private static readonly RoomLook Passage = new("stucco", "floor_planks", "ceiling_plaster");
-    private static readonly RoomLook Cellar = new("concrete_wall", "concrete_floor", "concrete_wall");
+    internal static readonly RoomLook Passage = new("stucco", "floor_planks", "ceiling_plaster");
+    internal static readonly RoomLook Cellar = new("concrete_wall", "concrete_floor", "concrete_wall");
     private static readonly RoomLook Iron = new("concrete_wall", "grating", "metal_panel");
-    private static readonly RoomLook Shaft = new("metal_panel", "deck_plate", "metal_panel");
+    internal static readonly RoomLook Shaft = new("metal_panel", "deck_plate", "metal_panel");
     private static readonly RoomLook Town = new("tenement", "cobbles", "tenement");
-    private static readonly RoomLook Leads = new("wall_stone", "roof_felt", "wall_stone");
-    private static readonly RoomLook Frame = new("door_frame", "floor_planks", "door_frame");
+    internal static readonly RoomLook Leads = new("wall_stone", "roof_felt", "wall_stone");
+    internal static readonly RoomLook Frame = new("door_frame", "floor_planks", "door_frame");
 
-    private static readonly Vector3 DeskLamp = new(0.95f, 0.8f, 0.5f);
-    private static readonly Vector3 GreenLamp = new(0.55f, 0.85f, 0.55f);
-    private static readonly Vector3 NightLamp = new(0.45f, 0.42f, 0.38f);
-    private static readonly Vector3 CoolLamp = new(0.7f, 0.76f, 0.82f);
-    private static readonly Vector3 StreetLamp = new(1.05f, 0.8f, 0.45f);
-    private static readonly Vector3 RedLamp = new(0.9f, 0.12f, 0.1f);
+    internal static readonly Vector3 DeskLamp = new(0.95f, 0.8f, 0.5f);
+    internal static readonly Vector3 GreenLamp = new(0.55f, 0.85f, 0.55f);
+    internal static readonly Vector3 NightLamp = new(0.45f, 0.42f, 0.38f);
+    internal static readonly Vector3 CoolLamp = new(0.7f, 0.76f, 0.82f);
+    internal static readonly Vector3 StreetLamp = new(1.05f, 0.8f, 0.45f);
+    internal static readonly Vector3 RedLamp = new(0.9f, 0.12f, 0.1f);
 
-    private static readonly DoorDef Wooden = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.6f);
-    private static readonly DoorDef Steel = new(DoorKind.Swing, "door_metal", OpenSeconds: 0.6f);
+    internal static readonly DoorDef Wooden = new(DoorKind.Swing, "door_panel", OpenSeconds: 0.6f);
+    internal static readonly DoorDef Steel = new(DoorKind.Swing, "door_metal", OpenSeconds: 0.6f);
     private static readonly DoorDef Hatch = new(DoorKind.Swing, "vent_grille", OpenSeconds: 0.6f) { OneWay = true };
     private static readonly DoorDef CageDoor = new(DoorKind.Slide, "fence_wire", OpenSeconds: 0.8f) { Locked = true, HoldSeconds = 0f };
     private static readonly DoorDef FromInside = new(DoorKind.Swing, "door_metal", OpenSeconds: 0.6f) { OneWay = true };
@@ -146,7 +150,7 @@ public static partial class Archive
     public static LevelDef Build() => Build(out _);
 
     /// <summary>An office after hours: the ceiling lights off, what light there is from lamps left on.</summary>
-    private static RoomDef Dark(RoomDef room) => room with { Ambient = new Vector3(0.115f, 0.115f, 0.13f), TextureMetres = Storey, Fog = Indoors };
+    internal static RoomDef Dark(RoomDef room) => room with { Ambient = new Vector3(0.115f, 0.115f, 0.13f), TextureMetres = Storey, Fog = Indoors };
 
     /// <summary>A room with someone still in it, or meant to be seen into: lit.</summary>
     private static RoomDef Lit(RoomDef room) => room with { Ambient = new Vector3(0.14f, 0.13f, 0.115f), TextureMetres = Storey, Fog = Indoors };
@@ -155,7 +159,7 @@ public static partial class Archive
     private static RoomDef Under(RoomDef room) => room with { Ambient = new Vector3(0.105f, 0.105f, 0.11f), Fog = Indoors, Hum = 0.25f };
 
     /// <summary>A room under the night sky.</summary>
-    private static RoomDef Open(RoomDef room) => room with
+    internal static RoomDef Open(RoomDef room) => room with
     {
         OpenSky = true, Ambient = NightTuning.Default.OutdoorAmbient * 2.2f, LightCell = 2f, TextureMetres = 3f,
         Fog = new FogDef(NightTuning.Default.Horizon, 14f, 90f),
@@ -399,6 +403,9 @@ public static partial class Archive
 
         string roof = b.Box(Roof, 0f, 0f, 30f, 18f, RoofY, RoofY + 1.1f, Leads, room => Open(room) with { RailEdges = [North, South, West] });
         plan.OffLimits.Add(roof);
-        b.Lamp("roof.lamp.hatch", roof, new Vector3(29.85f, RoofY + 2.3f, 8f), CoolLamp, 7f);
+
+        // Round the shaft's two top cells: the last ladder's stands beside the one with the door. SIEGE's roof has it from here.
+        RoofHeads.OverShaft(b, roof, (30f, 5.9f, 31.8f, 8.9f), (7.55f, 8.45f), RoofY + 2f, RoofY - 1.5f, RoofY, RoofY + 2.6f, "wall_stone");
+        b.Lamp("roof.lamp.hatch", roof, new Vector3(29.75f, RoofY + 2.3f, 8f), CoolLamp, 7f);
     }
 }

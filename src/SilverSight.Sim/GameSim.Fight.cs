@@ -69,14 +69,14 @@ public sealed partial class GameSim
             bool hitWorld = Level.RayCast(State, shot.Origin, shot.Direction, GuardShotRange, room, out RayHit worldHit);
             float reach = hitWorld ? worldHit.Distance : GuardShotRange;
 
-            bool hitFigure = Figures.RayCast(shot.Origin, shot.Direction, reach, Seconds, out int figure, out BodyHit bodyHit) && figure != shooter;
+            bool hitFigure = Figures.RayCast(shot.Origin, shot.Direction, reach, Seconds, out int figure, out BodyHit bodyHit) && figure != shooter && !Guards.FiredPast(figure);
             if (hitFigure)
             {
                 reach = bodyHit.Distance;
             }
 
             float at = 0f;
-            bool hitPlayer = !PlayerDead && RayHitsPlayer(shot.Origin, shot.Direction, reach, out at);
+            bool hitPlayer = !PlayerDead && !shot.Wide && RayHitsPlayer(shot.Origin, shot.Direction, reach, out at);
 
             // Its streak ends where the round did: on the player, on whoever stepped into it, or on the wall.
             float flew = hitPlayer ? at : hitFigure || hitWorld ? reach : GuardShotRange;
@@ -87,7 +87,12 @@ public sealed partial class GameSim
                 continue;
             }
 
-            if (hitFigure && SnatchSpares(figure))
+            if (hitFigure && (StandoffSpares(figure) || CourseSpares(figure) || JailbreakSpares(figure)))
+            {
+                continue;
+            }
+
+            if (hitFigure && (SnatchSpares(figure) || PartnerSpares(figure)))
             {
                 // The one they came to take: a round of theirs that finds him is no accident they are let have.
                 continue;
@@ -100,14 +105,14 @@ public sealed partial class GameSim
                 float roundDamage = GunById(shot.GunId).DamageAt(bodyHit.Distance);
                 Mission.NoteGuardHit(figure, Tick);
                 FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, shot.Direction, point, Seconds, Events);
-                Guards.OnShot(figure, result, bodyHit.Part, bodyHit.LocalPoint, shot.Direction, shot.Origin, roundDamage, Events, byGuard: true);
+                Guards.OnShot(figure, result, bodyHit.Part, bodyHit.LocalPoint, shot.Direction, shot.Origin, roundDamage, Events, byGuard: true, ownSide: true);
                 Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, bodyHit.Distance, -shot.Direction, (int)SurfaceKind.Flesh));
                 continue;
             }
 
             if (hitWorld)
             {
-                StrikeWorld(worldHit);
+                StrikeWorld(worldHit, byGuard: true);
             }
         }
 
@@ -115,11 +120,22 @@ public sealed partial class GameSim
     }
 
     /// <summary>A bullet lands on the world: a mark and a sound, and a lamp or an alarm button it hits is broken.</summary>
-    private void StrikeWorld(in RayHit hit)
+    /// <param name="hit">What it struck.</param>
+    /// <param name="byGuard">True when it was not the player's round: whatever that sets off is not the player's doing either (a tank, FORTRESS).</param>
+    private void StrikeWorld(in RayHit hit, bool byGuard = false)
     {
-        SurfaceKind surface = Surfaces.FromTexture(Level.TextureAt(hit));
+        string texture = Level.TextureAt(hit);
+        SurfaceKind surface = Surfaces.IsWater(texture) ? SurfaceKind.Water : Surfaces.FromTexture(texture);
+        Vector3 struck = hit.Point;
+        if (Level.Def.Tide is TideDef tide && tide.Covers(struck.X, struck.Z) && struck.Y < TideY)
+        {
+            // The ground is under the tide: what is seen and heard is the round going into the water over it.
+            (struck.Y, texture, surface) = (TideY, Surfaces.TideTexture, SurfaceKind.Water);
+        }
+
         int door = hit.Kind == RayHitKind.Door ? hit.Index : -1;
-        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, hit.Point, hit.Distance, hit.Normal, (int)surface, door));
+        int prop = hit.Kind == RayHitKind.Prop ? hit.Index : hit.Kind == RayHitKind.Train ? SimEvent.OnTheMove : -1;
+        Events.Add(new SimEvent(SimEventKind.BulletHit, -1, struck, hit.Distance, hit.Normal, (int)surface, door, prop, texture));
 
         int lamp = NearestLitLamp(hit.Point, LampHitRadius);
         if (lamp >= 0)
@@ -134,7 +150,7 @@ public sealed partial class GameSim
             Vector3 off = button + hit.Normal * 0.12f;
             if (destroyed)
             {
-                Explode(new Blast(off, hit.Room, AlarmBlastRadius, AlarmBlastDamage), AlarmBlastNoiseMetres);
+                Explode(new Blast(off, hit.Room, AlarmBlastRadius, AlarmBlastDamage) { ByGuard = byGuard }, AlarmBlastNoiseMetres);
             }
             else
             {
@@ -144,12 +160,19 @@ public sealed partial class GameSim
 
         Devices.OnBulletHit(hit.Point, Events, Messages);
 
+        // Fuel that takes the place with it is the player's to set off and nobody else's (FuelDef).
+        if (hit.Kind == RayHitKind.Prop && IsFuel(hit.Index))
+        {
+            StrikeFuel(hit.Index, byPlayer: !byGuard);
+            return;
+        }
+
         // A bullet in a fuel drum sets it off.
         if (hit.Kind == RayHitKind.Prop && Level.Props[hit.Index].Def.Explosive && !State.PropGone[hit.Index])
         {
             PropDef drum = Level.Props[hit.Index].Def;
             State.PropGone[hit.Index] = true;
-            Explode(new Blast((drum.Min + drum.Max) / 2f, Level.Props[hit.Index].Room, DrumRadius, DrumDamage));
+            Explode(new Blast((drum.Min + drum.Max) / 2f, Level.Props[hit.Index].Room, DrumRadius, DrumDamage) { ByGuard = byGuard });
         }
 
         // A wooden crate takes a few bullets and then bursts: a small bang, and no more cover (Gavin, 23
@@ -159,11 +182,11 @@ public sealed partial class GameSim
         {
             PropDef crate = Level.Props[hit.Index].Def;
             State.PropGone[hit.Index] = true;
-            Explode(new Blast((crate.Min + crate.Max) / 2f, Level.Props[hit.Index].Room, CrateRadius, CrateDamage), CrateNoiseMetres);
+            Explode(new Blast((crate.Min + crate.Max) / 2f, Level.Props[hit.Index].Room, CrateRadius, CrateDamage) { ByGuard = byGuard }, CrateNoiseMetres);
         }
 
         // A pane of glass stops the first bullet and is gone: nothing to stop the next, or a body.
-        if (hit.Kind == RayHitKind.Prop && Level.Props[hit.Index].Def.Glass)
+        if (hit.Kind == RayHitKind.Prop && Level.Props[hit.Index].Def is { Glass: true, OneWay: false })
         {
             State.PropGone[hit.Index] = true;
             Events.Add(new SimEvent(SimEventKind.GlassBroken, hit.Index, hit.Point, Direction: hit.Normal));
@@ -171,13 +194,31 @@ public sealed partial class GameSim
         }
     }
 
+    /// <summary>What killed the player, for the form (<see cref="DeathCauses"/>); empty while they live.</summary>
+    public string CauseOfDeath { get; private set; } = string.Empty;
+
     /// <summary>The player is hit. Armour first, then health; at nothing, they are down.</summary>
     /// <param name="damage">How much.</param>
     /// <param name="towardsHarm">Unit direction from the player to what hurt them.</param>
     /// <param name="point">Where it struck.</param>
     /// <param name="wound">False for harm that isn't a bullet or a blast (a test bay's Hurt button): no mark, no thud.</param>
-    private void HurtPlayer(float damage, Vector3 towardsHarm, Vector3 point, bool wound = true)
+    /// <param name="cause">What to call it if it kills (<see cref="DeathCauses"/>).</param>
+    private void HurtPlayer(float damage, Vector3 towardsHarm, Vector3 point, bool wound = true, string cause = DeathCauses.Gunfire)
     {
+        if (LosingThePlace && cause != _placeCause)
+        {
+            // The plane, or the fuel, is what kills them, and only once it has all gone up.
+            return;
+        }
+
+        if (Jumping || CourseClosing || Riding || RopingIn || Captive || RampSpares || LastWordsBeingSaid)
+        {
+            // It is won or lost, and only the last word is still being said (TRIAL, the ride out of ESCAPE, HAVEN's first count), or
+            // the player has no hands to do anything about it.
+            // Over the edge is away: a man shooting down from the parapet must not take that back.
+            return;
+        }
+
         bool wasUp = !PlayerDead;
         Vitals.Hurt(damage, towardsHarm, Player.Position, Events);
 
@@ -197,6 +238,7 @@ public sealed partial class GameSim
 
         if (wasUp && PlayerDead)
         {
+            CauseOfDeath = cause;
             Events.Add(new SimEvent(SimEventKind.PlayerDied, -1, Player.Position, Direction: towardsHarm));
             Messages.Add("YOU ARE DOWN");
         }

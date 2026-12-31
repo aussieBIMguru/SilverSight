@@ -257,6 +257,22 @@ public static class Poses
             }
         }
 
+        for (int i = 0; i < BreachClips.All.Count; i++)
+        {
+            if (string.Equals(BreachClips.All[i].Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return BreachClips.All[i];
+            }
+        }
+
+        for (int i = 0; i < RideClips.All.Count; i++)
+        {
+            if (string.Equals(RideClips.All[i].Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return RideClips.All[i];
+            }
+        }
+
         for (int i = 0; i < ReactionClips.All.Count; i++)
         {
             if (string.Equals(ReactionClips.All[i].Name, name, StringComparison.OrdinalIgnoreCase))
@@ -293,8 +309,17 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>The arms, when they aren't sleeved in the cloth: bare, for an evening dress. Null for the cloth.</summary>
     public string? Arms { get; init; }
 
+    /// <summary>What covers the nose, when it isn't the skin of the hands: a mask's own stuff, a bag. Null for the skin.</summary>
+    public string? Nose { get; init; }
+
     /// <summary>The crown of the hat, when it isn't the cloth: a hard hat's shell. Null for the cloth.</summary>
     public string? HatCloth { get; init; }
+
+    /// <summary>True for a bowler: a round crown and a brim all the way round, in place of a cap and its peak. Only looked at: a shot is tested against the same block.</summary>
+    public bool Bowler { get; init; }
+
+    /// <summary>A hood pushed back off the head, in this texture: a roll of cloth that lies behind the neck and on the shoulders. Null for none.</summary>
+    public string? HoodDown { get; init; }
 
     /// <summary>Hair worn long: a shaped piece on the back of the head, in this texture. Null for cropped hair.</summary>
     public string? Hair { get; init; }
@@ -308,6 +333,9 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// and not a fight, and the blocks a shot is tested against are unchanged.
     /// </summary>
     public bool EmptySleeve { get; init; }
+
+    /// <summary>What the left forearm and hand are made of, when they are not the ones they were born with: Pemberton's new arm (R59). Null for the sleeve and the skin.</summary>
+    public string? NewArm { get; init; }
 
     /// <summary>The skeleton this outfit is worn on.</summary>
     public Skeleton Skeleton => Skeleton.For(Build, Skirt);
@@ -383,6 +411,24 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
 
     /// <summary>A man in a long coat, bare-headed: someone's hired watcher, not in any uniform.</summary>
     public static Outfit Plainclothes { get; } = Sentry with { Name = "plainclothes", Hat = null, HatCloth = null, Face = "face_guard_b", Head = "hair_brown" };
+
+    /// <summary>One of the Meridian's own in the street (STREETS): a near-black coat to the knee, a white collar, a wire at his ear.</summary>
+    public static Outfit LongCoat { get; } = new("long_coat", "face_agent", "hair_dark", null, "coat_agent", "cloth_agent", "skin", "boot") { Skirt = SkirtLength.Knee, Legs = "cloth_agent" };
+
+    /// <summary>People on their way to work, all in colours: a man in a short pale mac, and one in a rust jacket. No man but an agent wears a long coat here.</summary>
+    public static Outfit CommuterMac { get; } = new("commuter_mac", "face_guard_a", "hair_dark", null, "coat_mac", "cloth_mac", "skin", "boot") { Legs = "cloth_grey" };
+
+    /// <inheritdoc cref="CommuterMac"/>
+    public static Outfit CommuterRust { get; } = CommuterMac with { Name = "commuter_rust", Face = "face_guard_b", Head = "hair_brown", Chest = "coat_rust", Cloth = "cloth_rust" };
+
+    /// <summary>The women among them: a blue coat, and a dark red one.</summary>
+    public static Outfit CommuterSky { get; } = CoatWoman with { Name = "commuter_sky", Chest = "coat_sky", Cloth = "cloth_sky" };
+
+    /// <inheritdoc cref="CommuterSky"/>
+    public static Outfit CommuterBerry { get; } = new("commuter_berry", "face_woman_a", "hair_dark", null, "coat_berry", "cloth_berry", "skin", "boot")
+    {
+        Build = BodyBuild.Woman, Skirt = SkirtLength.Knee, Legs = "cloth_grey", Hair = "hair_all_dark",
+    };
 
     public static Outfit Hired { get; } = Sentry with { Name = "hired", Hat = null, HatCloth = null, Face = "face_guard_b" };
 
@@ -468,6 +514,12 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Name = "contractor_woman", Build = BodyBuild.Woman, Face = "face_woman_a", Hair = "hair_all_dark",
     };
 
+    /// <summary>One of the Meridian's search party in the tunnels: a track worker's vest over his own black (SUBWAY).</summary>
+    public static Outfit TunnelPatrol { get; } = Contractor with { Name = "tunnel_patrol", Chest = "vest_orange", Cloth = "cloth_orange", Legs = "cloth_black", HatCloth = "cloth_black" };
+
+    /// <summary>The same men in a quarry's yellow, which shows up against its rock (QUARRY).</summary>
+    public static Outfit QuarryGuard { get; } = TunnelPatrol with { Name = "quarry_guard", Chest = "vest_yellow", Cloth = "cloth_yellow" };
+
     /// <summary>Whoever has a floor's card: the same black, bare-headed.</summary>
     public static Outfit ContractorChief { get; } = Contractor with { Name = "contractor_chief", Hat = null, Face = "face_guard_b", Head = "hair_brown" };
 
@@ -482,6 +534,25 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     {
         Skirt = SkirtLength.Knee, Legs = "cloth_white", HatCloth = "cloth_white",
     };
+
+    /// <summary>One of the Meridian's garrison in the castle (ESCAPE; Gavin, 29 Dec 2026: "in alpine coats and hats"): green wool to the knee with a fleece collar, and a hat with the fleece turned up.</summary>
+    public static Outfit AlpineGuard { get; } = new("alpine_guard", "face_guard_a", "hair_dark", "cap_alpine", "coat_alpine", "cloth_alpine", "skin", "boot")
+    {
+        Skirt = SkirtLength.Knee, Legs = "cloth_grey", HatCloth = "cloth_alpine",
+    };
+
+    /// <summary>Their officer: the same coat, and a peaked grey cap.</summary>
+    public static Outfit AlpineOfficer { get; } = AlpineGuard with { Name = "alpine_officer", Face = "face_guard_b", Head = "hair_brown", Hat = "cap_grey", HatCloth = null };
+
+    /// <summary>One of the Meridian's garrison on the ice (SURFACE; Gavin, 30 Dec 2026: "wearing arctic jackets and furs when outside"): a blue parka over the hips with a ruff of pale fur, and a fur hat. To the knee it read as a greatcoat.</summary>
+    public static Outfit ArcticGuard { get; } = new("arctic_guard", "face_guard_b", "hair_brown", "cap_arctic", "coat_arctic", "cloth_arctic", "skin", "boot")
+    {
+        Skirt = SkirtLength.Hip, Legs = "cloth_slate", HatCloth = "fur_pale",
+    };
+
+    /// <summary>The same with his hood drawn in, a scarf up and snow glasses on: those who ride, and those who come down ropes.</summary>
+    public static Outfit ArcticRider { get; } = ArcticGuard with { Name = "arctic_rider", Face = "face_arctic", Head = "fur_pale" };
+
     /// <summary>
     /// A soldier of the volcano's garrison, as CAVES meets them: grey, under a steel helmet. (LOOKS.md gives
     /// the lair's guards a teal of their own, which is not painted yet; this stands in for it.)
@@ -519,7 +590,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     public static Outfit TechnicianWoman { get; } = CoatWoman with { Name = "technician_woman" };
 
     /// <summary>Lukas Corvane: a dark evening suit and a dark hat (STORY: "polite, tidy, expensive").</summary>
-    public static Outfit CorvaneLook { get; } = Guest with { Name = "corvane", Hat = "hat_bush", HatCloth = "cloth_black" };
+    public static Outfit CorvaneLook { get; } = Guest with { Name = "corvane", Hat = "cloth_black", HatCloth = "cloth_black", Bowler = true };
 
     /// <summary>
     /// Control Officer Hask behind a desk (the ending, R36): the head he has in PRISON and SHIPYARD, in a
@@ -534,23 +605,137 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// Pemberton, who tested Quill's equipment (STORY §6: "a one-armed man waves in the final office
     /// scene"): a workshop coat, and an empty left sleeve.
     /// </summary>
-    public static Outfit PembertonLook { get; } = CoatMan with { Name = "pemberton", EmptySleeve = true };
+    public static Outfit PembertonLook { get; } = CoatMan with { Name = "pemberton", EmptySleeve = true, Chest = "coat_singed", Cloth = "cloth_singed" };
+
+    /// <summary>Pemberton with the arm Quill has made for him (the epilogue, R59).</summary>
+    public static Outfit PembertonMended { get; } = PembertonLook with { Name = "pemberton_mended", EmptySleeve = false, NewArm = "metal_arm" };
+
+    /// <summary>One of the Meridian's shadow operatives (ACT2_STORY §2): black, a balaclava, gloves, and no badge.</summary>
+    public static Outfit Shadow { get; } = new("shadow", "face_balaclava", "balaclava", null, "shadow_smock", "cloth_black", "balaclava", "boot");
+
+    /// <summary>One of the Meridian's hired men come ashore (RETREAT): the black of the field crew, under a hat for the sun.</summary>
+    public static Outfit ShoreParty { get; } = Contractor with { Name = "meridian_shore", Hat = "hat_bush", HatCloth = "cloth_black" };
+
+    /// <summary>
+    /// The two who are waiting in the long room (RETREAT; Gavin: "hes in balaclava and suit so you can't see he's the same guy
+    /// from the UN hostage meeting yet"): the suits you have met them in, and no face to either.
+    /// </summary>
+    public static Outfit SuitMasked { get; } = Guest with { Name = "suit_masked", Face = "face_balaclava", Head = "balaclava", Nose = "balaclava" };
+
+    /// <inheritdoc cref="SuitMasked"/>
+    public static Outfit SuitMaskedGrey { get; } = MeridianLook with { Name = "suit_masked_grey", Face = "face_balaclava", Head = "balaclava", Nose = "balaclava" };
+
+    /// <summary>One of their elite: the same black under plates, with a helmet and its visor.</summary>
+    public static Outfit ShadowElite { get; } = Shadow with { Name = "shadow_elite", Hat = "helmet_visor", HatCloth = "gun_black", Chest = "shadow_plates" };
+
+    /// <summary>
+    /// Sparrow, as the Meridian dresses them (UNDERWORKS; ACT2_STORY §2: "a mask"): a plain grey face with one dark
+    /// visor across it, a slate coat to mid-thigh over black, and grey gloves. Nothing says who is under it, not even he or she.
+    /// </summary>
+    public static Outfit SparrowMasked { get; } = new("sparrow_masked", "mask_sparrow", "balaclava", null, "coat_sparrow", "cloth_slate", "cloth_grey", "boot")
+    {
+        Nose = "mask_plain", Legs = "cloth_black",
+    };
+
+    /// <summary>
+    /// The same Sparrow with no mask and still no face (HAVEN; Gavin: a balaclava and night vision goggles, so that nobody can say who
+    /// it is): a black hood, and goggles over what it leaves.
+    /// </summary>
+    public static Outfit SparrowHooded { get; } = SparrowMasked with { Name = "sparrow_hooded", Face = "face_goggles", Nose = "gun_black" };
+
+    /// <summary>
+    /// Stroud, seen at last (HAVEN; Gavin, 30 Dec 2026: "Immaculate, sixties"): thin, silver hair combed back, a charcoal suit with its
+    /// waistcoat, and black gloves.
+    /// </summary>
+    public static Outfit Stroud { get; } = MeridianLook with { Name = "stroud", Face = "face_stroud", Head = "hair_silver", Chest = "suit_charcoal", Cloth = "cloth_charcoal", Skin = "cloth_black", Nose = "skin" };
+
+    /// <summary>Somebody held, with a bag over the head (UNDERWORKS's lab).</summary>
+    public static Outfit PrisonerHooded { get; } = Prisoner with { Name = "prisoner_hooded", Face = "sack_hood", Head = "sack_hood", Nose = "sack_hood" };
+
+    /// <summary>The airport's own security (AIRPORT): blue, with a cap. They are staff, and nothing they do is a fight.</summary>
+    public static Outfit AirportSecurity { get; } = Registry with { Name = "airport_security", Face = "face_guard_a", Head = "hair_dark" };
+
+    /// <summary>Customs, in white shirts and black caps, and the woman at the end of the belt.</summary>
+    public static Outfit CustomsOfficer { get; } = Waiter with { Name = "customs_officer", Hat = "cap_black", HatCloth = "cloth_black", Face = "face_guard_b", Head = "hair_brown" };
+
+    /// <inheritdoc cref="CustomsOfficer"/>
+    public static Outfit CustomsWoman { get; } = CustomsOfficer with { Name = "customs_woman", Build = BodyBuild.Woman, Face = "face_woman_b", Hair = "hair_all_brown" };
+
+    /// <summary>Whoever stands behind a desk or a counter there: teal, bare-headed.</summary>
+    public static Outfit DeskMan { get; } = Traveller with { Name = "desk_man", Chest = "blouse_teal", Cloth = "cloth_teal", Legs = "cloth_grey" };
+
+    /// <inheritdoc cref="DeskMan"/>
+    public static Outfit DeskWoman { get; } = DeskMan with { Name = "desk_woman", Build = BodyBuild.Woman, Face = "face_woman_b", Head = "hair_brown", Hair = "hair_all_brown" };
+
+    /// <summary>A man who loads bags: orange, and a hard hat.</summary>
+    public static Outfit BaggageHandler { get; } = Crew with { Name = "baggage_handler" };
+
+    /// <summary>One of the Meridian's among them, in the yellow of the field crew and the black cap of nobody's.</summary>
+    public static Outfit GroundAgent { get; } = QuarryGuard with { Name = "ground_agent" };
+
+    /// <summary>The villa's own guard (FORTRESS): a balaclava with night glasses over it, a black vest and slate grey. He has thought of the dark.</summary>
+    public static Outfit NightGuard { get; } = Shadow with { Name = "night_guard", Face = "face_goggles", Cloth = "cloth_slate", Nose = "gun_black" };
+
+    /// <summary>A guard of the laboratory under it: a sealed blue suit and hood, a window for his face, and black gloves.</summary>
+    public static Outfit Hazmat { get; } = new("hazmat", "face_hazmat", "cloth_hazmat", null, "suit_hazmat", "cloth_hazmat", "cloth_black", "boot") { Nose = "gun_black" };
+
+    /// <summary>
+    /// Sparrow with the hood down and the mask off, turned from the light (the epilogue, R59; Gavin: "face kept in shadow"): the slate coat, and a face
+    /// that is a shape and no more. Still nobody's, and still neither he nor she.
+    /// </summary>
+    public static Outfit SparrowShaded { get; } = SparrowMasked with { Name = "sparrow_shaded", Face = "face_shade", Head = "hair_shade", Nose = "face_shade", HoodDown = "cloth_slate" };
+
+    /// <summary>The councillor by day, speaking for the world (R59): the same man in a charcoal suit. The dinner jacket is for the table.</summary>
+    public static Outfit CouncillorByDay { get; } = MeridianLook with { Name = "meridian_day", Chest = "suit_charcoal", Cloth = "cloth_charcoal" };
+
+    /// <summary>The player, seen for the first time and not much of them (R59): black fatigues, black gloves, and the same shadow for a face.</summary>
+    public static Outfit Eaglet { get; } = new("eaglet", "face_shade", "hair_shade", null, "uniform_black", "cloth_black", "cloth_black", "boot") { Nose = "face_shade" };
+
+    /// <summary>The player as somebody else saw them (RESCUE; Gavin, 31 Dec 2026: "Hooded, far off"): what the castle issues, with its hood up, and a shadow for a face.</summary>
+    public static Outfit EagletPrisoner { get; } = Prisoner with { Name = "eaglet_prisoner", Face = "face_shade", Head = "cloth_orange", Nose = "face_shade", Skin = "cloth_black" };
+
+    /// <summary>
+    /// Those at the Meridian's table (RESCUE; Gavin: "Six, in shadow"): Stroud, the grey-haired man, two more men and a woman, by what they wear and
+    /// the colour of their hair. None of them has a face.
+    /// </summary>
+    public static Outfit StroudShaded { get; } = Stroud with { Name = "stroud_shaded", Face = "face_shade", Nose = "face_shade" };
+
+    /// <inheritdoc cref="StroudShaded"/>
+    public static Outfit MeridianShaded { get; } = MeridianLook with { Name = "meridian_shaded", Face = "face_shade", Nose = "face_shade" };
+
+    /// <inheritdoc cref="StroudShaded"/>
+    public static Outfit GuestShaded { get; } = Guest with { Name = "guest_shaded", Face = "face_shade", Nose = "face_shade" };
+
+    /// <inheritdoc cref="StroudShaded"/>
+    public static Outfit GuestDarkShaded { get; } = GuestDark with { Name = "guest_dark_shaded", Face = "face_shade", Nose = "face_shade" };
+
+    /// <inheritdoc cref="StroudShaded"/>
+    public static Outfit GuestRedShaded { get; } = EveningDressRed with { Name = "guest_red_shaded", Face = "face_shade", Nose = "face_shade" };
+
+    /// <summary>Whoever reads the news (R59): a blue jacket over grey, and her hair in a bob.</summary>
+    public static Outfit Newsreader { get; } = DeskWoman with { Name = "newsreader", Chest = "coat_sky", Cloth = "cloth_sky" };
 
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
+        SparrowMasked, SparrowHooded, Stroud, PrisonerHooded,
         Guard, Officer, BareHeaded, Crew, CrewWoman, CoatWoman, CoatMan, EveningDress, Sentry, OfficerCoat, Soldier, Commandant, Clerk, Traveller, TravellerWoman,
-        Police, Plainclothes, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security, Registry, RegistryWoman, MarshLook, ChiefLook,
+        Police, Plainclothes, LongCoat, CommuterMac, CommuterRust, CommuterSky, CommuterBerry, Hired, HiredHat, Guest, GuestDark, EveningDressRed, Waiter, Security, Registry, RegistryWoman, MarshLook, ChiefLook,
         JungleSoldier, JungleCrew, JungleOfficer, Commando,
         RainCape,
         TowerGuard, TowerResponse, Cleaner, CleanerWoman,
-        Contractor, ContractorWoman, ContractorChief, Prisoner,
-        SnowSmock,
+        Contractor, ContractorWoman, ContractorChief, Prisoner, TunnelPatrol, QuarryGuard,
+        SnowSmock, AlpineGuard, AlpineOfficer, ArcticGuard, ArcticRider,
         Garrison, GarrisonOfficer,
         QuillLook,
         LairWorker, LairForeman, Steward, HouseGuard, Technician, TechnicianWoman, CorvaneLook,
         HouseGuardWoman,
         HaskLook, MeridianLook, PembertonLook,
+        Shadow, ShadowElite, ShoreParty, SuitMasked, SuitMaskedGrey,
+        AirportSecurity, CustomsOfficer, CustomsWoman, DeskMan, DeskWoman, BaggageHandler, GroundAgent,
+        NightGuard, Hazmat,
+        PembertonMended, SparrowShaded, Eaglet, Newsreader, CouncillorByDay,
+        EagletPrisoner, StroudShaded, MeridianShaded, GuestShaded, GuestDarkShaded, GuestRedShaded,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

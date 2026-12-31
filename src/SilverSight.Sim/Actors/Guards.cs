@@ -17,9 +17,10 @@ namespace SilverSight.Sim.Actors;
 /// <param name="GunUp">Whether the player has a gun up and ready.</param>
 /// <param name="Alive">Whether the player is still on their feet.</param>
 /// <param name="Leaning">Whether the player is leaning out: only the head is where <paramref name="Eye"/> is.</param>
+/// <param name="OpeningCase">Whether the player is in the act of opening something innocent into a gun: whoever sees that is not fooled again.</param>
 public readonly record struct PlayerSeen(
     Vector3 Feet, Vector3 Eye, float Height, int Room, float Speed, bool Crouched, float Yaw, Vector3 Aim, bool GunUp, bool Alive = true,
-    bool Leaning = false);
+    bool Leaning = false, bool OpeningCase = false);
 
 /// <summary>Something a guard said: text for the bottom of the screen, and a voice for the speaker.</summary>
 /// <param name="Guard">Who said it.</param>
@@ -39,7 +40,8 @@ public readonly record struct SpokenLine(int Guard, string Text, Vector3 Positio
 /// <c>Guards.React.cs</c>; eyes in <c>Guards.Sense.cs</c> and ears in <c>Guards.Hear.cs</c>; calm decisions in
 /// <c>Guards.Think.cs</c>, the ladder from curious to searching in <c>Guards.Alert.cs</c>, bodies and the alarm
 /// in <c>Guards.Alarm.cs</c>, hold-ups in <c>Guards.HoldUp.cs</c>, the fight in <c>Guards.Fight.cs</c>,
-/// grenades and the knife in <c>Guards.Arsenal.cs</c>, and what they find broken in <c>Guards.Traces.cs</c>.
+/// grenades and the knife in <c>Guards.Arsenal.cs</c>, what they find broken in <c>Guards.Traces.cs</c>, and
+/// how they answer fire as a group in <c>Guards.Group.cs</c>.
 /// </remarks>
 public sealed partial class Guards
 {
@@ -78,20 +80,8 @@ public sealed partial class Guards
             }
 
             _guardOfFigure[i] = guards.Count;
-            GuardState guard = new(i, def);
+            GuardState guard = Issue(i, def);
             guards.Add(guard);
-            figures.Play(i, Poses.Find("idle"), 0f);
-            guard.Gun = def.Guard.Gun ?? (def.Guard.Kind == GuardKind.Officer ? level.Def.OfficerGun : level.Def.SoldierGun);
-            Weapons.WeaponDefinition? issued = Weapons.Arsenal.Find(guard.Gun);
-            guard.FullMagazine = issued?.MagazineSize ?? (def.Guard.Kind == GuardKind.Officer ? PistolRounds : RifleRounds);
-            guard.HeavyGun = issued?.Ammo == Weapons.AmmoKind.Magnum;
-            figures.SetGun(i, guard.Gun);
-            figures.States[i].Health = Figures.FullHealth * Tuning.HealthScale;
-            guard.HabitIn = Tuning.HabitGapMin + (Tuning.HabitGapMax - Tuning.HabitGapMin) * random.NextFloat();
-            guard.Magazine = guard.FullMagazine;
-            guard.Grenades = def.Guard.Kind == GuardKind.Officer || def.Guard.Dummy ? 0 : Tuning.GrenadesEach;
-            guard.BodiesSeen = new bool[level.Figures.Count];
-            guard.Wave = def.Guard.Wave;
             if (guard.Wave > 0)
             {
                 guard.Mind = GuardMind.Reserve;
@@ -113,6 +103,7 @@ public sealed partial class Guards
         }
 
         Restrict(level.Def.Mission?.Restricted ?? []);
+        _bodyKnown = new bool[level.Figures.Count];
         _looseGuns = new LooseGun[_guards.Length + 4];
         SetUpThinking();
     }
@@ -153,6 +144,7 @@ public sealed partial class Guards
         NoteFault(player);
         GiveWayToThoseHeTrusts();
         StepWaves(stepSeconds, events);
+        StepGroup(stepSeconds);
         _steps++;
         for (int i = 0; i < _guards.Length; i++)
         {
@@ -172,11 +164,51 @@ public sealed partial class Guards
                     GoDown(i);
                 }
 
+                if (guard.Breach != BreachStage.None)
+                {
+                    FallFromBreach(i, stepSeconds);
+                }
+
+                if (guard.Drop != DropStage.None)
+                {
+                    FallFromDrop(i, stepSeconds, events);
+                }
+
+                if (guard.Ride != RideSeat.None)
+                {
+                    FallFromRide(i, stepSeconds);
+                }
+
                 continue;
             }
 
             if (guard.Posed || guard.Mind == GuardMind.Reserve)
             {
+                continue;
+            }
+
+            if (guard.Breach != BreachStage.None)
+            {
+                StepBreach(i, player, stepSeconds, events);
+                continue;
+            }
+
+            if (guard.Drop != DropStage.None)
+            {
+                StepDrop(i, player, stepSeconds, events);
+                continue;
+            }
+
+            if (guard.Ride != RideSeat.None)
+            {
+                StepRide(i, player, stepSeconds, events);
+                continue;
+            }
+
+            if (guard.Tailing)
+            {
+                StepTail(i, player, stepSeconds);
+                Move(i, player, guard.WishSpeed, stepSeconds, events);
                 continue;
             }
 
@@ -186,7 +218,7 @@ public sealed partial class Guards
                 // What he heard since his last look counts before the look: a noise that made him
                 // suspicious used to be calmed away again by the sight of a passenger in the same step.
                 bool roused = !StaysSeated(guard);
-                if (!roused && !Frozen && !guard.Def.Dummy && !Unsuspecting)
+                if (!roused && !Frozen && !guard.Senseless && !Unsuspecting)
                 {
                     Sense(i, player, stepSeconds, seconds);
                 }
@@ -201,10 +233,25 @@ public sealed partial class Guards
 
             guard.MindSeconds += stepSeconds;
             guard.SinceReaction += stepSeconds;
+            guard.UnderFireLeft = MathF.Max(0f, guard.UnderFireLeft - stepSeconds);
+            guard.UnderFireFor += stepSeconds;
+            guard.BlindLeft = MathF.Max(0f, guard.BlindLeft - stepSeconds);
             bool reacting = StepReaction(i, stepSeconds);
-            if (!reacting && !Frozen && StepFlee(i, stepSeconds))
+            if (!reacting && !Frozen && (guard.Blind || guard.WasBlind))
+            {
+                StepBlind(i, stepSeconds, events);
+            }
+            else if (!reacting && !Frozen && (guard.Lost || InSmoke(i)))
+            {
+                StepLost(i, stepSeconds);
+            }
+            else if (!reacting && !Frozen && StepFlee(i, stepSeconds))
             {
                 // Running from a grenade: nothing else gets a thought until he is clear or out of time.
+            }
+            else if (!reacting && !Frozen && StepsAside(i))
+            {
+                // A train is due and he is on its line: out of the way first (Guards.Trains.cs).
             }
             else if (!reacting && !Frozen && guard.TurnedOnHostage)
             {
@@ -222,7 +269,7 @@ public sealed partial class Guards
             else if (!reacting && !Frozen)
             {
                 // A dummy walks his route and reacts to hits, but sees and hears nothing.
-                if (!guard.Def.Dummy && !Unsuspecting)
+                if (!guard.Senseless && !Unsuspecting)
                 {
                     Sense(i, player, stepSeconds, seconds);
                 }
@@ -235,7 +282,7 @@ public sealed partial class Guards
             }
 
             // No walking while a reaction plays, or while he is down on one knee.
-            Move(i, player, reacting || Frozen || guard.KneeLeft > 0f ? 0f : guard.WishSpeed, stepSeconds, events);
+            Move(i, player, reacting || Frozen || guard.KneeLeft > 0f || WaitsForTrain(i) ? 0f : guard.WishSpeed, stepSeconds, events);
         }
     }
 
@@ -285,6 +332,9 @@ public sealed partial class Guards
     /// <summary>A guard's body.</summary>
     public FigureState BodyOf(int guard) => _figures.States[_guards[guard].Figure];
 
+    /// <summary>Anybody's body, guard or not, by figure.</summary>
+    internal FigureState FigureAt(int figure) => _figures.States[figure];
+
     /// <summary>Where a guard's eyes are.</summary>
     public Vector3 EyeOf(int guard) => _figures.States[_guards[guard].Figure].Position + Vector3.UnitY * Tuning.EyeHeight;
 
@@ -300,10 +350,17 @@ public sealed partial class Guards
         state.Notice = 0f;
         state.SeesPlayer = false;
         state.ReactionLeft = 0f;
-        state.FleeLeft = 0f;
+        state.FleeLeft = state.BlindLeft = 0f;
+        state.Lost = false;
 
         // He is no longer one of the few out looking into a noise: the next shot needs someone free to answer it.
-        state.Responding = false;
+        if (state.Responding)
+        {
+            state.Responding = false;
+            NoteResponderDown();
+        }
+
+        state.ClosingIn = false;
         StopFiring(state);
         _figures.SetArms(state.Figure, null);
         EndChat(guard);

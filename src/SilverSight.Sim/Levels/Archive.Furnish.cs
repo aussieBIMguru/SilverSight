@@ -9,11 +9,11 @@ namespace SilverSight.Sim.Levels;
 public static partial class Archive
 {
     /// <summary>A box of furniture standing on a room's floor.</summary>
-    private static void Stand(LevelBuilder b, string room, float y, float x0, float z0, float x1, float z1, float height, string texture, float metres = 1f) =>
+    internal static void Stand(LevelBuilder b, string room, float y, float x0, float z0, float x1, float z1, float height, string texture, float metres = 1f) =>
         b.Prop(FormattableString.Invariant($"{room}.{texture}.{x0:0.##}.{z0:0.##}"), room, new Vector3(x0, y, z0), new Vector3(x1, y + height, z1), texture, metres);
 
     /// <summary>Something small set on top of a piece of furniture.</summary>
-    private static void On(LevelBuilder b, string room, float top, float x0, float z0, float x1, float z1, float height, string texture, float metres = 1f) =>
+    internal static void On(LevelBuilder b, string room, float top, float x0, float z0, float x1, float z1, float height, string texture, float metres = 1f) =>
         b.Prop(FormattableString.Invariant($"{room}.on.{texture}.{x0:0.##}.{z0:0.##}"), room, new Vector3(x0, top, z0), new Vector3(x1, top + height, z1), texture, metres);
 
     /// <summary>A desk with its chair on one side: 0.76 m high, the chair 0.45.</summary>
@@ -25,7 +25,7 @@ public static partial class Archive
     }
 
     /// <summary>Something flat hung on a wall: a board, a map, a window. Scenery, 4 cm proud of the wall.</summary>
-    private static void Hang(LevelBuilder b, string room, string texture, Vector3 min, Vector3 max, float metres) =>
+    internal static void Hang(LevelBuilder b, string room, string texture, Vector3 min, Vector3 max, float metres) =>
         b.Scenery(FormattableString.Invariant($"{room}.hung.{texture}.{min.X:0.##}.{min.Z:0.##}"), room, min, max, texture, metres);
 
     /// <summary>A dark window in the north wall, onto the street: every front room has two.</summary>
@@ -118,6 +118,8 @@ public static partial class Archive
             }
         }
 
+        // On the middle desk, beside the covered machine.
+        b.Item(CarbonSheet, Typing, new Vector3(5.02f, y + 0.76f, 5.35f), ItemKind.Quest);
         Stand(b, Typing, y, 0.25f, 9.6f, 3.6f, 10.2f, 1.4f, "filing_cabinet", 1.4f);
         Stand(b, Typing, y, 8.9f, 0.4f, 9.4f, 0.9f, 1.7f, "wood_dark", 1f);
         Hang(b, Typing, "notice_board", new Vector3(0.02f, y + 1.1f, 4.2f), new Vector3(0.06f, y + 2.1f, 5.8f), 1.6f);
@@ -311,7 +313,7 @@ public static partial class Archive
         Hang(b, Roof, "vent_grille", new Vector3(27.14f, r + 0.9f, 10.4f), new Vector3(27.2f, r + 1.9f, 11.6f), 1.2f);
         foreach ((int n, float x, float z) in ((int, float, float)[])[(1, 11.5f, 8.2f), (2, 19.6f, 13.2f), (3, 14.6f, 1.2f)])
         {
-            b.Prop($"roof.stack.{n}", Roof, new Vector3(x, r, z), new Vector3(x + 1.6f, r + 2.4f, z + 1.1f), "tenement", 2.4f);
+            b.Prop($"roof.stack.{n}", Roof, new Vector3(x, r, z), new Vector3(x + 1.6f, r + 2.4f, z + 1.1f), "stucco", 2.4f);
             b.Prop($"roof.stack.{n}.cap", Roof, new Vector3(x - 0.1f, r + 2.4f, z - 0.1f), new Vector3(x + 1.7f, r + 2.55f, z + 1.2f), "wall_stone", 1f);
             b.Prop($"roof.stack.{n}.pot.a", Roof, new Vector3(x + 0.2f, r + 2.55f, z + 0.35f), new Vector3(x + 0.6f, r + 3.1f, z + 0.75f), "hull_rust", 0.6f);
             b.Prop($"roof.stack.{n}.pot.b", Roof, new Vector3(x + 1f, r + 2.55f, z + 0.35f), new Vector3(x + 1.4f, r + 3.1f, z + 0.75f), "hull_rust", 0.6f);

@@ -77,6 +77,13 @@ public sealed class WristComputerTests
         int at = wrist.Lines.ToList().FindIndex(line => line.StartsWith("(+) COME BACK", StringComparison.Ordinal));
         Assert.True(at >= 0);
         Assert.StartsWith("    ", wrist.Lines[at + 1], StringComparison.Ordinal);
+
+        // Its later rows are coloured as its first is (Gavin, 1 Jan 2027), and nothing else is.
+        Assert.Equal('+', WristComputer.StandingOf(wrist.Lines, at));
+        Assert.Equal('+', WristComputer.StandingOf(wrist.Lines, at + 1));
+        Assert.Equal('X', WristComputer.StandingOf(wrist.Lines, wrist.Lines.ToList().IndexOf("(X) RAISE NO ALARM")));
+        Assert.Equal(' ', WristComputer.StandingOf(wrist.Lines, wrist.Lines.ToList().IndexOf("( ) LEAVE BY THE EAST DOOR")));
+        Assert.Equal(' ', WristComputer.StandingOf(wrist.Lines, wrist.Lines.Count - 1));
         Assert.All(wrist.Lines, line => Assert.True(line.Length <= WristComputer.LineWidth, line));
         Assert.Equal("THE MISSION HAS FAILED. START AGAIN.", wrist.Lines[^1]);
     }
@@ -179,6 +186,21 @@ public sealed class WristComputerTests
         Assert.Contains("KILLS           1", rough);
         Assert.Contains("ALARMS          1", rough);
         Assert.DoesNotContain(rough, line => line.EndsWith('.'));
+    }
+
+    [Fact]
+    public void TheReport_FitsItsForm_WithTheHitsAsFigures()
+    {
+        // Gavin, 28 Dec 2026: the hits, in words, ran off the paper. The form has 224 pixels between its margins.
+        const int form = 224;
+        GameSim sim = World();
+        Run(sim, 900f);
+        List<string> lines = MissionReport.Lines(sim);
+        Assert.Single(lines, line => line.StartsWith(MissionReport.HitsLabel, StringComparison.Ordinal));
+        Assert.All(lines.Where(line => !line.StartsWith(MissionReport.HitsLabel, StringComparison.Ordinal)), line => Assert.True(SilverSight.Engine.Rendering.HudCanvas.TextWidth(line.Length) <= form, line));
+        Assert.True(SilverSight.Game.Screens.PaperScreens.ReportValueAt + SilverSight.Game.Screens.HitFigures.Width(new(999, 999, 999)) <= form);
+        int figures = lines.TakeWhile(line => line.Length > 0).Count() - 1 + SilverSight.Game.Screens.HitFigures.Rows;
+        Assert.True(figures <= SilverSight.Game.Screens.PaperScreens.ReportFigureRows, $"{figures} rows.");
     }
 
     [Theory]

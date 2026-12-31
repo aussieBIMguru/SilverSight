@@ -65,7 +65,7 @@ public sealed class EndingFlowTests : IDisposable
         Assert.Equal("case.countdown", ScreenFlow.LastCaseId);
         flow.Press(FlowKey.Confirm);
 
-        foreach (EndingScene scene in Enum.GetValues<EndingScene>())
+        foreach (EndingScene scene in Ending.ScenesOf(1))
         {
             Assert.Equal(FlowScreen.Ending, flow.Screen);
             EndingScript script = flow.EndingNow!;
@@ -77,7 +77,7 @@ public sealed class EndingFlowTests : IDisposable
 
         Assert.Equal(FlowScreen.EndCredits, flow.Screen);
         Assert.Null(flow.EndingNow);
-        Wait(flow, CreditsReel.Seconds - 0.5f);
+        Wait(flow, CreditsReel.ActOne.Seconds - 0.5f);
         Assert.Equal(FlowScreen.EndCredits, flow.Screen);
         Wait(flow, 0.7f);
         Assert.Equal(FlowScreen.Cases, flow.Screen);
@@ -159,7 +159,7 @@ public sealed class EndingFlowTests : IDisposable
         int picked = flow.Picked;
         flow.Press(FlowKey.Confirm);
         Assert.Equal(FlowScreen.EndCredits, flow.Screen);
-        Wait(flow, CreditsReel.Seconds + 0.1f);
+        Wait(flow, CreditsReel.ActOne.Seconds + 0.1f);
         Assert.Equal((FlowScreen.Files, picked), (flow.Screen, flow.Picked));
 
         // Quit is still quit, one further along.
@@ -220,6 +220,135 @@ public sealed class EndingFlowTests : IDisposable
         Assert.Equal(FlowScreen.Cases, flow.Screen);
         Assert.Equal(Cases.Story, flow.Desk[flow.Picked]);
         Assert.Null(flow.JustClosed);
+    }
+
+    /// <summary>A desk with every case of both acts closed but HAVEN, or with that closed too.</summary>
+    private ScreenFlow ActTwoDesk(bool finished, CaseEntry on)
+    {
+        FileCabinet cabinet = new(_folder);
+        PersonnelFile file = new();
+        foreach (CaseEntry entry in Cases.Campaign.Concat(Cases.ActTwo).Where(entry => finished || entry != Cases.ActTwo[^1]))
+        {
+            file = file.WithClosed(entry.Id, 1, 60f);
+        }
+
+        Assert.True(cabinet.Save(0, file, out _));
+        ScreenFlow flow = new(cabinet, null) { ShowsActTwo = true };
+        Assert.True(flow.JumpTo("act2.cases"));
+        for (int i = 0; i < flow.Desk.Count && flow.Desk[flow.Picked] != on; i++)
+        {
+            flow.Press(FlowKey.Down);
+        }
+
+        Assert.Equal(on, flow.Desk[flow.Picked]);
+        return flow;
+    }
+
+    /// <summary>R59: HAVEN's report is followed by Act Two's five scenes and its own credits, and never by Act One's.</summary>
+    [Fact]
+    public void ClosingHaven_GoesToItsFiveScenes_ItsOwnCredits_AndThenTheDesk()
+    {
+        ScreenFlow flow = ActTwoDesk(finished: false, Cases.ActTwo[^1]);
+        Assert.Equal(FlowAction.StartMission, flow.Press(FlowKey.Start).Action);
+        flow.Completed(900f, ["TIME 15:00"]);
+        flow.Press(FlowKey.Confirm);
+        foreach (EndingScene scene in (EndingScene[])[EndingScene.News, EndingScene.Workshop, EndingScene.Promotion, EndingScene.Handshake, EndingScene.Table])
+        {
+            Assert.Equal((FlowScreen.Ending, scene), (flow.Screen, flow.EndingNow?.Scene));
+            Wait(flow, flow.EndingNow!.Seconds + 0.1f - flow.Clock);
+        }
+
+        Assert.Equal((FlowScreen.EndCredits, 2), (flow.Screen, flow.CreditsAct));
+
+        // As long as its own reel, which is longer than the other.
+        Wait(flow, 119f);
+        Assert.Equal(FlowScreen.EndCredits, flow.Screen);
+        Wait(flow, 1.5f);
+        Assert.Equal((FlowScreen.Cases, 2, Cases.ActTwo[^1].Id), (flow.Screen, flow.Act, flow.JustClosed));
+    }
+
+    [Fact]
+    public void ActTwosStoryFolder_PlaysActTwosEndingAgain_OnlyOnceItIsEarned()
+    {
+        ScreenFlow flow = ActTwoDesk(finished: false, Cases.StoryTwo);
+        Assert.False(flow.EndingEarned);
+        flow.Press(FlowKey.Confirm);
+        flow.Press(FlowKey.Start);
+        Assert.Equal(FlowScreen.Story, flow.Screen);
+
+        flow = ActTwoDesk(finished: true, Cases.StoryTwo);
+        flow.Press(FlowKey.Confirm);
+        flow.Press(FlowKey.Start);
+        Assert.Equal((FlowScreen.Ending, EndingScene.News), (flow.Screen, flow.EndingNow?.Scene));
+    }
+
+    [Fact]
+    public void TheDrawersCredits_AskWhose_OnceACardHasFinishedActTwo()
+    {
+        FileCabinet cabinet = new(_folder);
+        Assert.True(cabinet.Save(0, new PersonnelFile().WithClosed(ScreenFlow.LastCaseId, 0, 60f), out _));
+        ScreenFlow flow = new(cabinet, null) { ShowsActTwo = true };
+        Assert.True(flow.JumpTo("files"));
+        Choose(flow);
+        Assert.Equal((FlowScreen.EndCredits, 1), (flow.Screen, flow.CreditsAct));
+
+        // Two acts' earned: it asks, with the latest picked, and either can be had.
+        Assert.True(cabinet.Save(1, new PersonnelFile().WithClosed(ScreenFlow.LastCaseId, 0, 60f).WithClosed(Cases.ActTwo[^1].Id, 0, 60f), out _));
+        Assert.True(flow.JumpTo("files"));
+        Choose(flow);
+        Assert.Equal(FlowScreen.CreditsChoice, flow.Screen);
+        Assert.Equal(["ACT ONE", "ACT TWO", "BACK TO THE DRAWER"], flow.View().Lines);
+        Assert.Equal((1, 2), (flow.Picked, flow.CreditsNextAct));
+        flow.Press(FlowKey.Up);
+        Assert.Equal(1, flow.CreditsNextAct);
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal((FlowScreen.EndCredits, 1), (flow.Screen, flow.CreditsAct));
+
+        // Watched to the end: back at the choice, on the act just watched, and the other is one press away.
+        Wait(flow, CreditsReel.ActOne.Seconds + 0.1f);
+        Assert.Equal((FlowScreen.CreditsChoice, 0), (flow.Screen, flow.Picked));
+        flow.Press(FlowKey.Down);
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal((FlowScreen.EndCredits, 2), (flow.Screen, flow.CreditsAct));
+        Wait(flow, CreditsReel.Of(2).Seconds + 0.1f);
+        Assert.Equal((FlowScreen.CreditsChoice, 1), (flow.Screen, flow.Picked));
+
+        // Both ways out lead to the label it was asked from.
+        flow.Press(FlowKey.Down);
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal((FlowScreen.Files, "CREDITS"), (flow.Screen, flow.View().Lines[flow.Picked]));
+        flow.Press(FlowKey.Confirm);
+        flow.Press(FlowKey.Back);
+        Assert.Equal((FlowScreen.Files, "CREDITS"), (flow.Screen, flow.View().Lines[flow.Picked]));
+
+        // A game that does not show Act Two gives nothing of it away, whatever is in its cards.
+        ScreenFlow without = new(cabinet, null);
+        Assert.True(without.JumpTo("files"));
+        Choose(without);
+        Assert.Equal((FlowScreen.EndCredits, 1), (without.Screen, without.CreditsAct));
+
+        static void Choose(ScreenFlow flow)
+        {
+            for (int i = 0; i < 12 && flow.View().Lines[flow.Picked] != "CREDITS"; i++)
+            {
+                flow.Press(FlowKey.Down);
+            }
+
+            flow.Press(FlowKey.Confirm);
+        }
+    }
+
+    [Theory]
+    [InlineData("act2.ending", EndingScene.News, 0)]
+    [InlineData("ending.table", EndingScene.Table, 0)]
+    [InlineData("act2.ending.credits", null, 2)]
+    [InlineData("ending.credits", null, 1)]
+    public void ActTwosScenes_AndCredits_CanBeOpenedByName(string name, EndingScene? scene, int credits)
+    {
+        ScreenFlow flow = new(new FileCabinet(_folder), null);
+        Assert.True(flow.JumpTo(name));
+        Assert.Equal(scene, flow.EndingNow?.Scene);
+        Assert.True(credits == 0 || (flow.Screen == FlowScreen.EndCredits && flow.CreditsAct == credits));
     }
 
     [Theory]

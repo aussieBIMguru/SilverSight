@@ -81,12 +81,12 @@ public sealed partial class GameSim
     public int Explosions { get; private set; }
 
     /// <summary>Sets off an explosion here and now.</summary>
-    public void Explode(Vector3 position, float radius, float damage)
+    public void Explode(Vector3 position, float radius, float damage, bool planted = false)
     {
         int room = Level.FindRoom(position + Vector3.UnitY * 0.1f, Player.Room);
         if (room >= 0)
         {
-            Explode(new Blast(position, room, radius, damage));
+            Explode(new Blast(position, room, radius, damage) { Planted = planted });
         }
     }
 
@@ -130,8 +130,14 @@ public sealed partial class GameSim
     private void Explode(in Blast blast, float noiseMetres = BlastNoiseMetres)
     {
         Explosions++;
+        if (!blast.ByGuard)
+        {
+            NoteLoudBlast(blast.Room);
+        }
+
         Events.Add(new SimEvent(SimEventKind.Explosion, -1, blast.Position, blast.Radius));
         Flash(blast.Position + Vector3.UnitY * 0.5f, blast.Radius * 2f);
+        LoseThePlane();
         Guards.OnNoise(blast.Position, blast.Room, noiseMetres, gunshot: true);
         Devices.OnNoise(blast.Position, blast.Room, noiseMetres);
         People.OnGunshot(blast.Position);
@@ -140,14 +146,21 @@ public sealed partial class GameSim
         if (!PlayerDead && Felt(blast, chest, out float share))
         {
             Vector3 towards = blast.Position - chest;
-            HurtPlayer(blast.Damage * share * Difficulty.BlastToYou, towards.LengthSquared() > 1e-6f ? Vector3.Normalize(towards) : Vector3.UnitY, chest);
+            HurtPlayer(blast.Damage * share * Difficulty.BlastToYou, towards.LengthSquared() > 1e-6f ? Vector3.Normalize(towards) : Vector3.UnitY, chest, cause: DeathCauses.Blast);
         }
 
         for (int i = 0; i < Figures.States.Count; i++)
         {
             FigureState figure = Figures.States[i];
-            if (!figure.IsDown && !figure.Absent && Felt(blast, figure.Position + Vector3.UnitY, out float felt))
+            if (!figure.IsDown && !figure.Absent && !(blast.ByGuard && (StandoffSpares(i) || JailbreakSpares(i))) && Felt(blast, figure.Position + Vector3.UnitY, out float felt)
+                && !(i == PartnerFigure && (!blast.ByGuard || PartnerSpares(i))))
             {
+                if (blast.ByGuard)
+                {
+                    // As with his bullets: whoever it hurts, the player did not do it.
+                    Mission.NoteGuardHit(i, Tick);
+                }
+
                 bool died = Figures.Hurt(i, blast.Damage * felt, Seconds, Events);
                 Guards.OnBlast(i, blast.Position, died, Events);
             }
@@ -162,12 +175,31 @@ public sealed partial class GameSim
             }
         }
 
+        BlastTanks(blast);
+        BlastDroneGuns(blast);
+        BlastSleds(blast);
         for (int i = 0; i < Level.Props.Count; i++)
         {
             PropDef prop = Level.Props[i].Def;
             Vector3 middle = (prop.Min + prop.Max) / 2f;
-            if (State.PropGone[i] || !(prop.Glass || prop.Explosive || prop.Breaks > 0) || !ReachesThing(blast, middle))
+            if (IsFuel(i))
             {
+                if (!State.PropGone[i] && ReachesThing(blast, middle))
+                {
+                    StrikeFuel(i, byPlayer: !blast.ByGuard && !blast.ByPlace);
+                }
+
+                continue;
+            }
+
+            if (State.PropGone[i] || IsTank(i) || IsBrokenIce(prop.Id) || prop.OneWay || (prop.Scenery && SpeedboatDef.Hides(Level.Def, prop.Id)) || !(prop.Glass || prop.Explosive || prop.Breaks > 0) || !ReachesThing(blast, middle))
+            {
+                continue;
+            }
+
+            if (blast.ByGuard && prop.Breaks >= LevelBuilder.BarrierShots)
+            {
+                // What only a blast shifts is there for the player to shift: a van he has a charge for, a gate.
                 continue;
             }
 
@@ -182,13 +214,14 @@ public sealed partial class GameSim
             }
             else
             {
-                _chain.Add((new Blast(middle, Level.Props[i].Room, DrumRadius, DrumDamage), ChainSeconds));
+                _chain.Add((new Blast(middle, Level.Props[i].Room, DrumRadius, DrumDamage) { ByGuard = blast.ByGuard }, ChainSeconds));
             }
         }
 
+        SetOffTripBombs(blast);
         for (int i = 0; i < Level.Def.Devices.Count; i++)
         {
-            if (Devices.BlastBreaks(Level.Def.Devices[i].Kind) && ReachesThing(blast, Level.Def.Devices[i].Position))
+            if (Devices.BlastBreaks(Level.Def.Devices[i].Kind) && (blast.Planted || !Level.Def.Devices[i].ChargeOnly) && ReachesThing(blast, Level.Def.Devices[i].Position))
             {
                 Devices.OnBlast(i, Events, Messages);
             }

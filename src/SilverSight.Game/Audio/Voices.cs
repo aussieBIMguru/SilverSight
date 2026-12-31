@@ -24,7 +24,7 @@ public readonly record struct VoiceCast(string Model, float Pace, float Pitch);
 /// <c>tools/voicegen/README.md</c>) and treated here to sound like a man heard in a steel room, or a small
 /// radio. A line with no clip falls back to the old wordless murmur, so nothing breaks when a line is added.
 /// </summary>
-public static class Voices
+public static partial class Voices
 {
     /// <summary>The guards' voices: four men, so a room of guards is not one man talking to himself.</summary>
     public static IReadOnlyList<string> Guards { get; } = ["a", "b", "c", "d"];
@@ -73,8 +73,66 @@ public static class Voices
     /// </summary>
     public const string BaseVoice = "x";
 
+    /// <summary>
+    /// The man who does what the Meridian's table decides (ACT2_STORY §2), picked up on his own men's
+    /// channel: the first guard's speaker, slow and low. Soft-spoken, exact, never hurried.
+    /// </summary>
+    public const string StroudRadio = "sr";
+
+    /// <summary>The same man in the room with you (PLANE): his voice with nothing between.</summary>
+    public const string StroudVoice = "st";
+
+    /// <summary>Whoever reads the weather on the wireless (RETREAT): the third guard's speaker, unhurried, treated as the radio's is.</summary>
+    public const string WirelessVoice = Retreat.ForecastVoice;
+
+    /// <summary>Quill on the radio (RAID): the voice Quill has had since WORKSHOP, the fourth guard's, treated as the radio's is.</summary>
+    public const string QuillRadio = Raid.QuillVoice;
+
+    /// <summary>Lucan Dray (CHAMBERS), who has the hall's loudspeakers and is pleased with them: the third guard's speaker, high and unhurried, treated as the radio's is.</summary>
+    public const string DrayVoice = "dy";
+
+    /// <summary>Sparrow (UNDERWORKS), in a room and over the radio: a voice put through something, so that it is nobody's (<see cref="VoiceEffects.Warped"/>).</summary>
+    public const string SparrowVoice = "sp", SparrowRadio = "spr";
+
+    /// <summary>Sparrow with nothing between (RESCUE), kept down to a whisper, which is nobody's voice either (<see cref="VoiceEffects.Hushed"/>).</summary>
+    public const string SparrowHushed = Rescue.HushedVoice;
+
+    /// <summary>
+    /// Act Two's ending (R59): the head of the Meridian, unhurried and kindly; whoever reads the news; Quill in a room, as in WORKSHOP; and
+    /// Pemberton, of whom three words are heard in the whole game. The councillor has one voice wherever he is met, from CHAMBERS on, since it is
+    /// the only thing that says he is the same man: he had the fourth guard's, which is also Quill's, until he had more to say than two words.
+    /// </summary>
+    public const string CouncillorVoice = "co", NewsVoice = "nr", QuillVoice = "d", PembertonVoice = "pe";
+
+    /// <summary>
+    /// Whose clip of a radio line is played when the mission's own voice has none, in the order they are
+    /// tried: the Chief (COUNTDOWN: her code, on Marsh's radio), somebody picked up on the channel (SIEGE), and
+    /// the usual handler on somebody else's mission (RAID).
+    /// </summary>
+    private static readonly string[] OtherRadios = [ChiefRadio, StroudRadio, DrayVoice, QuillRadio, SparrowRadio, Radio];
+
+    /// <summary>The name of the clip a radio line is said with: in the voice of whoever is on the mission's radio, or of whoever else has said it.</summary>
+    /// <param name="mission">The mission.</param>
+    /// <param name="words">The line.</param>
+    /// <param name="has">Whether there is a clip of a name.</param>
+    public static string RadioClip(MissionDef? mission, string words, Func<string, bool> has)
+    {
+        string usual = Name(SpokenBy(mission, words) ?? RadioOf(mission), words);
+        return has(usual) ? usual : OtherRadios.Select(voice => Name(voice, words)).FirstOrDefault(has) ?? usual;
+    }
+
+    /// <summary>
+    /// Whose voice a mission's own list of what is said gives a line to, or null where it is whoever is on the radio. An
+    /// objective's line has no voice of its own: UNDERWORKS' is Quill's, and would have been said by Hask.
+    /// </summary>
+    private static string? SpokenBy(MissionDef? mission, string words) =>
+        mission?.Cues.FirstOrDefault(cue => cue.Voice is not null && !cue.Seen && KeyOf(cue.Line) == KeyOf(words))?.Voice;
+
+    /// <summary>Whether a line over a building's loudspeakers is somebody's own words, and not the building's (<see cref="BaseVoice"/>).</summary>
+    public static bool IsSomebody(MissionDef? mission, string words) => SpokenBy(mission, words) is string voice && voice != BaseVoice;
+
     /// <summary>Whether a voice is heard over the radio, and its clips treated so.</summary>
-    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice;
+    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice or StroudRadio or QuillRadio or DrayVoice or SparrowRadio or WirelessVoice;
 
     /// <summary>
     /// Who speaks for each voice: a speech model, how fast he talks, and how his pitch is moved. Three
@@ -86,7 +144,7 @@ public static class Voices
         "a" => new VoiceCast("en_US-john-medium", 1f, 1f),
         "b" => new VoiceCast("en_US-norman-medium", 1.02f, 1f),
         "c" => new VoiceCast("en_US-bryce-medium", 0.97f, 1f),
-        "d" => new VoiceCast("en_US-john-medium", 0.95f, 1.1f),
+        "d" or QuillRadio => new VoiceCast("en_US-john-medium", 0.95f, 1.1f),
         Woman => new VoiceCast("en_US-kristin-medium", 0.98f, 1.04f),
         MarshVoice => new VoiceCast("en_US-kristin-medium", 1.04f, 1f),
         ChiefVoice => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
@@ -94,8 +152,15 @@ public static class Voices
         RadioChief => new VoiceCast("en_US-kristin-medium", 1.12f, 0.93f),
         CorvaneVoice => new VoiceCast("en_US-norman-medium", 1.12f, 0.95f),
         VarrickVoice => new VoiceCast("en_US-norman-medium", 0.96f, 0.94f),
+        StroudRadio or StroudVoice => new VoiceCast("en_US-john-medium", 1.2f, 0.9f),
         MarshRadio => new VoiceCast("en_US-kristin-medium", 1.04f, 1f),
+        WirelessVoice => new VoiceCast("en_US-bryce-medium", 1.08f, 1.03f),
+        DrayVoice => new VoiceCast("en_US-bryce-medium", 1.12f, 1.09f),
+        CouncillorVoice => new VoiceCast("en_US-norman-medium", 1.2f, 0.9f),
+        NewsVoice => new VoiceCast("en_US-kristin-medium", 0.92f, 1.01f),
+        PembertonVoice => new VoiceCast("en_US-bryce-medium", 1.4f, 1.15f),
         BaseVoice => new VoiceCast("en_US-kristin-medium", 1.2f, 0.88f),
+        SparrowVoice or SparrowRadio or SparrowHushed => new VoiceCast("en_US-norman-medium", 1.06f, 1.08f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
     };
 
@@ -127,9 +192,14 @@ public static class Voices
     /// <param name="outfit">The name of its outfit.</param>
     /// <param name="speaker">The number its lines are spoken under: a guard's index, or below zero for anyone else.</param>
     public static string OfFigure(string id, string outfit, int speaker) =>
-        id == Archive.Marsh ? MarshVoice
+        id == Archive.Marsh || id == Siege.Marsh ? MarshVoice
+        : id == Siege.Hask ? HaskVoice
         : id == SilverSight.Sim.Levels.Countdown.Varrick ? VarrickVoice
         : id == Archive.TheChief || id == Summit.Ellery ? ChiefVoice
+        : id == Chambers.Leader ? DrayVoice
+        : id == Plane.VoiceBehind || id == Retreat.Talker || id == Haven.Stroud ? StroudVoice
+        : id == Retreat.Behind || outfit == SilverSight.Sim.Bodies.Outfit.MeridianLook.Name ? CouncillorVoice
+        : outfit == SilverSight.Sim.Bodies.Outfit.SparrowMasked.Name || outfit == SilverSight.Sim.Bodies.Outfit.SparrowHooded.Name ? SparrowVoice
         : id == Lair.Corvane || id == Lair.CorvaneRiding ? CorvaneVoice
         : SilverSight.Sim.Bodies.Outfit.Find(outfit).Build == SilverSight.Sim.Bodies.BodyBuild.Woman ? Woman
         : OfGuard(speaker);
@@ -174,6 +244,22 @@ public static class Voices
     /// <summary>The name a line's clip is played by, and its file's name without ".wav".</summary>
     public static string Name(string voice, string text) => $"say_{voice}_{KeyOf(text)}";
 
+    /// <summary>A line as the speech program is given it: spelled as it sounds, where the program would misread what is written on screen.</summary>
+    public static string SpokenAs(string text) => text switch
+    {
+        "Mother fu..." => "Mother fuh.",
+        "Damnit..." => "Damn it.",
+        "I'm... dying..." => "I'm. Dying.",
+        _ => text,
+    };
+
+    /// <summary>
+    /// The longest a line's clip may be, in seconds, before it is taken that the speech program babbled after the words: slow speech,
+    /// a lead in and out, and a breath at every stop.
+    /// </summary>
+    public static float LongestSeconds(string voice, string text) =>
+        (0.7f + text.Length / 11f + 0.3f * text.Count(letter => letter is '.' or '!' or '?' or ',' or ':')) * MathF.Max(1f, CastOf(voice).Pace / MathF.Min(1f, CastOf(voice).Pitch));
+
     /// <summary>
     /// Every line that should have a clip: all the guards' lines in both their voices, and the radio lines
     /// of the missions there are.
@@ -184,9 +270,9 @@ public static class Voices
         (string[] Lines, bool Shout)[] said =
         [
             (GuardLines.Curious, false), (GuardLines.Suspicious, false), (GuardLines.Trespass, false), (GuardLines.Spotted, true), (GuardLines.Lost, false),
-            (GuardLines.NothingHere, false), (GuardLines.Nothing, false), (GuardLines.Body, true), (GuardLines.HandsUp, false),
+            (GuardLines.NothingHere, false), (GuardLines.Nothing, false), (GuardLines.Body, true), (GuardLines.HandsUp, false), (GuardLines.LastWords, true),
             (GuardLines.WatchIt, true), (GuardLines.Gunfire, true), (GuardLines.GrenadeSeen, true), (GuardLines.GrenadeOut, true),
-            (People.HostageThreat, true),
+            (People.HostageThreat, true), (GuardLines.PinPulled, true),
         ];
         foreach (string voice in Guards)
         {
@@ -260,6 +346,49 @@ public static class Voices
             }
         }
         AddHandlerLines(lines, Workshop.Build());
+        AddHandlerLines(lines, Siege.Build());
+        AddHeld(lines, Siege.Build());
+        AddHandlerLines(lines, Streets.Build());
+        AddHandlerLines(lines, Raid.Build());
+        AddHeld(lines, Raid.Build());
+        AddLiftBeamsAndCall(lines, Raid.Build());
+        AddHandlerLines(lines, Chambers.Build());
+        AddHeld(lines, Chambers.Build());
+        AddLoudspeaker(lines, Chambers.Build());
+        AddStandoff(lines, Chambers.Build());
+        AddHandlerLines(lines, Subway.Build());
+        AddHeld(lines, Subway.Build());
+        AddHandlerLines(lines, Trial.Build());
+        AddCourse(lines, Trial.Build());
+        AddHandlerLines(lines, Quarry.Build());
+        AddHeld(lines, Quarry.Build());
+        AddHandlerLines(lines, Mansion.Build());
+        AddHeld(lines, Mansion.Build());
+        AddHandlerLines(lines, Underworks.Build());
+        AddHeld(lines, Underworks.Build());
+        AddRideAndDuel(lines, Underworks.Build());
+        AddHandlerLines(lines, Airport.Build());
+        AddHeld(lines, Airport.Build());
+        AddCustomsAndHunt(lines, Airport.Build());
+        AddSmallTalk(lines, Airport.Build());
+        AddHandlerLines(lines, Plane.Build(out _, grenade: true));
+        AddHeld(lines, Plane.Build(out _, grenade: true));
+        lines.AddRange(Plane.LastWords.Select(line => new VoiceLine(StroudVoice, line.Text, false)));
+        AddHandlerLines(lines, Retreat.Build());
+        AddHeld(lines, Retreat.Build());
+        AddOffer(lines, Retreat.Build());
+        AddHandlerLines(lines, Escape.Build());
+        AddHeld(lines, Escape.Build());
+        AddHandlerLines(lines, Fortress.Build());
+        AddHeld(lines, Fortress.Build());
+        AddHandlerLines(lines, Surface.Build());
+        AddHeld(lines, Surface.Build());
+        AddHandlerLines(lines, Haven.Build());
+        AddHeld(lines, Haven.Build());
+        AddLoudspeaker(lines, Haven.Build());
+        AddCaptureAndPartner(lines, Haven.Build());
+        AddHandlerLines(lines, Rescue.Build());
+        AddHeld(lines, Rescue.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.
@@ -331,6 +460,7 @@ public static class Voices
         if (level.Mission?.Tannoy is TannoyDef tannoy)
         {
             Add(tannoy.Who, tannoy.Sets.SelectMany(set => set.Lines));
+            Add(tannoy.Who, (level.Mission?.Clocks ?? []).Select(clock => clock.Taunt).Where(taunt => taunt.Length > 0));
         }
 
         if (level.Mission?.Reckoning is ReckoningDef reckoning)
@@ -372,13 +502,91 @@ public static class Voices
     private static void AddHandlerLines(List<VoiceLine> lines, LevelDef level)
     {
         string voice = RadioOf(level.Mission);
-        IEnumerable<string> said = (level.Mission?.Objectives ?? []).Select(objective => objective.Radio ?? string.Empty)
-            .Concat((level.Mission?.Cues ?? []).Where(cue => !cue.Seen).Select(cue => cue.Line));
+        IEnumerable<string> said = (level.Mission?.Objectives ?? []).Select(objective => objective.Radio ?? string.Empty).Where(text => SpokenBy(level.Mission, text) is null)
+            .Concat((level.Mission?.Cues ?? []).Where(cue => !cue.Seen && cue.Voice is null).Select(cue => cue.Line))
+            .Append(level.Mission?.Reception?.UnwarnedRadio ?? string.Empty).Append(level.Mission?.Reception?.ReadyRadio ?? string.Empty);
         foreach (string text in said)
         {
             if (text.Length > 0 && !lines.Exists(line => line.Voice == voice && KeyOf(line.Text) == KeyOf(text)))
             {
                 lines.Add(new VoiceLine(voice, text, false));
+            }
+        }
+    }
+
+    /// <summary>
+    /// What whoever is on the radio says of a lift they are working and of beams they are holding off, and
+    /// what a man making a call says into his, in every man's voice.
+    /// </summary>
+    private static void AddLiftBeamsAndCall(List<VoiceLine> lines, LevelDef level)
+    {
+        MissionDef? mission = level.Mission;
+        IEnumerable<string> said = (mission?.Lift?.Stops ?? []).SelectMany(stop => (string[])[stop.WarningRadio, stop.LeavingRadio]);
+        said = mission?.Beams is BeamsDef beams ? said.Concat([beams.OffRadio, beams.AgainRadio, beams.WarnRadio, beams.LostRadio]) : said;
+        lines.AddRange(said.Where(text => text.Length > 0).Distinct().Select(text => new VoiceLine(RadioOf(mission), text, false)));
+        foreach (string voice in Guards)
+        {
+            lines.AddRange((mission?.Call?.Lines ?? []).Select(text => new VoiceLine(voice, text, false)));
+        }
+    }
+
+    /// <summary>What whoever set a string of tests says of each of them (<see cref="CourseDef"/>), on the radio.</summary>
+    private static void AddCourse(List<VoiceLine> lines, LevelDef level) =>
+        lines.AddRange((level.Mission?.Course?.Lines ?? []).Select(text => new VoiceLine(RadioOf(level.Mission), text, false)));
+
+    /// <summary>What is said in a stand-off (<see cref="StandoffDef"/>): on the radio, and by the leader over the hall's loudspeakers.</summary>
+    private static void AddStandoff(List<VoiceLine> lines, LevelDef level)
+    {
+        if (level.Mission?.Standoff is not StandoffDef standoff)
+        {
+            return;
+        }
+
+        string[] radio = [standoff.OrdersLine, standoff.RowsLine, .. standoff.CountLines], his = [standoff.WarningLine, standoff.EndedLine, standoff.DarkLine];
+        lines.AddRange(radio.Where(text => text.Length > 0).Select(text => new VoiceLine(RadioOf(level.Mission), text, false)));
+        lines.AddRange(his.Where(text => text.Length > 0).Select(text => new VoiceLine(OfFigure(standoff.Leader, string.Empty, 0), text, false)));
+    }
+
+    /// <summary>What is said to a player who has been taken and is made an offer (<see cref="OfferDef"/>), each line in the voice of the figure who says it, or of whoever is on the radio.</summary>
+    private static void AddOffer(List<VoiceLine> lines, LevelDef level)
+    {
+        if (level.Mission?.Taken is not { Offer: OfferDef offer } taken)
+        {
+            return;
+        }
+
+        foreach (TakenLine line in (TakenLine[])[.. taken.Lines, new TakenLine(0f, offer.Waiting) { Who = offer.Who }, .. offer.Then])
+        {
+            string voice = line.InEar ? RadioOf(level.Mission) : OfFigure(line.Who ?? taken.Speaker, string.Empty, 0);
+            if (!line.Seen && line.Text.Length > 0 && !lines.Exists(one => one.Voice == voice && KeyOf(one.Text) == KeyOf(line.Text)))
+            {
+                lines.Add(new VoiceLine(voice, line.Text, false));
+            }
+        }
+    }
+
+    /// <summary>What anybody held says on being freed, in their own voice; and what is picked up on the radio in somebody else's (<see cref="RadioCueDef.Voice"/>).</summary>
+    private static void AddHeld(List<VoiceLine> lines, LevelDef level)
+    {
+        for (int figure = 0; figure < level.Figures.Count; figure++)
+        {
+            if (level.Figures[figure] is { Held.Says: { Length: > 0 } said } who)
+            {
+                // The councillor says the same two words in EMBASSY as here: one voice, one clip.
+                string voice = OfFigure(who.Id, who.Outfit, People.SpeakerOf(figure));
+                if (!lines.Exists(line => line.Voice == voice && KeyOf(line.Text) == KeyOf(said)))
+                {
+                    lines.Add(new VoiceLine(voice, said, false));
+                }
+            }
+        }
+
+        foreach (RadioCueDef cue in level.Mission?.Cues ?? [])
+        {
+            // One line may be said at one time on one clearance and at another on the next: it is still one clip.
+            if (cue.Voice is string voice && !lines.Exists(line => line.Voice == voice && line.Text == cue.Line))
+            {
+                lines.Add(new VoiceLine(voice, cue.Line, false));
             }
         }
     }

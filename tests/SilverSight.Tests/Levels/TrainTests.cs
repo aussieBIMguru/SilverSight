@@ -634,6 +634,30 @@ public sealed class TrainTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void PuttingTheGuardToSleep_ForTheTelegramOnHisDesk_IsNoHarm_ButShootingHimIs()
+    {
+        // Gavin, 31 Dec 2026: "a bit unintuitive having the telegram guy be a civilian as well".
+        Level level = Build(out _);
+        int guard = Enumerable.Range(0, level.Figures.Count).Single(i => level.Figures[i].Def.Id == "guard");
+        foreach (bool shot in new[] { false, true })
+        {
+            GameSim sim = Bays.NewSim(level, Train.Bay, Difficulty.SecretAgent);
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+            if (shot)
+            {
+                sim.Figures.Hurt(guard, 1000f, sim.Seconds, sim.Events);
+            }
+            else
+            {
+                sim.Figures.KnockOut(guard, sim.Seconds, sim.Events);
+            }
+
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+            Assert.Equal(shot ? 1 : 0, sim.Mission.Stats.CiviliansHarmed);
+        }
+    }
+
+    [Fact]
     public void TheTelegramMatters_OnSecret_AndIsLostForGoodWithTheRear_AndPapersAreNamedWhenTaken()
     {
         Level level = Build(out _);

@@ -12,6 +12,9 @@ public sealed partial class Devices
     /// <summary>A bullet landing this close to a device, or a spotlight's lamp, breaks it, in metres.</summary>
     public const float HitRadius = 0.3f;
 
+    /// <summary>A round flying this close to a camera's middle strikes it, in metres: about what is drawn. A first guess.</summary>
+    public const float CameraRadius = 0.2f;
+
     /// <summary>A spotlight's lamp is a bigger thing to hit than a card reader: its radius, as a multiple of <see cref="HitRadius"/>.</summary>
     private const float SpotlightHitScale = 1.42f;
 
@@ -41,7 +44,7 @@ public sealed partial class Devices
         for (int i = 0; i < _status.Length; i++)
         {
             DeviceDef def = _level.Def.Devices[i];
-            if (_status[i].State == DeviceState.Broken || def.Armoured || !BulletBreaks(def.Kind)
+            if (_status[i].State == DeviceState.Broken || def.Armoured || def.ChargeOnly || !BulletBreaks(def.Kind)
                 || Vector3.DistanceSquared(def.Position, point) > HitRadius * HitRadius)
             {
                 continue;
@@ -67,6 +70,31 @@ public sealed partial class Devices
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// A round has flown from one point to another. A camera stands out from its wall on a bracket, so one
+    /// struck from the side is broken in the air, however far off the round then lands (R49).
+    /// </summary>
+    public void OnBulletPassed(Vector3 from, Vector3 to, List<SimEvent> events, List<string> messages)
+    {
+        Vector3 flight = to - from;
+        float lengthSquared = MathF.Max(flight.LengthSquared(), 1e-6f);
+        for (int i = 0; i < _status.Length; i++)
+        {
+            DeviceDef def = _level.Def.Devices[i];
+            if (def.Kind != DeviceKind.Camera || _status[i].State == DeviceState.Broken || def.Armoured)
+            {
+                continue;
+            }
+
+            Vector3 nearest = from + flight * Math.Clamp(Vector3.Dot(def.Position - from, flight) / lengthSquared, 0f, 1f);
+            if (Vector3.DistanceSquared(nearest, def.Position) <= CameraRadius * CameraRadius)
+            {
+                Break(i, events, messages);
+                _guards.AddTrace(def.Position, _status[i].Room, loud: true);
+            }
+        }
     }
 
     /// <summary>
@@ -156,6 +184,20 @@ public sealed partial class Devices
 
     /// <summary>Seconds until a breaker that restores itself comes back on; 0 if it is on, or stays off.</summary>
     public float RestoreLeft(int device) => device >= 0 && device < _status.Length ? MathF.Max(0f, _status[device].RestoreLeft) : 0f;
+
+    /// <summary>Takes a device off its power for good: a camera whose alarm has been shut off at the board.</summary>
+    public void CutForGood(string id)
+    {
+        for (int i = 0; i < _status.Length; i++)
+        {
+            if (_level.Def.Devices[i].Id == id && _status[i].State != DeviceState.Broken)
+            {
+                _status[i].State = DeviceState.Off;
+                _status[i].Cut = true;
+                _status[i].Seen = 0f;
+            }
+        }
+    }
 
     /// <summary>
     /// A breaker box switches what it is linked to. Cutting the power leaves a dark camera or spotlight for a

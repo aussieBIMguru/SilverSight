@@ -42,6 +42,9 @@ public static partial class Embassy
     public const string Safe = "study.safe", Ledger = "study.ledger", Phone = "office.phone", Combination = "embassy.combination",
         Photographs = "embassy.ledger_photographs", Jacket = "embassy.jacket", Pistol = "embassy.pistol", StudyKey = "embassy.study_key";
 
+    /// <summary>The hidden evidence (STORY, mission 5): the guest list, by the visitors' book in the hall.</summary>
+    public const string GuestList = "embassy.guest_list";
+
     /// <summary>Ids of the rooms an alarm's men wait in, out of sight: a lodge by the gate and a shed down the lane.</summary>
     public const string Lodge = "gate.lodge", Shed = "svc.lane.shed";
 
@@ -239,7 +242,7 @@ public static partial class Embassy
         b.Doorway(landing, gallery, new Vector2(22f, 17.15f), 2.2f, 2.4f, Frame);
         // The study is kept locked. The key is on his desk in the office; from inside it opens by hand.
         b.Doorway(gallery, study, new Vector2(12f, 17.15f), 1.1f, 2.2f, Frame, StudyDoor);
-        b.Device(new DeviceDef { Id = "study.lock", Room = gallery, Position = new Vector3(12.9f, UpperY + 1.2f, 17.33f), Kind = DeviceKind.KeyLock, Key = StudyKey, Door = new Vector2(12f, 17.15f) });
+        b.Device(new DeviceDef { Id = "study.lock", Room = gallery, Position = new Vector3(12.9f, UpperY + 1.2f, 17.33f), Kind = DeviceKind.KeyLock, Key = StudyKey, Door = new Vector2(12f, 17.15f), Armoured = true });
         b.Doorway(gallery, eastPass, new Vector2(26.35f, 17.15f), 1.3f, 2.2f, Frame);
         b.Doorway(eastPass, backLanding, new Vector2(28.15f, 15.5f), 1f, 2.2f, Frame, Wooden);
         b.Doorway(backLanding, office, new Vector2(30.85f, 15.5f), 1f, 2.2f, Frame, Wooden);

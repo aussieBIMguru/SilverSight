@@ -160,7 +160,7 @@ public sealed partial class GameSim
                 Events.Add(new SimEvent(SimEventKind.Tracer, -1, muzzle, struck ? hit.Distance : 60f, wide, Detail: 1));
                 if (struck)
                 {
-                    StrikeWorld(hit);
+                    StrikeWorld(hit, byGuard: true);
                 }
 
                 continue;

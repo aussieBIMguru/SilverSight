@@ -135,7 +135,7 @@ public sealed class CountdownRuleTests
         Assert.Equal(0, sim.PropsMoving);
         Assert.True(0.5f * Silo.MissileRisePull * Silo.MissileRiseSeconds * Silo.MissileRiseSeconds > Silo.SiloTop - Silo.MissileFoot, "It is taken away before its tail is out of the silo.");
 
-        // The mission has failed and says why, for as long as the player goes on; nobody is dead of it.
+        // The mission has failed and says why while the missile climbs; nobody is dead of it.
         Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("stop"));
         Assert.False(sim.Mission.CanBeCompleted);
         Assert.Equal("STOP THE LAUNCH AT GANTRY ONE'S CLAMPS: " + Silo.MissileGone, sim.Mission.FailedBecause);
@@ -143,12 +143,37 @@ public sealed class CountdownRuleTests
         Assert.False(sim.PlayerDead);
         Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
 
+        // And then it is over (Gavin, 28 Dec 2026), with nobody dead.
+        CountdownTests.Run(sim, 1f);
+        Assert.Equal(MissionOutcome.Failed, sim.Mission.Outcome);
+        Assert.Equal(Silo.MissileGone, sim.Mission.EndedBy);
+        Assert.False(sim.PlayerDead);
+
         // Working the terminals afterwards changes nothing.
         Work(sim, 3);
         Work(sim, 2);
         Work(sim, 1);
         Assert.Equal(GameSim.ClockPhase.RanOut, sim.ClockPhaseOf(Silo.LaunchClock));
         Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("stop"));
+    }
+
+    /// <summary>"If the countdown lands you get a taunt as it launches and fail the mission after": he is heard, once, over nothing else of his.</summary>
+    [Fact]
+    public void AsTheMissileGoes_VarrickHasTheLastWord_AndHasFinishedItBeforeTheMissionIsOver()
+    {
+        GameSim sim = CountdownTests.Quiet(CountdownTests.Build(), "agent");
+        CountdownTests.Run(sim, Silo.StartSeconds[0] - GameSim.TauntHushSeconds + 0.5f);
+        int before = sim.TannoyLines;
+        CountdownTests.Run(sim, GameSim.TauntHushSeconds - 1f);
+        Assert.Equal(before, sim.TannoyLines);
+        Assert.NotEqual(Silo.LaunchTaunt, sim.TannoyLast);
+        CountdownTests.Run(sim, 1f);
+        Assert.Equal(Silo.LaunchTaunt, sim.TannoyLast);
+        Assert.Contains(sim.Guards.Spoken, line => line.Text == Silo.LaunchTaunt);
+        CountdownTests.Run(sim, Silo.LaunchFailSeconds + 1f);
+        Assert.Equal(Silo.LaunchTaunt, sim.TannoyLast);
+        Assert.Equal(before, sim.TannoyLines);
+        Assert.True(GameSim.AirSeconds(Silo.LaunchTaunt.Length) < Silo.LaunchFailSeconds + 1f, "The form comes up over his last word.");
     }
 
     [Fact]

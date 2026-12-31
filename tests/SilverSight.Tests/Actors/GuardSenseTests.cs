@@ -250,7 +250,7 @@ public sealed class GuardSenseTests
     }
 
     [Fact]
-    public void OfThoseWhoHearAShot_TheNearestThreeGo_AndTheRestStayAlertAtTheirPosts()
+    public void OfThoseWhoHearAShot_TheNearestThreeGo_AndTheRestHoldFacingIt()
     {
         Level level = TwoHalls(new DoorDef(DoorKind.Slide, "door_metal"), b =>
         {
@@ -267,7 +267,7 @@ public sealed class GuardSenseTests
 
         Assert.All(sim.Guards.All, guard => Assert.True(guard.Alert));
         Assert.Equal(3, sim.Guards.All.Count(guard => guard.Mind == GuardMind.Investigate));
-        Assert.Equal(2, sim.Guards.All.Count(guard => guard.Mind == GuardMind.Post));
+        Assert.Equal(2, sim.Guards.All.Count(guard => guard.Mind == GuardMind.Cover));
 
         // The three who go are the three nearest the door.
         Assert.Equal([GuardMind.Investigate, GuardMind.Investigate, GuardMind.Investigate], sim.Guards.All.Take(3).Select(guard => guard.Mind));
@@ -275,7 +275,7 @@ public sealed class GuardSenseTests
         // A second shot sends nobody else while those three are still out.
         Run(sim, 0.5f);
         sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Fire }, Step);
-        Assert.Equal(2, sim.Guards.All.Count(guard => guard.Mind == GuardMind.Post));
+        Assert.Equal(2, sim.Guards.All.Count(guard => guard.Mind == GuardMind.Cover));
     }
 
     [Fact]

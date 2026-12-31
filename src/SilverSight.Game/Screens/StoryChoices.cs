@@ -12,14 +12,15 @@ namespace SilverSight.Game.Screens;
 public static class StoryChoices
 {
     /// <summary>The names the choices are kept under in a save file. Never change them.</summary>
-    public const string ElleryAlive = "choice.ellery_alive", CorvaneSpared = "choice.corvane_spared";
+    public const string ElleryAlive = "choice.ellery_alive", CorvaneSpared = "choice.corvane_spared", GrenadeKept = "choice.grenade_kept";
 
     /// <summary>What a finished run chose, for the missions that have a choice; empty for the rest.</summary>
     public static List<(string Name, bool Made)> Made(GameSim sim)
     {
         List<(string Name, bool Made)> made = [];
-        if (sim.Level.Def.Mission?.Duel is not null)
+        if (sim.Level.Def.Mission?.Duel is { Withdraws: false })
         {
+            // (A duellist who withdraws is nobody the player could have let go: UNDERWORKS has no choice to keep.)
             made.Add((CorvaneSpared, sim.DuelSpared));
         }
 
@@ -32,15 +33,28 @@ public static class StoryChoices
             }
         }
 
+        if (sim.Level.Def.Id == Airport.Bay)
+        {
+            // Not much of a choice, but it is kept like one: the grenade from lost property, thrown there or still in a pocket (Gavin, 29 Dec 2026).
+            int slot = sim.Weapons.SlotOf("grenade");
+            made.Add((GrenadeKept, slot >= 0 && sim.Weapons.Slots[slot].Magazine > 0));
+        }
+
         return made;
     }
 
     /// <summary>
     /// The bay a case is played in for this file, where the story's choices change it: COUNTDOWN with
-    /// Ellery's code, Corvane's open door, both or neither. Null for every other case.
+    /// Ellery's code, Corvane's open door, both or neither; PLANE with a grenade nobody should throw. Null for
+    /// every other case, and for PLANE without one.
     /// </summary>
     public static string? BayFor(CaseEntry entry, PersonnelFile file)
     {
+        if (entry.Source == CaseSource.Campaign && entry.Level == Plane.Bay)
+        {
+            return Cases.WithLevel(Airport.Bay) is CaseEntry before && file.HasFound(before.Id, GrenadeKept) ? Plane.GrenadeBay : null;
+        }
+
         if (entry.Source != CaseSource.Campaign || entry.Level != SilverSight.Sim.Levels.Countdown.Bay)
         {
             return null;

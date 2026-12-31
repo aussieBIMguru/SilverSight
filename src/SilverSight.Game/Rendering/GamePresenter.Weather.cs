@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using SilverSight.Engine.Rendering;
 using SilverSight.Sim;
+using SilverSight.Sim.World;
 using N = System.Numerics;
 
 namespace SilverSight.Game.Rendering;
@@ -37,10 +38,60 @@ public sealed partial class GamePresenter
     /// <summary>A stroke of lightning: for a moment everything near is lit from overhead.</summary>
     private void Lightning(GameSim sim)
     {
-        if (!Calm)
+        if (Calm)
+        {
+            return;
+        }
+
+        if (sim.Player.Room < 0 || sim.Level.Rooms[sim.Player.Room].Def.OpenSky)
         {
             _lights.AddFlash(sim.Level, sim.State, sim.Player.Eye + N.Vector3.UnitY * 3f, LightningRadius);
         }
+        else if (WindowNear(sim.Level, sim.Player.Room, sim.Player.Eye) is N.Vector3 window)
+        {
+            _lights.AddFlash(sim.Level, sim.State, window, WindowFlashRadius);
+        }
+    }
+
+    /// <summary>How far into a building a flash of lightning reaches from the window it comes in by, in metres. A first guess.</summary>
+    public const float WindowFlashRadius = 16f;
+
+    /// <summary>
+    /// The nearest opening onto the open sky from a room or from one next to it, a little way in from it
+    /// so that what it lights is the inside; null where there is none (SIEGE: only a room with real windows flashes).
+    /// </summary>
+    public static N.Vector3? WindowNear(Level level, int room, N.Vector3 eye)
+    {
+        N.Vector3? best = null;
+        float nearest = float.MaxValue;
+        void Look(int from)
+        {
+            foreach (int index in level.Rooms[from].Portals)
+            {
+                Portal portal = level.Portals[index];
+                if (!level.Rooms[portal.Other(from)].Def.OpenSky)
+                {
+                    continue;
+                }
+
+                N.Vector2 middle = (portal.A + portal.B) / 2f, inside = N.Vector2.Normalize((level.Rooms[from].BoundsMin + level.Rooms[from].BoundsMax) / 2f - middle);
+                N.Vector3 at = new(middle.X + inside.X * 0.4f, (portal.Sill + portal.Head) / 2f, middle.Y + inside.Y * 0.4f);
+                float away = N.Vector3.DistanceSquared(at, eye);
+                if (away < nearest)
+                {
+                    nearest = away;
+                    best = at;
+                }
+            }
+        }
+
+        Look(room);
+        foreach (int index in level.Rooms[room].Portals)
+        {
+            Look(level.Portals[index].Other(room));
+        }
+
+        return best;
     }
 
     /// <summary>How brightly the sky may be lit with flashing turned down, 0 to 1.</summary>
@@ -52,6 +103,11 @@ public sealed partial class GamePresenter
     /// </summary>
     private float SkyFlash(GameSim sim)
     {
+        if (BlastView.FlashAt(sim.SinceLanding) is > 0f and float blast)
+        {
+            return Calm ? MathF.Min(CalmSkyFlash, blast) : blast;
+        }
+
         if (sim.Level.Def.Storm is not Sim.World.StormDef storm)
         {
             return 0f;
@@ -61,30 +117,50 @@ public sealed partial class GamePresenter
         return Calm ? (strength > 0f ? CalmSkyFlash : 0f) : strength;
     }
 
+    /// <summary>How big the red spot on a marked man is, as a share of how far off he is. A first guess.</summary>
+    private const float MarkSpot = 0.008f;
+
+    /// <summary>A small star, the same size on the screen however far off it is.</summary>
+    private void AddStar(N.Vector3 eye, N.Vector3 where, float share, Color colour)
+    {
+        float size = MathF.Max(0.05f, N.Vector3.Distance(eye, where) * share);
+        Vector3 at = where.ToXna();
+        _lines.Add(at - Vector3.UnitY * size, at + Vector3.UnitY * size, colour);
+        _lines.Add(at - Vector3.UnitX * size, at + Vector3.UnitX * size, colour);
+        _lines.Add(at - Vector3.UnitZ * size, at + Vector3.UnitZ * size, colour);
+    }
+
     /// <summary>Adds the rain and any marksman's line of sight to the lines drawn in the scene.</summary>
     private void AddWeather(GameSim sim, in CameraPose camera)
     {
         N.Vector3 eye = camera.Eye;
         foreach (NestSight sight in sim.NestSights)
         {
-            // The line: from his scope to where it rests on you, dim at first and bright as he is about to fire.
+            // From his scope to where it rests on you, dim at first and bright as he is about to fire; and the glint of the scope.
             Color line = Color.Lerp(SightDim, SightBright, sight.Aim);
             _lines.Add(sight.Eye.ToXna(), sight.Target.ToXna(), line);
+            AddStar(eye, sight.Eye, 0.006f + 0.006f * sight.Aim, Glint);
+        }
 
-            // The glint: a small star at the scope, the same size on the screen however far off it is.
-            float size = MathF.Max(0.05f, N.Vector3.Distance(eye, sight.Eye) * (0.006f + 0.006f * sight.Aim));
-            Vector3 at = sight.Eye.ToXna();
-            _lines.Add(at - Vector3.UnitY * size, at + Vector3.UnitY * size, Glint);
-            _lines.Add(at - Vector3.UnitX * size, at + Vector3.UnitX * size, Glint);
-            _lines.Add(at - Vector3.UnitZ * size, at + Vector3.UnitZ * size, Glint);
+        if (sim.OverwatchSight is NestSight marked)
+        {
+            // A friend's: bright from the first, with a red spot on whoever it is for (ESCAPE).
+            _lines.Add(marked.Eye.ToXna(), marked.Target.ToXna(), SightBright);
+            AddStar(eye, marked.Target, MarkSpot, SightBright);
         }
 
         if (camera.Room < 0 || !sim.Level.Rooms[camera.Room].Def.OpenSky)
         {
+            if (camera.Room >= 0 && sim.Level.Def.Blizzard is { Snow: true, SnowsIn: null })
+            {
+                AddSnowOutside(sim, camera.Room);
+            }
+
             return;
         }
 
-        if (sim.Level.Def.Blizzard is { Snow: true })
+        // Nor in the open back of a plane that is moving: the flakes keep to the air round the eye, and would be in the hold with it.
+        if (sim.Level.Def.Blizzard is { Snow: true } falling && !sim.RampMoving && (falling.SnowsIn is null || falling.SnowsIn == sim.Level.Rooms[camera.Room].Def.Id))
         {
             AddSnow(sim, eye);
         }
@@ -121,11 +197,11 @@ public sealed partial class GamePresenter
     /// </summary>
     private void AddSnow(GameSim sim, N.Vector3 eye)
     {
-        float white = sim.WhiteoutStrength;
-        float blow = SnowBlow * (1f + (WhiteoutBlowScale - 1f) * white);
+        float white = sim.WhiteoutStrength, wind = sim.Level.Def.Blizzard?.Wind ?? 1f;
+        float blow = SnowBlow * wind * (1f + (WhiteoutBlowScale - 1f) * white);
         float fallen = (float)(sim.Seconds * SnowFall % RainHeight), blown = (float)(sim.Seconds * blow % (RainReach * 2f));
-        int flakes = SnowFlakes + (int)(WhiteoutFlakes * white);
-        float streak = 0.05f + 0.3f * white;
+        int flakes = (int)(SnowFlakes * (sim.Level.Def.Blizzard?.Flakes ?? 1f)) + (int)(WhiteoutFlakes * white);
+        float streak = 0.05f * wind + 0.3f * white;
         for (int i = 0; i < flakes; i++)
         {
             float hx = Hash(i, 4), hz = Hash(i, 5), hy = Hash(i, 6);
@@ -133,6 +209,67 @@ public sealed partial class GamePresenter
             float z = eye.Z + Wrap(hz * RainReach * 2f - eye.Z, RainReach * 2f) - RainReach;
             float y = eye.Y + RainHeight * 0.6f - Wrap(hy * RainHeight + fallen, RainHeight);
             _lines.Add(new Vector3(x, y, z), new Vector3(x + streak, y - 0.05f, z), SnowColour);
+        }
+    }
+
+    /// <summary>How many flakes go by outside each opening onto the sky, how far out they reach, and how far past its sides, in metres. First guesses.</summary>
+    private const int OutsideFlakes = 220;
+
+    /// <inheritdoc cref="OutsideFlakes"/>
+    private const float OutsideDeep = 7f, OutsideWide = 3f;
+
+    /// <summary>
+    /// Snow as it is seen from indoors: a box of it beyond each opening from this room onto the open sky, blown across it. The walls hide
+    /// whatever isn't seen through the opening (ESCAPE; Gavin, 29 Dec 2026: "we see snow out our window in the dark").
+    /// </summary>
+    /// <remarks>A door through a thick wall is a small room of its own, so it is looked through to the sky beyond it: the garage stood open on bare blue.</remarks>
+    private void AddSnowOutside(GameSim sim, int room, int cameBy = -1, int doorways = 0)
+    {
+        Level level = sim.Level;
+        foreach (int index in level.Rooms[room].Portals)
+        {
+            Portal portal = level.Portals[index];
+            int beyond = portal.Other(room);
+            if (index == cameBy)
+            {
+                continue;
+            }
+
+            if (level.Rooms[beyond].Def.OpenSky)
+            {
+                AddSnowBeyond(sim, room, portal);
+                continue;
+            }
+
+            N.Vector2 size = level.Rooms[beyond].BoundsMax - level.Rooms[beyond].BoundsMin;
+            if (doorways < DoorwayRooms && MathF.Min(size.X, size.Y) <= DoorwayDeep)
+            {
+                AddSnowOutside(sim, beyond, index, doorways + 1);
+            }
+        }
+    }
+
+    /// <summary>How many small rooms a way through a wall can be: one either side of the door in it.</summary>
+    private const int DoorwayRooms = 2;
+
+    /// <summary>The deepest a room can be and still be no more than the way through a wall, in metres.</summary>
+    private const float DoorwayDeep = 1f;
+
+    /// <summary>The box of snow beyond one opening of a room onto the sky.</summary>
+    private void AddSnowBeyond(GameSim sim, int room, Portal portal)
+    {
+        Room within = sim.Level.Rooms[room];
+        N.Vector2 along = portal.B - portal.A, middle = (portal.A + portal.B) / 2f, inside = (within.BoundsMin + within.BoundsMax) / 2f - middle;
+        float width = along.Length() + OutsideWide * 2f;
+        along = N.Vector2.Normalize(along);
+        N.Vector2 outward = new(along.Y, -along.X);
+        outward = N.Vector2.Dot(outward, inside) > 0f ? -outward : outward;
+        float fallen = (float)(sim.Seconds * SnowFall % RainHeight), blown = (float)(sim.Seconds * SnowBlow % width), top = (portal.Sill + portal.Head) / 2f + RainHeight / 2f;
+        for (int i = 0; i < OutsideFlakes; i++)
+        {
+            float side = Wrap(Hash(i, 7) * width + blown, width) - width / 2f, y = top - Wrap(Hash(i, 9) * RainHeight + fallen, RainHeight);
+            N.Vector2 at = middle + along * side + outward * (0.7f + Hash(i, 8) * OutsideDeep);
+            _lines.Add(new Vector3(at.X, y, at.Y), new Vector3(at.X + along.X * 0.06f, y - 0.05f, at.Y + along.Y * 0.06f), SnowColour);
         }
     }
 

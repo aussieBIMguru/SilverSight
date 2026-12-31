@@ -48,6 +48,8 @@ public sealed class PortalView
     private ScreenRect[] _windows = [];
     private bool[] _seen = [];
     private bool[] _queued = [];
+    private float[] _veils = [];
+    private bool[] _outside = [];
 
     /// <summary>Rooms in view, nearest first, after <see cref="Flood"/>.</summary>
     public IReadOnlyList<int> Visible => _visible;
@@ -60,6 +62,15 @@ public sealed class PortalView
 
     /// <summary>The screen window a room was seen through at the last <see cref="Flood"/>.</summary>
     public ScreenRect WindowOf(int room) => _windows[room];
+
+    /// <summary>
+    /// The smoke a room is looked at through, as the seconds it has left (<see cref="LevelState.Smoke"/>):
+    /// that of the thickest room on the clearest way to it, the eye's own among them. 0 with a clear way.
+    /// </summary>
+    public float VeilOver(int room) => room >= 0 && room < _veils.Length ? _veils[room] : 0f;
+
+    /// <summary>True if a room is in view only across a room under open sky, the eye's own among them: whatever the weather is doing out there lies between.</summary>
+    public bool SeenAcrossOpenSky(int room) => room >= 0 && room < _outside.Length && _outside[room];
 
     /// <summary>Finds the rooms in view.</summary>
     /// <param name="level">The level.</param>
@@ -75,8 +86,12 @@ public sealed class PortalView
             _seen = new bool[count];
             _queued = new bool[count];
             _windows = new ScreenRect[count];
+            _veils = new float[count];
+            _outside = new bool[count];
         }
 
+        Array.Clear(_outside);
+        Array.Clear(_veils);
         Array.Clear(_seen);
         Array.Clear(_queued);
         _visible.Clear();
@@ -110,7 +125,7 @@ public sealed class PortalView
                 bool gone = state is not null && state.RoomGone[i];
                 if (def.OpenSky && (def.RailEdges.Length > 0 || def.SeenFromAbove) && !gone && !(_seen[i] && _windows[i].Contains(ScreenRect.Full)))
                 {
-                    Add(level, i, ScreenRect.Full);
+                    Add(level, i, ScreenRect.Full, state?.Smoke[eyeRoom] ?? 0f);
                     _queue.Enqueue(i);
                     _queued[i] = true;
                 }
@@ -128,6 +143,8 @@ public sealed class PortalView
             int roomIndex = _queue.Dequeue();
             _queued[roomIndex] = false;
             ScreenRect window = _windows[roomIndex];
+            float veil = MathF.Max(_veils[roomIndex], state?.Smoke[roomIndex] ?? 0f);
+            bool outside = _outside[roomIndex] || level.Rooms[roomIndex].Def.OpenSky;
 
             foreach (int portalIndex in level.Rooms[roomIndex].Portals)
             {
@@ -156,13 +173,13 @@ public sealed class PortalView
                     continue;
                 }
 
-                if (_seen[next] && _windows[next].Contains(through))
+                if (_seen[next] && _windows[next].Contains(through) && _veils[next] <= veil && (outside || !_outside[next]))
                 {
                     continue;
                 }
 
-                // New, or seen through a wider window than before: look again from there.
-                Add(level, next, through);
+                // New, or seen through a wider window or thinner smoke than before, or all under a roof: look again from there.
+                Add(level, next, through, veil, outside);
                 if (!_queued[next])
                 {
                     _queue.Enqueue(next);
@@ -172,8 +189,10 @@ public sealed class PortalView
         }
     }
 
-    private void Add(Level level, int room, ScreenRect window)
+    private void Add(Level level, int room, ScreenRect window, float veil = 0f, bool outside = false)
     {
+        _outside[room] = _seen[room] ? _outside[room] && outside : outside;
+        _veils[room] = _seen[room] ? MathF.Min(_veils[room], veil) : veil;
         if (_seen[room])
         {
             _windows[room] = _windows[room].Union(window);
@@ -197,10 +216,14 @@ public sealed class PortalView
         if (panelOnly)
         {
             Vector2 middle = (a + b) / 2f, along = Vector2.Normalize(b - a);
-            a = middle - along * DoorRules.WindowHalfWidth;
-            b = middle + along * DoorRules.WindowHalfWidth;
+            bool slot = portal.Def.Door is { Slot: true };
+            float half = slot ? MathF.Max(DoorRules.WindowHalfWidth, DoorRules.SlotHalfWidth) : DoorRules.WindowHalfWidth;
+            a = middle - along * half;
+            b = middle + along * half;
             head = sill + DoorRules.WindowTop;
-            sill += DoorRules.WindowBottom;
+
+            // With a slot as well, one window round the two of them: the leaf itself hides what is between.
+            sill += slot ? 0f : DoorRules.WindowBottom;
         }
 
         // Close to the opening its projection is huge and unstable, and the eye may be in it: show it all.

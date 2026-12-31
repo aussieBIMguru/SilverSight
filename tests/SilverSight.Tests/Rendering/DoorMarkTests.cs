@@ -67,6 +67,15 @@ public sealed class DoorMarkTests
         Assert.Equal(side, MathF.Sign(local.Z));
     }
 
+    [Fact]
+    public void AMarkAtTheLeafsEdge_IsAllOnTheLeaf()
+    {
+        Matrix leaf = DoorView.LeafMatrix(DoorKind.Swing, open: 0f, Width, Height, Placement);
+        Assert.True(DoorView.MarkOnLeaf(new Vector3(2f + Width - 0.01f, 0.01f, 5f), Vector3.UnitZ, leaf, Width, Height, out Vector3 local, out _));
+        Assert.Equal(Width - EffectsView.MarkHalfSize, local.X, 3);
+        Assert.Equal(EffectsView.MarkHalfSize, local.Y, 3);
+    }
+
     [Theory]
     [InlineData(DoorKind.Slide)]
     [InlineData(DoorKind.Lift)]

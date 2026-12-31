@@ -25,6 +25,21 @@ public enum WeaponKind
     /// many uses it has in it; it stays in the hand when empty, to be filled again.
     /// </summary>
     Tool,
+    /// <summary>Not a weapon in the hand but what a launcher sends (<see cref="WeaponDefinition.Rocket"/>), on its way.</summary>
+    Rocket,
+}
+
+/// <summary>What a thrown thing with a fuse does when it goes off.</summary>
+public enum BurstKind
+{
+    /// <summary>Explodes, and hurts.</summary>
+    Blast,
+    /// <summary>Blinds whoever has a clear line to it, the player included.</summary>
+    Flash,
+    /// <summary>Knocks out whoever has a clear line to it, unhurt.</summary>
+    Stun,
+    /// <summary>Fills the room it is in with smoke.</summary>
+    Smoke,
 }
 
 /// <summary>
@@ -38,6 +53,9 @@ public sealed record WeaponDefinition
 
     /// <summary>What it is loaded with. Guns of one kind share one store of rounds; None keeps its own.</summary>
     public AmmoKind Ammo { get; init; }
+
+    /// <summary>True for a launcher: its round is a rocket that flies at <see cref="ThrowSpeed"/> and bursts on what it meets (R48).</summary>
+    public bool Rocket { get; init; }
 
     /// <summary>Projectiles in each shot: one for a rifle, several for a shotgun. Each does <see cref="Damage"/>.</summary>
     public int Pellets { get; init; } = 1;
@@ -108,6 +126,12 @@ public sealed record WeaponDefinition
     /// <summary>Spread while precision aiming, as a share of the hip spread.</summary>
     public float AimSpreadScale { get; init; } = 0.3f;
 
+    /// <summary>
+    /// A big gun: one round to the head always kills, whatever the difficulty and whether or not he knows
+    /// you are there (Gavin, 27 Dec 2026). With any other a man who knows may only stagger the first time.
+    /// </summary>
+    public bool HeadAlwaysKills { get; init; }
+
     /// <summary>Metres within which a shot does full damage.</summary>
     public float FullDamageRange { get; init; } = 15f;
 
@@ -137,6 +161,21 @@ public sealed record WeaponDefinition
 
     /// <summary>How far the muzzle flash lights the room, in metres; 0 for none (a silenced gun).</summary>
     public float FlashRadius { get; init; } = 7f;
+
+    /// <summary>
+    /// The id of what this becomes with the Special button, in the same slot and with the same rounds in
+    /// it; null for something with only one form (R40). The two name each other.
+    /// </summary>
+    public string? OtherForm { get; init; }
+
+    /// <summary>True where a mission issues it without the means to change it: a pistol whose silencer comes later.</summary>
+    public bool FormLocked { get; init; }
+
+    /// <summary>For a tool the trigger does nothing with: a shut suitcase, which is only carried.</summary>
+    public bool Inert { get; init; }
+
+    /// <summary>For something thrown with a fuse: what it does when it goes off (R40).</summary>
+    public BurstKind Burst { get; init; }
 
     /// <summary>Seconds between shots.</summary>
     public float ShotInterval => 1f / MathF.Max(ShotsPerSecond, 0.01f);
@@ -196,17 +235,21 @@ public static partial class Arsenal
         FlashRadius = 0f,
     };
 
-    /// <summary>Guard rifle (common assault-rifle type): sprays when held, heard across the level.</summary>
+    /// <summary>
+    /// Guard rifle (common assault-rifle type): sprays when held, heard across the level. It was the Kolt-Varga until 2.0.0 (D-619), and
+    /// keeps that id: levels players made in 1.0.0 name it.
+    /// </summary>
     public static WeaponDefinition KoltVarga74 { get; } = new()
     {
         Id = "kolt_varga_74",
-        Name = "KOLT-VARGA 74",
+        Name = "KLT-VARGA 74",
         Ammo = AmmoKind.Machine,
         Mode = FireMode.Automatic,
         MagazineSize = 30,
         StartingReserve = 120,
         ShotsPerSecond = 10f,
         Damage = 20f,
+        HeadAlwaysKills = true,
         ReloadSeconds = 2f,
         ReloadClickSeconds = 1.2f,
         RaiseSeconds = 0.4f,
@@ -236,6 +279,7 @@ public static partial class Arsenal
         StartingReserve = 20,
         ShotsPerSecond = 0.8f,
         Damage = 100f,
+        HeadAlwaysKills = true,
         ReloadSeconds = 2.6f,
         ReloadClickSeconds = 1.7f,
         RaiseSeconds = 0.5f,
@@ -474,6 +518,12 @@ public static partial class Arsenal
         FlashRadius = 0f,
     };
 
+    /// <summary>
+    /// Quill's dog biscuits (MANSION): thrown with the trigger. A dog that smells one forgets whatever it was following.
+    /// Not one of <see cref="Everything"/>.
+    /// </summary>
+    public static WeaponDefinition Biscuit { get; } = Cricket with { Id = "biscuit", Name = "DOG BISCUITS", MagazineSize = 3, StartingMagazine = 3 };
+
     /// <summary>The core four, in the order the number keys pick them.</summary>
     public static IReadOnlyList<WeaponDefinition> CoreFour { get; } = [Wren9, HaldenS, KoltVarga74, Longacre];
 
@@ -493,8 +543,8 @@ public static partial class Arsenal
         }
 
         return id == Kettle.Id ? Kettle : id == Camera.Id ? Camera : id == Cricket.Id ? Cricket : id == Nightcap.Id ? Nightcap : id == Blinker.Id ? Blinker
-            : id == LongacreQuiet.Id ? LongacreQuiet : id == Detonator.Id ? Detonator
-            : id == Krieg.Id ? Krieg : id == KriegQuiet.Id ? KriegQuiet : id == OpusMagnum.Id ? OpusMagnum : null;
+            : id == LongacreQuiet.Id ? LongacreQuiet : id == Detonator.Id ? Detonator : id == Biscuit.Id ? Biscuit
+            : id == Krieg.Id ? Krieg : id == KriegQuiet.Id ? KriegQuiet : id == OpusMagnum.Id ? OpusMagnum : FindActTwo(id);
     }
 
     /// <summary>

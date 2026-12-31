@@ -22,6 +22,9 @@ public sealed class DoorView : IDisposable
     /// <summary>How far a swing door opens, in degrees.</summary>
     public const float SwingDegrees = 100f;
 
+    /// <summary>Doors with a number or an arrow on them, and their handle in the middle or none: they are never drawn the other way round.</summary>
+    private static readonly string[] ReadsOneWay = ["hatch_steel", "ticket_gate"];
+
     private readonly Mesh _mesh;
     private readonly Texture2D _texture;
     private readonly DoorKind _kind;
@@ -53,24 +56,7 @@ public sealed class DoorView : IDisposable
         _height = LeafHeight(portal);
 
         // Built in its own space: X along the opening from the hinge side, Y up from the sill.
-        MeshBuilder builder = new();
-        float repeat = MathF.Max(_width, _height);
-        if (def.Window)
-        {
-            // A vision panel: the leaf is built as four pieces round a hole at head height.
-            float left = _width / 2f - DoorRules.WindowHalfWidth, right = _width / 2f + DoorRules.WindowHalfWidth;
-            float back = -Thickness / 2f, front = Thickness / 2f;
-            builder.AddBox(new Vector3(0f, 0f, back), new Vector3(_width, DoorRules.WindowBottom, front), Color.White, repeat);
-            builder.AddBox(new Vector3(0f, DoorRules.WindowTop, back), new Vector3(_width, _height, front), Color.White, repeat);
-            builder.AddBox(new Vector3(0f, DoorRules.WindowBottom, back), new Vector3(left, DoorRules.WindowTop, front), Color.White, repeat);
-            builder.AddBox(new Vector3(right, DoorRules.WindowBottom, back), new Vector3(_width, DoorRules.WindowTop, front), Color.White, repeat);
-        }
-        else
-        {
-            builder.AddBox(new Vector3(0f, 0f, -Thickness / 2f), new Vector3(_width, _height, Thickness / 2f), Color.White, repeat);
-        }
-
-        _mesh = builder.Upload(device);
+        _mesh = BuildLeaf(def, _width, _height).Upload(device);
 
         // One small square, facing +Z, drawn once for each bullet mark on the leaf.
         const float half = EffectsView.MarkHalfSize;
@@ -93,6 +79,60 @@ public sealed class DoorView : IDisposable
         N.Vector2 along = N.Vector2.Normalize(portal.B - portal.A);
         float turn = MathF.Atan2(-along.Y, along.X);
         _placement = Matrix.CreateRotationY(turn) * Matrix.CreateTranslation(portal.A.X, portal.Sill, portal.A.Y);
+    }
+
+    /// <summary>
+    /// A shut leaf in its own space: X along the opening from the hinge side, Y up from the sill. A door that is a picture of a door is
+    /// fitted to the leaf whole. It used to be laid on at the leaf's height both ways, so a leaf 1.2 m wide showed the left half of its
+    /// picture and no handle, and each piece round a window began the picture again. A door that is only a surface (a hidden one, the
+    /// same as its wall) keeps its own proportions.
+    /// </summary>
+    /// <param name="def">The door.</param>
+    /// <param name="width">Width of the leaf.</param>
+    /// <param name="height">Height of the leaf.</param>
+    public static MeshBuilder BuildLeaf(DoorDef def, float width, float height)
+    {
+        MeshBuilder builder = new();
+        float back = -Thickness / 2f, front = Thickness / 2f, most = MathF.Max(width, height);
+        bool picture = WholePictures.Is(def.Texture), fromHinge = picture && !ReadsOneWay.Contains(def.Texture);
+        Vector2 metres = picture ? new Vector2(width, height) : new Vector2(most);
+
+        void Piece(float x0, float y0, float x1, float y1)
+        {
+            // Both have the top of the leaf at the top of the texture. Across, a door's picture starts at the hinge on either side,
+            // so its handle, painted on the right, is at the edge that opens; anything else reads from its own left.
+            Vector3 min = new(x0, y0, back), max = new(x1, y1, front);
+            (float farLeft, float farRight) = fromHinge ? (x1, x0) : (width - x1, width - x0);
+            float top = (height - y1) / metres.Y, bottom = (height - y0) / metres.Y, edge = Thickness / most;
+            builder.AddBoxFace(min, max, BoxSide.Back, new Vector2(x0 / metres.X, top), new Vector2(x1 / metres.X, bottom))
+                .AddBoxFace(min, max, BoxSide.Front, new Vector2(farLeft / metres.X, top), new Vector2(farRight / metres.X, bottom))
+                .AddBoxFace(min, max, BoxSide.Left, new Vector2(0f, top), new Vector2(edge, bottom))
+                .AddBoxFace(min, max, BoxSide.Right, new Vector2(0f, top), new Vector2(edge, bottom))
+                .AddBoxFace(min, max, BoxSide.Top, new Vector2(x0 / metres.X, 0f), new Vector2(x1 / metres.X, edge))
+                .AddBoxFace(min, max, BoxSide.Bottom, new Vector2(x0 / metres.X, 0f), new Vector2(x1 / metres.X, edge));
+        }
+
+        if (!def.Window)
+        {
+            Piece(0f, 0f, width, height);
+            return builder;
+        }
+
+        // A vision panel: the leaf is built as four pieces round a hole at head height.
+        float left = width / 2f - DoorRules.WindowHalfWidth, right = width / 2f + DoorRules.WindowHalfWidth;
+        float foot = def.Slot ? DoorRules.SlotTop : 0f;
+        Piece(0f, foot, width, DoorRules.WindowBottom);
+        if (def.Slot)
+        {
+            // The two feet either side of the slot under it.
+            Piece(0f, 0f, width / 2f - DoorRules.SlotHalfWidth, foot);
+            Piece(width / 2f + DoorRules.SlotHalfWidth, 0f, width, foot);
+        }
+
+        Piece(0f, DoorRules.WindowTop, width, height);
+        Piece(0f, DoorRules.WindowBottom, left, DoorRules.WindowTop);
+        Piece(right, DoorRules.WindowBottom, width, DoorRules.WindowTop);
+        return builder;
     }
 
     /// <summary>How tall a gate between two pieces of open ground is drawn, in metres.</summary>
@@ -218,7 +258,9 @@ public sealed class DoorView : IDisposable
         front = Vector3.TransformNormal(worldNormal, toLeaf).Z >= 0f;
 
         // The sim strikes the doorway's middle plane; the face is half the leaf's thickness out from it.
-        local = new Vector3(point.X, point.Y, (front ? 1f : -1f) * (Thickness / 2f + EffectsView.MarkLift));
+        // And all of the mark is on it: half of one at the edge would hang in the air once the door is open.
+        const float half = EffectsView.MarkHalfSize;
+        local = new Vector3(Math.Clamp(point.X, half, MathF.Max(half, width - half)), Math.Clamp(point.Y, half, MathF.Max(half, height - half)), (front ? 1f : -1f) * (Thickness / 2f + EffectsView.MarkLift));
         return point.X >= 0f && point.X <= width && point.Y >= 0f && point.Y <= height;
     }
 

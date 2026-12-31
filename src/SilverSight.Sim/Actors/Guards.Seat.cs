@@ -71,7 +71,7 @@ public sealed partial class Guards
             for (int i = 0; i < _guards.Length; i++)
             {
                 GuardState guard = _guards[i];
-                if (guard.SeesPlayer && !_figures.States[guard.Figure].IsDown && !guard.Def.Dummy && guard.Mind is not (GuardMind.Reserve or GuardMind.Down))
+                if (guard.SeesPlayer && !_figures.States[guard.Figure].IsDown && !guard.Senseless && guard.Mind is not (GuardMind.Reserve or GuardMind.Down))
                 {
                     return true;
                 }
@@ -89,12 +89,12 @@ public sealed partial class Guards
             for (int i = 0; i < _guards.Length; i++)
             {
                 GuardState guard = _guards[i];
-                if (_figures.States[guard.Figure].IsDown || guard.Def.Dummy || guard.GaveUpForGood || guard.Mind is GuardMind.Reserve or GuardMind.Down)
+                if (_figures.States[guard.Figure].IsDown || guard.Senseless || guard.GaveUpForGood || guard.Mind is GuardMind.Reserve or GuardMind.Down)
                 {
                     continue;
                 }
 
-                if (guard.SeesPlayer || guard.HasSpotted || guard.Mind is GuardMind.Investigate or GuardMind.Search or GuardMind.Spotted or GuardMind.Curious)
+                if (guard.SeesPlayer || guard.HasSpotted || guard.Mind is GuardMind.Investigate or GuardMind.Search or GuardMind.Spotted or GuardMind.Curious or GuardMind.Cover)
                 {
                     return true;
                 }
@@ -138,7 +138,7 @@ public sealed partial class Guards
     /// a cover that holds, a man going down the aisle is nothing to stand for: it is doubt that gets him up.
     /// </remarks>
     private bool StaysSeated(GuardState guard) =>
-        guard.Mind == GuardMind.Post && guard.Notice < Suspicious && !guard.Alert && !(guard.SeesPlayer && !Disguised) && !AlarmOn;
+        !guard.Blind && guard.Mind == GuardMind.Post && guard.Notice < Suspicious && !guard.Alert && !(guard.SeesPlayer && !Disguised) && !AlarmOn;
 
     /// <summary>Gets a seated man to his feet in front of his seat. Does nothing to anyone else.</summary>
     private void StandUp(int index)

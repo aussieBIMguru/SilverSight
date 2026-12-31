@@ -42,6 +42,7 @@ public sealed partial class HudRenderer
     private static readonly Color Unlit = new(34, 38, 42, 150);
     private static readonly Color CrosshairColour = new(255, 70, 48);
     private static readonly Color HitColour = new(220, 30, 24);
+    private static readonly Color LateColour = new(255, 96, 72);
     private static readonly Color Brass = new(214, 170, 70);
     private static readonly Color BulletTip = new(196, 120, 80);
 
@@ -53,9 +54,19 @@ public sealed partial class HudRenderer
     /// <summary>Draws everything the state asks for. Call between the canvas's Begin and End.</summary>
     public void Draw(HudCanvas canvas, in HudState state)
     {
-        if (state.Scope)
+        if (state.Scope && state.LauncherSight)
+        {
+            DrawLauncherSight(canvas, state);
+        }
+        else if (state.Scope)
         {
             DrawScope(canvas);
+        }
+
+        if (state.WhiteOut > 0f)
+        {
+            // Over the world and under the HUD: you can still read your health, and nothing else.
+            canvas.Rect(0, 0, canvas.Width, canvas.Height, (state.Calm ? new Color(96, 98, 102) : Color.White) * state.WhiteOut);
         }
 
         if (state.DeathFade > 0f)
@@ -129,6 +140,7 @@ public sealed partial class HudRenderer
                 SilverSight.Sim.Actors.DisguiseFault.TooClose => ": TOO CLOSE",
                 SilverSight.Sim.Actors.DisguiseFault.Running => ": RUNNING (HOLD WALK)",
                 SilverSight.Sim.Actors.DisguiseFault.BeingChecked => ": HE IS CHECKING FACES. SIT DOWN",
+                SilverSight.Sim.Actors.DisguiseFault.OpeningCase => ": OPENING THE CASE",
                 _ => state.Seated ? ": SEATED" : state.OutOfSight ? ": OUT OF SIGHT" : string.Empty,
             };
             bool wrong = state.Fault != SilverSight.Sim.Actors.DisguiseFault.None;
@@ -144,6 +156,11 @@ public sealed partial class HudRenderer
             }
         }
 
+        if (state.Scanner && state.Screen == HudScreen.None)
+        {
+            DrawRadar(canvas, state.Radar, state.RadarAhead);
+        }
+
         if (state.Waiting is not null && state.Screen == HudScreen.None)
         {
             // The wait: top middle, minutes and seconds, redder and beating in its last ten seconds.
@@ -152,10 +169,30 @@ public sealed partial class HudRenderer
             _text.Clear().Append(state.Waiting).Append(' ').Append(whole / 60).Append(':').Append((char)('0' + whole % 60 / 10)).Append((char)('0' + whole % 10));
             int width = _text.Length * PixelFont.Advance;
             int x = (canvas.Width - width) / 2;
-            bool late = whole <= WaitingLateSeconds;
+            // A chance is green while it is open and plain until then: red is for time running out.
+            bool late = whole <= WaitingLateSeconds && state.WaitingChance is null;
             float beat = late && !state.Calm ? 0.7f + 0.3f * MathF.Sin(state.Seconds * 8f) : 1f;
+            if (late)
+            {
+                // On a dark plate, and brighter: dark red was lost against a red lamp just when it mattered most.
+                canvas.Rect(x - 3, Margin - 2, width + 5, PixelFont.GlyphHeight + 4, Shadow);
+            }
+
             canvas.Text(_text, x + 1, Margin + 1, Shadow);
-            canvas.Text(_text, x, Margin, (late ? HitColour : Ink) * beat);
+            canvas.Text(_text, x, Margin, (late ? LateColour : state.WaitingChance == true ? GoColour : Ink) * beat);
+        }
+
+        if (state.Tally is not null && state.Waiting is null && state.Screen == HudScreen.None)
+        {
+            _text.Clear().Append(state.Tally);
+            int x = (canvas.Width - _text.Length * PixelFont.Advance) / 2;
+            canvas.Text(_text, x + 1, Margin + 1, Shadow);
+            canvas.Text(_text, x, Margin, Ink);
+        }
+
+        if (state.Partner is not null && state.PartnerDoes != SilverSight.Sim.PartnerDoing.Nothing && state.Screen == HudScreen.None)
+        {
+            DrawPartner(canvas, state);
         }
 
         if (state.Message is not null && state.MessageAlpha > 0f)
@@ -172,7 +209,7 @@ public sealed partial class HudRenderer
             _text.Clear().Append(state.Prompt);
             int width = _text.Length * PixelFont.Advance;
             int x = (canvas.Width - width) / 2;
-            int y = canvas.Height * PromptAtPercent / 100;
+            int y = canvas.Height * (state.PromptLow ? PromptLowPercent : PromptAtPercent) / 100;
             Color ink = state.PromptPossible ? Ink : Ink * 0.55f;
             canvas.Text(_text, x + 1, y + 1, Shadow);
             canvas.Text(_text, x, y, ink);
@@ -191,25 +228,31 @@ public sealed partial class HudRenderer
             _whole.Clear().Append('"').Append(state.Subtitle).Append('"');
             _whole.Replace('"', '\'');
             int most = Math.Max(8, (canvas.Width - 2 * Margin) / PixelFont.Advance);
-            int rows = 0;
-            for (int at = 0; at < _whole.Length; rows++)
-            {
-                at = WrapNext(_whole, WrapEnd(_whole, at, most));
-            }
+            int rows = RowsOf(_whole, most);
+            most = EvenRows(_whole, most);
 
-            int y = canvas.Height - Margin - PixelFont.GlyphHeight - SubtitleRisePixels - (rows - 1) * PixelFont.LineHeight;
+            int y = canvas.Height - Margin - PixelFont.GlyphHeight - SubtitleRise(state) - (rows - 1) * PixelFont.LineHeight;
             Color ink = (state.SubtitleShout ? ShoutInk : SpeechInk) * state.SubtitleAlpha;
             for (int at = 0; at < _whole.Length; y += PixelFont.LineHeight)
             {
                 int end = WrapEnd(_whole, at, most);
                 _text.Clear().Append(_whole, at, end - at);
                 int x = Math.Max(Margin, (canvas.Width - _text.Length * PixelFont.Advance) / 2);
+
+                // On a dark band: over snow and lit walls the words alone were hard to read.
+                canvas.Rect(x - SubtitleBandPixels, y - 1, _text.Length * PixelFont.Advance + 2 * SubtitleBandPixels - 1, PixelFont.LineHeight, Color.Black * (SubtitleBandInk * state.SubtitleAlpha));
                 canvas.Text(_text, x + 1, y + 1, Shadow * state.SubtitleAlpha);
                 canvas.Text(_text, x, y, ink);
                 at = WrapNext(_whole, end);
             }
         }
     }
+
+    /// <summary>How far the dark band behind a subtitle goes past its words at either side, in low-res pixels, and how dark it is, 0 to 1. First guesses.</summary>
+    public const int SubtitleBandPixels = 4;
+
+    /// <inheritdoc cref="SubtitleBandPixels"/>
+    public const float SubtitleBandInk = 0.5f;
 
     // The whole of a subtitle with its quotation marks, before it is cut into rows.
     private readonly StringBuilder _whole = new(160);
@@ -237,11 +280,38 @@ public sealed partial class HudRenderer
         return start + most;
     }
 
+    /// <summary>How many rows a text takes when no row is longer than <paramref name="most"/> letters.</summary>
+    public static int RowsOf(StringBuilder text, int most)
+    {
+        int rows = 0;
+        for (int at = 0; at < text.Length; rows++)
+        {
+            at = WrapNext(text, WrapEnd(text, at, most));
+        }
+
+        return rows;
+    }
+
+    /// <summary>The shortest limit that takes no more rows than <paramref name="most"/> does: the rows come out about even, and no word is left on one by itself.</summary>
+    public static int EvenRows(StringBuilder text, int most)
+    {
+        int rows = RowsOf(text, most), least = most;
+        while (rows > 1 && least > 8 && RowsOf(text, least - 1) == rows)
+        {
+            least--;
+        }
+
+        return least;
+    }
+
     /// <summary>Where the next row starts after one that ended at <paramref name="end"/>: past the space it was broken at.</summary>
     public static int WrapNext(StringBuilder text, int end) => end < text.Length && text[end] == ' ' ? end + 1 : end;
 
     /// <summary>How far down the view the Use prompt sits, as a percentage of its height, and how thick its bar is.</summary>
     public const int PromptAtPercent = 62;
+
+    /// <summary>The same for a prompt kept low (<see cref="HudState.PromptLow"/>). A first guess.</summary>
+    public const int PromptLowPercent = 78;
 
     /// <inheritdoc cref="PromptAtPercent"/>
     public const int PromptBarPixels = 3;
@@ -252,6 +322,11 @@ public sealed partial class HudRenderer
     /// <summary>How far above the message line a subtitle sits, in low-res pixels.</summary>
     public const int SubtitleRisePixels = 26;
 
+    /// <summary>How far above the message line a subtitle sits just now: over whatever is written at the lower left, why the mission failed or what the player passes as.</summary>
+    public static int SubtitleRise(in HudState state) =>
+        state.MissionFailed ? 4 * PixelFont.LineHeight + 4 : state.Disguised ? 3 * PixelFont.LineHeight + 4 : SubtitleRisePixels;
+
+    private static readonly Color GoColour = new(110, 220, 120);
     private static readonly Color SpeechInk = new(206, 214, 170);
     private static readonly Color ShoutInk = new(255, 214, 120);
 
@@ -365,6 +440,26 @@ public sealed partial class HudRenderer
         canvas.Rect(x + gap + 1, y, tick, 1, CrosshairColour);
         canvas.Rect(x, y - gap - tick, 1, tick, CrosshairColour);
         canvas.Rect(x, y + gap + 1, 1, tick, CrosshairColour);
+    }
+
+    /// <summary>Steps in the scanner's bar, and the size of one, in pixels.</summary>
+    private const int RadarSteps = 10, RadarStepWidth = 4, RadarStepHeight = 7;
+
+    /// <summary>What the scanner beeps, drawn: steps that light as metal gets nearer, and a word over them for when it is straight ahead.</summary>
+    private void DrawRadar(HudCanvas canvas, float near, bool ahead)
+    {
+        int left = canvas.Width - Margin - RadarSteps * (RadarStepWidth + 1) + 1, top = canvas.Height - Margin - PixelFont.GlyphHeight * 2 - RadarStepHeight - 8;
+        int lit = near > 0f ? Math.Clamp((int)MathF.Ceiling(near * RadarSteps), 1, RadarSteps) : 0;
+        Color colour = ahead ? HitColour : Ink;
+        for (int i = 0; i < RadarSteps; i++)
+        {
+            canvas.Rect(left + i * (RadarStepWidth + 1), top, RadarStepWidth, RadarStepHeight, i < lit ? colour : Unlit);
+        }
+
+        _text.Clear().Append(lit == 0 ? "NO METAL" : ahead ? "METAL AHEAD" : "METAL NEAR");
+        int x = canvas.Width - Margin - HudCanvas.TextWidth(_text.Length), y = top - PixelFont.LineHeight;
+        canvas.Text(_text, x + 1, y + 1, Shadow);
+        canvas.Text(_text, x, y, lit == 0 ? Ink * 0.6f : colour);
     }
 
     /// <summary>Magazine (large) and reserve (small) at lower right, with a round drawn beside them.</summary>

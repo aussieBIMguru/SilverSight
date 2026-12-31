@@ -60,6 +60,8 @@ public sealed class InputBindings
 
         b.Keys[CommandButtons.Melee] = [Microsoft.Xna.Framework.Input.Keys.F];
         b.Keys[CommandButtons.Inventory] = [Microsoft.Xna.Framework.Input.Keys.I];
+        b.Keys[CommandButtons.Special] = [Microsoft.Xna.Framework.Input.Keys.V];
+        b.PadButtons[CommandButtons.Special] = [Buttons.DPadUp];
         b.MouseButtons[CommandButtons.Melee] = [MouseButton.Middle];
         b.PadButtons[CommandButtons.Melee] = [Buttons.RightStick];
 

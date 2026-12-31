@@ -73,6 +73,7 @@ public static partial class Embassy
         b.Prop("hall.tub.w", Hall, new Vector3(18.6f, 0f, 0.3f), new Vector3(19.4f, 1.5f, 1.1f), "hedge", 1f);
         b.Prop("hall.tub.e", Hall, new Vector3(24.6f, 0f, 0.3f), new Vector3(25.4f, 1.5f, 1.1f), "hedge", 1f);
         b.Prop("hall.book", Hall, new Vector3(16.2f, 0f, 4.4f), new Vector3(16.9f, 0.9f, 5.6f), "wood_polished", 1f);
+        b.Item(GuestList, Hall, new Vector3(16.6f, 0.9f, 4.6f), ItemKind.Quest);
         b.Button("alarm.hall", Hall, new Vector3(27.97f, 1.3f, 1.4f), ButtonAction.Alarm, "button_hurt");
 
         // The cloakroom: a counter, racks of coats behind it, and behind the last rack what Quill left.

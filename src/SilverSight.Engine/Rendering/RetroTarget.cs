@@ -33,7 +33,7 @@ public sealed class RetroTarget : IDisposable
 
     /// <summary>
     /// The low-res picture itself, as last drawn: for showing it somewhere other than the whole window, such
-    /// as a panel of the level designer. It is replaced when the size changes; don't keep hold of it.
+    /// as the photograph on a casualty form. It is replaced when the size changes; don't keep hold of it.
     /// </summary>
     public Texture2D Picture => _target;
 

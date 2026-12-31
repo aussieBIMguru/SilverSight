@@ -121,7 +121,7 @@ public static partial class Prison
         // The gate log's desk, against the north wall: whoever keeps it has their back to the gate.
         Stand(b, CellLobby, y, 33.8f, 4.05f, 35.4f, 4.6f, 1.05f, "wood_dark", 1.2f);
         Stand(b, CellLobby, y, 34.4f, 9.6f, 35.7f, 10.7f, 1.3f, "crate_metal");
-        Hang(b, Block, "sign_exit", new Vector3(29.93f, y + 2.3f, 6.2f), new Vector3(29.97f, y + 2.6f, 7f), 0.8f);
+        Hang(b, Block, "sign_exit", new Vector3(29.93f, y + 2.3f, 6.3f), new Vector3(29.97f, y + 2.6f, 6.9f), 0.6f);
         Hang(b, Block, "sign_danger", new Vector3(29.93f, y + 1.2f, 6.2f), new Vector3(29.97f, y + 1.8f, 6.8f), 0.6f);
     }
 
@@ -310,7 +310,7 @@ public static partial class Prison
         b.Drum("bay.drum.1", LoadingBay, new Vector3(45.6f, y, 6.3f));
         b.Drum("bay.drum.2", LoadingBay, new Vector3(46.6f, y, 6.4f));
         Hang(b, LoadingBay, "hazard_stripes", new Vector3(56.4f, y, -3f), new Vector3(57.9f, y + 0.02f, 1f), 1f);
-        Hang(b, LoadingBay, "sign_exit", new Vector3(57.93f, y + 3.7f, 1.3f), new Vector3(57.97f, y + 4f, 2.1f), 0.8f);
+        Hang(b, LoadingBay, "sign_exit_left", new Vector3(57.93f, y + 3.7f, 1.4f), new Vector3(57.97f, y + 4f, 2f), 0.6f);
         Hang(b, LoadingBay, "sign_danger", new Vector3(57.93f, y + 1.9f, 1.9f), new Vector3(57.97f, y + 2.5f, 2.5f), 0.6f);
     }
 

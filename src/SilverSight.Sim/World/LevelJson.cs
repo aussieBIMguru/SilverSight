@@ -8,7 +8,7 @@ namespace SilverSight.Sim.World;
 /// <summary>
 /// Levels as JSON (BRIEF §7, D-59): a <see cref="LevelDef"/> written out and read back with nothing lost.
 /// The records in <c>LevelDef.cs</c> are the format; this only says how they look in a file. The C# builders
-/// are the source until the level designer takes over (R11), and a test holds the shipped file to them.
+/// are the source, and a test holds the shipped file to them.
 /// </summary>
 public static class LevelJson
 {

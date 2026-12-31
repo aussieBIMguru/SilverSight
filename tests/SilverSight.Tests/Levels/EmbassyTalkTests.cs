@@ -85,6 +85,22 @@ public sealed class EmbassyTalkTests(ITestOutputHelper output)
         Assert.Equal(sim.People.SmallTalkSaid, Talk(sim).Length);
     }
 
+    /// <summary>The man of the Meridian (STORY, mission 5), whose two words CHAMBERS and RETREAT say again: he was not in the level until 31 Dec 2026.</summary>
+    [Fact]
+    public void TheGreyHairedMan_WishesAGuestGoodEvening_InsideTheFrontDoor_InTheVoiceHeHasEverAfter()
+    {
+        Level level = Build();
+        GameSim sim = At(level, new Vector3(22f, 0f, 1.6f));
+        Run(sim, People.SmallTalkLingerSeconds + 0.5f);
+        SpokenLine said = Assert.Single(Talk(sim));
+        Assert.Equal((Embassy.GreyMan, "Good evening."), (IdOf(sim, said), said.Text));
+        Assert.Equal(Voices.CouncillorVoice, Voices.OfSpeaker(level, sim.Guards.All, said.Guard));
+
+        // The same look as he has at the table in the ending, and in CHAMBERS.
+        FigureDef him = level.Def.Figures.Single(figure => figure.Id == Embassy.GreyMan);
+        Assert.Contains(Chambers.Build().Figures, figure => figure.Outfit == him.Outfit && figure.Held?.Says == said.Text);
+    }
+
     [Fact]
     public void AmongAGroup_OneSpeaksAtATime_WithAGapBetween()
     {

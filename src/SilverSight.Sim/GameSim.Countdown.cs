@@ -8,6 +8,9 @@ namespace SilverSight.Sim;
 /// <param name="Seconds">How long is left.</param>
 public readonly record struct Countdown(string Label, float Seconds)
 {
+    /// <summary>True for a chance that is open now, false for one being waited for, and null for time running out, which is what most counts are.</summary>
+    public bool? Chance { get; init; }
+
     /// <summary>The whole seconds every display shows for it: the screen's count, a board on a wall, a voice.</summary>
     public int Whole => WholeOf(Seconds);
 
@@ -25,12 +28,12 @@ public readonly record struct Countdown(string Label, float Seconds)
 // whose fuse is burning. Levels ask for nothing; a level with neither shows nothing.
 public sealed partial class GameSim
 {
-    /// <summary>What a door on a motor is called while it rises, and a charge while its fuse burns.</summary>
-    public const string ShutterLabel = "SHUTTER", FuseLabel = "CHARGE";
+    /// <summary>What a door on a motor is called while it rises, a charge while its fuse burns, and a copier while it runs.</summary>
+    public const string ShutterLabel = "SHUTTER", FuseLabel = "CHARGE", CopyLabel = "COPYING";
 
     /// <summary>
     /// The shortest wait running just now: a slow door opening (one that takes over
-    /// <see cref="SlowDoorSeconds"/>), or a planted charge on a fuse. Null when there is none.
+    /// <see cref="SlowDoorSeconds"/>), a planted charge on a fuse, or a copy that is timed (<see cref="DeviceDef.CopySeconds"/>). Null when there is none.
     /// </summary>
     public Countdown? Waiting
     {
@@ -42,19 +45,43 @@ public sealed partial class GameSim
                 return clock;
             }
 
+            // Then a hall held on television: who has seen the player, or who has been seized (GameSim.Standoff.cs).
+            if (StandoffShown is Countdown standoff)
+            {
+                return standoff;
+            }
+
             // Then someone being stood over by the men who came for them (GameSim.Snatch.cs).
             if (SnatchShown is Countdown taken)
             {
                 return taken;
             }
 
+            // Then a scanner that is blind for a moment (GameSim.Screening.cs), and a plane about to go (GameSim.Boarding.cs).
+            if ((ScreeningShown ?? BoardingShown) is Countdown airport)
+            {
+                return airport;
+            }
+
             float least = float.MaxValue;
             string label = string.Empty;
+
+            // A door somebody is opening from the far side, lock by lock (GameSim.Unlocks.cs).
+            if (UnlockShown is Countdown locks)
+            {
+                (least, label) = (locks.Seconds, locks.Label);
+            }
 
             // A car on a line that is about to reach the player (GameSim.Hazards.cs).
             if (RailCarDue is Countdown car)
             {
                 (least, label) = (car.Seconds, car.Label);
+            }
+
+            // A train, to somebody stood on its line (GameSim.Trains.cs).
+            if (TrainDue is Countdown train && train.Seconds < least)
+            {
+                (least, label) = (train.Seconds, train.Label);
             }
 
             for (int door = 0; door < Level.Doors.Count; door++)
@@ -75,10 +102,14 @@ public sealed partial class GameSim
             for (int i = 0; i < status.Count; i++)
             {
                 DeviceDef def = Level.Def.Devices[i];
-                if (def.Kind == DeviceKind.PlantSpot && def.Plant == ItemKind.Charge && def.FuseSeconds > 0f && !def.Trip
+                if (def.Kind == DeviceKind.PlantSpot && def.Plant == ItemKind.Charge && def.FuseSeconds is > 0f and < DeviceDef.NotThisMission && !def.Trip
                     && status[i].Planted && status[i].State != DeviceState.Broken && status[i].Timer > 0f && status[i].Timer < least)
                 {
                     (least, label) = (status[i].Timer, FuseLabel);
+                }
+                else if (def.CopySeconds > 0f && status[i].Planted && !status[i].Ready && status[i].Timer < least)
+                {
+                    (least, label) = (status[i].Timer, CopyLabel);
                 }
             }
 

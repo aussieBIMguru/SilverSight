@@ -51,6 +51,7 @@ public sealed partial class GameSim
         for (int i = 0; i < State.Steam.Length; i++)
         {
             State.Steam[i] = MathF.Max(0f, State.Steam[i] - stepSeconds);
+            State.Smoke[i] = MathF.Max(0f, State.Smoke[i] - stepSeconds);
         }
 
         bool pressed = input.IsHeld(CommandButtons.Gadget) && (_previousKettle & CommandButtons.Gadget) == 0;
@@ -238,7 +239,7 @@ public sealed partial class GameSim
                 _barWarned = -1;
                 if (top > passing.BarClearY)
                 {
-                    HurtPlayer(passing.BarDamage, -Vector3.UnitX, new Vector3(Player.Position.X, passing.BarClearY, Player.Position.Z));
+                    HurtPlayer(passing.BarDamage, -Vector3.UnitX, new Vector3(Player.Position.X, passing.BarClearY, Player.Position.Z), cause: DeathCauses.Gantry);
                     Messages.Add("STRUCK BY A GANTRY");
                 }
             }

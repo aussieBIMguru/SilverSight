@@ -77,7 +77,11 @@ public sealed partial class Devices
     public IReadOnlyList<(CardLevel Card, Vector3 Position)> LooseCards => _looseCards;
 
     /// <summary>Gives the player an item directly: for tests, and for bays that start you equipped.</summary>
-    public void Give(ItemKind kind, CardLevel card = CardLevel.None, string? key = null)
+    /// <param name="kind">What it is.</param>
+    /// <param name="card">For a keycard, its level.</param>
+    /// <param name="key">For a key, a quest item or a weapon, its id.</param>
+    /// <param name="count">For a weapon that is thrown, how many; 0 for the usual.</param>
+    public void Give(ItemKind kind, CardLevel card = CardLevel.None, string? key = null, int count = 0)
     {
         switch (kind)
         {
@@ -133,7 +137,7 @@ public sealed partial class Devices
                 break;
             case ItemKind.Weapon when key is not null:
                 // Not carried here: the sim hands it to the player's guns.
-                WeaponsFound.Enqueue(key);
+                WeaponsFound.Enqueue((key, count));
                 break;
         }
     }
@@ -144,8 +148,8 @@ public sealed partial class Devices
     /// <summary>Whether the player has put on a uniform. Whether it still fools anyone is the guards' to say.</summary>
     public bool HasUniform { get; private set; }
 
-    /// <summary>Ids of weapons picked up from the level and not yet handed to the player's guns: the sim empties it.</summary>
-    public Queue<string> WeaponsFound { get; } = new();
+    /// <summary>Ids of weapons picked up from the level and not yet handed to the player's guns, and how many of each (0 for the usual): the sim empties it.</summary>
+    public Queue<(string Id, int Count)> WeaponsFound { get; } = new();
 
     /// <summary>How many vests of armour have been picked up. The sim puts each on as it is taken.</summary>
     public int ArmourTaken { get; private set; }
@@ -155,7 +159,7 @@ public sealed partial class Devices
     {
         for (int i = 0; i < _itemTaken.Length; i++)
         {
-            _itemTaken[i] |= _level.Def.Items[i].Kind == kind;
+            _itemTaken[i] |= _level.Def.Items[i].Kind == kind && !_level.Def.Items[i].OnEveryClearance;
         }
     }
 
@@ -165,6 +169,15 @@ public sealed partial class Devices
         for (int i = 0; i < _itemTaken.Length; i++)
         {
             _itemTaken[i] |= _level.Def.Items[i].Id == id;
+        }
+    }
+
+    /// <summary>Leaves out every gadget's spot that is only there on a harder difficulty (<see cref="DeviceDef.From"/>).</summary>
+    public void LeaveOutBelow(int rank)
+    {
+        for (int i = 0; i < _status.Length; i++)
+        {
+            _status[i].LeftOut = Missions.Mission.RankOf(_level.Def.Devices[i].From) > rank;
         }
     }
 
@@ -232,8 +245,20 @@ public sealed partial class Devices
     private Vector3[] _itemAt = [];
     private int[] _itemCarrier = [];
 
-    /// <summary>True while a guard still has an item on him: it is not in the level to be seen or taken.</summary>
-    public bool ItemHeld(int item) => item >= 0 && item < _itemCarrier.Length && _itemCarrier[item] >= 0;
+    // The same for somebody who is no guard (VIENNA's contact), by figure: what they had on them lay at their feet from the start.
+    private int[] _itemBearer = [];
+
+    /// <summary>When there is another in place of each item taken; 0 for never.</summary>
+    private double[] _itemBackAt = [];
+
+    /// <summary>
+    /// Where each guard last stood on ground that can be stood on: what he had on him lies there, wherever he ends up.
+    /// A card at the bottom of a chasm is no use to anybody.
+    /// </summary>
+    private Vector3[] _footing = [];
+
+    /// <summary>True while somebody still has an item on them: it is not in the level to be seen or taken.</summary>
+    public bool ItemHeld(int item) => item >= 0 && item < _itemCarrier.Length && (_itemCarrier[item] >= 0 || _itemBearer[item] >= 0);
 
     /// <summary>Where an item lies: where the level put it, or beside the guard who dropped it.</summary>
     public Vector3 ItemPosition(int item) => item >= 0 && item < _itemAt.Length ? _itemAt[item] : _level.Def.Items[item].Position;
@@ -244,45 +269,101 @@ public sealed partial class Devices
         IReadOnlyList<ItemDef> items = _level.Def.Items;
         _itemAt = new Vector3[items.Count];
         _itemCarrier = new int[items.Count];
+        _itemBearer = new int[items.Count];
+        _itemBackAt = new double[items.Count];
+        _footing = new Vector3[_guards.All.Count];
+        for (int g = 0; g < _footing.Length; g++)
+        {
+            _footing[g] = _guards.BodyOf(g).Position;
+        }
+
         for (int i = 0; i < items.Count; i++)
         {
             _itemAt[i] = items[i].Position;
-            _itemCarrier[i] = -1;
+            _itemCarrier[i] = _itemBearer[i] = -1;
             for (int g = 0; g < _guards.All.Count && items[i].CarriedBy is not null; g++)
             {
                 _itemCarrier[i] = _guards.All[g].Id == items[i].CarriedBy ? g : _itemCarrier[i];
             }
+
+            for (int f = 0; f < _level.Figures.Count && _itemCarrier[i] < 0 && items[i].CarriedBy is not null; f++)
+            {
+                _itemBearer[i] = _level.Figures[f].Def.Id == items[i].CarriedBy ? f : _itemBearer[i];
+            }
         }
     }
 
-    /// <summary>A guard who had something on him and has gone down leaves it lying by him.</summary>
-    private void DropItemsOfFallenGuards()
+    private bool Deadly(int room) =>
+        room < 0 || (_level.Def.DeadlyFloors is DeadlyFloorDef deadly && Array.IndexOf(deadly.Rooms, _level.Rooms[room].Def.Id) >= 0);
+
+    /// <summary>Notes where everybody stands, but for whoever is over, or down in, a floor that kills.</summary>
+    private void NoteFooting()
+    {
+        for (int g = 0; g < _footing.Length; g++)
+        {
+            FigureState body = _guards.BodyOf(g);
+            _footing[g] = Deadly(body.Room) ? _footing[g] : body.Position;
+        }
+    }
+
+    /// <summary>How far apart the things one body drops lie, in metres, so that a key does not hide in a paper.</summary>
+    private const float DroppedApartMetres = 0.3f;
+
+    /// <summary>Anybody who had something on them and has gone down leaves it lying by them.</summary>
+    private void DropItemsOfTheFallen()
     {
         for (int i = 0; i < _itemCarrier.Length; i++)
         {
+            if (_itemBearer[i] >= 0 && _guards.FigureAt(_itemBearer[i]) is { IsDown: true } body)
+            {
+                int before = 0;
+                for (int other = 0; other < i; other++)
+                {
+                    before += _level.Def.Items[other].CarriedBy == _level.Def.Items[i].CarriedBy ? 1 : 0;
+                }
+
+                _itemAt[i] = body.Position + (DroppedCardOffset with { Y = 0f }) + Vector3.UnitZ * (before * DroppedApartMetres);
+                _itemBearer[i] = -1;
+            }
+
             if (_itemCarrier[i] >= 0 && _guards.All[_itemCarrier[i]].Mind == GuardMind.Down)
             {
-                Vector3 fell = _guards.BodyOf(_itemCarrier[i]).Position;
+                Vector3 fell = _footing[_itemCarrier[i]];
                 _itemAt[i] = fell - DroppedCardOffset with { Y = 0f };
                 _itemCarrier[i] = -1;
             }
         }
     }
 
-    /// <summary>Walking over an item takes it.</summary>
-    private void PickUp(Vector3 feet, List<SimEvent> events, List<string> messages)
+    /// <summary>Another in place of whatever is due back (<see cref="ItemDef.BackAfterSeconds"/>), but never under the player's hand.</summary>
+    private void PutBackItems(Vector3 feet, double seconds)
     {
-        DropItemsOfFallenGuards();
+        for (int i = 0; i < _itemBackAt.Length; i++)
+        {
+            if (_itemBackAt[i] > 0.0 && seconds >= _itemBackAt[i] && !InPickUpReach(_itemAt[i] - feet))
+            {
+                _itemBackAt[i] = 0.0;
+                _itemTaken[i] = false;
+            }
+        }
+    }
+
+    /// <summary>Walking over an item takes it.</summary>
+    private void PickUp(Vector3 feet, double seconds, List<SimEvent> events, List<string> messages)
+    {
+        NoteFooting();
+        DropItemsOfTheFallen();
         for (int i = 0; i < _itemTaken.Length; i++)
         {
             ItemDef item = _level.Def.Items[i];
-            if (_itemTaken[i] || _itemCarrier[i] >= 0 || !CanTake(_itemAt[i], feet))
+            if (_itemTaken[i] || ItemHeld(i) || !CanTake(_itemAt[i], feet))
             {
                 continue;
             }
 
             _itemTaken[i] = true;
-            Give(item.Kind, item.Card, item.Kind == ItemKind.Weapon ? item.Weapon : item.Id);
+            _itemBackAt[i] = item.BackAfterSeconds > 0f ? seconds + item.BackAfterSeconds : 0.0;
+            Give(item.Kind, item.Card, item.Kind == ItemKind.Weapon ? item.Weapon : item.Id, item.Count);
             events.Add(new SimEvent(SimEventKind.ItemPickedUp, i, _itemAt[i], Detail: (int)item.Kind));
             messages.Add(TakenMessage(item));
         }
@@ -338,7 +419,7 @@ public sealed partial class Devices
             if (!_cardDropped[i] && guard.Def.Carries != CardLevel.None && guard.Mind == GuardMind.Down)
             {
                 _cardDropped[i] = true;
-                _looseCards.Add((guard.Def.Carries, _guards.BodyOf(i).Position + DroppedCardOffset));
+                _looseCards.Add((guard.Def.Carries, _footing[i] + DroppedCardOffset));
             }
         }
     }

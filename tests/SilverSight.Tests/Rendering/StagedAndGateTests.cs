@@ -18,7 +18,7 @@ public sealed class StagedAndGateTests
     public void NoDoorInTheGame_IsDrawnTallerThanADoorCouldBe()
     {
         int openAir = 0;
-        foreach (CaseEntry entry in Cases.Campaign.Append(Cases.Rig))
+        foreach (CaseEntry entry in Cases.Campaign.Concat(Cases.ActTwo.Where(entry => entry.Built)).Append(Cases.Rig))
         {
             Level level = Bays.BuildRig(Cases.BayOf(entry), RigTime.Night, -1, []);
             foreach (int index in level.Doors)

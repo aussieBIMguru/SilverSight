@@ -1,8 +1,10 @@
 # SilverSight: Project Brief
 
-*Version 0.12 · 26 Dec 2026 · Owner: Gavin Nicholls*
+*Version 0.13 · 27 Dec 2026 · Owner: Gavin Nicholls*
 
 > **This is the plan the game was started from, not a description of what was built.** Since then the campaign grew from twelve missions to sixteen (§14 and §17 list the first twelve; [`CAMPAIGN.md`](CAMPAIGN.md) has them all), Varrick's fight became something else (D-180 on), and the game is released publicly (D-211). Where they differ, [`HANDOVER.md`](HANDOVER.md) and [`DECISIONS.md`](DECISIONS.md) are right.
+
+> **Act Two** (27 Dec 2026): another sixteen missions and a bonus, planned in [`ACT2.md`](ACT2.md) and [`ACT2_STORY.md`](ACT2_STORY.md). This brief still holds for how the game feels, looks and is built. The "acts" in §14 and §17 are the three parts of Act One.
 
 ## 1. Vision
 
@@ -12,7 +14,7 @@ The project is three things built together, in this order of dependence:
 
 1. **An engine:** a small, reusable late-90s-style 3D engine on MonoGame (rendering, collision, rooms and portals, audio synth, input).
 2. **A game:** guards, weapons, objectives, hostages and a set of missions.
-3. **A level designer:** an in-engine editor, so missions are drawn and play-tested rather than hand-written (§13).
+3. **A level designer:** an in-engine editor, so missions are drawn and play-tested rather than hand-written (§13). **Built in R11, never used for a mission, and taken out in R60 (D-603):** every level is written in C# with `LevelBuilder`. What this brief says of the designer elsewhere is history.
 
 **Setting:** the mid-1990s: chunky computers, pagers, tape reels, cables. **Tone:** straight, with dry wit. The threat is played for real; the humour is in the handler's remarks.
 
@@ -75,7 +77,6 @@ Code is **copied in**, not shared through a library. The games will pull in diff
 | Models, sounds, music, font | Built in code. No external asset files for now. |
 | Textures | **PNG files**, 32 to 64 pixels with small palettes. A generator tool (`tools/SilverSight.TextureGen`) draws the starter set in code into `assets/textures/generated`. The game loads PNGs at startup, and a file of the same name in `assets/textures/custom` always wins, so a hand repaint is never overwritten (D-49). |
 | Data | JSON through `System.Text.Json` source generation: camelCase, enums as strings, `schemaVersion` with migrations |
-| Designer UI | Dear ImGui through `ImGui.NET`, from M6 |
 | Tests | xUnit |
 | Platform | Windows first |
 
@@ -105,7 +106,7 @@ SilverSight/
   SilverSight.sln
   dev.ps1                    build, test, run, smoke and check from PowerShell
   src/
-    SilverSight/               exe: window, main loop, launch modes, the designer         [MonoGame]
+    SilverSight/               exe: window, main loop, launch modes                       [MonoGame]
     SilverSight.Engine/        renderer, retro target, HUD canvas, input, audio player    [MonoGame]
     SilverSight.Game/          scenes and HUD: turn sim state into pictures and sound     [Engine + Sim]
     SilverSight.Sim/           levels, movement, weapons, guards, hostages, objectives    [no MonoGame]
@@ -178,6 +179,7 @@ PolyGunner imitates flat-shaded 16-bit polygons. This game is one generation lat
 | Crouch | Left Ctrl | B |
 | Jump | Space | A |
 | Holster weapon | H | D-pad down |
+| Special: the weapon's other form (Act Two) | V | D-pad up |
 | Strike (knock out) | F, middle mouse | Right stick click |
 | Lean (while aiming) | Q / E | Left stick |
 | Run | Always on; Shift walks | Stick distance |
@@ -187,14 +189,14 @@ E leans only while aiming, so it never clashes with Use. Bindings are remappable
 
 ## 6. Weapons and gadgets
 
-All names and shapes are ours; the type in brackets says what each should *feel* like. The Wren, Halden, Kolt-Varga and Longacre are the core four and get made first. Weapon stats are data (`WeaponDefinition`).
+All names and shapes are ours; the type in brackets says what each should *feel* like. The Wren, Halden, Klt-Varga and Longacre are the core four and get made first. Weapon stats are data (`WeaponDefinition`).
 
 | Weapon | Role | Noise | Notes |
 |---|---|---|---|
 | **Knife** | Silent takedown | Silent | Instant from behind; can be thrown and picked up again |
 | **Wren 9** | Standard sidearm (PPK type) | Medium | Small, accurate, 7 rounds |
 | **Halden S** | Silenced pistol (modern 9 mm type) | Very low | Bigger magazine, slightly less damage |
-| **Kolt-Varga 74** | Guard rifle (AK-47 type) | High | Common, sprays when held |
+| **Klt-Varga 74** | Guard rifle (AK-47 type) | High | Common, sprays when held |
 | **Harrow 12** | Shotgun | High | Room clearer |
 | **Longacre** | Tactical sniper rifle | High | Two zoom levels, slow bolt, one torso shot kills |
 | **Grenade** | Thrown | Very high | Bounces, short fuse |
@@ -235,7 +237,7 @@ missions/<missionId>/
   actors.json       guards, patrols, hostages, cameras, spawn triggers
 ```
 
-**Authoring order:** C# builders first, exported to JSON once the format settles, with a test that they match (as PolyGunner did). Then the designer (§13) takes over and the JSON becomes the source. The format is designed for the designer from day one: stable ids on everything, plain records, no logic in the data.
+**Authoring:** C# builders are the source, and stay so (D-603). The format can be written to JSON and read back with nothing lost, with a test that the two match: stable ids on everything, plain records, no logic in the data.
 
 **The validator** catches: overlapping rooms on one level, portals that don't touch both rooms, pads outside a room, unreachable objectives, keys behind their own doors, guards with broken patrols, and hostages with no route to an exit.
 
@@ -262,7 +264,8 @@ Idle / Patrol ──noise──> Investigate ──nothing found──> Return
 - Choices: stand and fire, kneel and fire, sidestep, roll, advance, throw a grenade (rare). They don't use cover or flank as a team. They're classic, readable guards with better eyes and ears.
 - **Shots are dice, not lasers, and guards get more accurate the closer you are.** Up close they're dangerous; across a yard they mostly miss. Your speed, their stance and the difficulty shift the odds. The falloff is one tuning curve per weapon. The first shot after spotting you nearly always misses, so you get a warning.
 - **At most 3 guards fire at once** (first guess); the others move. This keeps groups readable.
-- **Toughness:** on Secret Agent an ordinary guard takes 3 to 4 pistol shots to the body, or one to the head.
+- **As a group (R39):** shoot at one and those about him know it. Two or three close in together and stop short to aim; the rest hold, guns up, facing it. One man checks a body; the others take it as a cue to search.
+- **Toughness:** on Secret Agent an ordinary guard takes 3 to 4 pistol shots to the body, or one to the head. One who already knows he is under attack may only be staggered by the first head shot, for about a second: never on Agent, half the time on Secret Agent, always on Covert Agent. The big guns always kill with one.
 - **Hit reactions** depend on the body part and interrupt what the guard was doing. They're a reward for accuracy, not decoration.
 - **Surrender:** aim up close at a guard who hasn't noticed you. He drops the weapon; some try something if you look away. Wounded guards fight on.
 - **Holding a guard up, then knocking him out, is the default.** Once his hands are up, walk in and strike: he is out for the mission and nobody heard a thing. You may shoot him instead, but the game should make the pacifist route the natural one: it is quieter, it costs nothing, and the results screen counts it. An unconscious guard who is found raises the alarm, as a body does.
@@ -367,7 +370,7 @@ The sound is half the nostalgia. Everything is still made in code, but PolyGunne
 
 ## 13. Level designer
 
-An editor in the same exe, using the game's own renderer. PolyGunner shows this works.
+**Taken out in R60 (D-603).** What follows is what it was meant to be. An editor in the same exe, using the game's own renderer. PolyGunner shows this works.
 
 - **Plan view:** draw room outlines on a grid, floor by floor; drag corners and walls; snap portals between touching rooms.
 - **3D view:** fly around, set floor and ceiling heights, slopes, textures and lights; place props, guards, hostages and pads.
@@ -468,6 +471,18 @@ Work happens in **rounds**. The rules are in [`CLAUDE.md`](../CLAUDE.md), and on
 
 M10 to M12 are several rounds each, about one mission per round.
 
+### Stage 3: Act Two
+
+| # | Milestone | Done when |
+|---|---|---|
+| **M14** | Armoury | Guards react better (R39); the Crimson 8, the suitcase gun and the new thrown things feel right in a test bay |
+| **M15** | Part 1 | SIEGE, STREETS, RAID, CHAMBERS, played, reviewed and on the desk behind a switch |
+| **M16** | Part 2 | SUBWAY to PLANE |
+| **M17** | Part 3 and the bonus | RETREAT to HAVEN, RESCUE |
+| **M18** | Finish | Epilogue, second credits, balance, version 2.0.0 |
+
+Detail in [`ACT2.md`](ACT2.md) §7.
+
 M4 and M5 are the gate. If fighting a handful of guards on the rig isn't fun, we fix that before building any game on top.
 
 **Out of scope for now:** multiplayer, split screen, vehicles, swimming, mid-mission saves, recorded voice (synthesised speech is in, on trial: D-128), external model files, console builds.
@@ -476,7 +491,7 @@ M4 and M5 are the gate. If fighting a handful of guards on the rig isn't fun, we
 
 **Settled with Gavin on 22 Dec 2026** (D-19 to D-30, D-49): art in code, except textures, which are PNG files he can repaint; authentic picture at 60 fps; widescreen; mouse and keyboard first; auto-aim on gamepad only; small jump; red hit marks; dip reload; carry everything; dials only when hit; guard toughness and brains; alarms; restart on failure; tone and era; disguise, Vienna, Corvane, jungle and hostages.
 
-**Hit marks:** a small red mark on the body where the shot landed, and nothing more: no pools, sprays or gore.
+**Hit marks:** a small red mark on the body where the shot landed, and a faint dark wisp off it that is gone in a quarter of a second (D-644). Nothing more: no pools, sprays or gore.
 
 **Also settled** (D-31 to D-40, D-84 on): twelve missions in three acts; the story in `STORY.md`; the dossier; three difficulties; one ending with details that change; text with voices (spoken words on trial since D-128, garbled before); real cities and unnamed enemies; about 6 allies against 20 guards in the jungle; how guards notice, react and fight.
 **Still open:** nothing that blocks a round. New questions go in the round file that needs them.

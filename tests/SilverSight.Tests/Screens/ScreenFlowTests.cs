@@ -231,7 +231,7 @@ public sealed class ScreenFlowTests : IDisposable
     {
         ScreenFlow flow = NewFlow();
         Press(flow, FlowKey.Other, FlowKey.Other);
-        Assert.Equal(["FILE 1   NEW FILE", "FILE 2   NEW FILE", "FILE 3   NEW FILE", "SHRED A FILE", "LEVEL DESIGNER", "SETTINGS", "QUIT"], flow.View().Lines);
+        Assert.Equal(["FILE 1   NEW FILE", "FILE 2   NEW FILE", "FILE 3   NEW FILE", "SHRED A FILE", "SETTINGS", "QUIT"], flow.View().Lines);
 
         Press(flow, FlowKey.Down, FlowKey.Confirm);
         Assert.Equal(FlowScreen.Clearance, flow.Screen);
@@ -460,6 +460,22 @@ public sealed class ScreenFlowTests : IDisposable
     }
 
     [Fact]
+    public void AMissionLostWithThePlayerAlive_GetsTheSameForm_SayingSo_AndADeathAfterItIsADeathAgain()
+    {
+        ScreenFlow flow = AtTheCases();
+        IntoTheMission(flow);
+        flow.Failed("THE MISSILE HAS GONE", 300f, 2, 5);
+        flow.Advance(2f);
+        FlowView form = flow.View();
+        Assert.Equal(("FAILURE REPORT", "MISSION FAILED"), (form.Title, form.Note));
+        Assert.Contains("CAUSE           THE MISSILE HAS GONE", form.Lines);
+        Assert.Equal(FlowAction.StartMission, flow.Press(FlowKey.Confirm).Action);
+
+        flow.Died("GUNFIRE", 5f, 0, 5);
+        Assert.Equal("CASUALTY FORM", flow.View().Title);
+    }
+
+    [Fact]
     public void LeftAlone_TheCasualtyFormComesUpByItself_AndItsOtherTwoLinesGoToTheDeskAndTheTitle()
     {
         ScreenFlow flow = AtTheCases();
@@ -590,44 +606,45 @@ public sealed class ScreenFlowTests : IDisposable
     }
 
     [Fact]
-    public void TheLevelDesigner_IsOnTheDrawer_ListsTheLevelsThereAre_AndComesBackToTheDrawer()
+    public void TheDrawersLines_EachGoWhereTheySay_AndSettingsComesBackToItsOwn()
     {
-        Assert.True(Levels.Save("gatehouse", ExampleLevel.Build(), out _));
-        ScreenFlow flow = NewFlow(custom: true);
-        // Up from the first card wraps to the foot of the drawer: quit, settings, then the designer.
-        Press(flow, FlowKey.Other, FlowKey.Other, FlowKey.Up, FlowKey.Up, FlowKey.Up, FlowKey.Confirm);
+        // Up from the first card wraps to the foot of the drawer: quit, then settings, then shred.
+        ScreenFlow flow = NewFlow();
+        Press(flow, FlowKey.Other, FlowKey.Other, FlowKey.Up, FlowKey.Up, FlowKey.Confirm);
+        Assert.Equal(FlowScreen.Settings, flow.Screen);
 
-        Assert.Equal(FlowScreen.Designer, flow.Screen);
-        Assert.Equal(["A NEW LEVEL", "GATEHOUSE", "THE RIG, TO LOOK AT"], flow.View().Lines);
-
-        Assert.Equal(new FlowRequest(FlowAction.OpenDesigner, Level: string.Empty), flow.Press(FlowKey.Confirm));
-        Press(flow, FlowKey.Down);
-        Assert.Equal(new FlowRequest(FlowAction.OpenDesigner, Level: "gatehouse"), flow.Press(FlowKey.Confirm));
-        Press(flow, FlowKey.Down);
-        Assert.Equal(new FlowRequest(FlowAction.OpenDesigner, Level: null), flow.Press(FlowKey.Confirm));
-
-        flow.DesignerClosed();
+        flow.Press(FlowKey.Back);
         Assert.Equal(FlowScreen.Files, flow.Screen);
-        Assert.Equal("LEVEL DESIGNER", flow.View().Lines[flow.View().Selected]);
+        Assert.Equal("SETTINGS", flow.View().Lines[flow.View().Selected]);
 
-        // Settings is the line under it, and quit under that.
-        Press(flow, FlowKey.Down, FlowKey.Down);
+        Press(flow, FlowKey.Down);
         Assert.Equal(FlowAction.Quit, flow.Press(FlowKey.Confirm).Action);
+        Press(flow, FlowKey.Up, FlowKey.Up, FlowKey.Confirm);
+        Assert.Equal(FlowScreen.Shred, flow.Screen);
     }
 
     [Fact]
-    public void ADesignerLevelWithAMission_IsACaseOnTheDesk_AlwaysOpen()
+    public void ALevelOfThePlayersOwnWithAMission_IsACaseOnTheDesk_AlwaysOpen()
     {
-        LevelDef level = LevelEdit.AddObjective(ExampleLevel.Build(), new ObjectiveDef("out", ObjectiveKind.Escape, "Leave by the yard") { Targets = ["yard"] }).Level;
-        Assert.True(Levels.Save("gatehouse", level with { Mission = level.Mission! with { Title = "The Gatehouse", Briefing = ["Get out."] } }, out _));
-        Assert.True(Levels.Save("plain", ExampleLevel.Build(), out _));
+        LevelBuilder b = new("own");
+        b.Box("yard", 0f, 0f, 8f, 8f, 0f, 3f, new RoomLook("concrete_wall", "floor_tiles", "ceiling_panels"));
+        b.Pad("start", "yard", new System.Numerics.Vector3(1f, 0f, 1f), 0f);
+        LevelDef plain = b.Build();
+        MissionDef mission = new("The Gatehouse")
+        {
+            Briefing = ["Get out."], Objectives = [new ObjectiveDef("out", ObjectiveKind.Escape, "Leave by the yard") { Targets = ["yard"] }],
+        };
+        Directory.CreateDirectory(Levels.Folder);
+        File.WriteAllText(Levels.PathOf("gatehouse"), LevelJson.Write(plain with { Mission = mission }));
+        File.WriteAllText(Levels.PathOf("plain"), LevelJson.Write(plain));
 
         // Below the platform and the old rig.
         ScreenFlow flow = AtTheCases(custom: true);
         Press(flow, FlowKey.Down, FlowKey.Down);
         FlowView desk = flow.View();
         Assert.Equal("++ THE GATEHOUSE         OPEN", desk.Lines[desk.Selected]);
-        Assert.DoesNotContain(desk.Lines, line => line.Contains("EXAMPLE", StringComparison.Ordinal));
+        Assert.Single(desk.Lines, line => line.StartsWith("++ THE GATE", StringComparison.Ordinal));
+        Assert.DoesNotContain(desk.Lines, line => line.Contains("PLAIN", StringComparison.Ordinal));
 
         flow.Press(FlowKey.Confirm);
         Assert.Equal(["GET OUT.", string.Empty], flow.View().Lines);
@@ -645,6 +662,7 @@ public sealed class ScreenFlowTests : IDisposable
     [InlineData("cases", FlowScreen.Cases)]
     [InlineData("dossier", FlowScreen.Dossier)]
     [InlineData("death", FlowScreen.Casualty)]
+    [InlineData("failed", FlowScreen.Casualty)]
     [InlineData("report", FlowScreen.Report)]
     public void AnyScreen_CanBeJumpedToForAPicture_AndUsesOnlyLettersTheFontHas(string name, FlowScreen screen)
     {

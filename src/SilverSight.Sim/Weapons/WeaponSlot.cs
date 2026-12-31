@@ -19,6 +19,8 @@ public enum WeaponPhase
     Striking,
     /// <summary>Holding a grenade with the pin out.</summary>
     Cooking,
+    /// <summary>Changing it to its other form: a silencer going on, a suitcase being opened (R40).</summary>
+    Changing,
 }
 
 /// <summary>Something a step of the weapon machine did that the rest of the sim or the view must hear about.</summary>
@@ -48,6 +50,12 @@ public enum WeaponSignal
     GrenadeThrown,
     /// <summary>A tool in the hand was worked: the kettle let off.</summary>
     ToolUsed,
+    /// <summary>A change to the other form began. <see cref="PlayerWeapons.ChangingTo"/> says to what.</summary>
+    ChangeStarted,
+    /// <summary>What is in hand is now its other form.</summary>
+    FormChanged,
+    /// <summary>It has another form, but not here: the mission has not issued the means.</summary>
+    ChangeRefused,
 }
 
 /// <summary>One gun being carried.</summary>
@@ -70,8 +78,8 @@ public sealed class WeaponSlot
     /// <summary>Whether it can be brought out: a gun always can; a knife or grenades only while there is one left.</summary>
     public bool Usable => Definition.Kind is WeaponKind.Gun or WeaponKind.Tool || Magazine > 0;
 
-    /// <summary>The gun.</summary>
-    public WeaponDefinition Definition { get; }
+    /// <summary>The gun, in the form it is in now (<see cref="WeaponDefinition.OtherForm"/>).</summary>
+    public WeaponDefinition Definition { get; internal set; }
 
     /// <summary>Rounds in the magazine.</summary>
     public int Magazine { get; internal set; }

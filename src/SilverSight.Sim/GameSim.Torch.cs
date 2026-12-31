@@ -38,6 +38,13 @@ public sealed partial class GameSim
     public bool TorchBeam(out LightBeam beam)
     {
         beam = default;
+        if (Riding || SceneSledHull >= 0)
+        {
+            // The machine's own lamp, by the same means: it is a light held in front of whoever is on it, that goes the way they do.
+            beam = RideLamp(Riding ? Player.Eye : AlongWay(_rideAlong) + Vector3.UnitY * SatEyeMetres);
+            return true;
+        }
+
         if (!TorchOn || PlayerDead || Level.Def.Mission?.Torch is not TorchDef torch)
         {
             return false;
@@ -47,6 +54,9 @@ public sealed partial class GameSim
         beam = new LightBeam(ViewEye + aim * TorchAhead - Vector3.UnitY * TorchBelow, aim, torch.Colour, torch.RangeMetres, MathF.Cos(torch.ConeDegrees * MathF.PI / 180f));
         return true;
     }
+
+    /// <summary>Said once, the first time a torch with a switch is lit: what the light costs.</summary>
+    public const string TorchSeenHint = "TORCH ON: THEY CAN SEE IT TOO";
 
     private void StepTorch(in PlayerCommand input)
     {
@@ -59,6 +69,12 @@ public sealed partial class GameSim
         {
             _torchSet = true;
             TorchOn = torch.StartsOn;
+            if (TorchOn && !torch.DousedCrouching)
+            {
+                // Lit before they touched it: they are told what it costs all the same.
+                _torchHintSaid = true;
+                Messages.Add(TorchSeenHint);
+            }
         }
 
         bool pressed = input.IsHeld(CommandButtons.Gadget) && (_previousTorch & CommandButtons.Gadget) == 0;
@@ -82,7 +98,7 @@ public sealed partial class GameSim
             {
                 // Said once: what the light costs.
                 _torchHintSaid = true;
-                Messages.Add("TORCH ON: THEY CAN SEE IT TOO");
+                Messages.Add(TorchSeenHint);
             }
         }
 

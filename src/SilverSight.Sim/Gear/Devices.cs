@@ -147,7 +147,8 @@ public sealed partial class Devices
         in PlayerSeen player, bool useHeld, bool usePressed, float stepSeconds, double seconds, List<SimEvent> events, List<string> messages)
     {
         _playerRoom = player.Room;
-        PickUp(player.Feet, events, messages);
+        PutBackItems(player.Feet, seconds);
+        PickUp(player.Feet, seconds, events, messages);
         DropCardsOfFallenGuards();
         Watch(player, stepSeconds, seconds, events);
         RestoreBreakers(stepSeconds, messages);
@@ -339,7 +340,7 @@ public sealed partial class Devices
             float reach = def.Kind == DeviceKind.Camera ? JammerReachMetres : ReachMetres;
             Vector3 to = def.Position - player.Eye;
             float distance = to.Length();
-            if (_status[i].State == DeviceState.Broken || distance > reach || distance >= MathF.Max(nearest, nearestIdle))
+            if (_status[i].State == DeviceState.Broken || _status[i].NotHereYet || distance > reach || distance >= MathF.Max(nearest, nearestIdle))
             {
                 continue;
             }
@@ -439,6 +440,20 @@ public sealed partial class Devices
         return false;
     }
 
+    /// <summary>Whether an objective, by id, is one of this clearance's and not done yet. Set by the sim once there is a mission to ask.</summary>
+    internal Func<string, bool>? StillToDo { get; set; }
+
+    private bool AnyStillToDo(string[] objectives)
+    {
+        bool any = false;
+        foreach (string objective in objectives)
+        {
+            any |= StillToDo?.Invoke(objective) == true;
+        }
+
+        return any;
+    }
+
     /// <summary>What Use does to a device now: the words for the prompt, how long it takes, and whether you can.</summary>
     private (string Text, float Seconds, UseAnswer Answer) WhatUseDoes(int index)
     {
@@ -502,7 +517,10 @@ public sealed partial class Devices
                 return status.Opened ? (string.Empty, 0f, UseAnswer.Nothing) : ("BURN THE PAPERS", def.UseSeconds > 0f ? def.UseSeconds : BurnSeconds, UseAnswer.Possible);
 
             case DeviceKind.Recorder:
-                return status.Opened ? (def.Says?.Done ?? "TAPES WIPED", 0f, UseAnswer.Nothing) : (def.Says?.Prompt ?? "WIPE THE TAPES", def.UseSeconds > 0f ? def.UseSeconds : WipeSeconds, UseAnswer.Possible);
+                return status.Opened ? (def.Says?.Done ?? "TAPES WIPED", 0f, UseAnswer.Nothing)
+                    : (def.Wants is string wanted && !Quest.Contains(wanted)) || AnyStillToDo(def.WantsDone) ? (def.WantsPrompt, 0f, UseAnswer.Lacking)
+                    : LastOfItsSet(index) && def.LastSays is DeviceWords last ? (last.Prompt, def.LastUseSeconds > 0f ? def.LastUseSeconds : def.UseSeconds, UseAnswer.Possible)
+                    : (def.Says?.Prompt ?? "WIPE THE TAPES", def.UseSeconds > 0f ? def.UseSeconds : WipeSeconds, UseAnswer.Possible);
 
             case DeviceKind.Tap:
                 return !HasKettle ? (string.Empty, 0f, UseAnswer.Nothing)
@@ -621,8 +639,13 @@ public sealed partial class Devices
                 break;
 
             case DeviceKind.Recorder:
+                DeviceWords? words = LastOfItsSet(index) && def.LastSays is not null ? def.LastSays : def.Says;
                 status.Opened = true;
-                messages.Add(def.Says?.Message ?? "THE TAPES ARE WIPED: TONIGHT WAS NEVER RECORDED");
+                if (words is not { Message.Length: 0 })
+                {
+                    messages.Add(words?.Message ?? "THE TAPES ARE WIPED: TONIGHT WAS NEVER RECORDED");
+                }
+
                 break;
 
             case DeviceKind.Brake:
@@ -638,6 +661,25 @@ public sealed partial class Devices
                 SetTrap(def, status, messages);
                 break;
         }
+    }
+
+    /// <summary>Whether every other device of the same set has been worked (<see cref="DeviceDef.Set"/>), so that this one is the last.</summary>
+    public bool LastOfItsSet(int index)
+    {
+        if (_level.Def.Devices[index].Set is not string set)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < _status.Length; i++)
+        {
+            if (i != index && _level.Def.Devices[i].Set == set && !_status[i].Opened)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Seconds of holding Use to wipe a recorder's tapes, where the device does not say. A first guess.</summary>

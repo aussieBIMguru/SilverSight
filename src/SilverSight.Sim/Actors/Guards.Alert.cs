@@ -77,6 +77,9 @@ public sealed partial class Guards
             Say(index, line, shout: false);
         }
 
+        guard.ClosingIn = false;
+        guard.Pausing = false;
+        guard.AimLeft = 0f;
         guard.ReplanIn = ChaseReplanSeconds;
         if (!GoTo(index, guard.Interest, Tuning.WarySpeed))
         {
@@ -84,9 +87,13 @@ public sealed partial class Guards
         }
     }
 
-    private void ThinkInvestigate(int index)
+    private void ThinkInvestigate(int index, float stepSeconds)
     {
         GuardState guard = _guards[index];
+        if (guard.ClosingIn && ThinkCloseIn(index, stepSeconds))
+        {
+            return;
+        }
 
         // While he can still see it move, he keeps heading for where it is now.
         if (guard.SeesPlayer && guard.ReplanIn <= 0f)
@@ -106,7 +113,7 @@ public sealed partial class Guards
     private void Spot(int index)
     {
         GuardState guard = _guards[index];
-        if (WarnsFirst(index))
+        if (OnlyTells(index) || WarnsFirst(index))
         {
             return;
         }
@@ -122,7 +129,7 @@ public sealed partial class Guards
         SetMind(index, GuardMind.Spotted);
         StartFight(index);
         Say(index, Pick(GuardLines.Spotted), shout: true);
-        RaiseOthers(index);
+        RaiseOthers(index, Cause.Spotted);
 
         // An officer points, shouts, and goes for the alarm first if it is nearer to him than you are. If
         // there is no way to a button he stays and fights: leaving to search would only have him spot you
@@ -215,19 +222,29 @@ public sealed partial class Guards
 
         guard.LookingAbout = false;
         guard.SearchLeft--;
-        if (guard.SearchLeft <= 0 || guard.SearchClock <= 0f || !GoToNextSearchPlace(index))
+        if (guard.SearchLeft <= 0 || guard.SearchClock <= 0f || !GoToNextSearchPlace(index, body.Room))
         {
             GiveUp(index);
         }
     }
 
-    /// <summary>Picks a room next to the one he is in and walks to the middle of it.</summary>
-    private bool GoToNextSearchPlace(int index)
+    /// <summary>How many rooms he thinks of before giving up, and of how many he will leave to a man already searching there.</summary>
+    private const int SearchPlaceTries = 6;
+
+    /// <inheritdoc cref="SearchPlaceTries"/>
+    private const int SearchPlaceTriesApart = 4;
+
+    /// <summary>Picks a room next to one, for choice one nobody else is searching, and walks to the middle of it.</summary>
+    private bool GoToNextSearchPlace(int index, int from)
     {
-        GuardState guard = _guards[index];
-        Room room = _level.Rooms[_figures.States[guard.Figure].Room];
+        if (from < 0)
+        {
+            return false;
+        }
+
+        Room room = _level.Rooms[from];
         int portals = room.Portals.Count;
-        for (int tries = 0; tries < 4 && portals > 0; tries++)
+        for (int tries = 0; tries < SearchPlaceTries && portals > 0; tries++)
         {
             Portal portal = _level.Portals[room.Portals[(int)(_random.NextFloat() * portals) % portals]];
             if (!_planner.CanCross(portal, room.Index))
@@ -241,6 +258,11 @@ public sealed partial class Guards
             {
                 int onward = beyond.Portals[0] == portal.Index ? beyond.Portals[1] : beyond.Portals[0];
                 beyond = _level.Rooms[_level.Portals[onward].Other(beyond.Index)];
+            }
+
+            if (tries < SearchPlaceTriesApart && SearchedByAnother(index, beyond.Index))
+            {
+                continue;
             }
 
             Vector3 middle = new(beyond.Centre.X, beyond.FloorAt(beyond.Centre), beyond.Centre.Y);
@@ -265,6 +287,7 @@ public sealed partial class Guards
         guard.HasSpotted = false;
         guard.Searches = false;
         guard.Responding = false;
+        guard.ClosingIn = false;
         guard.Wary |= hadCause;
         guard.Notice = guard.Wary ? Tuning.WaryNotice : 0f;
         ReturnToPost(index);

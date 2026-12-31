@@ -21,8 +21,11 @@ public sealed record DestructDef(string After)
     /// <summary>The explosions on the way out.</summary>
     public BurstDef[] Bursts { get; init; } = [];
 
-    /// <summary>The patches of floor that burn from the moment it starts.</summary>
+    /// <summary>The patches of floor that burn: from the moment it starts, but for those a <see cref="Spreads"/> has catch later.</summary>
     public FireDef[] Fires { get; init; } = [];
+
+    /// <summary>What goes a piece at a time, as the player comes to it (HAVEN; Gavin, 31 Dec 2026: "maybe its a more gradual breakdown as we ascend"). Empty for a place that goes all at once.</summary>
+    public SpreadDef[] Spreads { get; init; } = [];
 
     /// <summary>
     /// Seconds between one shudder of the whole place and the next, taken in turn and gone round
@@ -61,6 +64,36 @@ public sealed record BurstDef(Vector3 At)
 
     /// <inheritdoc cref="Radius"/>
     public float Damage { get; init; } = 40f;
+}
+
+/// <summary>
+/// One piece of a place's going (<see cref="DestructDef.Spreads"/>): a fire that catches, or roof that comes down. It happens when the
+/// player has come near it on its own floor, so that it is seen to, or by the clock if they have not. It never happens on top of
+/// anybody: while somebody is within <see cref="ClearMetres"/> of it, it waits.
+/// </summary>
+/// <param name="At">Its middle, at floor height.</param>
+public sealed record SpreadDef(Vector3 At)
+{
+    /// <summary>How near the player is, in plan, when it happens.</summary>
+    public float WithinMetres { get; init; } = 9f;
+
+    /// <summary>Seconds since the place began to come apart at which it happens anyway.</summary>
+    public float AtSeconds { get; init; }
+
+    /// <summary>How far from its middle everybody must be, in plan.</summary>
+    public float ClearMetres { get; init; } = 2.2f;
+
+    /// <summary>Ids of the props that are not there until it happens.</summary>
+    public string[] Shows { get; init; } = [];
+
+    /// <summary>How far those props are seen to drop, in metres; 0 for what is simply there, such as a flame.</summary>
+    public float DropMetres { get; init; }
+
+    /// <summary>The id of a lamp that is dark until then, or null.</summary>
+    public string? Lamp { get; init; }
+
+    /// <summary>Which of <see cref="DestructDef.Fires"/> it is that catches, or −1 for none.</summary>
+    public int Fire { get; init; } = -1;
 }
 
 /// <summary>

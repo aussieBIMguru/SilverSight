@@ -2,8 +2,8 @@ using System.Numerics;
 
 namespace SilverSight.Sim.World;
 
-// The level format: plain records with stable ids and no logic, so the designer and JSON can take them over
-// later (BRIEF §7). Plan positions are Vector2 (X, Z) in metres; heights are Y. See ENGINE §3.
+// The level format: plain records with stable ids and no logic, so they can be written to a file and read
+// back (LevelJson). Plan positions are Vector2 (X, Z) in metres; heights are Y. See ENGINE §3.
 
 /// <summary>What an edge of a room is where no portal opens it.</summary>
 public enum EdgeKind
@@ -41,6 +41,19 @@ public sealed record RoomDef
     /// <summary>Ceiling height; under open sky, the height of the room's walls.</summary>
     public float CeilingY { get; init; } = 3f;
 
+    /// <summary>
+    /// The largest piece the scenery listed under this room is cut into for its light, in metres; 0 for the
+    /// same as <see cref="LightCell"/>. Large, for a city no lamp reaches (STREETS): cut as fine as a
+    /// floor, a street of houses is a third of a million triangles.
+    /// </summary>
+    public float SceneryCell { get; init; }
+
+    /// <summary>
+    /// True where the scenery listed under this room is its own fittings, all inside its walls: it is drawn only with the room. Otherwise
+    /// scenery is drawn whenever the sky is in view, wherever it is listed (MANSION: its park paid for every picture in the house).
+    /// </summary>
+    public bool SceneryInside { get; init; }
+
     /// <summary>No ceiling: the sky shows, and nothing stops a jump.</summary>
     public bool OpenSky { get; init; }
 
@@ -61,6 +74,12 @@ public sealed record RoomDef
 
     /// <summary>Texture name for this room's rails.</summary>
     public string RailTexture { get; init; } = "railing";
+
+    /// <summary>
+    /// Metres one repeat of the rail's texture covers. Null fits one to the rail's height, as a handrail or a wire fence is painted to be;
+    /// a house front standing in for a rail gives its storey, or one window is stretched over the whole house.
+    /// </summary>
+    public float? RailMetres { get; init; }
 
     /// <summary>True for a floor thin enough that feet on it are heard in the room beneath, as a carriage roof is.</summary>
     public bool HeardBelow { get; init; }
@@ -141,6 +160,15 @@ public sealed record DoorDef(
     /// A door with the player in the dead-end room behind it is left alone, so nobody is shut in.
     /// </summary>
     public bool ShutsOnAlarm { get; init; }
+
+    /// <summary>
+    /// True for one that passes for the wall it is in: while it is locked, Use finds nothing there. "LOCKED" said of a stretch of wall
+    /// gave away both FORTRESS's hidden panel and UNDERWORKS' (the review of R55).
+    /// </summary>
+    public bool Secret { get; init; }
+
+    /// <summary>With <see cref="Window"/>, true for a cell door with a slot at its foot (RESCUE): boots are seen through it, and a box goes under. Eyes and rounds pass it as they pass the window.</summary>
+    public bool Slot { get; init; }
 }
 
 /// <summary>An opening between two rooms along a shared stretch of edge.</summary>
@@ -175,6 +203,9 @@ public sealed record PortalDef
     /// through, and nobody walks through it. Each room draws it in its own rail texture, to its rail height.
     /// </summary>
     public bool Fence { get; init; }
+
+    /// <summary>With <see cref="Fence"/>: nothing is drawn there. For a window with its own pane of glass, which nobody climbs out of (R40).</summary>
+    public bool FenceUnseen { get; init; }
 }
 
 /// <summary>A box that blocks, can be stood on and stops rays. Axis-aligned for now.</summary>
@@ -207,7 +238,42 @@ public sealed record PortalDef
 /// </param>
 public sealed record PropDef(
     string Id, string Room, Vector3 Min, Vector3 Max, string Texture, float TextureMetres = 1f, bool Glass = false,
-    bool Explosive = false, bool Scenery = false, int Breaks = 0, float YawDegrees = 0f, bool Passing = false);
+    bool Explosive = false, bool Scenery = false, int Breaks = 0, float YawDegrees = 0f, bool Passing = false)
+{
+    /// <summary>
+    /// True for glass that is glass to the player only (TRIAL): it is drawn as glass, nobody in the level sees
+    /// through it, and neither a round nor a blast gets through or breaks it.
+    /// </summary>
+    public bool OneWay { get; init; }
+
+    /// <summary>True for scenery the sim turns about its foot (a range's boards): no ray meets it where the level put it, as whatever turns it looks for hits where it is.</summary>
+    public bool Swung { get; init; }
+
+    /// <summary>
+    /// The name of a model drawn in its place (<see cref="PropModels"/>), its foot at the middle of the box's; null to draw the box. To
+    /// everything but the eye it is still the box.
+    /// </summary>
+    public string? Model { get; init; }
+}
+
+/// <summary>The models a prop may be drawn as (<see cref="PropDef.Model"/>). What each looks like is the game's.</summary>
+public static class PropModels
+{
+    /// <summary>One of the Meridian's transports, parked: nose to −Z, wheels on its foot, 44 m long.</summary>
+    public const string Transport = "transport";
+
+    /// <summary>The top of a missile, <see cref="MissileHigh"/> from its foot to its tip.</summary>
+    public const string MissileTop = "missile_top";
+
+    /// <summary>Nothing at all: a box that only stops things, inside something drawn by another.</summary>
+    public const string Unseen = "unseen";
+
+    /// <summary>How tall <see cref="MissileTop"/> is, in metres.</summary>
+    public const float MissileHigh = 12f;
+
+    /// <summary>All of them.</summary>
+    public static IReadOnlyList<string> All { get; } = [Transport, MissileTop, Unseen];
+}
 
 /// <summary>
 /// How the land goes by a level that stands still and is meant to be moving. Passing scenery and the ground
@@ -276,6 +342,9 @@ public sealed record SeatDef(string Id, string Room, Vector3 Position, float Yaw
 
     /// <summary>Seconds sat here before <see cref="Gives"/> is handed over. A first guess.</summary>
     public float GivesSeconds { get; init; } = 2.5f;
+
+    /// <summary>The id of an objective that has to be done before those seconds begin to count, or null: nobody breaks in on music that isn't playing (RETREAT).</summary>
+    public string? GivesAfter { get; init; }
 
     /// <summary>What the screen says as it is handed over; empty for the plain words.</summary>
     public string GivesMessage { get; init; } = string.Empty;
@@ -361,8 +430,51 @@ public sealed record GuardDef(
     /// </summary>
     public bool Torch { get; init; }
 
+    /// <summary>
+    /// True for a man on show (CHAMBERS' stage): he walks his round and minds nothing else until the sim ends the
+    /// show (<see cref="StandoffDef"/>), and from then on he is a guard like any other, with night vision on.
+    /// </summary>
+    public bool Performs { get; init; }
+
     /// <summary>Set for a man in a nest: a marksman or a spotter, who watches a long way out from where he was put.</summary>
     public NestDef? Nest { get; init; }
+
+    /// <summary>The easiest clearance he is there on, by name (SIEGE): "agent" for all three, "secret", or "covert". On an easier one he is not in the level at all.</summary>
+    public string From { get; init; } = "agent";
+
+    /// <summary>What his health is multiplied by, on top of the clearance's own scale: plates and a visor (SIEGE's elite).</summary>
+    public float Health { get; init; } = 1f;
+
+    /// <summary>What his chance to hit is multiplied by, on top of the level's and the clearance's own: a man firing into a blizzard (ESCAPE's walls). Below 1, his misses miss even with the muzzle against you.</summary>
+    public float Aim { get; init; } = 1f;
+
+    /// <summary>
+    /// True for a man who only watches (TRIAL's Pemberton): unarmed and without a word, he walks his round and goes to
+    /// see what a noise was, and seeing the player is told to whoever set the test (<see cref="WatchedDef"/>) and to
+    /// nobody else. He looks for them only while the test is on.
+    /// </summary>
+    public bool Watcher { get; init; }
+
+    /// <summary>True for a man who never puts his hands up, however he is caught.</summary>
+    public bool NeverYields { get; init; }
+
+    /// <summary>
+    /// Seconds of knowing the player is there after which he breaks off and runs for an alarm button, soldier or not (RESCUE): the time there is to
+    /// stop him, and the time he is running. One man goes at a time; if he is stopped, the next. Null for a man who stays and fights.
+    /// </summary>
+    public float? RunsForAlarmAfter { get; init; }
+
+    /// <summary>True for a man with night vision on from the start (FORTRESS): the dark hides nobody from him.</summary>
+    public bool NightEyes { get; init; }
+
+    /// <summary>
+    /// For a man told to hold a building (STREETS): a shot, blast or shout further off than this many metres
+    /// is somebody else's business, and he stays where he is. 0 for no limit.
+    /// </summary>
+    public float AnswersWithin { get; init; }
+
+    /// <summary>True for one of those who still answers anything on his own floor as anyone would, however far along it: the limit is for the floors below.</summary>
+    public bool AnswersOwnFloor { get; init; }
 }
 
 /// <summary>
@@ -388,11 +500,20 @@ public sealed record FigureDef(
     /// <summary>For a hostage: true to follow the player once freed; false to run for the exit alone.</summary>
     public bool Follows { get; init; } = true;
 
+    /// <summary>For a hostage: their name on screen and how they go to safety while the player goes on (R41); null for the plain rules.</summary>
+    public HeldDef? Held { get; init; }
+
     /// <summary>
     /// For a civilian with somewhere to be: ids of pads they walk between in turn while nothing frightens
     /// them, standing a while at each. A waiter between the kitchen and the buffet. Empty stays put.
     /// </summary>
     public string[] Round { get; init; } = [];
+
+    /// <summary>True for a bystander whom neither guns nor shots frighten: they go on standing as they were (Quill, R46).</summary>
+    public bool Steady { get; init; }
+
+    /// <summary>True for a bystander whom it is no harm to knock out, because the job is done at their elbow (BARRACKS' clerk, TRAIN's guard). To shoot them still is.</summary>
+    public bool MayBeStunned { get; init; }
 }
 
 /// <summary>What a wall button does when used. Stand-ins for the test bays until devices arrive (M5).</summary>
@@ -408,6 +529,14 @@ public enum ButtonAction
     Ammo,
     /// <summary>An alarm button: a guard who reaches it raises the alarm; using it again shuts the alarm off.</summary>
     Alarm,
+    /// <summary>Turns a course's beams on the men in them (<see cref="CourseRescueDef"/>).</summary>
+    Beams,
+    /// <summary>One of the switches of a hack (<see cref="HackDef"/>).</summary>
+    Switch,
+    /// <summary>Switches on a course's mounted guns (<see cref="GunneryDef"/>).</summary>
+    Guns,
+    /// <summary>For a test bay: springs the level's next breach (<see cref="BreachDef"/>), with new glass in its windows.</summary>
+    Breach,
 }
 
 /// <summary>A button on a wall, worked with Use.</summary>
@@ -416,7 +545,11 @@ public enum ButtonAction
 /// <param name="Position">Where its middle is.</param>
 /// <param name="Action">What it does.</param>
 /// <param name="Texture">Texture name for its face.</param>
-public sealed record ButtonDef(string Id, string Room, Vector3 Position, ButtonAction Action, string Texture);
+public sealed record ButtonDef(string Id, string Room, Vector3 Position, ButtonAction Action, string Texture)
+{
+    /// <summary>What the screen says it would do, in capitals, while it would do something; empty says nothing.</summary>
+    public string Prompt { get; init; } = string.Empty;
+}
 
 /// <summary>How a moving light moves.</summary>
 public enum MovingLightKind
@@ -492,6 +625,9 @@ public sealed record SkyDef(Vector3 Zenith, Vector3 Horizon, float SeaLevel, str
 
     /// <summary>How the sea leans and lifts as seen from a ship that rolls in it, or null for a sea that lies level (<see cref="SeaSwayDef"/>).</summary>
     public SeaSwayDef? SeaSway { get; init; }
+
+    /// <summary>The colour of an aurora's curtains across the north of the sky, at their brightest, 0..1 per channel; or null for none (SURFACE, R56).</summary>
+    public Vector3? Aurora { get; init; }
 }
 
 /// <summary>A whole level as data.</summary>
@@ -512,6 +648,9 @@ public sealed record LevelDef
     /// <summary>Props.</summary>
     public IReadOnlyList<PropDef> Props { get; init; } = [];
 
+    /// <summary>Flat faces at any angle, only looked at (<see cref="PanelDef"/>).</summary>
+    public IReadOnlyList<PanelDef> Panels { get; init; } = [];
+
     /// <summary>Pads.</summary>
     public IReadOnlyList<PadDef> Pads { get; init; } = [];
 
@@ -525,6 +664,13 @@ public sealed record LevelDef
     /// every level, and is on only where it was found.
     /// </summary>
     public bool RoundsLeave { get; init; }
+
+    /// <summary>
+    /// Whether, in a room with more in it than a way can be found round (<see cref="RoutePlanner.MaxBlockers"/>), what would stop a body is
+    /// counted before what is only looked at (SURFACE). Better everywhere, but it changes how men come at the player, and the missions before
+    /// it were balanced without it: on only where it is asked for.
+    /// </summary>
+    public bool WaysRoundSolidFirst { get; init; }
 
     /// <summary>Places to sit.</summary>
     public IReadOnlyList<SeatDef> Seats { get; init; } = [];
@@ -553,11 +699,21 @@ public sealed record LevelDef
     /// <summary>What there is to do here, or null for a level that is only a place.</summary>
     public MissionDef? Mission { get; init; }
 
+    /// <summary>A live picture in a level with no mission to have one: the news at the end of Act Two (R59).</summary>
+    public LiveFeedDef? Film { get; init; }
+
+    /// <summary>The live picture on this level's screens, whoever has it; null for none.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public LiveFeedDef? Feed => Mission?.Feed ?? Film;
+
     /// <summary>How the land goes by, for a level meant to be moving; null for one that stands still.</summary>
     public PassingDef? Passing { get; init; }
 
     /// <summary>True for a level where a long drop does no harm, whatever <see cref="Player.PlayerTuning.SafeDropMetres"/> says.</summary>
     public bool NoFallDamage { get; init; }
+
+    /// <summary>The furthest any guard can make somebody out through what hangs in the air, in metres, whatever his eyes are good for (QUARRY's dust); 0 for clear air.</summary>
+    public float HazeMetres { get; init; }
 
     /// <summary>The attack a level is held against, wave by wave; null for a level nobody storms.</summary>
     public SiegeDef? Siege { get; init; }
@@ -582,6 +738,21 @@ public sealed record LevelDef
     /// <summary>A car that runs a line through the level on a clock and kills whoever is in its way; null for none.</summary>
     public RailCarDef? RailCar { get; init; }
 
+    /// <summary>Helicopters that bring men (QUARRY). Empty for none.</summary>
+    public IReadOnlyList<HelicopterDef> Helicopters { get; init; } = [];
+
+    /// <summary>Dogs on a lead with a guard, who track (MANSION). Empty for none.</summary>
+    public IReadOnlyList<DogDef> Dogs { get; init; } = [];
+
+    /// <summary>Lines that trains run on without stopping (SUBWAY). Empty for none.</summary>
+    public IReadOnlyList<TrainDef> Trains { get; init; } = [];
+
+    /// <summary>Rails that give a shock (SUBWAY). Empty for none.</summary>
+    public IReadOnlyList<LiveRailDef> LiveRails { get; init; } = [];
+
+    /// <summary>Wires with tins on them, which rattle when somebody walks through (SUBWAY). Empty for none.</summary>
+    public IReadOnlyList<WireDef> Wires { get; init; } = [];
+
     /// <summary>Floors that kill whoever stands on them; null for none.</summary>
     public DeadlyFloorDef? DeadlyFloors { get; init; }
 
@@ -590,6 +761,15 @@ public sealed record LevelDef
 
     /// <summary>Things that move once: a car that drives up, a load that falls (<see cref="MoverDef"/>). Empty for none.</summary>
     public IReadOnlyList<MoverDef> Movers { get; init; } = [];
+
+    /// <summary>Props that are speedboats (<see cref="SpeedboatDef"/>). Empty for none.</summary>
+    public IReadOnlyList<SpeedboatDef> Speedboats { get; init; } = [];
+
+    /// <summary>Props that are snowmobiles (<see cref="SnowmobileDef"/>). Empty for none.</summary>
+    public IReadOnlyList<SnowmobileDef> Snowmobiles { get; init; } = [];
+
+    /// <summary>Snowmobiles with men on them who fight from them (<see cref="SledDef"/>). Empty for none.</summary>
+    public IReadOnlyList<SledDef> Sleds { get; init; } = [];
 
     /// <summary>
     /// The id of the gun this level's soldiers carry, and its officers: the rifle and the small pistol

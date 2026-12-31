@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Levels;
@@ -86,7 +87,7 @@ public static partial class Archive
             "Working late, Sparrow? How unlike you. Do sign the book.",
             "The Chief is in. She said you might come up. She did not say why, so I have not asked.",
             "If you are going upstairs, go quietly. If you are going downstairs, I never saw you.",
-            "You have the look of a man about to ask a favour. Ask someone else.",
+            "You have the look of somebody about to ask a favour. Ask someone else.",
         ]),
         new(["clerk", "typist"],
         [
@@ -150,12 +151,15 @@ public static partial class Archive
         {
             Message = "CAUGHT: WALKED BACK TO THE NIGHT DESK",
             Voucher = Marsh,
-            VouchLine = "MARSH: \"He is with me, and he is late. Thank you, that will be all.\"",
-            VouchWords = "He is with me, and he is late. Thank you, that will be all.",
+            VouchLine = "MARSH: \"This one is with me, and late. Thank you, that will be all.\"",
+            VouchWords = "This one is with me, and late. Thank you, that will be all.",
         },
 
         // A guess: about eight minutes for someone who waits for rounds.
         TargetSeconds = 480f,
+
+        // Killing anybody fails the mission, so a badge for not doing it would be given away.
+        BadgesNotOffered = [BadgeKind.NoKills],
         Objectives =
         [
             new ObjectiveDef("drop", ObjectiveKind.Collect, "Collect the Nightcap and the Blinker from the tin on the roof") { Targets = [DropStun, DropJammer], From = "secret" },

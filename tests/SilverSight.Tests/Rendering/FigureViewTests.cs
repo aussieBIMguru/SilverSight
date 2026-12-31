@@ -136,6 +136,41 @@ public sealed class FigureViewTests
     }
 
     [Fact]
+    public void SomebodyBehindTheCamera_IsLeftOut_AndAnybodyWhoCouldBeSeenIsNot()
+    {
+        Matrix projection = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(60f), 16f / 9f, 0.05f, 200f);
+        System.Numerics.Vector3 eye = new(0f, 1.7f, 0f);
+        int leftOut = 0;
+        for (int turn = 0; turn < 360; turn += 15)
+        {
+            Vector3 ahead = new(MathF.Sin(MathHelper.ToRadians(turn)), 0f, -MathF.Cos(MathHelper.ToRadians(turn)));
+            Matrix camera = Matrix.CreateLookAt(eye.ToXna(), eye.ToXna() + ahead, Vector3.Up) * projection;
+            BoundingFrustum seen = new(camera);
+            for (int x = -30; x <= 30; x += 3)
+            {
+                for (int z = -30; z <= 30; z += 3)
+                {
+                    System.Numerics.Vector3 feet = new(x, 0f, z);
+                    bool drawn = FigureView.InSight(seen, feet);
+                    leftOut += drawn ? 0 : 1;
+
+                    // Anything of them, standing or lying any way round, that lands on the screen.
+                    foreach (Vector3 part in new Vector3[] { new(0f, 0f, 0f), new(0f, 1.8f, 0f), new(1.8f, 0.2f, 0f), new(-1.8f, 0.2f, 0f), new(0f, 0.2f, 1.8f), new(0f, 0.2f, -1.8f), new(0.9f, 1.4f, 0f), new(0f, 1.4f, -0.9f) })
+                    {
+                        Vector4 at = Vector4.Transform(new Vector4(feet.ToXna() + part, 1f), camera);
+                        bool onScreen = at.W > 0.05f && MathF.Abs(at.X) <= at.W && MathF.Abs(at.Y) <= at.W;
+                        Assert.True(drawn || !onScreen, $"facing {turn}: somebody at {feet} would vanish");
+                    }
+                }
+            }
+
+            Assert.False(FigureView.InSight(seen, new System.Numerics.Vector3(-ahead.X * 6f, 0f, -ahead.Z * 6f)), $"facing {turn}: drawn from behind");
+        }
+
+        Assert.True(leftOut > 24 * 21 * 21 / 2, $"only {leftOut} left out");
+    }
+
+    [Fact]
     public void TheRigsFigures_StandInTheirRooms_WithClipsAndOutfitsThatExist()
     {
         Level rig = Level.Build(HalcyonRig.Build());

@@ -15,7 +15,7 @@ namespace SilverSight.Game.Rendering;
 /// handful of shells by its kind; a vest is a vest. Each is a few boxes, drawn well over life size, turning
 /// slowly and riding up and down so it catches the eye. Until R35 every one of them was a single tinted box.
 /// </summary>
-public sealed class PickupView : IDisposable
+public sealed partial class PickupView : IDisposable
 {
     /// <summary>How much bigger than life a gun to pick up is drawn: it must read across a room at this resolution.</summary>
     public const float GunScale = 1.5f;
@@ -23,14 +23,28 @@ public sealed class PickupView : IDisposable
     /// <summary>How bright a thing to pick up is drawn whatever the room's light: it is meant to be found.</summary>
     public const float Glow = 1.5f;
 
+    /// <summary>
+    /// How much bigger than life a dropped gun is, how high the middle of it lies, in metres, and the least light it is drawn
+    /// by, so it can be made out on a dark floor. First guesses.
+    /// </summary>
+    public const float DroppedScale = 1.25f, DroppedLiftMetres = 0.05f, DroppedLeastLight = 0.6f;
+
     private static readonly Vector3 White = new(Glow);
     private static readonly Vector3 Dark = new(0.5f);
     private static readonly Vector3 Red = new(1.9f, 0.3f, 0.25f);
     private static readonly Vector3 Green = new(0.4f, 1.8f, 0.5f);
+    private static readonly Vector3 Army = new(0.42f, 0.55f, 0.24f);
+    private static readonly Vector3 Lens = new(0.3f, 2.6f, 0.4f);
     private static readonly Vector3 Olive = new(0.75f, 0.9f, 0.5f);
     private static readonly Vector3 Copper = new(1.6f, 0.8f, 0.45f);
     private static readonly Vector3 Putty = new(1.5f, 1.35f, 1f);
+    private static readonly Vector3 Slate = new(0.7f, 0.75f, 0.85f);
     private static readonly Vector3 Manila = new(1.5f, 1.3f, 0.85f);
+
+    private static readonly Vector3 Yellow = new(1.9f, 1.45f, 0.2f);
+    private static readonly Vector3 Blueprint = new(0.35f, 0.65f, 1.5f);
+    private static readonly Vector3 Agent = new(0.2f, 1.9f, 2.2f);
+    private static readonly Vector3 Leather = new(0.75f, 0.42f, 0.26f);
 
     private readonly Mesh _box;
     private readonly Texture2D _steel, _black, _silver, _tan, _brass, _paper;
@@ -70,6 +84,7 @@ public sealed class PickupView : IDisposable
     [
         .. Arsenal.Everything.Select(weapon => weapon.Id), .. Arsenal.Later.Select(weapon => weapon.Id), Arsenal.LongacreQuiet.Id,
         Arsenal.Kettle.Id, Arsenal.Camera.Id, Arsenal.Cricket.Id, Arsenal.Nightcap.Id, Arsenal.Blinker.Id, Arsenal.Detonator.Id,
+        .. Arsenal.ActTwo.Select(weapon => weapon.Id), Arsenal.Crimson8Quiet.Id, Arsenal.SuitcaseGun.Id, Arsenal.Launcher.Id,
     ];
 
     /// <summary>
@@ -87,7 +102,7 @@ public sealed class PickupView : IDisposable
     /// <param name="world">The world shader, with camera, look and fog set.</param>
     /// <param name="kind">What it is.</param>
     /// <param name="card">For a keycard, its level: its colour.</param>
-    /// <param name="weaponId">For a weapon, which.</param>
+    /// <param name="weaponId">For a weapon, which; for something a mission is about, its id, since a few have a look of their own.</param>
     /// <param name="lies">Where it lies: the floor, or the top of what it is on.</param>
     /// <param name="spin">How far it has turned, in radians.</param>
     /// <param name="carried">The player's guns, to tell a gun worth taking from one worth only its rounds; null draws the gun.</param>
@@ -181,12 +196,111 @@ public sealed class PickupView : IDisposable
                 // A slip of paper.
                 Part(_paper, 0f, 0f, 0f, 0.18f, 0.24f, 0.012f, White);
                 break;
-            default:
-                // Something a mission is about: a buff folder with papers showing and a red band across it.
-                Part(_tan, 0f, 0f, 0f, 0.27f, 0.34f, 0.03f, Manila);
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("night_vision_goggles", StringComparison.Ordinal):
+                // Two fat olive tubes with green eyes on a black mount, and the strap that goes round behind.
+                Part(_black, 0f, 0.03f, 0f, 0.44f, 0.17f, 0.12f, Dark);
+                foreach (float x in (ReadOnlySpan<float>)[-0.11f, 0.11f])
+                {
+                    Part(_tan, x, 0f, -0.15f, 0.15f, 0.15f, 0.2f, Army);
+                    Part(_black, x, 0f, -0.255f, 0.17f, 0.17f, 0.03f, Dark);
+                    Part(_silver, x, 0f, -0.274f, 0.115f, 0.115f, 0.012f, Lens);
+                    Part(_tan, x * 1.9f, 0.04f, 0.17f, 0.022f, 0.07f, 0.26f, Army);
+                }
+
+                Part(_tan, 0f, 0.04f, 0.3f, 0.44f, 0.07f, 0.022f, Army);
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("broadcast_tape", StringComparison.Ordinal):
+                // A reel of wide tape between two bright flanges.
+                Part(_black, 0f, 0f, 0f, 0.27f, 0.27f, 0.05f, White);
+                Part(_silver, 0f, 0f, 0.032f, 0.34f, 0.11f, 0.01f, White);
+                Part(_silver, 0f, 0f, 0.032f, 0.11f, 0.34f, 0.01f, White);
+                Part(_silver, 0f, 0f, -0.032f, 0.34f, 0.11f, 0.01f, White);
+                Part(_silver, 0f, 0f, -0.032f, 0.11f, 0.34f, 0.01f, White);
+                Part(_silver, 0f, 0f, 0f, 0.08f, 0.08f, 0.075f, Red);
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("insider_file", StringComparison.Ordinal):
+                // A plain grey file with a slip on it, signed with a small bird's footprint: three toes forward and one back.
+                Part(_silver, 0f, 0f, 0f, 0.27f, 0.34f, 0.03f, Slate);
                 Part(_paper, 0.012f, 0.012f, 0f, 0.25f, 0.33f, 0.014f, White);
-                Part(_tan, 0.08f, 0.185f, 0f, 0.09f, 0.035f, 0.03f, Manila);
-                Part(_silver, 0f, 0.06f, 0f, 0.275f, 0.04f, 0.034f, Red);
+                foreach (float side in (ReadOnlySpan<float>)[-1f, 1f])
+                {
+                    Part(_paper, 0f, -0.02f, side * 0.017f, 0.17f, 0.2f, 0.004f, White);
+                    Part(_black, 0f, 0.015f, side * 0.02f, 0.014f, 0.09f, 0.004f, Dark);
+                    Part(_black, 0f, -0.06f, side * 0.02f, 0.014f, 0.06f, 0.004f, Dark);
+                    foreach (float toe in (ReadOnlySpan<float>)[-1f, 1f])
+                    {
+                        Part(_black, toe * 0.018f, -0.01f, side * 0.02f, 0.016f, 0.03f, 0.004f, Dark);
+                        Part(_black, toe * 0.036f, 0.012f, side * 0.02f, 0.016f, 0.03f, 0.004f, Dark);
+                    }
+                }
+
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("snowmobile_key", StringComparison.Ordinal):
+                // A steel key on a ring, and a fat yellow tag the colour of the machine it is for.
+                Part(_silver, -0.1f, 0.06f, 0f, 0.12f, 0.1f, 0.03f, White);
+                Part(_silver, 0.06f, 0.06f, 0f, 0.22f, 0.035f, 0.025f, White);
+                Part(_silver, 0.11f, 0.025f, 0f, 0.03f, 0.05f, 0.025f, White);
+                Part(_silver, 0.15f, 0.03f, 0f, 0.025f, 0.04f, 0.025f, White);
+                Part(_steel, -0.13f, -0.01f, 0f, 0.014f, 0.07f, 0.014f, White);
+                Part(_silver, -0.13f, -0.11f, 0f, 0.13f, 0.16f, 0.03f, Yellow);
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("your_own_gear", StringComparison.Ordinal):
+                // A canvas bag, strapped twice round, with a handle.
+                Part(_steel, 0f, 0f, 0f, 0.46f, 0.22f, 0.22f, Olive);
+                Part(_steel, 0f, 0.12f, 0f, 0.4f, 0.03f, 0.16f, Olive);
+                foreach (float x in (ReadOnlySpan<float>)[-0.13f, 0.13f])
+                {
+                    Part(_tan, x, 0.005f, 0f, 0.035f, 0.245f, 0.235f, Putty);
+                    Part(_black, x, 0.18f, 0f, 0.02f, 0.09f, 0.02f, White);
+                }
+
+                Part(_black, 0f, 0.225f, 0f, 0.28f, 0.02f, 0.03f, White);
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("rescue.bundle", StringComparison.Ordinal):
+                // Something in sacking tied both ways with cord, a coil of rope over it, and the end of a small set's aerial sticking out.
+                Part(_tan, 0f, 0f, 0f, 0.4f, 0.17f, 0.26f, Putty);
+                Part(_tan, 0f, 0.09f, 0f, 0.32f, 0.03f, 0.2f, Putty);
+                Part(_black, 0f, 0.005f, 0f, 0.02f, 0.19f, 0.27f, White);
+                Part(_black, 0f, 0.005f, 0f, 0.41f, 0.185f, 0.02f, White);
+                foreach (float side in (ReadOnlySpan<float>)[-1f, 1f])
+                {
+                    Part(_tan, side * 0.1f, 0.125f, 0f, 0.03f, 0.04f, 0.2f, White);
+                    Part(_tan, 0f, 0.125f, side * 0.085f, 0.2f, 0.04f, 0.03f, White);
+                }
+
+                Part(_silver, 0.17f, 0.14f, 0.09f, 0.012f, 0.2f, 0.012f, White);
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("haven_plans", StringComparison.Ordinal):
+                // Two sheets of blueprint rolled up together, white at the ends, with a band round them.
+                Part(_silver, 0f, 0.035f, 0f, 0.44f, 0.08f, 0.08f, Blueprint);
+                Part(_silver, 0.03f, -0.04f, 0.02f, 0.4f, 0.075f, 0.075f, Blueprint);
+                Part(_paper, 0f, 0.035f, 0f, 0.45f, 0.05f, 0.05f, White);
+                Part(_paper, 0.03f, -0.04f, 0.02f, 0.41f, 0.045f, 0.045f, White);
+                Part(_silver, 0f, 0f, 0.01f, 0.03f, 0.18f, 0.12f, Red);
+                break;
+            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("sealed_sample", StringComparison.Ordinal):
+                // Four stoppered tubes of something cyan standing in a steel rack, with a red warning label on the front.
+                Part(_steel, 0f, -0.14f, 0f, 0.42f, 0.03f, 0.13f, White);
+                Part(_steel, 0f, 0.04f, 0f, 0.42f, 0.02f, 0.13f, White);
+                foreach (float side in (ReadOnlySpan<float>)[-0.2f, 0.2f])
+                {
+                    Part(_steel, side, -0.05f, 0f, 0.02f, 0.2f, 0.13f, White);
+                }
+
+                for (int i = 0; i < 4; i++)
+                {
+                    float x = -0.135f + i * 0.09f;
+                    Part(_silver, x, -0.045f, 0f, 0.052f, 0.17f, 0.052f, Agent);
+                    Part(_paper, x, 0.095f, 0f, 0.05f, 0.11f, 0.05f, White);
+                    Part(_black, x, 0.17f, 0f, 0.06f, 0.045f, 0.06f, Dark);
+                }
+
+                Part(_paper, 0f, -0.1f, -0.068f, 0.16f, 0.06f, 0.006f, White);
+                Part(_silver, 0f, -0.1f, -0.072f, 0.12f, 0.025f, 0.006f, Red);
+                break;
+            default:
+                // Something else a mission is about, by what sort of thing it is.
+                Quest(LookOf(weaponId));
                 break;
         }
 
@@ -216,10 +330,47 @@ public sealed class PickupView : IDisposable
             gun = _guns[Arsenal.Wren9.Id];
         }
 
-        // Long guns are longer ahead of the grip than behind it: bring the middle of the gun over the spot.
-        float forward = Arsenal.Find(id) is { Kind: WeaponKind.Gun } weapon && weapon.RaiseSeconds >= 0.32f && weapon.Ammo != AmmoKind.Magnum ? 0.2f : 0.06f;
         _world.SetTint(White);
-        _world.SetWorld(Matrix.CreateTranslation(0f, 0f, forward) * Matrix.CreateScale(GunScale) * Matrix.CreateRotationY(_spin) * Matrix.CreateTranslation(_at));
+        _world.SetWorld(Matrix.CreateTranslation(0f, 0f, ToMiddle(id)) * Matrix.CreateScale(GunScale) * Matrix.CreateRotationY(_spin) * Matrix.CreateTranslation(_at));
+        Gun(gun);
+    }
+
+    /// <summary>
+    /// Draws a gun a guard has dropped: that gun's own model, lying still on its side on the floor, and always the gun, even
+    /// when the player carries one like it (Gavin, 31 Dec 2026). Until R61 it was the few boxes made for a guard's hand, in
+    /// which an SMG passed for a rifle, and a gun with no such boxes was not there to be seen.
+    /// </summary>
+    /// <param name="device">The graphics device.</param>
+    /// <param name="world">The world shader, with camera, look, fog and lights set.</param>
+    /// <param name="gunId">Which gun.</param>
+    /// <param name="position">Where it lies.</param>
+    /// <param name="yaw">Which way it points.</param>
+    /// <param name="light">The light on it.</param>
+    public int DrawDropped(GraphicsDevice device, WorldEffect world, string gunId, N.Vector3 position, float yaw, N.Vector3 light)
+    {
+        if (!_guns.TryGetValue(gunId, out List<(Texture2D Texture, Mesh Mesh)>? gun))
+        {
+            return 0;
+        }
+
+        _device = device;
+        _world = world;
+        _triangles = 0;
+        world.SetTint(Vector3.Max(light.ToXna(), new Vector3(DroppedLeastLight)));
+        world.SetWorld(Matrix.CreateTranslation(0f, 0f, ToMiddle(gunId)) * Matrix.CreateRotationZ(MathHelper.PiOver2) * Matrix.CreateScale(DroppedScale)
+            * Matrix.CreateRotationY(yaw) * Matrix.CreateTranslation(position.ToXna() + Vector3.Up * DroppedLiftMetres));
+        Gun(gun);
+        world.SetTint(Vector3.One);
+        world.SetWorld(Matrix.Identity);
+        return _triangles;
+    }
+
+    /// <summary>How far back a weapon is moved so its middle is over the spot: long guns are longer ahead of the grip than behind it.</summary>
+    private static float ToMiddle(string id) =>
+        Arsenal.Find(id) is { Kind: WeaponKind.Gun } weapon && weapon.RaiseSeconds >= 0.32f && weapon.Ammo != AmmoKind.Magnum ? 0.2f : 0.06f;
+
+    private void Gun(List<(Texture2D Texture, Mesh Mesh)> gun)
+    {
         foreach ((Texture2D texture, Mesh mesh) in gun)
         {
             _world.SetTexture(texture);
@@ -269,6 +420,17 @@ public sealed class PickupView : IDisposable
                 {
                     Part(_brass, -0.1f + i * 0.05f, 0f, 0f, 0.036f, 0.2f, 0.036f, White);
                     Part(_brass, -0.1f + i * 0.05f, 0.13f, 0f, 0.024f, 0.07f, 0.024f, Copper);
+                }
+
+                break;
+            case AmmoKind.Rocket:
+                // Two rockets side by side: olive, with dark noses and fins.
+                foreach (float x in (float[])[-0.07f, 0.07f])
+                {
+                    Part(_steel, x, 0f, 0.02f, 0.075f, 0.075f, 0.36f, Army);
+                    Part(_black, x, 0f, -0.21f, 0.045f, 0.045f, 0.12f, White);
+                    Part(_steel, x, 0f, 0.2f, 0.13f, 0.012f, 0.07f, Dark);
+                    Part(_steel, x, 0f, 0.2f, 0.012f, 0.13f, 0.07f, Dark);
                 }
 
                 break;

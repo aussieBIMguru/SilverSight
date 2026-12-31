@@ -192,7 +192,7 @@ public static partial class Vienna
         b.Doorway(Courtyards[1], Courtyards[2], new Vector2(77.45f, 38f), 1.3f, 2.1f, Frame, Gate);
         b.Device(new DeviceDef
         {
-            Id = "court.inner.lock", Room = Courtyards[1], Position = new Vector3(77.27f, 1.2f, 39.1f), Kind = DeviceKind.KeyLock, Key = "vienna.key", Door = new Vector2(77.45f, 38f),
+            Id = "court.inner.lock", Room = Courtyards[1], Position = new Vector3(77.27f, 1.2f, 39.1f), Kind = DeviceKind.KeyLock, Key = "vienna.key", Door = new Vector2(77.45f, 38f), Armoured = true,
         });
         // Each way in: its door, the lock on the street side of it, and a spot in the street the lock is filed under.
         (string Id, int Yard, float X, float Z, float Width, float LockX, float LockZ, float StreetX, float StreetZ)[] gates =
@@ -213,7 +213,7 @@ public static partial class Vienna
             s.StreetDoor(Courtyards[yardIndex], x, z, width, Gate);
             b.Device(new DeviceDef
             {
-                Id = id, Room = s.Yard.At(streetX, streetZ), Position = new Vector3(lockX, 1.2f, lockZ), Kind = DeviceKind.KeyLock, Key = "vienna.key", Door = new Vector2(x, z),
+                Id = id, Room = s.Yard.At(streetX, streetZ), Position = new Vector3(lockX, 1.2f, lockZ), Kind = DeviceKind.KeyLock, Key = "vienna.key", Door = new Vector2(x, z), Armoured = true,
             });
         }
 

@@ -14,7 +14,7 @@ public readonly record struct LaserBeam(Vector3 From, Vector3 To, bool On, bool 
 
 // Laser beams (R8, D-39, D-40): touching one raises the alarm and never hurts. They hold still, sweep, or
 // switch on and off with a warning, all on the sim clock. Low ones are stepped over at a walk, high ones
-// ducked under; the rest are a matter of timing.
+// ducked under; the rest are a matter of timing. A jump clears whatever passes under your feet.
 public sealed partial class Devices
 {
     /// <summary>A beam at or below this height above your feet is stepped over, as long as you aren't running.</summary>
@@ -26,6 +26,12 @@ public sealed partial class Devices
     /// <summary>How near the middle of your body a beam must pass to touch you, in metres.</summary>
     public const float TouchRadius = 0.27f;
 
+    /// <summary>True while nothing here rings an alarm: a beam touched or a camera's sight of the player is only counted (<see cref="CourseDef"/>).</summary>
+    internal bool Hushed { get; set; }
+
+    /// <summary>True while the beams let the player by.</summary>
+    internal bool BeamsSpareThePlayer { get; set; }
+
     private readonly bool[] _laserOff;
     private readonly bool[] _laserDead;
     private readonly int[] _laserRooms;
@@ -36,6 +42,12 @@ public sealed partial class Devices
 
     /// <summary>Whether a beam has no power: switched off, or its generator destroyed.</summary>
     public bool LaserIsOff(int index) => _laserOff[index];
+
+    /// <summary>Switches one beam off, or back on if there is still power to it: somebody else is working it (<see cref="BeamsDef"/>).</summary>
+    internal void HoldLaser(int index, bool off) => _laserOff[index] = off || _laserDead[index];
+
+    /// <summary>Forgets the last trip: the beams have been lit again for somebody starting over.</summary>
+    internal void WatchBeamsAfresh() => _tripQuiet = 0f;
 
     /// <summary>Where a beam is, and whether it is live, at a time. A pure function of the sim clock.</summary>
     public static LaserBeam BeamAt(LaserDef def, double seconds)
@@ -84,7 +96,9 @@ public sealed partial class Devices
             return false;
         }
 
-        Vector3 low = feet + Vector3.UnitY * 0.02f;
+        // The body is as wide as it touches, so its lowest point is that far up from the feet: measured from the
+        // feet themselves, a beam that passed well under a jump still tripped (RAID, 28 Dec 2026).
+        Vector3 low = feet + Vector3.UnitY * TouchRadius;
         Vector3 high = feet + Vector3.UnitY * height;
         return SegmentDistance(beam.From, beam.To, low, high) < TouchRadius;
     }
@@ -107,7 +121,7 @@ public sealed partial class Devices
     private void WatchLasers(in PlayerSeen player, float stepSeconds, double seconds, List<SimEvent> events)
     {
         _tripQuiet = MathF.Max(0f, _tripQuiet - stepSeconds);
-        if (Paused || !player.Alive || _tripQuiet > 0f)
+        if (Paused || !player.Alive || _tripQuiet > 0f || BeamsSpareThePlayer)
         {
             return;
         }
@@ -126,6 +140,11 @@ public sealed partial class Devices
                 LaserTrips++;
                 _tripQuiet = TripQuietSeconds;
                 events.Add(new SimEvent(SimEventKind.LaserTripped, i, player.Feet));
+                if (Hushed)
+                {
+                    return;
+                }
+
                 _guards.NotePlayerSeenAt(player.Feet, player.Room);
                 _guards.RaiseAlarmAt(player.Feet, player.Room, events);
                 return;

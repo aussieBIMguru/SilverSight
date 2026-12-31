@@ -31,7 +31,7 @@ public static class LockCheck
 
         // Walk as far as the doors allow, pick up what is there, open what that opens, and go round again
         // until a pass changes nothing.
-        bool changed = true;
+        bool changed = true, riding = false;
         while (changed)
         {
             changed = false;
@@ -39,6 +39,15 @@ public static class LockCheck
             Queue<int> queue = new();
             reached[start] = true;
             queue.Enqueue(start);
+            foreach (LiftStop stop in riding ? level.Def.Mission!.Lift!.Stops : [])
+            {
+                if (level.RoomIndex(stop.Car) is >= 0 and int carried && !reached[carried])
+                {
+                    reached[carried] = true;
+                    queue.Enqueue(carried);
+                }
+            }
+
             while (queue.Count > 0)
             {
                 int room = queue.Dequeue();
@@ -137,6 +146,31 @@ public static class LockCheck
                 changed = true;
             }
 
+            // A lift (MissionDef.Lift) goes to its last stop once its first car can be stood at and its device
+            // reached. Its first door and its last are then open; at the stops between, the player is carried through.
+            if (level.Def.Mission?.Lift is { Stops.Length: > 1 } lift && level.Def.Devices.FirstOrDefault(device => device.Id == lift.Device) is DeviceDef brings
+                && level.RoomIndex(brings.Room) is >= 0 and int at0 && reached[at0])
+            {
+                int first = Devices.DoorNear(level, lift.Stops[0].Door, lift.Stops[0].Y + Devices.WallThingHeight);
+                if (first >= 0 && !unlocked[first])
+                {
+                    unlocked[first] = changed = true;
+                }
+
+                if (!riding && level.RoomIndex(lift.Stops[0].Car) is >= 0 and int boarded && reached[boarded])
+                {
+                    riding = changed = true;
+                    for (int i = 1; i < lift.Stops.Length; i++)
+                    {
+                        int stopDoor = Devices.DoorNear(level, lift.Stops[i].Door, lift.Stops[i].Y + Devices.WallThingHeight);
+                        if (stopDoor >= 0)
+                        {
+                            unlocked[stopDoor] = true;
+                        }
+                    }
+                }
+            }
+
             foreach (DeviceDef device in level.Def.Devices)
             {
                 int room = level.RoomIndex(device.Room);
@@ -151,11 +185,12 @@ public static class LockCheck
             }
         }
 
+        bool[] shotInto = ShotInto(level, reached);
         for (int i = 0; i < reached.Length; i++)
         {
             // A room with nothing but fenced openings is only looked into: a window's view, not a place.
             bool onlyLookedInto = level.Rooms[i].Portals.Count > 0 && level.Rooms[i].Portals.All(portal => level.Portals[portal].Def.Fence);
-            if (!reached[i] && !onlyLookedInto)
+            if (!reached[i] && !onlyLookedInto && !shotInto[i])
             {
                 problems.Add($"room '{level.Rooms[i].Def.Id}' can't be reached from '{startPad}'");
             }
@@ -170,6 +205,48 @@ public static class LockCheck
         }
 
         return problems;
+    }
+
+    /// <summary>
+    /// The rooms at a lift's caged stops (<see cref="LiftDef"/>): beyond the gate, and everywhere that can be
+    /// walked to from there. They are fought into and never stood in, on purpose. A thing to pick up in one
+    /// is still a mistake, and is still reported.
+    /// </summary>
+    private static bool[] ShotInto(Level level, bool[] reached)
+    {
+        bool[] into = new bool[level.Rooms.Count];
+        Queue<int> queue = new();
+        foreach (LiftStop stop in level.Def.Mission?.Lift?.Stops.Where(stop => stop.HoldSeconds > 0f) ?? [])
+        {
+            int car = level.RoomIndex(stop.Car);
+            foreach (int sill in car < 0 ? [] : level.Rooms[car].Portals.Select(index => level.Portals[index].Other(car)))
+            {
+                foreach (int beyond in level.Rooms[sill].Portals.Where(index => level.Portals[index].Def.Fence).Select(index => level.Portals[index].Other(sill)))
+                {
+                    if (!reached[beyond] && !into[beyond])
+                    {
+                        into[beyond] = true;
+                        queue.Enqueue(beyond);
+                    }
+                }
+            }
+        }
+
+        while (queue.Count > 0)
+        {
+            int room = queue.Dequeue();
+            foreach (int index in level.Rooms[room].Portals)
+            {
+                int next = level.Portals[index].Other(room);
+                if (!level.Portals[index].Def.Fence && !reached[next] && !into[next])
+                {
+                    into[next] = true;
+                    queue.Enqueue(next);
+                }
+            }
+        }
+
+        return into;
     }
 
     /// <summary>

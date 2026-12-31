@@ -23,7 +23,7 @@ public static partial class Prison
     public const int PartyStair = 3, PartyGear = 4, PartyTop = 5, PartyBayFirst = 6, PartyBaySecond = 7, PartyBayThird = 8;
 
     /// <summary>What the Chief says over the block's loudspeaker when your things are gone from the property store.</summary>
-    public const string ChiefLine = "He has his things. Close the top floor. I am sorry, Sparrow. I meant you to be comfortable.";
+    public const string ChiefLine = "Sparrow is armed. Close the top floor. I am sorry, Sparrow. I meant you to be comfortable.";
 
     /// <summary>Where the meal guard starts (in the block, at your door), where they set the meal down, and where you start.</summary>
     public static readonly Vector2 MealStart = new(2.35f, 6.9f), MealShelf = new(3.9f, 1.5f), StartAt = new(0.55f, 5.25f);

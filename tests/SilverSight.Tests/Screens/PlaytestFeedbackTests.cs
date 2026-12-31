@@ -345,18 +345,25 @@ public sealed class PlaytestFeedbackTests : IDisposable
             Assert.True(File.Exists(file), $"No clip for '{line.Text}' in voice {line.Voice}. Make it: tools/voicegen/README.md");
             Assert.True(WavFile.TryRead(file, out short[] samples, out int rate, out string why), why);
             Assert.Equal(Voices.ClipRate, rate);
-            Assert.InRange(samples.Length / (float)rate, 0.15f, 8f);
+            // Nobody is asked to listen for longer than eight seconds; but Dray's warning is Gavin's own line, and nothing else can happen while it is said.
+            float longest = line.Text == Warning ? 10.5f : 8f;
+            Assert.InRange(samples.Length / (float)rate, 0.15f, longest);
+
+            // Nor is there a babble after the words: "Down!" was three and a half seconds of it once (R61).
+            Assert.True(samples.Length / (float)rate <= Voices.LongestSeconds(line.Voice, line.Text), $"'{line.Text}' in voice {line.Voice} takes {samples.Length / (float)rate:0.0} s to say.");
             Assert.Contains(samples, sample => Math.Abs((int)sample) > 2500);
             Assert.DoesNotContain(samples, sample => Math.Abs((int)sample) > 31000);
         });
     }
+    private static readonly string Warning = SilverSight.Sim.Levels.Chambers.Build().Mission!.Standoff!.WarningLine;
+
     [Fact]
     public void Settings_AreOnTheDrawer_SwitchWithAKey_AndAreStillSetNextTime()
     {
         ScreenFlow flow = NewFlow();
         flow.SkipIntro();
         flow.Press(FlowKey.Other);
-        for (int i = 0; i < FileCabinet.Slots + 2; i++)
+        for (int i = 0; i < FileCabinet.Slots + 1; i++)
         {
             flow.Press(FlowKey.Down);
         }

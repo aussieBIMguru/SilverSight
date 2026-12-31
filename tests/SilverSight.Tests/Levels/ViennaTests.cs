@@ -2,6 +2,7 @@ using System.Numerics;
 using SilverSight.Game;
 using SilverSight.Sim;
 using SilverSight.Sim.Actors;
+using SilverSight.Sim.Bodies;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Design;
 using SilverSight.Sim.Input;
@@ -91,7 +92,7 @@ public sealed class ViennaTests(ITestOutputHelper output)
         Assert.True(sim.Figures.States[contact].IsAlive);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("word"));
         Assert.Contains(Vienna.HisAnswer, sim.Devices.Quest);
-        ViennaErrands.Wait(sim, 3f);
+        Assert.True(ViennaErrands.UntilTheShot(sim));
         output.WriteLine($"The errands and the word took {sim.Mission.Stats.Seconds:0} s at a run.");
 
         Assert.True(sim.AmbushFired);
@@ -137,6 +138,94 @@ public sealed class ViennaTests(ITestOutputHelper output)
 
         Assert.Contains("vienna.key", sim.Devices.Keys);
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("key"));
+    }
+
+    [Fact]
+    public void WhatTheContactCarries_IsOnHimUntilHeIsShot_AndTheDropNeedsNoKey()
+    {
+        // Fails without the rule that somebody who is no guard can carry: both lay at his feet from the start (Gavin, 31 Dec 2026).
+        Level level = Build();
+        GameSim sim = Bays.NewSim(level, Vienna.Bay, Difficulty.Agent);
+        WalkerBot bot = new(sim);
+        int key = Enumerable.Range(0, level.Def.Items.Count).Single(i => level.Def.Items[i].Id == "vienna.key");
+        int note = Enumerable.Range(0, level.Def.Items.Count).Single(i => level.Def.Items[i].Id == "vienna.note");
+        Assert.True(bot.WalkTo(Vienna.Meeting.X - 0.2f, Vienna.Meeting.Z + 0.8f, seconds: 20f));
+        Assert.True(sim.Devices.ItemHeld(key) && sim.Devices.ItemHeld(note));
+        Assert.DoesNotContain("vienna.key", sim.Devices.Keys);
+
+        // From there to the drop and back through the one open gate, with no key.
+        RoutePlanner planner = new(level, new BodyShape(0.3f, 1.8f, 0.4f));
+        Assert.True(ViennaErrands.ToTheDrop(sim, bot, planner), $"Stopped at {sim.Player.Position} on the way to the drop.");
+        Assert.Contains(Vienna.DeadDrop, sim.Devices.Quest);
+        Assert.DoesNotContain("vienna.key", sim.Devices.Keys);
+
+        int contact = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Contact);
+        sim.Figures.Hurt(contact, 1000f, sim.Seconds, sim.Events);
+        ViennaErrands.Wait(sim, 0.1f);
+        Assert.False(sim.Devices.ItemHeld(key) || sim.Devices.ItemHeld(note));
+        Assert.True(Vector3.Distance(sim.Devices.ItemPosition(key), Vienna.Meeting) < 1.2f);
+        Assert.True(Vector3.Distance(sim.Devices.ItemPosition(note), sim.Devices.ItemPosition(key)) > 0.2f);
+    }
+
+    [Theory]
+    [InlineData(94.5f, 30f)]
+    [InlineData(85f, 45.6f)]
+    public void AtALockedDoorOfTheYards_TheScreenSaysWhichWayIsOpen_UntilTheDropIsFound(float x, float z)
+    {
+        Level level = Build();
+        GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, new Vector3(x, 0f, z), 0f);
+        ViennaErrands.Wait(sim, 8f);
+        Assert.Contains(sim.Messages, message => message.Contains(Vienna.YardsThisWay, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void TheManAcrossTheWater_StrollsWithTheWordGiven_StopsAndFires_TipsHisHat_AndRunsBackToHisDoor()
+    {
+        Level level = Build();
+        GameSim sim = Bays.NewSimAt(level, Vienna.Bay, Difficulty.Agent, new Vector3(Vienna.Meeting.X - 0.2f, 0f, Vienna.Meeting.Z + 1.5f), 0f);
+        int stranger = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Stranger);
+        FigureState body = sim.Figures.States[stranger];
+        ViennaErrands.Wait(sim, 1f);
+        Assert.True(body.Absent);
+
+        // He is out for the air from when the player has the word, and nobody's idea of a guard.
+        Assert.True(Outfit.Find(level.Figures[stranger].Def.Outfit).Bowler);
+        sim.Devices.HandOver(Vienna.TheWord, sim.Player.Position, sim.Events, sim.Messages);
+        ViennaErrands.Wait(sim, 0.1f);
+        Assert.False(body.Absent);
+        Assert.True(Vector3.Distance(body.Position, Vienna.StrangerDoor) < 1f);
+        ViennaErrands.Wait(sim, 40f);
+        Assert.Equal(ShooterStage.Strolling, sim.ShooterStage);
+        Assert.InRange(body.Position.X, 23f, 36f);
+        Assert.Null(body.Gun);
+
+        ViennaErrands.Face(sim, Vienna.Meeting.X, Vienna.Meeting.Z);
+        ViennaErrands.Use(sim);
+        Assert.True(sim.AmbushSpoken);
+        Assert.True(ViennaErrands.UntilTheShot(sim));
+        Assert.True(Vector3.Distance(body.Position, Vienna.StrangerMark) < 0.2f);
+        Assert.NotNull(body.Gun);
+
+        // The hat, facing the player; then away along the wall, never jumping, and gone only at his door.
+        List<ShooterStage> seen = [];
+        Vector3 last = body.Position;
+        for (int i = 0; i < 60 * 12 && !body.Absent; i++)
+        {
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+            Assert.True(Vector3.Distance(last, body.Position) < 0.12f);
+            last = body.Position;
+            if (seen.Count == 0 || seen[^1] != sim.ShooterStage)
+            {
+                seen.Add(sim.ShooterStage);
+            }
+
+            Assert.True(sim.ShooterStage != ShooterStage.Hat || body.ClipName == StoryClips.TipHat.Name);
+        }
+
+        Assert.Equal([ShooterStage.Lowering, ShooterStage.Hat, ShooterStage.Running, ShooterStage.Gone], seen);
+        Assert.True(Vector3.Distance(last, Vienna.StrangerDoor) < 0.2f);
+        Assert.Contains("HE TIPS HIS HAT. HE KNOWS YOU", sim.Messages);
+        Assert.Equal(0, sim.Mission.Stats.CiviliansHarmed);
     }
 
     [Fact]
@@ -586,8 +675,7 @@ public sealed class ViennaTests(ITestOutputHelper output)
         double church = sim.Seconds;
         Assert.True(ViennaErrands.ToTheContact(sim, bot, planner), $"Stopped at {sim.Player.Position} on the way to the rail.");
         double rail = sim.Seconds;
-        ViennaErrands.Wait(sim, 3f);
-        Assert.True(sim.AmbushFired);
+        Assert.True(ViennaErrands.UntilTheShot(sim));
 
         // The police are held still: this is that the errands and the way home join up, not that a run in a straight line lives.
         sim.Guards.Frozen = true;

@@ -124,7 +124,8 @@ internal sealed class LairDuelBot
             _strafe = -_strafe;
         }
 
-        if (!seen)
+        // Nobody to shoot at, or nothing to shoot with.
+        if (!seen || sim.Weapons.Slots.All(slot => slot.Definition.Kind != WeaponKind.Gun || slot.Magazine + slot.Reserve == 0))
         {
             return Resupply();
         }
@@ -165,24 +166,30 @@ internal sealed class LairDuelBot
             rounds += slot is { Definition.Kind: WeaponKind.Gun } gun ? gun.Magazine + gun.Reserve : 0;
         }
 
-        Vector3 to = _stand, feet = sim.Player.Position;
-        float best = rounds < LowRounds ? FetchMetres : 0f;
-        foreach (LooseGun gun in sim.Guards.LooseGuns)
-        {
-            if (gun.There && MathF.Abs(gun.Position.Y - feet.Y) < 1f && Vector3.Distance(gun.Position, _stand) < best)
-            {
-                (to, best) = (gun.Position, Vector3.Distance(gun.Position, _stand));
-            }
-        }
+        // What one of them has dropped, or the level has left lying (R50: UNDERWORKS leaves two on the player's side of the drop for just this).
+        Vector3 feet = sim.Player.Position;
+        IEnumerable<Vector3> guns = rounds >= LowRounds ? [] : sim.Guards.LooseGuns.ToArray().AsEnumerable().Where(gun => gun.There).Select(gun => gun.Position)
+            .Concat(sim.Level.Def.Items.Where((item, i) => item.Kind == ItemKind.Weapon && !sim.Devices.ItemTaken[i]).Select(item => item.Position))
+            .Where(at => MathF.Abs(at.Y - feet.Y) < 1f && Vector3.Distance(at, _stand) < FetchMetres).OrderBy(at => Vector3.Distance(at, _stand));
 
         _replanIn -= Step;
-        if (_replanIn <= 0f || to != _bound)
+        if (_replanIn <= 0f || _bound != _stand && !guns.Contains(_bound))
         {
-            (_bound, _replanIn) = (to, 1f);
-            _path.Next = 0;
-            int room = sim.Level.FindRoom(to + Vector3.UnitY * 0.5f, sim.Player.Room);
-            _walks = room >= 0 && Vector2.Distance(new Vector2(to.X, to.Z), new Vector2(feet.X, feet.Z)) > ThereMetres
-                && sim.Guards.Planner.Plan(feet, sim.Player.Room, to, room, _path);
+            // The nearest there is a way to: one across a chasm is no use, and it stood wishing for it (R50). Failing any, back to its stand.
+            _replanIn = 1f;
+            _walks = false;
+            foreach (Vector3 to in guns.Append(_stand).ToArray())
+            {
+                _bound = to;
+                _path.Next = 0;
+                int room = sim.Level.FindRoom(to + Vector3.UnitY * 0.5f, sim.Player.Room);
+                _walks = room >= 0 && Vector2.Distance(new Vector2(to.X, to.Z), new Vector2(feet.X, feet.Z)) > ThereMetres
+                    && sim.Guards.Planner.Plan(feet, sim.Player.Room, to, room, _path);
+                if (_walks)
+                {
+                    break;
+                }
+            }
         }
 
         while (_walks && !_path.Done && Vector2.Distance(new Vector2(_path.Point(_path.Next).X, _path.Point(_path.Next).Z), new Vector2(feet.X, feet.Z)) < ThereMetres)
