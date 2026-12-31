@@ -80,6 +80,12 @@ public sealed record LaunchOptions
     /// <summary>Ids of lamps to break before the first frame, to see a room without them.</summary>
     public IReadOnlyList<string> BreakLamps { get; init; } = [];
 
+    /// <summary>
+    /// Ids of guns to lay on the floor as if guards had dropped them (<c>--drop krieg,longacre</c>), a metre apart from three
+    /// metres in front of where the player stands: for a picture of them.
+    /// </summary>
+    public IReadOnlyList<string> Drop { get; init; } = [];
+
     /// <summary>Keep a flash burning in front of the camera, to see what a muzzle flash lights.</summary>
     public bool Flash { get; init; }
 
@@ -505,6 +511,18 @@ public sealed record LaunchOptions
                     else
                     {
                         warnings.Add("--break needs lamp ids, e.g. --break light.hall.1,light.hall.2");
+                    }
+
+                    break;
+
+                case "--drop":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { Drop = args[++i].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) };
+                    }
+                    else
+                    {
+                        warnings.Add("--drop needs gun ids, e.g. --drop krieg,longacre");
                     }
 
                     break;

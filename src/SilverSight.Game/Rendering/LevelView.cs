@@ -494,7 +494,7 @@ public sealed class LevelView : IDisposable
                 {
                     _world.SetFog(RoomFog(room));
                     N.Vector3 light = LightSampler.At(_level, _state, gun.Position + N.Vector3.UnitY * 0.1f, N.Vector3.UnitY, room);
-                    triangles += _figures.DrawLooseGun(_device, _world, gun.GunId, gun.Position, gun.Yaw, light);
+                    triangles += _gear.DrawDropped(_device, _world, gun.GunId, gun.Position, gun.Yaw, light);
                 }
             }
         }

@@ -692,6 +692,10 @@ public sealed class GearView : IDisposable
         }
     }
 
+    /// <inheritdoc cref="PickupView.DrawDropped"/>
+    public int DrawDropped(GraphicsDevice device, WorldEffect world, string gunId, N.Vector3 position, float yaw, N.Vector3 light) =>
+        _pickups.DrawDropped(device, world, gunId, position, yaw, light);
+
     // Things to pick up are drawn by PickupView (R35): each as what it is, stood up and well over life
     // size, because lying flat a card was a two-centimetre sliver that could not be found at this
     // resolution (Gavin, play-test of R7).

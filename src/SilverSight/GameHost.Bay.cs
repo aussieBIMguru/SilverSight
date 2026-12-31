@@ -134,6 +134,14 @@ public sealed partial class GameHost
             sim.People.FrightenAllForPicture();
         }
 
+        // Side on to the player, each further off than the last.
+        for (int i = 0; i < options.Drop.Count; i++)
+        {
+            float ahead = 3f + i;
+            System.Numerics.Vector3 way = new(-MathF.Sin(sim.Player.Yaw), 0f, -MathF.Cos(sim.Player.Yaw));
+            sim.Guards.LayGunForPicture(options.Drop[i], sim.Player.Position + way * ahead, sim.Player.Yaw + MathF.PI / 2f);
+        }
+
         // A contact sheet: each guard held in one moment of a named clip.
         for (int i = 0; i < options.Clips.Count && i < sim.Guards.All.Count; i++)
         {

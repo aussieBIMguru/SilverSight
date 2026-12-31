@@ -76,6 +76,13 @@ public sealed class LaunchOptionsTests
     }
 
     [Fact]
+    public void Drop_NamesGunsToLayOnTheFloor()
+    {
+        Assert.Equal(["krieg", "crimson8"], LaunchOptions.Parse(["--drop", "krieg, crimson8"]).Drop);
+        Assert.Single(LaunchOptions.Parse(["--drop"]).Warnings);
+    }
+
+    [Fact]
     public void FourByThree_IsAFlag()
     {
         Assert.True(LaunchOptions.Parse(["--4x3"]).FourByThree);

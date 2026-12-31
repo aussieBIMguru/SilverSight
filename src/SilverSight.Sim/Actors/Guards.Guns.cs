@@ -136,6 +136,17 @@ public sealed partial class Guards
         events.Add(new SimEvent(SimEventKind.GunDropped, guard.Figure, position));
     }
 
+    /// <summary>Lays a gun on the floor that nobody dropped, for a picture of it (<c>--drop</c>).</summary>
+    public void LayGunForPicture(string gunId, Vector3 position, float yaw)
+    {
+        if (_looseCount >= _looseGuns.Length)
+        {
+            Array.Resize(ref _looseGuns, _looseCount + 1);
+        }
+
+        _looseGuns[_looseCount++] = new LooseGun(gunId, position, yaw, Owner: -1, There: true);
+    }
+
     /// <summary>He picks his gun back up, if it is still where it fell.</summary>
     private bool RetrieveGun(int index, List<SimEvent> events)
     {

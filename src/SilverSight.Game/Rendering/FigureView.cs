@@ -268,32 +268,6 @@ public sealed class FigureView : IDisposable
         return triangles;
     }
 
-    /// <summary>
-    /// Draws a gun lying on the floor: one a guard has dropped. Uses the same model as one in the hand.
-    /// </summary>
-    /// <param name="device">The graphics device.</param>
-    /// <param name="world">The world shader, with camera, look, fog and lights set.</param>
-    /// <param name="gunId">Which gun.</param>
-    /// <param name="position">Where it lies.</param>
-    /// <param name="yaw">Which way it points.</param>
-    /// <param name="light">The light on it.</param>
-    public int DrawLooseGun(GraphicsDevice device, WorldEffect world, string gunId, N.Vector3 position, float yaw, N.Vector3 light)
-    {
-        if (!_heldGuns.TryGetValue(gunId, out List<(Texture2D Texture, Mesh Mesh)>? gun))
-        {
-            return 0;
-        }
-
-        // In the hand the gun points along −Y; on the floor it lies flat on its side.
-        world.SetTint(light.ToXna());
-        world.SetWorld(Matrix.CreateRotationZ(MathHelper.PiOver2) * Matrix.CreateRotationX(-MathHelper.PiOver2)
-            * Matrix.CreateRotationY(yaw) * Matrix.CreateTranslation(position.ToXna() + Vector3.Up * 0.03f));
-        int triangles = DrawGun(device, world, gun);
-        world.SetTint(Vector3.One);
-        world.SetWorld(Matrix.Identity);
-        return triangles;
-    }
-
     private static int DrawGun(GraphicsDevice device, WorldEffect world, List<(Texture2D Texture, Mesh Mesh)> gun)
     {
         int triangles = 0;
@@ -307,8 +281,11 @@ public sealed class FigureView : IDisposable
         return triangles;
     }
 
-    /// <summary>Every gun a guard may carry or drop: each has a model for his hand and the floor.</summary>
-    public static IReadOnlyList<string> HeldGunIds { get; } = ["wren9", "halden_s", "kolt_varga_74", "krieg", "krieg_s", "opus_magnum", "longacre", "harrow12"];
+    /// <summary>
+    /// Every gun a figure may carry: each has a model for the hand. One that is not here is not seen at all, as the Crimson 8
+    /// was not until R61. On the floor a gun is <see cref="PickupView.DrawDropped"/>'s.
+    /// </summary>
+    public static IReadOnlyList<string> HeldGunIds { get; } = ["wren9", "halden_s", "kolt_varga_74", "krieg", "krieg_s", "opus_magnum", "longacre", "harrow12", "crimson8"];
 
     /// <summary>
     /// A gun as a guard holds it, in the space of his right hand: the arm hangs along −Y, so the barrel runs
@@ -357,6 +334,35 @@ public sealed class FigureView : IDisposable
                 ("gun_steel", new MeshBuilder()
                     .AddBox(new Vector3(-0.011f, -0.42f, -0.082f), new Vector3(0.011f, -0.3f, -0.06f), Color.White, metres)
                     .AddBox(new Vector3(-0.012f, -0.23f, -0.045f), new Vector3(0.012f, -0.18f, 0.1f), Color.White, metres)),
+            ];
+        }
+
+        if (gunId == "crimson8")
+        {
+            // A wooden grip, a slab of a frame with the magazine ahead of it, and a long thin barrel.
+            return
+            [
+                ("gun_wood", new MeshBuilder().AddBox(new Vector3(-0.016f, -0.1f, -0.05f), new Vector3(0.016f, -0.02f, -0.005f), Color.White, metres)),
+                ("gun_steel", new MeshBuilder()
+                    .AddBox(new Vector3(-0.016f, -0.2f, -0.095f), new Vector3(0.016f, -0.06f, -0.045f), Color.White, metres)
+                    .AddBox(new Vector3(-0.015f, -0.19f, -0.045f), new Vector3(0.015f, -0.14f, 0f), Color.White, metres)
+                    .AddBox(new Vector3(-0.009f, -0.36f, -0.088f), new Vector3(0.009f, -0.2f, -0.07f), Color.White, metres)),
+            ];
+        }
+
+        if (gunId == "longacre")
+        {
+            // The sniper's: a black stock with no wood on it, a longer thinner barrel than the rifle's, and the scope along the top.
+            return
+            [
+                ("gun_black", new MeshBuilder()
+                    .AddBox(new Vector3(-0.02f, 0.1f, -0.1f), new Vector3(0.02f, 0.34f, -0.03f), Color.White, metres)
+                    .AddBox(new Vector3(-0.022f, -0.42f, -0.085f), new Vector3(0.022f, -0.14f, -0.045f), Color.White, metres)
+                    .AddBox(new Vector3(-0.018f, -0.22f, -0.165f), new Vector3(0.018f, 0.06f, -0.13f), Color.White, metres)),
+                ("gun_steel", new MeshBuilder()
+                    .AddBox(new Vector3(-0.02f, -0.2f, -0.105f), new Vector3(0.02f, 0.1f, -0.055f), Color.White, metres)
+                    .AddBox(new Vector3(-0.009f, -0.86f, -0.1f), new Vector3(0.009f, -0.2f, -0.082f), Color.White, metres)
+                    .AddBox(new Vector3(-0.008f, -0.12f, -0.13f), new Vector3(0.008f, -0.04f, -0.105f), Color.White, metres)),
             ];
         }
 

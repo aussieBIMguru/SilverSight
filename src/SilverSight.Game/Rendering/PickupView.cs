@@ -15,13 +15,19 @@ namespace SilverSight.Game.Rendering;
 /// handful of shells by its kind; a vest is a vest. Each is a few boxes, drawn well over life size, turning
 /// slowly and riding up and down so it catches the eye. Until R35 every one of them was a single tinted box.
 /// </summary>
-public sealed class PickupView : IDisposable
+public sealed partial class PickupView : IDisposable
 {
     /// <summary>How much bigger than life a gun to pick up is drawn: it must read across a room at this resolution.</summary>
     public const float GunScale = 1.5f;
 
     /// <summary>How bright a thing to pick up is drawn whatever the room's light: it is meant to be found.</summary>
     public const float Glow = 1.5f;
+
+    /// <summary>
+    /// How much bigger than life a dropped gun is, how high the middle of it lies, in metres, and the least light it is drawn
+    /// by, so it can be made out on a dark floor. First guesses.
+    /// </summary>
+    public const float DroppedScale = 1.25f, DroppedLiftMetres = 0.05f, DroppedLeastLight = 0.6f;
 
     private static readonly Vector3 White = new(Glow);
     private static readonly Vector3 Dark = new(0.5f);
@@ -229,12 +235,6 @@ public sealed class PickupView : IDisposable
                 }
 
                 break;
-            case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("place_card", StringComparison.Ordinal):
-                // A small white card with a black edge and a line of writing.
-                Part(_black, 0f, 0f, 0f, 0.2f, 0.12f, 0.006f, Dark);
-                Part(_paper, 0f, 0f, 0f, 0.18f, 0.1f, 0.012f, White);
-                Part(_black, 0f, 0f, 0f, 0.1f, 0.012f, 0.016f, Dark);
-                break;
             case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("snowmobile_key", StringComparison.Ordinal):
                 // A steel key on a ring, and a fat yellow tag the colour of the machine it is for.
                 Part(_silver, -0.1f, 0.06f, 0f, 0.12f, 0.1f, 0.03f, White);
@@ -278,15 +278,6 @@ public sealed class PickupView : IDisposable
                 Part(_paper, 0.03f, -0.04f, 0.02f, 0.41f, 0.045f, 0.045f, White);
                 Part(_silver, 0f, 0f, 0.01f, 0.03f, 0.18f, 0.12f, Red);
                 break;
-            case ItemKind.Quest when weaponId is not null
-                && (weaponId.EndsWith("prison_register", StringComparison.Ordinal) || weaponId == Sim.Levels.Safehouse.VisitorsBook):
-                // A thick ledger, brown boards on a block of pages, and a ribbon hanging out of it.
-                Part(_tan, 0f, 0f, 0.045f, 0.28f, 0.36f, 0.016f, Leather);
-                Part(_tan, 0f, 0f, -0.045f, 0.28f, 0.36f, 0.016f, Leather);
-                Part(_tan, -0.135f, 0f, 0f, 0.02f, 0.36f, 0.1f, Leather);
-                Part(_paper, 0.005f, 0f, 0f, 0.255f, 0.335f, 0.08f, White);
-                Part(_silver, 0.06f, -0.2f, 0f, 0.02f, 0.1f, 0.008f, Red);
-                break;
             case ItemKind.Quest when weaponId is not null && weaponId.EndsWith("sealed_sample", StringComparison.Ordinal):
                 // Four stoppered tubes of something cyan standing in a steel rack, with a red warning label on the front.
                 Part(_steel, 0f, -0.14f, 0f, 0.42f, 0.03f, 0.13f, White);
@@ -308,11 +299,8 @@ public sealed class PickupView : IDisposable
                 Part(_silver, 0f, -0.1f, -0.072f, 0.12f, 0.025f, 0.006f, Red);
                 break;
             default:
-                // Something a mission is about: a buff folder with papers showing and a red band across it.
-                Part(_tan, 0f, 0f, 0f, 0.27f, 0.34f, 0.03f, Manila);
-                Part(_paper, 0.012f, 0.012f, 0f, 0.25f, 0.33f, 0.014f, White);
-                Part(_tan, 0.08f, 0.185f, 0f, 0.09f, 0.035f, 0.03f, Manila);
-                Part(_silver, 0f, 0.06f, 0f, 0.275f, 0.04f, 0.034f, Red);
+                // Something else a mission is about, by what sort of thing it is.
+                Quest(LookOf(weaponId));
                 break;
         }
 
@@ -342,10 +330,47 @@ public sealed class PickupView : IDisposable
             gun = _guns[Arsenal.Wren9.Id];
         }
 
-        // Long guns are longer ahead of the grip than behind it: bring the middle of the gun over the spot.
-        float forward = Arsenal.Find(id) is { Kind: WeaponKind.Gun } weapon && weapon.RaiseSeconds >= 0.32f && weapon.Ammo != AmmoKind.Magnum ? 0.2f : 0.06f;
         _world.SetTint(White);
-        _world.SetWorld(Matrix.CreateTranslation(0f, 0f, forward) * Matrix.CreateScale(GunScale) * Matrix.CreateRotationY(_spin) * Matrix.CreateTranslation(_at));
+        _world.SetWorld(Matrix.CreateTranslation(0f, 0f, ToMiddle(id)) * Matrix.CreateScale(GunScale) * Matrix.CreateRotationY(_spin) * Matrix.CreateTranslation(_at));
+        Gun(gun);
+    }
+
+    /// <summary>
+    /// Draws a gun a guard has dropped: that gun's own model, lying still on its side on the floor, and always the gun, even
+    /// when the player carries one like it (Gavin, 31 Dec 2026). Until R61 it was the few boxes made for a guard's hand, in
+    /// which an SMG passed for a rifle, and a gun with no such boxes was not there to be seen.
+    /// </summary>
+    /// <param name="device">The graphics device.</param>
+    /// <param name="world">The world shader, with camera, look, fog and lights set.</param>
+    /// <param name="gunId">Which gun.</param>
+    /// <param name="position">Where it lies.</param>
+    /// <param name="yaw">Which way it points.</param>
+    /// <param name="light">The light on it.</param>
+    public int DrawDropped(GraphicsDevice device, WorldEffect world, string gunId, N.Vector3 position, float yaw, N.Vector3 light)
+    {
+        if (!_guns.TryGetValue(gunId, out List<(Texture2D Texture, Mesh Mesh)>? gun))
+        {
+            return 0;
+        }
+
+        _device = device;
+        _world = world;
+        _triangles = 0;
+        world.SetTint(Vector3.Max(light.ToXna(), new Vector3(DroppedLeastLight)));
+        world.SetWorld(Matrix.CreateTranslation(0f, 0f, ToMiddle(gunId)) * Matrix.CreateRotationZ(MathHelper.PiOver2) * Matrix.CreateScale(DroppedScale)
+            * Matrix.CreateRotationY(yaw) * Matrix.CreateTranslation(position.ToXna() + Vector3.Up * DroppedLiftMetres));
+        Gun(gun);
+        world.SetTint(Vector3.One);
+        world.SetWorld(Matrix.Identity);
+        return _triangles;
+    }
+
+    /// <summary>How far back a weapon is moved so its middle is over the spot: long guns are longer ahead of the grip than behind it.</summary>
+    private static float ToMiddle(string id) =>
+        Arsenal.Find(id) is { Kind: WeaponKind.Gun } weapon && weapon.RaiseSeconds >= 0.32f && weapon.Ammo != AmmoKind.Magnum ? 0.2f : 0.06f;
+
+    private void Gun(List<(Texture2D Texture, Mesh Mesh)> gun)
+    {
         foreach ((Texture2D texture, Mesh mesh) in gun)
         {
             _world.SetTexture(texture);
