@@ -633,3 +633,4 @@ Judgement calls, newest at the bottom. To change one, add a new row and mark the
 | D-625 | 31 Dec 2026 | Act Three | How does it end? | The Registry is cleared and the two walk away. Sparrow's face is nearly seen, and is not | Chosen from options | Gavin ◆ |
 | D-626 | 31 Dec 2026 | Act Three | What is the bonus mission? | ERRAND, as Pemberton, after the ending. Pemberton speaks rarely, a line a mission at most. This goes past D-371 | Chosen from options | Gavin ◆ |
 | D-627 | 31 Dec 2026 | Act Three | What are the "stealth guards you can't take out"? | The drone tanks: one thing, for quiet missions | "Yes, one thing" | Gavin ◆ |
+| D-628 | 31 Dec 2026 | Act Three | What of the plan's last open points? | Two wrongful deaths allowed on Secret Agent; the grey-haired man's fate is the player's choice; Marsh takes the chair; the king's ransom is Quill's quip; the rest of the suggestions stand | "your suggestions are sound" | Gavin ◆ |

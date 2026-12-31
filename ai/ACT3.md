@@ -78,7 +78,7 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 
 - **The ending** ◆: the world knows the truth, the Registry's name is cleared, and the two of them walk away and vanish from its files. The last shot of Sparrow turns towards the light, and cuts before a face is seen ◆.
 - **Helios threatens several cities** ◆, one an hour with the player seeing which is next ◇, and London is the last of them ◆.
-- **One rule for the whole act** ◆: **bullets for the Meridian, darts for everybody else.** Killing one of the others costs a medal on Agent and fails the mission on Covert Agent. Secret Agent is to settle. The sailors, the police and the soldiers hunting you are only doing their jobs. It makes the world hunting you something you play, not something you are told, and CARRIER teaches it in the first mission.
+- **One rule for the whole act** ◆: **bullets for the Meridian, darts for everybody else.** Killing one of the others costs a medal on Agent and fails the mission on Covert Agent. On Secret Agent the third one fails it. The sailors, the police and the soldiers hunting you are only doing their jobs. It makes the world hunting you something you play, not something you are told, and CARRIER teaches it in the first mission.
 - **The prisoner in BREAKOUT designed Helios** ◆, and is there because he would not finish it. So the bargain also gets us the way to switch it off, and 14 leads to 16 and not only to 15.
 - **COMPLEX is what sends him to the station** ◇. Until then he runs Helios from a podium, as a man the world trusts. Exposed, he has nowhere left on Earth. (But he has to be up there already when he appears on the screen: he left as the worm went in, or had gone the day before and spoke to the world from there.)
 - **A canyon gives the weapon a face.** The player should have run from the light once, small, before a city is under it.
@@ -88,7 +88,7 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 ### To watch
 
 - **A weapon in orbit aimed at London** is close to a well-known film, and to the game this one pays homage to; a mirror as the weapon is close to another film. The several cities are what makes it ours, so keep them in front, and design the station and its weapon from nothing.
-- **"A king's ransom, literally"** needs a king, and in the late 1990s Britain had a queen. The ransom can be asked of a king of somewhere else, or the joke can be Stroud-like: "A queen's, surely."
+- **"A king's ransom"** needs a king, and in the late 1990s Britain had a queen. So it is Quill's joke: "A king's ransom... for the queen." ◆
 - **Sparrow is never "he" or "she"** in the game's words, and is never unmasked. The brief says "he" of FACTORY; that is taken as a slip unless Gavin says otherwise.
 - **Pemberton speaks rarely** ◆: one short line in a mission at most, and better timed than Quill's. In ERRAND Quill does the talking.
 - **"QuillWorm"** was SURFACE's, and Quill will have opinions on the PWorm.
@@ -126,10 +126,13 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 
 | # | Question | Default ◇ |
 |---|---|---|
-| 1 | Darts: what does killing one of the others do on Secret Agent? | Two are allowed, then the mission fails |
-| 2 | Whose ransom is it, if Britain has a queen? | One line about it from him, and nobody dwells on it |
-| 3 | What becomes of the grey-haired man? | The player's choice, as with Stroud: finish him, or bring him home to a trial |
-| 4 | Who sits in Hask's chair afterwards? | Marsh |
-| 5 | Each of 4 to 11 | Gavin's brief before its round, with a layout, as in Act Two |
+| 1 | Each of 4 to 11 | Gavin's brief before its round, with a layout, as in Act Two |
+
+**Agreed 31 Dec 2026** ("your suggestions are sound", D-628) ◆:
+- On Secret Agent two of the others may be killed; a third fails the mission.
+- The grey-haired man is the player's choice, as Stroud was: finish him, or bring him home to a trial.
+- Marsh takes Hask's chair.
+- "A king's ransom... for the queen" is a quip of Quill's.
+- The suggestions marked ◇ in §2 and §4 stand as the plan: CANYON's test range, COMPLEX driving him to the station, and a round of new rules, with fights across gaps mended, before any mission.
 
 **Settled 31 Dec 2026** (D-620 to D-627): Sparrow in HELIOS; several cities; darts all act; RIVER and the order of 4 to 11; the prisoner; favours; Sparrow's face; ERRAND; Pemberton; the tank; the ending.
