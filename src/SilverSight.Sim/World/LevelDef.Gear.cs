@@ -278,7 +278,16 @@ public sealed record DeviceDef
     /// <summary>For a plant spot: which gadget goes on it.</summary>
     public ItemKind Plant { get; init; } = ItemKind.Bug;
 
-    /// <summary>For a charge's spot: seconds from planting to the bang. 0 waits for the detonator (the Gadget button).</summary>
+    /// <summary>
+    /// A fuse for a charge that is not to go off in this mission at all (LAIR's pumps): longer than anyone
+    /// plays, and never counted down on screen. A plain number, not infinity, which a level file can't hold.
+    /// </summary>
+    public const float NotThisMission = 1e7f;
+
+    /// <summary>
+    /// For a charge's spot: seconds from planting to the bang. 0 waits for the detonator (the Gadget button);
+    /// <see cref="NotThisMission"/> never goes off here.
+    /// </summary>
     public float FuseSeconds { get; init; } = 6f;
 
     /// <summary>

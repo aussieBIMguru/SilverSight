@@ -102,7 +102,7 @@ public sealed partial class GameSim
             for (int i = 0; i < status.Count; i++)
             {
                 DeviceDef def = Level.Def.Devices[i];
-                if (def.Kind == DeviceKind.PlantSpot && def.Plant == ItemKind.Charge && def.FuseSeconds > 0f && !def.Trip
+                if (def.Kind == DeviceKind.PlantSpot && def.Plant == ItemKind.Charge && def.FuseSeconds is > 0f and < DeviceDef.NotThisMission && !def.Trip
                     && status[i].Planted && status[i].State != DeviceState.Broken && status[i].Timer > 0f && status[i].Timer < least)
                 {
                     (least, label) = (status[i].Timer, FuseLabel);

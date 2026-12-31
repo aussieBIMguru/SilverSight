@@ -104,6 +104,9 @@ public sealed class LairPlayTests(ITestOutputHelper output)
                     int left = sim.Devices.Charges;
                     run.Walk((pumps[i].StandX, pumps[i].Z));
                     run.UseAt(pumps[i].SpotX, pumps[i].Z, 5f, () => sim.Devices.Charges == left - 1);
+
+                    // Nobody is waiting for these, so nothing counts them down (it read CHARGE 166666:40).
+                    Assert.NotEqual(GameSim.FuseLabel, sim.Waiting?.Label);
                 }
 
                 run.Wait(0.2f);

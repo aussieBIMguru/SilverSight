@@ -14,10 +14,10 @@ public static partial class Lair
     public static IReadOnlyList<Vector2> Pumps { get; } = [new(94f, 39f), new(112f, 39f), new(94f, 46f), new(112f, 46f)];
 
     /// <summary>
-    /// Seconds from setting a pump's charge to its bang: longer than anyone is here. They are for when the
-    /// whole place goes, and that is the next mission's business.
+    /// The fuse on a pump's charge: it does not go off here. They are for when the whole place goes, and
+    /// that is the next mission's business.
     /// </summary>
-    public const float PumpFuseSeconds = 1e7f;
+    public const float PumpFuseSeconds = DeviceDef.NotThisMission;
 
     private const float HallHead = 8f, PitHead = -0.6f, MessWindowSill = 1.25f, MessWindowHead = 3.1f;
 

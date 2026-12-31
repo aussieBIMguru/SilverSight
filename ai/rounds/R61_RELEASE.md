@@ -76,6 +76,12 @@ All by Gavin, 31 Dec 2026, asked in four batches.
 
 **P5.** `SilverSight-Setup-2.0.0.exe`, 113.7 MB. The published game was started from another folder: title, both desks, BARRACKS, SURFACE and the news. 1.0.0's installer is kept in `artifacts\release-1.0.0`.
 
+## Feedback
+
+**31 Dec 2026,** before 2.0.0 went out: "a bug in A1M15 Lair, the charges have a huge counter 166666:40, we havent shipped v2.0.0 yet so can integrate the fix"
+
+- **Bug, fixed.** The pumps' charges are not meant to go off in LAIR, so their fuse is ten million seconds, and the screen counted it down like any other. Such a fuse has a name now (`DeviceDef.NotThisMission`) and is never counted. Covert Agent only, as the pumps are. No other level has a fuse like it. The scripted player on Covert Agent checks it at each pump; that failed before the fix.
+
 ## Result: for Gavin to decide
 
 **Answered the same day (D-619):** 1 stays; 4 is the KLT-VARGA 74 now; 2 and 3 stay, as homage; 6 is deleted; 7 is mended. 5 was left as it is. The README has action from Act Two in place of the train carriage, the jungle and the freighter's deck: SURFACE's helicopter, QUARRY's ropes, a train through SUBWAY and a rope in UNDERWORKS' caverns. The installer was built again after this. **Gavin is playing both acts through on Secret Agent.**
