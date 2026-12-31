@@ -427,6 +427,7 @@ public sealed partial class SoundDirector : IDisposable
         HushSurface();
         HushHaven();
         HushSpeech();
+        _lastWords = null;
     }
 
     /// <summary>
@@ -795,9 +796,10 @@ public sealed partial class SoundDirector : IDisposable
         // What guards say: a murmur where they stand. Two voices take turns by who is speaking.
         foreach (SpokenLine line in sim.Guards.Spoken)
         {
-            if (IsLastWords(line) && !CanSay(sim, line))
+            if (IsLastWords(line))
             {
-                // They cried out instead.
+                // Once the shot is out of the way; or not at all, and they cried out instead.
+                (_lastWords, _lastWordsIn) = CanSay(sim, line) ? (line, LastWordsWait) : (_lastWords, _lastWordsIn);
                 continue;
             }
 
@@ -926,6 +928,7 @@ public sealed partial class SoundDirector : IDisposable
         UpdateHaven(sim, frameSeconds);
         UpdateMusicAndGear(sim, frameSeconds);
         UpdateDestruct(sim, frameSeconds);
+        UpdateLastWords(sim, frameSeconds);
         UpdateHeart(sim, frameSeconds);
         if (!_alarmOn)
         {

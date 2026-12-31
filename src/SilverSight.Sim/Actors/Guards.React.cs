@@ -81,7 +81,16 @@ public sealed partial class Guards
 
         if (hit.WentDown)
         {
-            _figures.Play(figure, ChooseFall(body, hit.Zone, part, localPoint, along, big), 0.08f);
+            PoseClip fall = ChooseFall(body, hit.Zone, part, localPoint, along, big);
+            if (HasLastWords(index, body, forward, big))
+            {
+                // Down on their knees first, whatever they were hit in: there is time to say it.
+                fall = ReactionClips.DeathKnees;
+                _lastFall = FallNumber(fall);
+                Say(index, Pick(GuardLines.LastWords), shout: true);
+            }
+
+            _figures.Play(figure, fall, 0.08f);
 
             // A man who slumps in his seat is not shoved along the floor by the round.
             if (body.DownClip is null)
@@ -90,7 +99,6 @@ public sealed partial class Guards
             }
 
             DropGun(index, push, nearby: true, events);
-            SayLastWords(index, hit.Zone);
             if (!byGuard)
             {
                 RouseNear(index, shotFrom, fell: true, victimAnswers: false);
@@ -160,19 +168,24 @@ public sealed partial class Guards
     }
 
     /// <summary>
-    /// Somebody has been shot dead: now and then, their last words. Only from a round, so never for a knock-out, a blade or a blast; not
-    /// for one in the head, and not for a duellist, who has lines of their own.
+    /// Somebody has been shot dead: whether they have last words, as some do now and then. They go down on their knees to say them, a head
+    /// shot too (Gavin, 1 Jan 2027), so there must be room ahead for that, and nobody does who is thrown off their feet by a heavy round,
+    /// or is in a seat. Only from a round, so never for a knock-out, a blade or a blast; and not for a duellist, who has lines of their
+    /// own. All of them count towards the next. Called out, not talked: at a talking level they were lost under the gun.
     /// </summary>
-    private void SayLastWords(int index, HitZone zone)
+    private bool HasLastWords(int index, FigureState body, Vector2 forward, bool big)
     {
-        if (zone == HitZone.Head || index == _duellist || _guards[index].Def.Dummy || ++_shotDead < LastWordsEvery || _now < _nextLastWords)
+        GuardState guard = _guards[index];
+        if (index == _duellist || guard.Def.Dummy || guard.Def.Watcher || ++_shotDead < LastWordsEvery || _now < _nextLastWords
+            || big || body.DownClip is not null || guard.Drop == DropStage.Hanging || guard.Ride != RideSeat.None
+            || ClearAhead(body, forward) < ReactionClips.RoomInFront(ReactionClips.DeathKnees))
         {
-            return;
+            return false;
         }
 
         _shotDead = 0;
         _nextLastWords = _now + LastWordsGapSeconds;
-        Say(index, Pick(GuardLines.LastWords), shout: false);
+        return true;
     }
 
     /// <summary>

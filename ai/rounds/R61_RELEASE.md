@@ -144,7 +144,7 @@ Seen in stills: the outro, the plume, the smoke after it, the fuel's end, fires 
 **1 Jan 2027, small things before shipping** ◆ (D-645, D-646)
 
 - **Guards have more to say:** nine lines for seeing you where there were three, and one to three more for most other moments. Each level starts at a different one, and none comes round again until all have been said.
-- **Last words,** now and then, in place of the cry.
+- **Last words,** now and then, in place of the cry: called out just after the shot, from their knees, head shots too (D-647). The first try was at talking level and would have been lost under the gun.
 - **Eight death cries** where there were four, and they no longer share their turns with the grunts.
 - **Body armour zips up** as it goes on.
 - **From Claude's list, picked by Gavin:** empty cases out of your gun, a heartbeat when badly hurt, and the last three rounds in a magazine heard to be so.

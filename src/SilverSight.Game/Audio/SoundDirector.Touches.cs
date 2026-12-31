@@ -67,6 +67,22 @@ public sealed partial class SoundDirector
         return false;
     }
 
+    /// <summary>Seconds from the shot to the last words after it, which would be lost under it. A first guess.</summary>
+    public const float LastWordsWait = 0.22f;
+
+    private SpokenLine? _lastWords;
+    private float _lastWordsIn;
+
+    private void UpdateLastWords(GameSim sim, float frameSeconds)
+    {
+        _lastWordsIn -= frameSeconds;
+        if (_lastWords is SpokenLine line && _lastWordsIn <= 0f)
+        {
+            _lastWords = null;
+            PlaySpoken(sim, Voices.Name(Voices.OfSpeaker(sim.Level, sim.Guards.All, line.Guard), line.Text), line, (Math.Abs(line.Guard) * 5 % 7 - 3) * ClipPitchSpread);
+        }
+    }
+
     private void UpdateHeart(GameSim sim, float frameSeconds)
     {
         float health = sim.Vitals.Health;

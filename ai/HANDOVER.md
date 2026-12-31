@@ -5,13 +5,13 @@
 ## Now
 
 - **The game is complete, both acts:** thirty-two missions, two bonus ones (PLATFORM and RESCUE), three difficulties, two endings and two sets of credits. Gavin has played and passed all of it.
-- **[R61](rounds/R61_RELEASE.md), the release round, is done.** Version 2.0.0 is built as an installer in `artifacts\release`. The game it carries was run from outside the repository; **the installer itself has not been run**, since that would replace the copy on Gavin's machine. It was built again on 1 Jan 2027, after the fixes at the end of R61's Feedback (D-629 to D-646). **Left for Gavin:** installing it once over 1.0.0, pushing `develop`, merging it to `main`, and putting the installer and its `.sha256` on the Releases page.
+- **[R61](rounds/R61_RELEASE.md), the release round, is done.** Version 2.0.0 is built as an installer in `artifacts\release`. The game it carries was run from outside the repository; **the installer itself has not been run**, since that would replace the copy on Gavin's machine. It was built again on 1 Jan 2027, after the fixes at the end of R61's Feedback (D-629 to D-647). **Left for Gavin:** installing it once over 1.0.0, pushing `develop`, merging it to `main`, and putting the installer and its `.sha256` on the Releases page.
 - **The licence changed** to PolyForm Noncommercial 1.0.0 (D-610). Version 1.0.0, and whatever was pushed before, stays MIT.
 - **Act Two shows in every copy** (`Cases.ActTwoReady`), once COUNTDOWN is closed.
 - **What was put off** is in [`BACKLOG.md`](BACKLOG.md), all of it on purpose (D-617). 
 - **Act Three has a plan and isn't started:** [`ACT3.md`](ACT3.md), from Gavin's brief of 31 Dec 2026, and his answers the same day. What is still open is in its §6, and what to build first in §4. Gavin is playing both acts through on Secret Agent first.
 - **The names were swept** for 2.0.0: no copied words, tunes, people or places were found, and Gavin has settled what was worth a choice (D-619).
-- **State:** 0 warnings, 5,640 tests pass and one measurement is skipped by design (about 6 minutes in Release, in three parts at once; far longer in Debug). Work is committed on `develop`; Claude never pushes.
+- **State:** 0 warnings, 5,642 tests pass and one measurement is skipped by design (about 6 minutes in Release, in three parts at once; far longer in Debug). Work is committed on `develop`; Claude never pushes.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
 
 ## Not seen or heard by Claude
