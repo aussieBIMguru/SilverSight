@@ -242,4 +242,4 @@ Everything in `STORY.md` §6 stands. As well:
 - **Sparrow** on the radio is short and practical. No warmth until HAVEN.
 - **Eaglet** talks a little more than Sparrow did, and Marsh still wins.
 - **The plague is a threat, not a subject.** Nobody explains what it is, how it was made or how it works. On screen it is steel canisters and a word.
-- **The United Nations** is named because Gavin named it. Its emblem is not used: draw one of our own.
+- **The World Council** is what the game calls it (D-613). Where these notes say the United Nations, read that. The emblem is our own.

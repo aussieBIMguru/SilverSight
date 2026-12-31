@@ -77,14 +77,15 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R55](rounds/R55_FORTRESS.md)** | Act Two 14: FORTRESS ◆ (planned as BASE). Terraces and drone guns, a villa in the dark, a laboratory, and back to the boat | Opus | Built 30 Dec 2026 to Gavin's own brief, unattended, and reviewed twice; played by him once ("generally decent"), and his eleven points dealt with since |
 | **[R56](rounds/R56_SURFACE.md)** | Act Two 15: SURFACE ◆. A snowfield, three outposts in any order, helicopters through the ice, and the bunker's doors | Opus | Closed 30 Dec 2026: built to Gavin's own brief, reviewed, and passed by Gavin |
 | **[R57](rounds/R57_HAVEN.md)** | Act Two 16, the last: HAVEN ◆. Down to three missiles, Stroud, and out before one comes back | Opus | Built 30 Dec 2026 to Gavin's own brief, unattended, and reviewed twice; played by him ("otherwise, perfect"), and his five points dealt with since |
-| **[R58](rounds/R58_RESCUE.md)** | Act Two's bonus: RESCUE ◆ (planned as FLEDGLING). ESCAPE through Sparrow's eyes | Opus | Built 31 Dec 2026 to Gavin's own brief, unattended, and reviewed twice. Not yet played by him |
-| **[R59](rounds/R59_EPILOGUE.md)** | Act Two's ending ◆ (the news, the workshop, the promotion, the table) and the second credits ◆ | Opus | Built 31 Dec 2026 to Gavin's own brief, unattended. Not yet played by him |
+| **[R58](rounds/R58_RESCUE.md)** | Act Two's bonus: RESCUE ◆ (planned as FLEDGLING). ESCAPE through Sparrow's eyes | Opus | Built 31 Dec 2026 to Gavin's own brief, unattended, and reviewed twice; played and passed by him ("that plays very well") |
+| **[R59](rounds/R59_EPILOGUE.md)** | Act Two's ending ◆ (the news, the workshop, the promotion, the table) and the second credits ◆ | Opus | Built 31 Dec 2026 to Gavin's own brief, unattended; passed by him |
 | **[R60](rounds/R60_DESIGNER.md)** | The level designer comes out | Opus | Closed 31 Dec 2026, unattended. A player's own levels are still read |
-| R61 on | Balance, release 2.0.0 | | |
+| **[R61](rounds/R61_RELEASE.md)** | Release 2.0.0: last fixes, a new licence, the README and the installer | Opus | Closed 31 Dec 2026, unattended. Pushing and publishing are Gavin's |
+| R62 on | Nothing planned. What was put off is in the backlog, Act Three's first ideas with it | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 
-R51 on aren't written yet, on purpose. Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
+Every level has a one-word code name (D-134). Before starting any round, check `ai/` for files another session has added (`workflows/ROUND_START.md`, step 0).
 
 ## Rules for every round
 

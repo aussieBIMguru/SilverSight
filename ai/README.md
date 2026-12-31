@@ -11,7 +11,7 @@ These are the documents SilverSight was designed and built from, kept as they we
 | [`ENGINE.md`](ENGINE.md) | How the engine is put together |
 | [`STORY.md`](STORY.md) | Plot, cast, clues and endings |
 | [`CAMPAIGN.md`](CAMPAIGN.md) | Objectives, difficulty and unlocking |
-| [`ACT2.md`](ACT2.md) | **Act Two**, being planned: missions, weapons, what has to be built |
+| [`ACT2.md`](ACT2.md) | **Act Two**, as it was planned: missions, weapons, what had to be built |
 | [`ACT2_STORY.md`](ACT2_STORY.md) | Act Two's plot, cast and ending |
 | [`LOOKS.md`](LOOKS.md) | Who appears where, and what they wear |
 | [`KICKOFF.md`](KICKOFF.md) | The list of rounds |
