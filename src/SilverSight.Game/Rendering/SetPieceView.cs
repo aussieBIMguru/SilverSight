@@ -136,7 +136,7 @@ public sealed class SetPieceView : IDisposable
         for (int i = 0; i < alight; i++)
         {
             float[] box = _fires[i].Box;
-            if (box.Length != 4)
+            if (box.Length != 4 || (i >= _burning.Length && !sim.FireIsLit(i - _burning.Length)))
             {
                 continue;
             }

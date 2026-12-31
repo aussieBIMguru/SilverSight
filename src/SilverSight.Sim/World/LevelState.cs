@@ -46,6 +46,22 @@ public sealed class LevelState
         PropTilt = new float[level.Props.Count];
         PropHingeY = new float[level.Props.Count];
 
+        // Nor is what goes a piece at a time (SpreadDef) there until it does, nor its light.
+        SpreadDef[] spreads = level.Def.Mission?.Destruct?.Spreads ?? [];
+        if (spreads.Length > 0)
+        {
+            HashSet<string> late = [.. spreads.SelectMany(piece => piece.Shows)], dark = [.. spreads.Select(piece => piece.Lamp ?? string.Empty)];
+            for (int prop = 0; prop < PropGone.Length; prop++)
+            {
+                PropGone[prop] = late.Contains(level.Props[prop].Def.Id);
+            }
+
+            for (int lamp = 0; lamp < LampLit.Length; lamp++)
+            {
+                LampLit[lamp] &= !dark.Contains(level.Lamps[lamp].Def.Id);
+            }
+        }
+
         // What a mission has come down later (FallDef) is not there until it does.
         foreach (FallDef fall in level.Def.Mission?.Falls ?? [])
         {

@@ -1,5 +1,6 @@
 using System.Numerics;
 using SilverSight.Sim;
+using SilverSight.Sim.Actors;
 using SilverSight.Sim.Gear;
 using SilverSight.Sim.Input;
 using SilverSight.Sim.Missions;
@@ -60,7 +61,7 @@ internal sealed class CountdownBot
     public CountdownBot(GameSim sim, BotSkill skill, uint seed, string bay)
     {
         this.sim = sim;
-        _fighter = new FighterBot(sim, skill, seed, weapon: 1);
+        _fighter = new FighterBot(sim, skill, seed, weapon: 1) { LeavesAlone = StandsBeforeTheFuel };
         _corvane = Silo.GiftsOf(bay).CorvaneSpared;
         _secret = sim.Mission.Rank >= 1;
     }
@@ -81,6 +82,11 @@ internal sealed class CountdownBot
             // Where it stood, with what in hand, and who it could see: why a run that neither won nor died stopped.
             _job += $" at ({sim.Player.Position.X:0.0}, {sim.Player.Position.Y:0.0}, {sim.Player.Position.Z:0.0}), {sim.Weapons.Current?.Definition.Id} {sim.Weapons.Current?.Magazine}+{sim.Weapons.Current?.Reserve}, "
                 + $"sees {(_fighter.SeesSomeone ? "someone" : "nobody")}, standing: {string.Join(",", sim.Guards.All.Where(guard => guard.Mind is not (SilverSight.Sim.Actors.GuardMind.Down or SilverSight.Sim.Actors.GuardMind.Reserve)).Select(guard => guard.Id))}";
+        }
+
+        if (sim.PlayerDead)
+        {
+            _job += $" of {sim.CauseOfDeath} at {sim.Player.Position:0.0}";
         }
 
         return new SiloRun(done && sim.Mission.Outcome == MissionOutcome.Complete, sim.PlayerDead, _job, (float)sim.Seconds, _stoppedAt,
@@ -217,6 +223,28 @@ internal sealed class CountdownBot
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Whether a round that missed a man would go into the fuel, or near it: one of those is the end of everybody, and the radio says so
+    /// at the door. It walks on until he stands somewhere else, as anybody would who had been told.
+    /// </summary>
+    private bool StandsBeforeTheFuel(GuardState guard)
+    {
+        // As far to each side as its own aim and a rifle fired from the hip go wide between them: about five degrees.
+        const float spread = 0.09f, half = spread / 2f;
+        Vector3 to = Vector3.Normalize(sim.Figures.States[guard.Figure].Position + Vector3.UnitY * 1.15f - sim.ViewEye);
+        Vector3 side = Vector3.Normalize(Vector3.Cross(to, Vector3.UnitY)), up = Vector3.Cross(side, to);
+        foreach (Vector3 way in (ReadOnlySpan<Vector3>)[to, to + side * spread, to - side * spread, to + up * spread, to - up * spread, to + side * half, to - side * half, to + up * half, to - up * half])
+        {
+            if (sim.Level.RayCast(sim.State, sim.ViewEye, Vector3.Normalize(way), 80f, sim.Player.Room, out RayHit hit) && hit.Kind == RayHitKind.Prop
+                && Silo.FuelOnGantryTwo.Contains(sim.Level.Props[hit.Index].Def.Id))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Deals with whoever is in sight. True if a step was spent on it.</summary>

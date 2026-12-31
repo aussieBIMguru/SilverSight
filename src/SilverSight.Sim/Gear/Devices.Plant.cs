@@ -15,6 +15,9 @@ public readonly record struct Blast(Vector3 Position, int Room, float Radius, fl
     /// <summary>True when a guard threw what went off: whoever it hurts is his doing, and nothing a mission wants blown up goes by it.</summary>
     public bool ByGuard { get; init; }
 
+    /// <summary>True for a place going up by itself (<see cref="DestructDef.Bursts"/>): nobody set it off, so nobody answers for what it reaches.</summary>
+    public bool ByPlace { get; init; }
+
     /// <summary>True for a charge the player planted: some things nothing else will break (<see cref="DeviceDef.ChargeOnly"/>).</summary>
     public bool Planted { get; init; }
 }

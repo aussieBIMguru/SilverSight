@@ -9191,6 +9191,7 @@
       "Turrets": [],
       "DroneGuns": [],
       "Tanks": null,
+      "Fuel": null,
       "Reinforcements": [],
       "DoorHolds": [],
       "StormDoors": null,

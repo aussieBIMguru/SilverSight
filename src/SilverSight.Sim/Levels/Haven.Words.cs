@@ -64,10 +64,11 @@ public static partial class Haven
         Himself("There will be gardens, and silence. I have so looked forward to the silence.") with { WhenDone = DoorOne, AfterSeconds = 18f, UnlessDone = DoorTwo },
         Himself("You suppose that somebody will thank you for this. Who did you think would be left to do it?") with { WhenDone = DoorTwo, AfterSeconds = 3f, UnlessDone = DoorThree },
 
-        // And out of it. The second line is Gavin's own.
+        // And out of it. The computer's line is Gavin's own, and so is the order: Quill has done it, or so he thinks; then he sees that he
+        // has not; and only then do the alarm and the building's own voice begin.
         Quill("I've done it! All three, turned round. They're bound for the middle of the ocean.") with { WhenDone = Finished, AfterSeconds = 2.6f },
-        Computer("Operation cleanup triggered. Evacuate.") with { WhenDone = Finished, AfterSeconds = EvacuateAfter },
         Quill("One of them has locked on to somewhere new, and I've lost it. Eaglet, it's Haven. It's coming to you.") with { Follows = true },
+        Computer("Operation cleanup triggered. Evacuate.") with { WhenDone = Finished, AfterSeconds = EvacuateAfter },
         Hask("Not the way you came. That's burning. Up the stairs, both of you, and don't stop.") with { Follows = true, UnlessDone = WayOut },
         Bird("That side's gone. Through the bedrooms, on the left.") with { Rooms = [CornerThree], OnlyAfter = Finished, CutsIn = true },
         Bird("Two more floors. Keep up, Eaglet.") with { Rooms = [CornerTwo], OnlyAfter = Finished, CutsIn = true },

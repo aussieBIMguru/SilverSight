@@ -151,6 +151,13 @@ public sealed partial class GameSim
 
         Devices.OnBulletHit(hit.Point, Events, Messages);
 
+        // Fuel that takes the place with it is the player's to set off and nobody else's (FuelDef).
+        if (hit.Kind == RayHitKind.Prop && IsFuel(hit.Index))
+        {
+            StrikeFuel(hit.Index, byPlayer: !byGuard);
+            return;
+        }
+
         // A bullet in a fuel drum sets it off.
         if (hit.Kind == RayHitKind.Prop && Level.Props[hit.Index].Def.Explosive && !State.PropGone[hit.Index])
         {
@@ -189,9 +196,9 @@ public sealed partial class GameSim
     /// <param name="cause">What to call it if it kills (<see cref="DeathCauses"/>).</param>
     private void HurtPlayer(float damage, Vector3 towardsHarm, Vector3 point, bool wound = true, string cause = DeathCauses.Gunfire)
     {
-        if (LosingThePlane && cause != DeathCauses.PlaneExplosion)
+        if (LosingThePlace && cause != _placeCause)
         {
-            // The plane is what kills them, and only once it has all gone up.
+            // The plane, or the fuel, is what kills them, and only once it has all gone up.
             return;
         }
 

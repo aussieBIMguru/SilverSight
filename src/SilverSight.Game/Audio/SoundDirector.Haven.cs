@@ -142,8 +142,14 @@ public sealed partial class SoundDirector
     {
         float most = 0f;
         FireDef[] fires = sim.DestructRunning && sim.Level.Def.Mission?.Ramp is not null ? sim.Level.Def.Mission.Destruct!.Fires : [];
-        foreach (FireDef fire in fires)
+        for (int i = 0; i < fires.Length; i++)
         {
+            FireDef fire = fires[i];
+            if (!sim.FireIsLit(i))
+            {
+                continue;
+            }
+
             N.Vector3 nearest = new(Math.Clamp(ear.X, fire.Box[0], fire.Box[2]), fire.Y, Math.Clamp(ear.Z, fire.Box[1], fire.Box[3]));
 
             // A floor is between two storeys: what burns under one's feet or overhead is hardly heard.

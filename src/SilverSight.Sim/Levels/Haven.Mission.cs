@@ -98,7 +98,7 @@ public static partial class Haven
         ],
         Changes = Launches(b),
         PowerCuts = LightsOut(b),
-        Destruct = ComingApart(),
+        Destruct = ComingApart(b),
         Falls = RoofFalls(),
         Reinforcements = [new ReinforcementsDef(Finished, ClimbWaveList) { UntilRooms = [Lock], FirstSeconds = EvacuateAfter + 1f, EverySeconds = 6f, Together = 3, MostUp = 4, NearestMetres = 6f, FurthestMetres = 34f }],
         Partner = Beside(),

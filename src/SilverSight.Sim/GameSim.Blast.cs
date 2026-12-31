@@ -182,6 +182,16 @@ public sealed partial class GameSim
         {
             PropDef prop = Level.Props[i].Def;
             Vector3 middle = (prop.Min + prop.Max) / 2f;
+            if (IsFuel(i))
+            {
+                if (!State.PropGone[i] && ReachesThing(blast, middle))
+                {
+                    StrikeFuel(i, byPlayer: !blast.ByGuard && !blast.ByPlace);
+                }
+
+                continue;
+            }
+
             if (State.PropGone[i] || IsTank(i) || IsBrokenIce(prop.Id) || prop.OneWay || (prop.Scenery && SpeedboatDef.Hides(Level.Def, prop.Id)) || !(prop.Glass || prop.Explosive || prop.Breaks > 0) || !ReachesThing(blast, middle))
             {
                 continue;

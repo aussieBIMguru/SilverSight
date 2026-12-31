@@ -52,7 +52,7 @@ public sealed partial class GameSim
     /// <summary>The player dies of something that is not a wound: the floor, a car.</summary>
     private void KillPlayer(string message, Vector3 towardsHarm, string cause)
     {
-        if (PlayerDead || (LosingThePlane && cause != DeathCauses.PlaneExplosion))
+        if (PlayerDead || (LosingThePlace && cause != _placeCause))
         {
             return;
         }

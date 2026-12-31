@@ -70,7 +70,71 @@ public sealed class HavenWreckTests
         }
 
         Run(sim, Haven.EvacuateAfter + 1f);
-        Assert.True(Lit(sim, "blaze.") > 10 && There(sim, "blaze.") > 10 && There(sim, "late.") > 0);
+        Assert.True(sim.DestructRunning && There(sim, "late.") > 0);
+        Assert.Equal((0, 0, 0), (Lit(sim, "blaze."), There(sim, "blaze."), There(sim, "crumble.")));
+    }
+
+    /// <summary>Gavin: "fire and rubble appears immediately, maybe its a more gradual breakdown as we ascend".</summary>
+    [Fact]
+    public void ThePlaceGoesAPieceAtATime_AsThePlayerComesToIt_AndNeverOnTopOfThem()
+    {
+        GameSim sim = New(new Vector3(9f, Haven.Bottom, -8f));
+        foreach (string id in (string[])[Haven.DoseOne, Haven.DoseTwo, Haven.DoseThree, Haven.Freed, Haven.DoorOne, Haven.DoorTwo, Haven.DoorThree, Haven.Finished])
+        {
+            Assert.True(sim.WorkForPicture(id), id);
+            Run(sim, 0.1f);
+        }
+
+        SpreadDef[] pieces = sim.Level.Def.Mission!.Destruct!.Spreads;
+        for (int i = 0; i < 40 * 60 && !sim.DestructRunning; i++)
+        {
+            Run(sim, Step);
+        }
+
+        Assert.True(sim.DestructRunning);
+        Assert.InRange(sim.SpreadsDone, 0, 1);
+        Assert.Equal(0, Lit(sim, "blaze."));
+
+        // The middle of a storey that has not begun to go: nothing has caught that the player is not near.
+        SpreadDef far = pieces.Where(piece => MathF.Abs(piece.At.Y - Haven.Second) < 0.5f && piece.Fire >= 0).First();
+        int fire = far.Fire;
+        Assert.False(sim.FireIsLit(fire));
+        Assert.True(sim.DestructSeconds < far.AtSeconds - 5f);
+
+        // Standing in the very place it waits, whatever the clock says; and catches as they step away.
+        sim.Player.Place(sim.Level, far.At, 0f);
+        Run(sim, 1f);
+        Assert.False(sim.FireIsLit(fire));
+        List<(SimEventKind Kind, int Subject)> seen = [];
+        foreach (Vector3 step in (Vector3[])[new(3.2f, 0f, 0f), new(-3.2f, 0f, 0f), new(0f, 0f, 3.2f), new(0f, 0f, -3.2f)])
+        {
+            if (!sim.FireIsLit(fire) && sim.Level.FindRoom(far.At + step + Vector3.UnitY * 0.5f, -1) >= 0)
+            {
+                sim.Player.Place(sim.Level, far.At + step, 0f);
+                Run(sim, 0.3f, () => seen.AddRange(sim.Events.Select(one => (one.Kind, one.Subject))));
+            }
+        }
+
+        Assert.True(sim.FireIsLit(fire));
+        Assert.Contains(seen, one => one.Kind == SimEventKind.FireCaught && one.Subject >= 0 && sim.State.LampLit[one.Subject]);
+        Assert.True(Lit(sim, "blaze.") < pieces.Count(piece => piece.Lamp is not null) / 2, "It all went at once.");
+    }
+
+    /// <summary>For whoever is slow, all of it goes in the end, from the bottom up; and what comes down is on the floor afterwards.</summary>
+    [Fact]
+    public void LeftToItself_ItGoesFromTheBottomUp_AndIsAllGoneInTheEnd()
+    {
+        SpreadDef[] pieces = HavenWholeRun.Built.Def.Mission!.Destruct!.Spreads;
+        Assert.True(pieces.Count(piece => piece.Fire >= 0) > 10 && pieces.Count(piece => piece.DropMetres > 0f) == 7);
+        Assert.All(pieces, piece => Assert.NotEmpty(piece.Shows));
+        Assert.Equal(HavenWholeRun.Built.Def.Mission!.Destruct!.Fires.Length, pieces.Count(piece => piece.Fire >= 0));
+        float[] floors = [.. pieces.Select(piece => piece.At.Y).Distinct().Order()];
+        for (int i = 1; i < floors.Length; i++)
+        {
+            Assert.True(pieces.Where(piece => piece.At.Y == floors[i]).Min(piece => piece.AtSeconds) >= pieces.Where(piece => piece.At.Y == floors[i - 1]).Min(piece => piece.AtSeconds));
+        }
+
+        Assert.True(pieces.Max(piece => piece.AtSeconds) < 150f);
     }
 
     /// <summary>The first count lost used to be a line of text and nothing else, and the screen named the last target before anybody had spoken.</summary>

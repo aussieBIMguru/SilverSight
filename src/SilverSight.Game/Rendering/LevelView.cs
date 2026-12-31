@@ -38,7 +38,7 @@ public readonly record struct CameraPose(N.Vector3 Eye, float Yaw, float Pitch, 
 /// floods out from the camera's room through the portals in view and draws only those rooms, each with its
 /// own fog. Doors are drawn where the sim says they are.
 /// </summary>
-public sealed class LevelView : IDisposable
+public sealed partial class LevelView : IDisposable
 {
     /// <summary>Vertical field of view in degrees. A first guess.</summary>
     public const float FieldOfViewDegrees = 60f;
@@ -163,64 +163,6 @@ public sealed class LevelView : IDisposable
     public Matrix Projection { get; private set; }
 
     /// <summary>
-    /// Builds a room's mesh again and bakes its light: at load, and whenever a lamp that reaches it breaks.
-    /// </summary>
-    public void RebuildRoom(int roomIndex)
-    {
-        foreach ((_, Mesh mesh) in _rooms[roomIndex])
-        {
-            mesh.Dispose();
-        }
-
-        _rooms[roomIndex].Clear();
-        Room room = _level.Rooms[roomIndex];
-        RoomMeshes meshes = RoomMeshBuilder.Build(_level, _state, room);
-
-        // Six triangles meet at most grid points; remember each point's light rather than cast its rays six times.
-        Dictionary<(Vector3, Vector3), Color> remembered = [];
-        Color LightAt(Vector3 position, Vector3 normal)
-        {
-            if (!remembered.TryGetValue((position, normal), out Color light))
-            {
-                light = LightSampler.At(_level, _state, position.ToNumerics(), normal.ToNumerics(), roomIndex).ToColour();
-                remembered[(position, normal)] = light;
-            }
-
-            return light;
-        }
-
-        foreach ((string texture, MeshBuilder builder) in meshes.Lit)
-        {
-            builder.ApplyLighting(LightAt);
-            _rooms[roomIndex].Add((_textures.Get(texture), builder.Upload(_device)));
-        }
-
-        foreach ((string texture, MeshBuilder builder) in meshes.Unlit)
-        {
-            _rooms[roomIndex].Add((_textures.Get(texture), builder.Upload(_device)));
-        }
-
-        // The room's scenery, kept apart: it is drawn whenever the outdoors is in view.
-        foreach ((_, Mesh mesh) in _scenery[roomIndex])
-        {
-            mesh.Dispose();
-        }
-
-        _scenery[roomIndex].Clear();
-        foreach ((string texture, MeshBuilder builder) in RoomMeshBuilder.BuildScenery(_level, room))
-        {
-            // Scenery in a texture named as a glow is a lit window seen from outside: it shows at its
-            // own brightness however dark the night round it.
-            if (!texture.EndsWith(RoomMeshBuilder.GlowSuffix, StringComparison.OrdinalIgnoreCase))
-            {
-                builder.ApplyLighting(LightAt);
-            }
-
-            _scenery[roomIndex].Add((_textures.Get(texture), builder.Upload(_device)));
-        }
-    }
-
-    /// <summary>
     /// Leaves a bullet mark on a door's leaf, where the door is now. The mark is the door's from then on and
     /// moves with it.
     /// </summary>
@@ -230,95 +172,6 @@ public sealed class LevelView : IDisposable
         {
             _doors[door].AddMark(position.ToXna(), normal.ToXna(), _state.DoorOpen[door], kind);
         }
-    }
-
-    // Rooms whose baked light is out of date because a lamp that reached them has broken.
-    private bool[] _stale = [];
-    private bool _anyStale;
-
-    /// <summary>
-    /// Notes that a lamp has broken: every room its light reached needs baking again. Nothing is baked
-    /// here; <see cref="RebuildBrokenLamps"/> does it once, however many lamps went in the same moment.
-    /// </summary>
-    public void NoteLampBroken(int lampIndex)
-    {
-        if (_stale.Length != _level.Rooms.Count)
-        {
-            _stale = new bool[_level.Rooms.Count];
-        }
-
-        for (int i = 0; i < _level.Rooms.Count; i++)
-        {
-            if (_level.Rooms[i].LightSources.Contains(lampIndex))
-            {
-                _stale[i] = true;
-                _anyStale = true;
-            }
-        }
-    }
-
-    /// <summary>
-    /// A whole building's power has gone or come back: every room's light is out of date. Those in view are
-    /// baked at once and the rest a few a frame (<see cref="RoomsAFrame"/>), so that forty rooms at a blow
-    /// don't hold the picture up.
-    /// </summary>
-    public void NotePowerSwitched()
-    {
-        _stale = new bool[_level.Rooms.Count];
-        Array.Fill(_stale, true);
-        _anyStale = _spread = true;
-    }
-
-    // True while a power cut's rooms are being baked a few a frame.
-    private bool _spread;
-
-    /// <summary>Rooms out of view baked again in one frame after a power cut.</summary>
-    public const int RoomsAFrame = 2;
-
-    /// <summary>
-    /// Re-bakes each room noted by <see cref="NoteLampBroken"/> once, and the doors. Returns how many rooms
-    /// it baked.
-    /// </summary>
-    public int RebuildBrokenLamps()
-    {
-        if (!_anyStale)
-        {
-            return 0;
-        }
-
-        // Bodies on the floor keep the light they had; a lamp going out is when that has to be taken again.
-        _figures.ForgetLight();
-        int baked = 0;
-        int unseen = 0;
-        bool left = false;
-        for (int i = 0; i < _stale.Length; i++)
-        {
-            if (_stale[i] && _spread && !_portals.IsVisible(i) && ++unseen > RoomsAFrame)
-            {
-                left = true;
-            }
-            else if (_stale[i])
-            {
-                _stale[i] = false;
-                RebuildRoom(i);
-                baked++;
-            }
-        }
-
-        foreach (DoorView door in _doors)
-        {
-            door.Relight(_level, _state);
-        }
-
-        _anyStale = _spread = left;
-        return baked;
-    }
-
-    /// <summary>Re-bakes every room a lamp's light reaches, and the doors in them, at once.</summary>
-    public void RebuildForLamp(int lampIndex)
-    {
-        NoteLampBroken(lampIndex);
-        RebuildBrokenLamps();
     }
 
     /// <summary>Draws the level into the low-res target. Leaves the target open; call <see cref="RetroTarget.End"/> after any overlays.</summary>

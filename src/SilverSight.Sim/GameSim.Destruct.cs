@@ -1,5 +1,6 @@
 using System.Numerics;
 using SilverSight.Sim.Core;
+using SilverSight.Sim.Gear;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
 
@@ -162,8 +163,14 @@ public sealed partial class GameSim
 
             _burst[i] = true;
             BurstsGone++;
-            Explode(burst.At, burst.Radius, burst.Damage);
+            int room = Level.FindRoom(burst.At + Vector3.UnitY * 0.1f, Player.Room);
+            if (room >= 0)
+            {
+                Explode(new Blast(burst.At, room, burst.Radius, burst.Damage) { ByPlace = true });
+            }
         }
+
+        StepSpread(def);
     }
 
     /// <summary>Whatever is burning, from the start or since the place began to come apart: a bite of it for whoever stands in it.</summary>
@@ -175,18 +182,19 @@ public sealed partial class GameSim
         }
 
         _fireBiteIn -= stepSeconds;
-        if (_fireBiteIn <= 0f && !BurntBy(mission.Fires) && DestructRunning)
+        if (_fireBiteIn <= 0f && !BurntBy(mission.Fires, spreads: false) && DestructRunning)
         {
-            BurntBy(mission.Destruct?.Fires ?? []);
+            BurntBy(mission.Destruct?.Fires ?? [], spreads: true);
         }
     }
 
-    private bool BurntBy(FireDef[] fires)
+    private bool BurntBy(FireDef[] fires, bool spreads)
     {
         Vector3 feet = Player.Position;
-        foreach (FireDef fire in fires)
+        for (int i = 0; i < fires.Length; i++)
         {
-            if (fire.Holds(feet))
+            FireDef fire = fires[i];
+            if (fire.Holds(feet) && (!spreads || FireIsLit(i)))
             {
                 _fireBiteIn = FireBiteSeconds;
                 FireBites++;

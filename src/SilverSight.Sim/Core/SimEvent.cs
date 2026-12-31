@@ -295,6 +295,8 @@ public enum SimEventKind
     MissileLanded,
     /// <summary>The wave of it has caught the plane up. Position the player; Amount the seconds it shakes for.</summary>
     BlastWave,
+    /// <summary>A patch of floor has caught fire (<c>SpreadDef</c>; HAVEN's way out). Subject is the lamp that is its light, or −1; Position its middle.</summary>
+    FireCaught,
 }
 
 /// <summary>One event.</summary>

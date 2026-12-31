@@ -66,7 +66,7 @@ public sealed class HavenScriptTests
 
         // And then the way up, which never lets go.
         sim = At(new Vector3(9f, Haven.Bottom, -8f), [.. Doses, Haven.Freed, .. Doors, Haven.Finished]);
-        Assert.True(Until(sim, 20f, () => sim.DestructRunning));
+        Assert.True(Until(sim, 30f, () => sim.DestructRunning));
         Assert.Equal((Music.HavenClimbCalm, Music.HavenClimbTense), SoundDirector.ThemeNow(sim));
         Assert.True(SoundDirector.WideOpen(sim));
 
@@ -167,6 +167,40 @@ public sealed class HavenScriptTests
         shown = new HudDirector().Build(easy, Vector2.Zero, false);
         Assert.Equal("SPARROW", shown.Partner);
         Assert.Null(shown.PartnerHealth);
+    }
+
+    /// <summary>
+    /// Gavin: "Maybe quill remarks on the missile turning back to Haven after his success with the three, or so he thinks. Then the alarm
+    /// and cleanup lady announcemnet happens instead."
+    /// </summary>
+    [Fact]
+    public void QuillThinksItIsDone_ThenSeesThatItIsNot_AndOnlyThenDoesTheAlarmGo()
+    {
+        // Nobody deals with Stroud here, so Sparrow does in the end; and by then what is said before it has been said: they take turns.
+        GameSim sim = At(new Vector3(9f, Haven.Bottom, -8f), Doses);
+        Assert.True(Until(sim, 60f, () => sim.CaptureOver));
+        foreach (string door in Doors)
+        {
+            Assert.True(sim.WorkForPicture(door));
+            Until(sim, 14f, () => false);
+        }
+
+        List<(double At, string Line)> said = [];
+        Assert.True(Until(sim, 120f, () => sim.DestructRunning, () => said.AddRange(sim.Messages.Select(line => (sim.Seconds, line)))));
+        double alarm = sim.Seconds;
+        Assert.True(said.Exists(one => one.Line.Contains("DONE IT", StringComparison.Ordinal)), $"until {alarm:0.0}: " + string.Join("\n", said));
+        double When(string words) => said.First(one => one.Line.Contains(words, StringComparison.Ordinal)).At;
+        double done = When("I'VE DONE IT"), coming = When("IT'S COMING TO YOU");
+        string[] his = [.. Haven.Build().Mission!.Cues.Select(cue => cue.Line).Where(line => line.Contains("I've done it", StringComparison.Ordinal) || line.Contains("It's coming to you", StringComparison.Ordinal))];
+        double Lasts(string line) => Seconds(Voices.Name(Voices.AllLines().First(one => one.Text == line).Voice, line));
+        Assert.True(done + Lasts(his[0]) <= coming, $"He says it at {done:0.0} for {Lasts(his[0]):0.0} s, and then at {coming:0.0}.");
+        Assert.True(coming + Lasts(his[1]) <= alarm, $"The alarm at {alarm:0.0} talks over him at {coming:0.0}.");
+        Assert.True(alarm - coming - Lasts(his[1]) < 3f, "He is waited for too long.");
+        Assert.DoesNotContain(said, one => one.At < alarm - 0.1 && one.Line.Contains("OPERATION CLEANUP", StringComparison.Ordinal));
+
+        // The siren first, and her a few seconds into it: the air is given time to clear after him.
+        Until(sim, 5f, () => false, () => said.AddRange(sim.Messages.Select(line => (sim.Seconds, line))));
+        Assert.Contains(said, one => one.Line.Contains("OPERATION CLEANUP", StringComparison.Ordinal));
     }
 
     /// <summary>Whoever holds the player comes in by a door that is open, and it shuts behind them.</summary>

@@ -332,6 +332,7 @@ public static partial class Countdown
             ],
             Boards = [.. Boards],
             Turrets = [.. BoothGuns],
+            Fuel = new FuelDef([.. FuelOnGantryTwo]) { Message = FuelWentUp },
             Destruct = new DestructDef("varrick") { AfterSeconds = DestructAfterSeconds, Bursts = [.. Bursts], Fires = [.. Fires], Message = "THE BASE IS GOING UP: GET TO THE BOAT" },
             Tannoy = new TannoyDef(Varrick)
             {

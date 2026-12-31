@@ -138,6 +138,16 @@ public sealed partial class GamePresenter : IDisposable
                     _level.NotePowerSwitched();
                     break;
 
+                case SimEventKind.FireCaught:
+                    // It goes up with a puff, and lights the place from then on.
+                    _effects.AddExplosion(sim.Level, sim.State, simEvent.Position + N.Vector3.UnitY * 0.6f, CatchPuffMetres);
+                    if (simEvent.Subject >= 0)
+                    {
+                        _level.NoteLampLit(simEvent.Subject);
+                    }
+
+                    break;
+
                 case SimEventKind.Flash:
                     _lights.AddFlash(sim.Level, sim.State, simEvent.Position, simEvent.Amount);
                     break;
@@ -301,7 +311,7 @@ public sealed partial class GamePresenter : IDisposable
         _weapon.Update(sim, frameSeconds, _turnRate);
         _shake.Jolt(TrainView.ShakeAt(sim, sim.Player.Eye));
         _shake.Jolt(PlaneShake(sim));
-        LaunchSmoke(sim, frameSeconds);
+        LaunchTrail(sim, frameSeconds);
         _shake.Update(frameSeconds);
         _setPieces.Update(sim, _effects, frameSeconds);
     }

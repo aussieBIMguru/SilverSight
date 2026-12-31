@@ -145,11 +145,27 @@ public sealed class EndingTests
 
     // ---- What every version has ---------------------------------------------------------------------
 
+    /// <summary>Gavin: "slight pause in outro between the chair line and the hask line about the summit ... it seems like pemberton talks but he shouldnt".</summary>
+    [Fact]
+    public void Hask_LetsTheChairLie_BeforeTheSummit_AndPembertonIsDoneWavingBeforeAnybodySpeaks()
+    {
+        EndingScript office = EndingScript.For(EndingScene.Office, Nothing);
+        Assert.Equal(2, office.Lines.Count);
+        double Over(EndingLine line) => line.At + SilverSight.Tests.Levels.HavenScriptTests.Seconds(Voices.Name(line.Voice, line.Text));
+        Assert.InRange(office.Lines[1].At - Over(office.Lines[0]), 1.2, 2.6);
+
+        EndingCue still = Assert.Single(office.Cues, cue => cue.Kind == EndingCueKind.Pose && cue.Target == Ending.Pemberton);
+        Assert.True(still.At + still.Seconds < office.Lines[0].At, "He is still waving as Hask begins.");
+
+        // And nobody speaks over the desk.
+        Assert.True(Over(office.Lines[1]) <= office.Cues.Single(cue => cue.Kind == EndingCueKind.Sound).At);
+    }
+
     [Fact]
     public void TheThreeScenes_SayAndShowWhatTheStoryGivesThem()
     {
         Assert.Equal("Do come home. Somebody has to sign for the damage, and I've put your name down.", Assert.Single(EndingScript.For(EndingScene.Escape, Nothing).Lines).Text);
-        Assert.Contains(EndingScript.For(EndingScene.Office, Nothing).Lines, line => line.Text == "The summit goes ahead. Everyone is pleased and nobody is certain.");
+        Assert.Contains(EndingScript.For(EndingScene.Office, Nothing).Lines, line => line.Text.StartsWith("The summit goes ahead", StringComparison.Ordinal));
 
         // The room: stamped, then another slid over, then the cufflink; and not a word said.
         EndingScript room = EndingScript.For(EndingScene.Room, Nothing);

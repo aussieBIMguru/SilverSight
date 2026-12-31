@@ -5,13 +5,13 @@
 ## Now
 
 - **The game is complete, both acts:** thirty-two missions, two bonus ones (PLATFORM and RESCUE), three difficulties, two endings and two sets of credits. Gavin has played and passed all of it.
-- **[R61](rounds/R61_RELEASE.md), the release round, is done.** Version 2.0.0 is built as an installer in `artifacts\release`. The game it carries was run from outside the repository; **the installer itself has not been run**, since that would replace the copy on Gavin's machine. **That installer is out of date:** SAFEHOUSE, EMBASSY and ARCHIVE were given their missing evidence after it was built (D-629), so run `publish.bat` again first. **Left for Gavin:** installing it once over 1.0.0, pushing `develop`, merging it to `main`, and putting the installer and its `.sha256` on the Releases page.
+- **[R61](rounds/R61_RELEASE.md), the release round, is done.** Version 2.0.0 is built as an installer in `artifacts\release`. The game it carries was run from outside the repository; **the installer itself has not been run**, since that would replace the copy on Gavin's machine. It was built again on 31 Dec 2026, after the fixes at the end of R61's Feedback (D-629 to D-635). **Left for Gavin:** installing it once over 1.0.0, pushing `develop`, merging it to `main`, and putting the installer and its `.sha256` on the Releases page.
 - **The licence changed** to PolyForm Noncommercial 1.0.0 (D-610). Version 1.0.0, and whatever was pushed before, stays MIT.
 - **Act Two shows in every copy** (`Cases.ActTwoReady`), once COUNTDOWN is closed.
 - **What was put off** is in [`BACKLOG.md`](BACKLOG.md), all of it on purpose (D-617). 
 - **Act Three has a plan and isn't started:** [`ACT3.md`](ACT3.md), from Gavin's brief of 31 Dec 2026, and his answers the same day. What is still open is in its §6, and what to build first in §4. Gavin is playing both acts through on Secret Agent first.
 - **The names were swept** for 2.0.0: no copied words, tunes, people or places were found, and Gavin has settled what was worth a choice (D-619).
-- **State:** 0 warnings, 5,483 tests pass and one measurement is skipped by design (about 6 minutes in Release, in three parts at once; far longer in Debug). Work is committed on `develop`; Claude never pushes.
+- **State:** 0 warnings, 5,549 tests pass and one measurement is skipped by design (about 6 minutes in Release, in three parts at once; far longer in Debug). Work is committed on `develop`; Claude never pushes.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
 
 ## Not seen or heard by Claude
@@ -21,7 +21,9 @@ Claude sees stills and hears nothing. So nobody but Gavin has judged anything th
 - the dark band behind subtitles, thunder under a roof, and the skipping of Stroud's scene in HAVEN (R61);
 - 25 voice clips made again or new (R61): the guards' "Down!", "Man down!", "Easy. Don't shoot.", three reworded shouts, Corvane at the table, the newsreader's World Council, Sparrow's "Cover me.";
 - the black bars that lift in the story folder (D-609);
-- the evidence in SAFEHOUSE, EMBASSY and ARCHIVE (D-629).
+- the evidence in SAFEHOUSE, EMBASSY and ARCHIVE (D-629);
+- dropped guns and quest items as themselves (D-630, D-631);
+- Gavin's five small ones of 31 Dec: FREIGHTER's pair out of the house, COUNTDOWN's fuel, Hask's new line and the pause before it, HAVEN's missile trails and whether the two stutters are gone, and HAVEN coming apart by degrees (D-632 to D-635).
 
 ## The missions
 
@@ -119,7 +121,7 @@ How a sim step flows: blasts and fuses; a terminal or safe if one has the contro
 
 After `dotnet run --project src/SilverSight --`, or `.\dev.ps1 run --`. With none, the game opens on the front end.
 
-- `--bay <name>`: a mission by its word, or a test bay: `all`, `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards`, `ambush`, `devices`, `armoury`.
+- `--bay <name>`: a mission by its word, or a test bay: `all`, `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards`, `ambush`, `devices`, `armoury`, `pickups` (every gun and quest item in rows; `--drop` lays the guns down as if dropped).
 - `--difficulty agent|secret|covert`. `--night`. `--freeze-guards`. `--unhurt`. `--guards n`. `--clips a,b,c --clip-at 0.5`.
 - `--at x,y,z,yaw,pitch` (stand the player there), `--view x,y,z,yaw,pitch` (a free camera), `--worked id,id` (devices already done), `--time seconds`.
 - `--weapon n`. `--hold fire,aim`. `--tap fire@1.5` (pressed once, that far into `--time`). `--auto-aim 0..1`, `--auto-aim-always`.

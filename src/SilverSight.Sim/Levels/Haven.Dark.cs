@@ -13,7 +13,7 @@ public static partial class Haven
     /// <summary>What the ids of the side of the ring that falls start with, and when it does, in seconds after Stroud. First guesses.</summary>
     private const string RingSide = "ring.side.";
 
-    private const float RingFallsAfter = EvacuateAfter + 3f, RingFallSeconds = 1.5f;
+    private const float RingFallsAfter = EvacuateAfter + 5f, RingFallSeconds = 1.5f;
 
     /// <summary>What is left of the shelter's own light with its lamps out, and with the red ones lit. First guesses: enough to see a man in black by, from across the well.</summary>
     private const float DarkShare = 0.4f, RedShare = 0.62f;
@@ -45,7 +45,7 @@ public static partial class Haven
         }
     }
 
-    /// <summary>The lamps go as the engines light, and the red ones come on a moment later; and the fires give their own light when they are lit.</summary>
+    /// <summary>The lamps go as the engines light, and the red ones come on a moment later. The fires' own light comes as each of them catches (<see cref="Goes"/>).</summary>
     private static PowerCutDef[] LightsOut(LevelBuilder b)
     {
         // Not the way in, whose lamps were never the shelter's; nor behind the three doors, where he can be seen; nor the shafts.
@@ -58,13 +58,6 @@ public static partial class Haven
                 After = DoseThree, WhenClockOut = LaunchClock, AfterSeconds = FiresAfter + 1.2f, Rooms = dark, AmbientShare = DarkShare,
                 Keeps = ["well.mark", "well.lantern.1", "well.lantern.2", "well.ring.-1.-1", "well.ring.-1.1", "well.ring.1.-1", "well.ring.1.1", "flight.n.lamp.2", "flight.s.lamp.1", "flight.e.lamp.2", "home.stair.lamp"],
                 Emergency = new EmergencyDef(DoseThree, [.. RedLamps.Select((_, i) => RedLampId(i))]) { Rooms = dark, AmbientShare = RedShare, AfterSeconds = FiresAfter + 2.6f },
-            },
-
-            // No room of its own to darken: it is only when the fires are lit that their light is.
-            new PowerCutDef("fires")
-            {
-                After = DoseThree, AfterSeconds = FiresAfter + 1.2f, Rooms = ["none"],
-                Emergency = new EmergencyDef(Finished, [.. Blazes.Select((_, i) => FireLampId(i))]) { AfterSeconds = EvacuateAfter },
             },
         ];
     }

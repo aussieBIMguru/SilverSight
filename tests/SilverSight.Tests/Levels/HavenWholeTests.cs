@@ -42,11 +42,29 @@ internal sealed class HavenWholeRun
         _skill = BotSkill.All.Single(one => one.Name == skill) with { Strafes = false };
         _bot = new LairFighter(Sim, _skill, seed)
         {
-            PullsTheTrigger = true, SidestepsWhenStuck = true, AimsAfreshSeconds = 2f, AfterStep = After, AlsoFights = AtTheGuns, FightsWhen = () => !Dry, EngageMetres = skill == "near-perfect" ? 40f : skill == "good" ? 28f : 20f,
+            LeavesAlone = IsBehindSomething, PullsTheTrigger = true, SidestepsWhenStuck = true, AimsAfreshSeconds = 2f, AfterStep = After, AlsoFights = AtTheGuns, FightsWhen = () => !Dry, EngageMetres = skill == "near-perfect" ? 40f : skill == "good" ? 28f : 20f,
         };
     }
 
     private readonly string _end;
+
+    private readonly Matrix4x4[] _parts = new Matrix4x4[SilverSight.Sim.Bodies.Skeleton.PartCount];
+
+    /// <summary>
+    /// Whether what the bot would aim at is out of its sight, though he would be seen if he stood up: a man on his knee at the head of a
+    /// stair. It shot at the top step for a minute, until the missile came. A person walks on up.
+    /// </summary>
+    private bool IsBehindSomething(GuardState guard)
+    {
+        Vector3 at = Sim.Figures.States[guard.Figure].Position;
+        if (Vector3.DistanceSquared(at, Sim.Player.Position) > 40f * 40f || !Built.HasLineOfSight(Sim.State, Sim.ViewEye, at + Vector3.UnitY * 1.15f, Sim.Player.Room))
+        {
+            return false;
+        }
+
+        Sim.Figures.PlaceParts(guard.Figure, Sim.Seconds, _parts);
+        return !Built.HasLineOfSight(Sim.State, Sim.ViewEye, _parts[(int)SilverSight.Sim.Bodies.BodyPart.Torso].Translation + Vector3.UnitY * 0.25f, Sim.Player.Room);
+    }
 
     public GameSim Sim { get; }
 
@@ -291,7 +309,7 @@ internal sealed class HavenWholeRun
     {
         Next("the way up");
         Restock("cartridges.4", 300);
-        if (!_bot.Hold(14f, () => Sim.DestructRunning) || !Walk(Haven.Bottom, (8f, -8f), (14.5f, -9.6f), (14.5f, -14.5f)) || !Walk(Haven.Third, (0f, -14.4f), (-3.6f, -13f), (-12.4f, -13f), (-15.6f, -13.4f), (-26f, -14.2f), (-28.4f, -10.6f), (-26f, -10f)))
+        if (!_bot.Hold(24f, () => Sim.DestructRunning) || !Walk(Haven.Bottom, (8f, -8f), (14.5f, -9.6f), (14.5f, -14.5f)) || !Walk(Haven.Third, (0f, -14.4f), (-3.6f, -13f), (-12.4f, -13f), (-15.6f, -13.4f), (-26f, -14.2f), (-28.4f, -10.6f), (-26f, -10f)))
         {
             return false;
         }

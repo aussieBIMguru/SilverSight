@@ -19,6 +19,9 @@ public static partial class Haven
     /// <summary>Seconds after the third dose that the shield is down and the way on is open: long enough to have watched it go.</summary>
     public const float WayOnAfter = 11f;
 
+    /// <summary>Half how wide a missile's flame is where it leaves the engine, and how long it is, in metres. First guesses.</summary>
+    private const float FlameHalf = 0.9f, FlameLong = 6f;
+
     private const float LaunchClimbs = 62f, ShieldUp = 3.2f, HatchHigh = 1.15f;
 
     private static string FlameOf(int cylinder) => $"flame.{cylinder}.";
@@ -57,16 +60,10 @@ public static partial class Haven
                 Says = new DeviceWords($"PUT THE COMPOUND IN: {cities[i]}", $"{cities[i]}: COMPOUND IN", "COMPOUND IN"),
             });
 
-            // What it stands on, once it is standing on it.
+            // What it stands on, once it is standing on it. Only where it is: what is seen there is fire and smoke thrown off it all the
+            // way up (GamePresenter.LaunchTrail). It was two boxes with a flame painted on them, and looked it (Gavin, 31 Dec 2026).
             float foot = y - MissileUnder;
-            for (int j = 0; j < 3; j++)
-            {
-                float half = 0.9f + j * 0.35f, top = foot - 1f - j * 2.4f;
-                foreach (float yaw in (float[])[90f, 45f])
-                {
-                    b.Shifts($"{FlameOf(cylinder)}{j + 1}.{yaw:0}", shaft, new Vector3(x - half, top - 2.5f, z - half), new Vector3(x + half, top, z + half), j == 0 ? "lamp_white_glow" : "flame_glow", 2.4f, yaw, solid: false);
-                }
-            }
+            b.Add(new PropDef(FlameOf(cylinder) + "1", shaft, new Vector3(x - FlameHalf, foot - 1f - FlameLong, z - FlameHalf), new Vector3(x + FlameHalf, foot - 1f, z + FlameHalf), "flame_glow", 2.4f, Scenery: true, Breaks: LevelBuilder.BarrierShots) { Model = PropModels.Unseen });
         }
 
         // Across the last gantry's rail, waiting above it: thick glass on a steel foot, to watch it go through.

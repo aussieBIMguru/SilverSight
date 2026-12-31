@@ -703,6 +703,9 @@ public sealed record MissionDef(string Title)
     /// <summary>Tanks that must not be broken (<see cref="TanksDef"/>, R55); or null.</summary>
     public TanksDef? Tanks { get; init; }
 
+    /// <summary>Fuel that takes the whole place with it if the player sets it off (<see cref="FuelDef"/>); or null.</summary>
+    public FuelDef? Fuel { get; init; }
+
     /// <summary>Men who keep coming from one moment to another (<see cref="ReinforcementsDef"/>, R55). Empty for none.</summary>
     public ReinforcementsDef[] Reinforcements { get; init; } = [];
 

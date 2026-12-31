@@ -305,7 +305,7 @@ public sealed class PlaneSystemsTests(ITestOutputHelper output)
         sim.Step(PlayerCommand.Idle, Step);
         int before = sim.Explosions;
         sim.Explode(new Vector3(blast, Plane.UpperY + 1f, 0f), 6f, 200f);
-        Assert.True(sim.LosingThePlane);
+        Assert.True(sim.LosingThePlace);
         float health = sim.Vitals.Health, lasted = 0f;
         int seen = 0;
         while (!sim.PlayerDead && lasted < 10f)

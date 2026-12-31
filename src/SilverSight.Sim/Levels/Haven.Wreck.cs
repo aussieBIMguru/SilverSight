@@ -7,16 +7,27 @@ namespace SilverSight.Sim.Levels;
 // what is left between them burns. Nothing here ever closes the way up: past every heap there is a gap somebody can walk through.
 public static partial class Haven
 {
-    /// <summary>Seconds from Stroud to the count that sends everybody running, when the doors go and the fires are seen. Quill has something to say first.</summary>
-    public const float EvacuateAfter = 9f;
+    /// <summary>
+    /// Seconds from Stroud to the count that sends everybody running, when the doors go and the place begins to. Quill has two things to
+    /// say first: that it is done, and that it is not (Gavin, 31 Dec 2026).
+    /// </summary>
+    public const float EvacuateAfter = 19.2f;
 
-    /// <summary>What the ids of what has come down start with, and of what burns.</summary>
-    private const string Heap = "wreck.", Blaze = "blaze.";
+    /// <summary>What the ids of what has come down start with, of what burns, and of the heaps that only come down on the way up.</summary>
+    private const string Heap = "wreck.", Blaze = "blaze.", Crumble = "crumble.";
+
+    /// <summary>How many of the heaps shut a way and are there from the launches; the rest have to be gone round, and come down as the player gets to them.</summary>
+    private const int HeapsThatShut = 6;
+
+    /// <summary>How near the player is when a fire catches and when a heap comes down, in metres; and how far it is seen to fall. First guesses.</summary>
+    private const float CatchesWithin = 9.5f, CrumblesWithin = 8.5f, CrumbleDrop = 2.6f;
+
+    private static string HeapId(int i) => $"{(i < HeapsThatShut ? Heap : Crumble)}heap.{i + 1}";
 
     /// <summary>How far off the wall of the well its soot is, in metres: clear of the windows, and no further.</summary>
     private const float SootOut = 0.075f;
 
-    // Heaps, as west, north, east, south, how high, and how they are turned. The first five shut a way that is not wanted any more.
+    // Heaps, as west, north, east, south, how high, and how they are turned. The first six shut a way that is not wanted any more.
     private static readonly (string Room, float X0, float Z0, float X1, float Z1, float High, float Yaw)[] Heaps =
     [
         (HallThree, -16.5f, -21.4f, -12.5f, -19.6f, 3.3f, 0f),
@@ -26,7 +37,7 @@ public static partial class Haven
         (HallOne, 12.5f, 18.8f, 16.5f, 20.4f, 3.3f, 0f),
         (TerraceWestEnd, -17f, 9.6f, -12f, 11.4f, 3.3f, 0f),
 
-        // And these only have to be gone round.
+        // And these only have to be gone round (HeapsThatShut).
         (TerraceNorth, -5.9f, -16.9f, -4.5f, -14.2f, 1.6f, 7f),
         (CornerThree, -14.6f, -16.8f, -13.2f, -14.6f, 1.2f, -11f),
         (BackTwoB, -20.6f, -16.2f, -19.4f, -14.6f, 1.4f, 9f),
@@ -62,7 +73,7 @@ public static partial class Haven
         for (int i = 0; i < Heaps.Length; i++)
         {
             (string room, float x0, float z0, float x1, float z1, float high, float yaw) = Heaps[i];
-            Pile(b, $"{Heap}heap.{i + 1}", room, x0, z0, x1, z1, high, yaw);
+            Pile(b, HeapId(i), room, x0, z0, x1, z1, high, yaw);
         }
 
         // The way the player came in by, which they have still to come in by when the launches go: this only falls once the way out is up.
@@ -116,23 +127,55 @@ public static partial class Haven
         }
     }
 
-    /// <summary>What the launches shake down, while the player is behind the shield; and what is alight when the count begins.</summary>
+    private static string[] EveryProp(LevelBuilder b, string start) => [.. b.RoomIds.SelectMany(b.PropsOf).Select(prop => prop.Id).Where(id => id.StartsWith(start, StringComparison.Ordinal))];
+
+    /// <summary>What the launches shake down, while the player is behind the shield; and what shuts behind them once the count begins.</summary>
     private static SceneChangeDef[] Wrecked(LevelBuilder b)
     {
-        string[] Named(string start) => [.. b.RoomIds.SelectMany(b.PropsOf).Select(prop => prop.Id).Where(id => id.StartsWith(start, StringComparison.Ordinal))];
+        string[] Named(string start) => EveryProp(b, start);
         return
         [
             new SceneChangeDef(DoseThree) { WhenClockOut = LaunchClock, AfterSeconds = FiresAfter + 1.5f, Shows = Named(Heap), Hides = Named(Whole) },
-            new SceneChangeDef(Finished) { AfterSeconds = EvacuateAfter, Shows = [.. Named(Blaze), .. Named(Late)], Rumble = 0.8f },
+            new SceneChangeDef(Finished) { AfterSeconds = EvacuateAfter, Shows = Named(Late), Rumble = 0.8f },
             .. RingFalls(Named),
         ];
     }
 
     private static FallDef[] RoofFalls() => [.. Drops.Select((piece, i) => new FallDef($"roof.{i + 1}", piece.Box) { After = Finished, Damage = 30f, DropMetres = 3f })];
 
-    private static DestructDef ComingApart() => new(Finished)
+    /// <summary>
+    /// The fires and the last heaps, a piece at a time: each as the player comes near it on the way up, or by the clock, storey by storey
+    /// from the bottom, for whoever has not got there. All of it at once, as the count began, was a place that had gone and not one that
+    /// was going (Gavin, 31 Dec 2026).
+    /// </summary>
+    private static SpreadDef[] Goes(LevelBuilder b)
     {
-        AfterSeconds = EvacuateAfter,
+        // How long the climb gives each storey. The well's two catch by themselves, one after the other. First guesses.
+        static float StoreyAt(float floor) => floor <= Bottom + 0.1f ? 4f : floor <= Third + 0.1f ? 30f : floor <= Second + 0.1f ? 60f : floor <= First + 0.1f ? 85f : 110f;
+        List<SpreadDef> goes = [];
+        for (int i = 0; i < Blazes.Length; i++)
+        {
+            (string room, float x0, float z0, float x1, float z1) = Blazes[i];
+            Vector3 at = new((x0 + x1) / 2f, HeightOf(room), (z0 + z1) / 2f);
+            goes.Add(new SpreadDef(at) { WithinMetres = room == Well ? 0f : CatchesWithin, AtSeconds = StoreyAt(at.Y) + i % 3 * 5f, Shows = EveryProp(b, $"{Blaze}{i + 1}."), Lamp = FireLampId(i), Fire = i });
+        }
+
+        for (int i = HeapsThatShut; i < Heaps.Length; i++)
+        {
+            (string room, float x0, float z0, float x1, float z1, _, _) = Heaps[i];
+            Vector3 at = new((x0 + x1) / 2f, b.RoomOf(room)!.FloorY, (z0 + z1) / 2f);
+
+            // Clear of its corners, however it is turned, by more than a man's own width.
+            float clear = new Vector2(x1 - x0, z1 - z0).Length() / 2f + 1f;
+            goes.Add(new SpreadDef(at) { WithinMetres = CrumblesWithin, ClearMetres = clear, AtSeconds = StoreyAt(at.Y) + 8f, Shows = EveryProp(b, HeapId(i)), DropMetres = CrumbleDrop });
+        }
+
+        return [.. goes];
+    }
+
+    private static DestructDef ComingApart(LevelBuilder b) => new(Finished)
+    {
+        AfterSeconds = EvacuateAfter, Spreads = Goes(b),
         Fires = [.. Blazes.Select(fire => new FireDef([fire.X0, fire.Z0, fire.X1, fire.Z1], HeightOf(fire.Room)) { DamagePerSecond = 26f })],
         Bursts =
         [

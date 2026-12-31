@@ -22,6 +22,37 @@ public sealed class FreighterRuleTests(ITestOutputHelper output)
 {
     private const float Step = FreighterTests.Step;
 
+    /// <summary>Gavin: "The enemies after the gantry drops just materialize, have them come through the door maybe".</summary>
+    [Fact]
+    public void ThePairAfterTheGangway_ComeOutOfTheHouse_AndNotOutOfThinAir()
+    {
+        Level level = FreighterTests.Build();
+        GameSim sim = Bays.NewSimAt(level, Freighter.Bay, Difficulty.Agent, new Vector3(93.7f, Freighter.UpperY, 5f), 0f);
+        FreighterRun run = new(sim);
+        bool SeesAny()
+        {
+            sim.Vitals.Heal(100f);
+            return sim.Guards.All.Where(one => one.Wave == Freighter.PartyGangway).Any(one =>
+                level.HasLineOfSight(sim.State, sim.Player.Eye, sim.Figures.States[one.Figure].Position + Vector3.UnitY * 1.2f, sim.Player.Room));
+        }
+
+        run.UseAt(94.56f, 5f, Freighter.WinchSeconds + 1f, () => sim.Mission.StateOf("gangway") == ObjectiveState.Done, height: 0.9f);
+
+        // Looking straight at the house the whole time, which is what the winch leaves the player doing.
+        run.Face(new Vector3(103f, Freighter.UpperY + 1.4f, 8f));
+        GuardState[] pair = [.. sim.Guards.All.Where(one => one.Wave == Freighter.PartyGangway)];
+        Assert.Equal(2, pair.Length);
+        bool seenBefore = false;
+        run.Wait(Freighter.GangwaySeconds + 12f, () => { seenBefore |= pair[0].Mind == GuardMind.Reserve && SeesAny(); return pair[0].Mind != GuardMind.Reserve; });
+        Assert.All(pair, one => Assert.NotEqual(GuardMind.Reserve, one.Mind));
+        Assert.False(seenBefore || SeesAny(), "They were in plain view as they came.");
+        Assert.All(pair, one => Assert.True(sim.Figures.States[one.Figure].Position.X > 103.3f));
+
+        // And out they come.
+        run.Wait(20f, () => { SeesAny(); return pair.Any(one => sim.Figures.States[one.Figure].Position.X < 102.8f); });
+        Assert.Contains(pair, one => sim.Figures.States[one.Figure].Position.X < 102.8f);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

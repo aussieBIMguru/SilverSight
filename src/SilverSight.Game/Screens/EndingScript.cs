@@ -92,8 +92,11 @@ public sealed partial class EndingScript
     /// <summary>Hask, in Ellery's old chair and hating it. Claude's words, for Gavin to check.</summary>
     public const string HaskChairLine = "I have asked twice for another chair. I am told it goes with the office.";
 
-    /// <summary>Hask on the summit (STORY §5's own sentences, given to him to say).</summary>
-    public const string HaskSummitLine = "The summit goes ahead. Everyone is pleased and nobody is certain.";
+    /// <summary>
+    /// Hask on the summit: STORY §5's sense, as something he would say to somebody. Its own sentences, read out, sounded like the
+    /// narrator (Gavin, 31 Dec 2026: "the summit line feels weird, consider a rephrase"). Claude's words, for Gavin to check.
+    /// </summary>
+    public const string HaskSummitLine = "The summit goes ahead, Sparrow. Everyone is very pleased about it. I find I am not.";
 
     /// <summary>Hask, if Ellery was taken alive: what she is doing, and the word the Registry now has. Claude's words, for Gavin to check.</summary>
     public const string HaskElleryLine = "Maud is writing it all down for me. They have a name now, Sparrow. Meridian.";
@@ -223,10 +226,14 @@ public sealed partial class EndingScript
     private static EndingScript Office(EndingFacts facts)
     {
         N.Vector3 desk = Ending.Blotter, tray = Ending.OutTray, table = Ending.PlainTable;
-        List<EndingLine> lines = [new EndingLine(0.9f, Hask, Voices.HaskVoice, HaskChairLine), new EndingLine(7f, Hask, Voices.HaskVoice, HaskSummitLine)];
+
+        // Pemberton waves, and is done waving before a word is said: with his arm going he looked like the one speaking (Gavin, 31 Dec
+        // 2026). The chair's line is 6.7 s long as it is spoken, and then Hask lets it lie before he says the other, which is 8.
+        const float waved = 2.1f, chair = 3f, summit = 11.6f, deskAt = 20.2f;
+        List<EndingLine> lines = [new EndingLine(chair, Hask, Voices.HaskVoice, HaskChairLine), new EndingLine(summit, Hask, Voices.HaskVoice, HaskSummitLine)];
 
         // Taken alive, she is writing it all down, and he says so. If she was not, nothing is said in that room.
-        float plainAt = 19f, ends = plainAt + 5.5f;
+        float plainAt = deskAt + 5.8f, ends = plainAt + 5.5f;
         if (facts.ElleryAlive)
         {
             EndingLine word = new(plainAt + 0.9f, Hask, Voices.HaskVoice, HaskElleryLine);
@@ -240,11 +247,11 @@ public sealed partial class EndingScript
             Camera =
             [
                 EndingKey.Look(0f, new N.Vector3(7.3f, 1.62f, 6.35f), new N.Vector3(2.9f, 1.15f, 2.75f)),
-                EndingKey.Look(13.2f, new N.Vector3(6.5f, 1.55f, 5.6f), new N.Vector3(3f, 1.15f, 2.55f)),
+                EndingKey.Look(deskAt, new N.Vector3(5.3f, 1.45f, 4.6f), new N.Vector3(3.8f, 1.15f, 1.9f)),
 
                 // The desk: from the out-tray, along to what lies in front of him. Nobody speaks over it.
-                EndingKey.Look(13.2f, new N.Vector3(tray.X + 0.25f, 1.36f, tray.Z + 0.95f), tray + new N.Vector3(-0.05f, 0.1f, 0f), cut: true),
-                EndingKey.Look(15f, new N.Vector3(tray.X + 0.22f, 1.35f, tray.Z + 0.93f), tray + new N.Vector3(-0.08f, 0.1f, 0f)),
+                EndingKey.Look(deskAt, new N.Vector3(tray.X + 0.25f, 1.36f, tray.Z + 0.95f), tray + new N.Vector3(-0.05f, 0.1f, 0f), cut: true),
+                EndingKey.Look(deskAt + 1.8f, new N.Vector3(tray.X + 0.22f, 1.35f, tray.Z + 0.93f), tray + new N.Vector3(-0.08f, 0.1f, 0f)),
                 EndingKey.Look(plainAt, new N.Vector3(desk.X + 0.3f, 1.34f, desk.Z + 0.85f), desk + new N.Vector3(0f, 0.04f, -0.06f)),
 
                 // The plain room.
@@ -252,7 +259,7 @@ public sealed partial class EndingScript
                 EndingKey.Look(ends, new N.Vector3(table.X + 1.2f, 1.45f, table.Z + 1.5f), table + new N.Vector3(0f, 0.2f, -0.35f)),
             ],
             Lines = lines,
-            Cues = [new EndingCue(13.2f, EndingCueKind.Sound, Sounds.PaperMove)],
+            Cues = [new EndingCue(waved, EndingCueKind.Pose, Ending.Pemberton) { Clip = "idle", Seconds = 0.5f }, new EndingCue(deskAt, EndingCueKind.Sound, Sounds.PaperMove)],
             Music = Audio.Music.Dossier,
         };
     }

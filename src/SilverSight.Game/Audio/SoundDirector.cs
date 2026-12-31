@@ -772,6 +772,11 @@ public sealed partial class SoundDirector : IDisposable
                     // A piece of the roof landing (COUNTDOWN's trench): the same bang, where it fell, lower.
                     Placed(sim, Sounds.Explosion, simEvent.Position, ExplosionMetres, pitch: -0.35f);
                     break;
+
+                case SimEventKind.FireCaught:
+                    // A fire going up: a soft thump of its own, and the crackle of it after (SoundDirector.Haven.cs).
+                    Placed(sim, Sounds.Explosion, simEvent.Position, ExplosionMetres / 2f, pitch: 0.2f);
+                    break;
             }
         }
 

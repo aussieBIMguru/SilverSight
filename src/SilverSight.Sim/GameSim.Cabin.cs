@@ -66,7 +66,7 @@ public sealed partial class GameSim
 
     private void StepCabin(float stepSeconds)
     {
-        StepLosingThePlane(stepSeconds);
+        StepLosingThePlace(stepSeconds);
         StepStay(stepSeconds);
         StepTaken(stepSeconds);
         if (Level.Def.Mission?.Cabin is { Holders.Length: > 0 } dugIn)

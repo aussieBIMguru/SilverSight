@@ -86,7 +86,22 @@ All by Gavin, 31 Dec 2026, asked in four batches.
 
 - **Bug, fixed.** SAFEHOUSE, EMBASSY and ARCHIVE never had their evidence (left over from R22), so Act One's scene for all sixteen could not be earned. They have it now (D-629): the visitors' book on the table in the caretaker's front room, the guest list beside the visitors' book in the embassy's hall, and the carbon on the middle desk of the typing pool. Looked at on screen.
 - **Act Two** has all sixteen already. A test now goes through every mission of both acts; another walks up to each of the three and takes it.
-- **The installer in `artifacts\release` is from before this,** and must be built again.
+- **The installer in `artifacts\release` is from before this,** and must be built again. (It was, after the next two.)
+
+**31 Dec 2026,** "can you make sure all guns look right as pickups, i think some smgs looked like sniper rifles. Not sure if worth reviewing which items could look less like files"
+
+- **Bug, fixed.** A dropped gun was drawn as a few boxes, the same few for most long guns, and one pistol was not drawn at all. Each is its own full model now and lies still (D-630).
+- **Quest items** are drawn as what they are: letters, books, cards, rolled plans, tickets and so on (D-631). Looked at, all of them, in the new `--bay pickups` and with `--drop`.
+
+**31 Dec 2026,** "other small ones", five of them, done with Gavin away:
+
+- **FREIGHTER, bug, fixed.** The two after the gangway stood on the open gallery, in plain view of the winch, and a party only waits eight seconds to be out of sight. They start behind the house's shut door and come out of it (D-632). A test looks at the house all the while.
+- **COUNTDOWN.** The fuel on gantry two (D-633). The plane's chain of blasts does for any place now (`FuelDef`, `GameSim.PlaneLost.cs`). The scripted players have learnt not to fire towards it: before that, a stray round of their own ended some of their runs, as it will some of a careless player's.
+- **Act One's ending.** The pause, the new line with a new clip, and Pemberton still (D-634).
+- **HAVEN's launch.** The flat flames are gone: fire and smoke are thrown off the missile all the way up. **The two stutters** were the light in the rooms being worked out again, once as the lamps went and once as the red ones came on. The well alone takes 234 ms and was done in one frame. It is done on other threads now (`BakeQueue`), and only putting it on the card is left to the picture. Every power cut in the game gains by it.
+- **HAVEN's way out.** Quill first, then the alarm, then a piece at a time (D-635, `SpreadDef`, `GameSim.Spread.cs`).
+
+Seen in stills: the outro, the plume, the smoke after it, the fuel's end, fires caught and a heap come down. **Not seen:** a heap as it falls, and the two men coming out of the door. **Nothing was seen moving or heard,** the stutter included: its cause was measured and taken away, but only playing it will say that it is gone.
 
 ## Result: for Gavin to decide
 

@@ -139,14 +139,23 @@ public sealed partial class GameSim
     {
         foreach (string id in props)
         {
-            for (int i = 0; i < Level.Props.Count; i++)
+            foreach (int prop in PropsCalled(id))
             {
-                if (Level.Props[i].Def.Id == id)
-                {
-                    State.PropGone[i] = gone;
-                }
+                State.PropGone[prop] = gone;
             }
         }
+    }
+
+    private Dictionary<string, int[]>? _propsCalled;
+
+    /// <summary>
+    /// The places in the level's list of every prop of an id. Kept: a change that moves a hundred of them did it by looking through
+    /// three thousand for each, sixty times a second.
+    /// </summary>
+    private int[] PropsCalled(string id)
+    {
+        _propsCalled ??= Enumerable.Range(0, Level.Props.Count).GroupBy(prop => Level.Props[prop].Def.Id).ToDictionary(group => group.Key, group => group.ToArray());
+        return _propsCalled.TryGetValue(id, out int[]? found) ? found : [];
     }
 
     /// <summary>Draws each prop of a list, by its id, this far from its own place.</summary>
@@ -159,12 +168,9 @@ public sealed partial class GameSim
 
         foreach (string id in props)
         {
-            for (int i = 0; i < Level.Props.Count; i++)
+            foreach (int prop in PropsCalled(id))
             {
-                if (Level.Props[i].Def.Id == id)
-                {
-                    State.PropShift[i] = by;
-                }
+                State.PropShift[prop] = by;
             }
         }
     }
