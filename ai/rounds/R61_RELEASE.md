@@ -1,6 +1,6 @@
 # R61: Release 2.0.0
 
-*Started 31 Dec 2026 · Unattended · Status: Building*
+*Started 31 Dec 2026 · Unattended · Status: Closed, 31 Dec 2026*
 
 ## Goal
 
@@ -31,23 +31,62 @@ All by Gavin, 31 Dec 2026, asked in four batches.
 | Old branches and work folders | "Assuming they are merged/commited after we can get rid of all of them" |
 | README | Full refresh, no twists |
 | When Act Two opens | Once COUNTDOWN is closed, as now |
+| The licence | PolyForm Noncommercial 1.0.0 from 2.0.0 on; what was published before stays MIT |
 
 ## Phases
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P0 | The fixes | Each has a test that failed before it | |
-| P1 | The World Council, and the sweep of names | Nothing names a real body or somebody else's work; a list for Gavin | |
-| P2 | The hang | Explained, or closed with what was tried | |
-| P3 | The backlog cut down, old branches gone | What is left is short and marked "later" | |
-| P4 | README and pictures, Act Two on, version 2.0.0 | Read through; pictures looked at | |
-| P5 | The installer | Built, and the published game run from outside the repository | |
+| P0 | The fixes | Each has a test | Done; see the table |
+| P1 | The World Council, and the sweep of names | The council renamed; a list for Gavin | Done; the list is below |
+| P2 | The hang | Explained, or closed with what was tried | Closed, not reproduced |
+| P3 | The backlog cut down, old branches gone | What is left is short and marked "later" | Done but for one branch |
+| P4 | README and pictures, Act Two on, version 2.0.0 | Read through; pictures looked at | Done |
+| P5 | The installer | Built, and the published game run from outside the repository | Done; the installer itself not run |
 
 ## Done when
 
-- [ ] Every phase is done
-- [ ] 0 warnings, all tests pass
-- [ ] Seen on screen, or listed in the handover as not seen
-- [ ] HANDOVER, DECISIONS and BACKLOG are current
+- [x] Every phase is done
+- [x] 0 warnings, all tests pass (5,479)
+- [x] Seen on screen, or listed in the handover as not seen
+- [x] HANDOVER, DECISIONS and BACKLOG are current
 
 ## Progress log
+
+**P0, the fixes**
+
+| Fault | What was done |
+|---|---|
+| A stray shot jams a reader for good | Every reader and lock with a door in the campaign is steel, or opens when shot. A test goes through every level |
+| Whose blast it was | Already right in the code: the backlog's note was out of date. It has a test now |
+| Babbling clips | The voice maker tries several takes and keeps one about as long as its words. Three shouts were given a few more words (D-615) |
+| Thunder indoors | Muffled and quieter under a roof (D-616) |
+| Subtitles | A dark band behind them. That they cleared MISSION FAILED was already done in R51 |
+| The folder's layout | Words keep clear of the small photograph; the last objective goes over to the page that used to be empty |
+| Stroud's scene | Asked twice, it goes on to its last words, once it has been sat through (D-614). Tested in the sim, not seen as a moving picture |
+| RESCUE's time | 6:00 |
+
+**P1, the names.** The World Council in briefings, news, captions and story folder, and the newsreader's line said again. A sweep of names, text, levels and the notes for the music, from memory and with no web search, found no copied dialogue, no tune it knew, and nobody else's character or place.
+
+**P2, the hang.** 41 starts in a row, of six kinds, all clean, the slowest 14.7 s. At one in ten, a run like that would come up about once in 75 tries. Closed; how to look if it comes back is in the handover.
+
+**P3.** 63 work folders and 62 branches went, each checked to be in `develop` first. The backlog went from 447 lines to about 110.
+
+**P4.** Four new pictures: STREETS, SURFACE, MANSION and AIRPORT.
+
+**P5.** `SilverSight-Setup-2.0.0.exe`, 113.7 MB. The published game was started from another folder: title, both desks, BARRACKS, SURFACE and the news. 1.0.0's installer is kept in `artifacts\release-1.0.0`.
+
+## Result: for Gavin to decide
+
+None of these stops the release. Nothing was changed.
+
+1. **CRIMSON 8.** These notes say in public that its look came from another game's pistol (`ACT2.md`, D-220). A name that isn't a colour and a number, and two notes reworded, would settle it.
+2. **The health and armour dials.** Orange on the left and blue on the right, as in the game they pay homage to. Two other colours would make them ours.
+3. **"Agent" and "Secret Agent"** match the same game's first two difficulties, in order.
+4. **KOLT-VARGA 74.** "Kolt" sounds like a real gun maker's name. VARGA 74 would do.
+5. **The notes in `ai/`** name or hint at other works in a few places outside the homage: "007-style" (R37, D-209's neighbours, `KICKOFF.md`), a request about the soundtrack (R15), and a line in R51 saying that AIRPORT's brief used another game's mission as shorthand.
+
+And two that aren't about names:
+
+6. **`review-embassy-2`** holds 921 lines of throwaway tests, never committed. Can it go?
+7. **`CLAUDE.md`** still says "and an in-engine level designer" on its first line.

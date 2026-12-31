@@ -5,12 +5,12 @@
 ## Now
 
 - **The game is complete, both acts:** thirty-two missions, two bonus ones (PLATFORM and RESCUE), three difficulties, two endings and two sets of credits. Gavin has played and passed all of it.
-- **[R61](rounds/R61_RELEASE.md), the release round, is done.** Version 2.0.0 is built as an installer in `artifacts\release`. **Left for Gavin:** pushing `develop`, merging it to `main`, and putting the installer and its `.sha256` on the Releases page.
+- **[R61](rounds/R61_RELEASE.md), the release round, is done.** Version 2.0.0 is built as an installer in `artifacts\release`. The game it carries was run from outside the repository; **the installer itself has not been run**, since that would replace the copy on Gavin's machine. **Left for Gavin:** installing it once over 1.0.0, pushing `develop`, merging it to `main`, and putting the installer and its `.sha256` on the Releases page.
 - **The licence changed** to PolyForm Noncommercial 1.0.0 (D-610). Version 1.0.0, and whatever was pushed before, stays MIT.
 - **Act Two shows in every copy** (`Cases.ActTwoReady`), once COUNTDOWN is closed.
 - **What was put off** is in [`BACKLOG.md`](BACKLOG.md), all of it on purpose (D-617). Nothing is planned next. Act Three's first ideas are at the end of that file.
 - **Names for Gavin to decide on** are in R61's result: a sweep found no copied words, tunes, people or places, and five things worth a choice.
-- **State:** 0 warnings, 5,476 tests pass and one measurement is skipped by design (about 6 minutes in Release, in three parts at once; far longer in Debug). Work is committed on `develop`; Claude never pushes.
+- **State:** 0 warnings, 5,479 tests pass and one measurement is skipped by design (about 6 minutes in Release, in three parts at once; far longer in Debug). Work is committed on `develop`; Claude never pushes.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
 
 ## Not seen or heard by Claude
