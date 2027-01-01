@@ -24,7 +24,13 @@ public sealed partial class EffectsView
     /// <inheritdoc cref="ShardCount"/>
     public const float ShardWide = 0.09f, ShardSeconds = 0.55f;
 
-    /// <summary>Something of Act Two's going off, by its kind.</summary>
+    /// <summary>Lights in a pulse disc's ring, and the seconds it takes to get as far as it goes.</summary>
+    public const int PulseSparks = 28;
+
+    /// <inheritdoc cref="PulseSparks"/>
+    public const float PulseRingSeconds = 0.4f;
+
+    /// <summary>Something of Act Two's or Three's going off, by its kind.</summary>
     public void AddBurst(Level level, LevelState state, N.Vector3 position, BurstKind kind, float reach)
     {
         N.Vector3 at = position + N.Vector3.UnitY * 0.25f;
@@ -36,6 +42,19 @@ public sealed partial class EffectsView
                 AddSmoke(at, out3 * SmokeBombSpeed * (0.4f + 0.6f * Chance()), 0.04f * i, SmokeBombSeconds * (0.6f + 0.4f * Chance()), 0.5f, SmokeBombWide * (0.7f + 0.3f * Chance()), PaleSmoke);
             }
 
+            return;
+        }
+
+        if (kind == BurstKind.Pulse)
+        {
+            // A ring of cold light, out along the floor as far as it reaches and gone (R62). No smoke: nothing has burnt.
+            for (int i = 0; i < PulseSparks; i++)
+            {
+                float round = MathF.Tau * i / PulseSparks;
+                AddLight(at, new N.Vector3(MathF.Cos(round), 0f, MathF.Sin(round)) * (reach / PulseRingSeconds), 0f, PulseRingSeconds, 0.16f, 0.5f);
+            }
+
+            AddLight(at, N.Vector3.Zero, 0f, PulseRingSeconds * 0.5f, 0.3f, 1.4f);
             return;
         }
 

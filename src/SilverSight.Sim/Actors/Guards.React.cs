@@ -364,8 +364,9 @@ public sealed partial class Guards
             }
         }
 
-        // A guard hit in the middle of a burst stops firing.
+        // A guard hit in the middle of a burst stops firing, and one with his sword up loses his swing.
         StopFiring(guard);
+        PutSwordAway(index);
         guard.LastReaction = (int)kind * 2 + version;
         PoseClip clip = guard.Drop == DropStage.Hanging ? BreachClips.RopeHit : guard.Ride != RideSeat.None ? RideClips.Hit : versions[version];
         guard.ReactionLeft = clip.Length;

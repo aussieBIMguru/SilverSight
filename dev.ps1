@@ -67,7 +67,64 @@ function Invoke-Build {
         exit 1
     }
 }
-function Invoke-Test { Invoke-DotNet @('test', $Solution, '-c', $Configuration, '--nologo', '--no-build') }
+function Invoke-Test {
+    # Runs every test, in three parts at once and then the one that measures speed by itself, so that the
+    # others don't slow it. The last part is whatever the first two and the speed test are not, so a new test
+    # class is always in exactly one of them. Each part has four threads: twelve between them.
+    # It runs from a copy of the build, so the next build can go on while it does.
+    $results = Join-Path $Root 'artifacts/tests'
+    $copy = Join-Path $results 'bin'
+    New-Item -ItemType Directory -Force $results | Out-Null
+    & robocopy (Join-Path $Root "tests/SilverSight.Tests/bin/$Configuration/net10.0-windows") $copy /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { Write-Host 'FAILED: could not copy the build (is another test run going?)' -ForegroundColor Red; exit 1 }
+    $project = Join-Path $copy 'SilverSight.Tests.dll'
+
+    $early = @('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H') | ForEach-Object { "FullyQualifiedName~.Levels.$_" }
+    $late = @('I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R') | ForEach-Object { "FullyQualifiedName~.Levels.$_" }
+    $speed = 'FullyQualifiedName~.Levels.WholeRigSpeedTests'
+    $rest = (@($early) + @($late) + @($speed) | ForEach-Object { $_ -replace '~', '!~' }) -join '&'
+    $together = @(
+        @{ Name = 'levels-a-h'; Filter = $early -join '|' },
+        @{ Name = 'levels-i-r'; Filter = $late -join '|' },
+        @{ Name = 'the-rest'; Filter = $rest })
+
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    $failed = $false
+    foreach ($batch in @(, $together), @(, @(@{ Name = 'speed'; Filter = $speed }))) {
+        $running = @(foreach ($part in $batch[0]) {
+            $log = Join-Path $results "$($part.Name).log"
+            $trx = "$($part.Name).trx"
+            $line = "test `"$project`" --nologo --filter `"$($part.Filter)`" " +
+                "--logger `"trx;LogFileName=$trx`" --results-directory `"$results`" -- xUnit.MaxParallelThreads=4"
+            Remove-Item (Join-Path $results $trx) -ErrorAction Ignore
+            $process = Start-Process dotnet -ArgumentList $line -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+            $null = $process.Handle # without this Windows PowerShell forgets the exit code
+            @{ Name = $part.Name; Process = $process; Log = $log; Trx = (Join-Path $results $trx) }
+        })
+
+        foreach ($run in $running) {
+            $run.Process.WaitForExit()
+            # A part that ran nothing is a broken filter and not a pass, so the results file must be there too.
+            if ($run.Process.ExitCode -ne 0 -or -not (Test-Path $run.Trx)) {
+                $failed = $true
+                Write-Host "FAILED: $($run.Name)" -ForegroundColor Red
+                Get-Content $run.Log, "$($run.Log).err" | Write-Host
+            }
+            else {
+                Get-Content $run.Log | Where-Object { $_ -match 'Passed!|Skipped!' } | ForEach-Object { Write-Host "$($run.Name): $_" }
+            }
+        }
+    }
+
+    $total = 0; $passed = 0
+    Get-ChildItem $results -Filter *.trx | ForEach-Object {
+        $counters = ([xml](Get-Content -Raw $_.FullName)).TestRun.ResultSummary.Counters
+        $total += [int]$counters.total; $passed += [int]$counters.passed
+    }
+    Write-Host "Tests: $passed passed of $total in $([int]$clock.Elapsed.TotalSeconds) s"
+    if ($failed) { exit 1 }
+    $global:LASTEXITCODE = 0 # robocopy's 1 means "copied"
+}
 
 function Invoke-Smoke {
     # Remove the old picture first, so a stale one can't look like a pass.
@@ -78,6 +135,9 @@ function Invoke-Smoke {
         exit 1
     }
 }
+
+# The tests play whole missions with bots, which is far quicker in Release, so they use it unless told otherwise.
+if ($Command -in 'test', 'check' -and -not $PSBoundParameters.ContainsKey('Configuration')) { $Configuration = 'Release' }
 
 Push-Location $Root
 try {

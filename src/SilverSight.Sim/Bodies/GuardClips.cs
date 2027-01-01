@@ -51,6 +51,21 @@ public static class GuardClips
         .Turn(BodyPart.UpperArmRight, pitch: 86f, roll: -8f).Turn(BodyPart.LowerArmRight, pitch: 4f)
         .Turn(BodyPart.UpperArmLeft, pitch: 70f, roll: 28f).Turn(BodyPart.LowerArmLeft, pitch: 26f);
 
+    /// <summary>A sword at the run: the hilt by his right hip, the blade up and ahead of him (R62).</summary>
+    public static Pose SwordCarriedArms { get; } = new Pose()
+        .Turn(BodyPart.UpperArmRight, pitch: 20f, roll: -10f).Turn(BodyPart.LowerArmRight, pitch: 84f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 34f, roll: 34f).Turn(BodyPart.LowerArmLeft, pitch: 78f);
+
+    /// <summary>It is over his head in both hands: the one thing the player has to see.</summary>
+    public static Pose SwordRaisedArms { get; } = new Pose()
+        .Turn(BodyPart.UpperArmRight, pitch: 158f, roll: -10f).Turn(BodyPart.LowerArmRight, pitch: 34f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 152f, roll: 16f).Turn(BodyPart.LowerArmLeft, pitch: 40f);
+
+    /// <summary>It has come down.</summary>
+    public static Pose SwordSwungArms { get; } = new Pose()
+        .Turn(BodyPart.UpperArmRight, pitch: 44f, roll: -16f).Turn(BodyPart.LowerArmRight, pitch: 6f)
+        .Turn(BodyPart.UpperArmLeft, pitch: 48f, roll: 30f).Turn(BodyPart.LowerArmLeft, pitch: 12f);
+
     /// <summary>Arms straight up: a man held at gunpoint.</summary>
     public static Pose HandsUpArms { get; } = new Pose()
         .Turn(BodyPart.UpperArmLeft, roll: -112f).Turn(BodyPart.LowerArmLeft, roll: -58f)

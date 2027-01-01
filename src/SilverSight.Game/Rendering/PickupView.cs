@@ -85,6 +85,7 @@ public sealed partial class PickupView : IDisposable
         .. Arsenal.Everything.Select(weapon => weapon.Id), .. Arsenal.Later.Select(weapon => weapon.Id), Arsenal.LongacreQuiet.Id,
         Arsenal.Kettle.Id, Arsenal.Camera.Id, Arsenal.Cricket.Id, Arsenal.Nightcap.Id, Arsenal.Blinker.Id, Arsenal.Detonator.Id,
         .. Arsenal.ActTwo.Select(weapon => weapon.Id), Arsenal.Crimson8Quiet.Id, Arsenal.SuitcaseGun.Id, Arsenal.Launcher.Id,
+        .. Arsenal.ActThree.Select(weapon => weapon.Id),
     ];
 
     /// <summary>

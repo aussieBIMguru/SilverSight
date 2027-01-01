@@ -315,6 +315,12 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>The crown of the hat, when it isn't the cloth: a hard hat's shell. Null for the cloth.</summary>
     public string? HatCloth { get; init; }
 
+    /// <summary>
+    /// True where the hat is a helmet that stops a round (Act Three, R62): the top half of the head is covered until it is
+    /// knocked off. The helmets of Acts One and Two are only hats, and stay so.
+    /// </summary>
+    public bool Helmet { get; init; }
+
     /// <summary>True for a bowler: a round crown and a brim all the way round, in place of a cap and its peak. Only looked at: a shot is tested against the same block.</summary>
     public bool Bowler { get; init; }
 
@@ -715,6 +721,33 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>Whoever reads the news (R59): a blue jacket over grey, and her hair in a bob.</summary>
     public static Outfit Newsreader { get; } = DeskWoman with { Name = "newsreader", Chest = "coat_sky", Cloth = "cloth_sky" };
 
+    /// <summary>One of the Meridian's in Act Three: black, under a bright steel helmet that stops a round (R62).</summary>
+    public static Outfit HelmetGuard { get; } = Contractor with { Name = "helmet_guard", Hat = "helmet_plate", HatCloth = "helmet_shell", Helmet = true };
+
+    /// <summary>One who carries a sword: masked, in slate, with the same helmet.</summary>
+    public static Outfit SwordGuard { get; } = Shadow with { Name = "sword_guard", Cloth = "cloth_slate", Hat = "helmet_plate", HatCloth = "helmet_shell", Helmet = true };
+
+    /// <summary>Yin (ACT3.md): one of the twins who work for Haoran, in black edged with white, her hair in a bob.</summary>
+    public static Outfit Yin { get; } = new("yin", "face_twin", "hair_raven", null, "tunic_yin", "cloth_black", "skin", "boot") { Build = BodyBuild.Woman, Hair = "hair_all_raven" };
+
+    /// <summary>Yang: the same face, and the same clothes the other way about, with her hair pinned up.</summary>
+    public static Outfit Yang { get; } = Yin with { Name = "yang", Chest = "tunic_yang", Cloth = "cloth_white", HairUp = true };
+
+    /// <summary>Haoran, the kingpin of DEN: a plum suit, a gold tie and gold-rimmed glasses.</summary>
+    public static Outfit Haoran { get; } = new("haoran", "face_haoran", "hair_raven", null, "suit_plum", "cloth_plum", "skin", "boot");
+
+    /// <summary>BlitzKrieg: blond, bearded and grinning, in a padded mustard jacket with a sling for each gun. Nothing of any army's.</summary>
+    public static Outfit BlitzKrieg { get; } = new("blitzkrieg", "face_blitz", "hair_blond", null, "jacket_blitz", "cloth_mustard", "skin", "boot") { Legs = "cloth_slate" };
+
+    /// <summary>Ice Queen: platinum hair pinned up, a red mouth, and a white fur coat to the knee.</summary>
+    public static Outfit IceQueen { get; } = new("ice_queen", "face_ice", "hair_ice", null, "coat_ice", "fur_ice", "skin", "boot")
+    {
+        Build = BodyBuild.Woman, Skirt = SkirtLength.Knee, Legs = "cloth_black", Hair = "hair_all_ice", HairUp = true,
+    };
+
+    /// <summary>Kurayami: a black lacquer mask, and ink blue wrapped close, gloves and all. Never a face, and never he or she.</summary>
+    public static Outfit Kurayami { get; } = new("kurayami", "mask_kurayami", "balaclava", null, "wrap_kurayami", "cloth_ink", "cloth_black", "boot") { Nose = "gun_black" };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
@@ -736,6 +769,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         NightGuard, Hazmat,
         PembertonMended, SparrowShaded, Eaglet, Newsreader, CouncillorByDay,
         EagletPrisoner, StroudShaded, MeridianShaded, GuestShaded, GuestDarkShaded, GuestRedShaded,
+        HelmetGuard, SwordGuard, Yin, Yang, Haoran, BlitzKrieg, IceQueen, Kurayami,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

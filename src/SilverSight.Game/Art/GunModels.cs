@@ -53,7 +53,7 @@ public static partial class GunModels
         "nightcap" => Nightcap(),
         "blinker" => Blinker(),
         "detonator" => Detonator(),
-        _ => BuildActTwo(weaponId) ?? Wren9(),
+        _ => BuildActTwo(weaponId) ?? BuildActThree(weaponId) ?? Wren9(),
     };
 
     /// <summary>The pump shotgun: a fat barrel over a tube, a wooden slide under the left hand, a plain stock.</summary>

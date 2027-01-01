@@ -58,6 +58,9 @@ public sealed class DroneGunState
     /// <summary>The figure it is firing at while it is a friend, or −1.</summary>
     public int Target { get; internal set; } = -1;
 
+    /// <summary>Seconds left of a pulse disc's work: until then it does nothing at all (R62).</summary>
+    public float PulsedLeft { get; internal set; }
+
     /// <summary>Seconds until its next round, and since it last saw whoever it is firing at.</summary>
     internal float ShotIn, Unseen;
 }
@@ -188,6 +191,16 @@ public sealed partial class GameSim
                 SetDroneGun(gun, DroneGunStage.Watching);
             }
 
+            return;
+        }
+
+        if (gun.PulsedLeft > 0f)
+        {
+            // Dead where it points. It starts again from looking, so there is the whole of its warning once more.
+            gun.PulsedLeft -= stepSeconds;
+            gun.Spin = MathF.Max(0f, gun.Spin - stepSeconds / def.SpinSeconds);
+            gun.Target = -1;
+            SetDroneGun(gun, DroneGunStage.Watching);
             return;
         }
 

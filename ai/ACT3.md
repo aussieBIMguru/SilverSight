@@ -1,6 +1,6 @@
 # SilverSight: Act Three, the plan
 
-*Version 0.1 · 31 Dec 2026 · Owner: Gavin Nicholls · Sixteen missions and a bonus one. **Spoilers for the whole game.** Nothing here is being built yet.*
+*Version 0.2 · 1 Jan 2027 · Owner: Gavin Nicholls · Sixteen missions and a bonus one. **Spoilers for the whole game.** The new rules are being built in a test bay (R62 to R64); no mission is.*
 
 **◆** is Gavin's. **◇** is Claude's suggestion, which he can overrule. The epilogue this follows from is in [`ACT2_STORY.md`](ACT2_STORY.md) §5.
 
@@ -74,6 +74,33 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 
 **The two take turns all the way through**, which keeps quiet and loud missions apart. The game ends with the agent it began with.
 
+### Missions 4 to 11, closer
+
+Agreed as a base ◆ (1 Jan 2027, D-649). Each is still briefed by Gavin, with a layout, before it is built.
+
+| # | What happens | Who is after you |
+|---|---|---|
+| 4 HOTEL | A party in a tower hotel, and no guns past reception. Reach the mirror buyer's suite first, listen in, swap the papers, leave by the window cleaners' cradle | **Yin and Yang**, in the ballroom: one fights in the light and one in the dark, so the lamps matter. They withdraw, beaten |
+| 5 VILLAGE | Mist, terraces and a cable car. Tag the convoy carrying the parts; free the villagers made to work | **BlitzKrieg** arrives, loud, and can't be beaten yet |
+| 6 CASINO | Card tables, count room, vault. Take the ransom ledger | **Ice Queen**: a talk at the table, then a hunt. She gets away |
+| 7 CANYON | Grapples, and the test beam crossing the canyon | **BlitzKrieg**, finished here |
+| 8 RIVER | The Registry is raided. Darts only; Quill and Pemberton leave by boat, and Hask stays | The police and the army, who mustn't be killed |
+| 9 DEPTHS | The harpoon gun, and short swims between cut-off sections. Hask found, then lost | The sea |
+| 10 TEMPLE | Near silence, and no jokes on the radio | **Kurayami**: one duel in the dark. Sparrow wins the katana |
+| 11 CASTLE | Rooftops, swordsmen, grapples, and the way to the data centre | The Meridian's sword guards |
+
+### New people ◆ (1 Jan 2027, D-650)
+
+| Who | What they are |
+|---|---|
+| **Yin and Yang** | Twin Chinese assassins, women. They work for Haoran: beaten in HOTEL, they are standing beside Haoran in DEN when the bargain is struck |
+| **Haoran** | The kingpin of DEN. Sold the Meridian parts and launch time, and was never paid; hence the grudge and the shuttle |
+| **BlitzKrieg** | A German contract killer, a man, big and cheerful, who carries two Kriegs. The shared name is the joke. Nothing from the war in his look |
+| **Ice Queen** | A Russian contract killer, a woman; cool, amused, flirtatious in talk. CASINO, then BREAKOUT in the Siberian snow, where the player finishes her or lets her go |
+| **Kurayami** | A Japanese contract killer; the name means darkness. Masked, face never seen, never "he" or "she": Sparrow's mirror image |
+
+The last three were hired by the Meridian after CARRIER, so bullets are allowed on them.
+
 ### The story: agreed and suggested
 
 - **The ending** ◆: the world knows the truth, the Registry's name is cleared, and the two of them walk away and vanish from its files. The last shot of Sparrow turns towards the light, and cuts before a face is seen ◆.
@@ -116,6 +143,21 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 | **Grapple points** | Fixed points only, marked. Look, Use, and you are pulled along the line | RESCUE's rope | Travel between rooms; guards who look up |
 | **Sleeper darts** | A dart pistol: 1.5 s to work, one shot at a time | Knock-outs that count as no kill | The gun |
 | **Distance microphone** | Hold it on them through glass while they walk, without being seen | CHAMBERS' and RESCUE's scenes | Staying on a moving mark |
+
+**Settled 1 Jan 2027** ◆ (D-651 to D-654); the numbers are ◇, first guesses:
+
+| Thing | How it works |
+|---|---|
+| **Harpoon gun** | One shot, a slow reload, kills outright. Harpoons can be picked up again. The only gun that fires underwater; quiet but short-ranged on land |
+| **Katana** | Tap to slash, hold for a heavy cut. Kills silently from behind, and blocks a sword but not bullets. Sparrow wins one in TEMPLE; Eagle takes one off a wall in CASTLE |
+| **Throwing stars** | Quiet, light, picked up again. TEMPLE and CASTLE |
+| **Pulse disc** | Thrown. Stops electronics and drone tanks for 10 s |
+| **Radio spoofer** | Sends one guard to look somewhere else; each falls for it once |
+| **Belt-fed gun** | For LAUNCH. Heavy and very loud |
+| **Swimming** | Short stretches: full up-and-down movement, about 40 s of air, air pockets. It replaces "keep DEPTHS dry" in §4 |
+| **Calling a favour** | Look at the target and press one key; hold it for a small list if several fit. One that can't work there says why, and isn't used up |
+| **Guards notice** | Open doors, a missing colleague, dead lights. They look into it, and raise the alarm only if they find something. Act Three only |
+| **Bodies** | Dragged slowly, and hidden in lockers or dark corners. In all three acts |
 
 **Favours, sorted.** Sparrow's take things away and nobody knows: cameras blind for 10 s, one floor dark for 20 s, a locked door, a telephone that rings, one shot at a marked man. Eagle's add things and everybody knows: three marked men from a nest, a drone gun on our side for 15 s, smoke through a window, a fight at the front, and once in the act Eagle himself through the glass.
 

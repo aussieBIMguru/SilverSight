@@ -30,6 +30,9 @@ public static class DeathCauses
     /// <summary>A snowmobile with somebody else on it.</summary>
     public const string RunDown = "SNOWMOBILE";
 
+    /// <summary>A guard who got close enough (R62).</summary>
+    public const string Sword = "SWORD";
+
     /// <summary>A gun that works itself.</summary>
     public const string DroneGun = "DRONE GUN";
 

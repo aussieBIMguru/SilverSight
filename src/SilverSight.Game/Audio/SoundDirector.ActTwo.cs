@@ -27,7 +27,7 @@ public sealed partial class SoundDirector
 
                 case SimEventKind.BurstWentOff:
                     BurstKind kind = (BurstKind)simEvent.Detail;
-                    Placed(sim, kind switch { BurstKind.Flash => Sounds.FlashbangBang, BurstKind.Smoke => Sounds.SmokeHiss, _ => Sounds.StunThump },
+                    Placed(sim, kind switch { BurstKind.Flash => Sounds.FlashbangBang, BurstKind.Smoke => Sounds.SmokeHiss, BurstKind.Pulse => Sounds.PulseBurst, _ => Sounds.StunThump },
                         simEvent.Position, kind == BurstKind.Smoke ? SmokeSoundMetres : BangMetres);
                     break;
 

@@ -90,7 +90,7 @@ public sealed record WeaponViewTuning
 /// towards the crosshair when aiming. Drawn after the scene on a cleared depth buffer, so it never pokes
 /// through a wall.
 /// </summary>
-public sealed class WeaponView : IDisposable
+public sealed partial class WeaponView : IDisposable
 {
     private const string FlashTexture = "muzzle_flash";
 
@@ -145,7 +145,7 @@ public sealed class WeaponView : IDisposable
     /// </summary>
     public static IReadOnlyList<WeaponDefinition> Drawn { get; } =
         [.. Arsenal.Everything, .. Arsenal.Later, Arsenal.LongacreQuiet, .. Arsenal.ActTwo, Arsenal.Crimson8Quiet, Arsenal.SuitcaseGun, Arsenal.Launcher,
-            Arsenal.Kettle, Arsenal.Camera, Arsenal.Cricket, Arsenal.Nightcap, Arsenal.Blinker, Arsenal.Detonator];
+            Arsenal.Kettle, Arsenal.Camera, Arsenal.Cricket, Arsenal.Nightcap, Arsenal.Blinker, Arsenal.Detonator, .. Arsenal.ActThree];
 
     /// <summary>How far the camera is tipped up by the last shot's kick, in radians. Dies away quickly.</summary>
     public float CameraKickRadians { get; private set; }
@@ -184,6 +184,7 @@ public sealed class WeaponView : IDisposable
         _bobPhase += speed * frameSeconds * _tuning.BobPerMetre * MathHelper.TwoPi;
         _bobAmount += ((walking ? MathF.Min(1f, speed / sim.Player.Tuning.RunSpeed) : 0f) - _bobAmount) * ease;
 
+        _block += ((sim.Weapons.Blocking ? 1f : 0f) - _block) * (1f - MathF.Exp(-BlockEase * frameSeconds));
         WeaponDefinition? gun = sim.Weapons.Current?.Definition;
         CameraKickRadians = gun is null ? 0f : MathHelper.ToRadians(gun.KickDegrees * _tuning.CameraKick) * _kick;
         Scoped = gun is not null && gun.SecondAimFieldOfViewDegrees > 0f && sim.Aim.Zoom > _tuning.ScopeAtZoom;
@@ -225,7 +226,13 @@ public sealed class WeaponView : IDisposable
         float pitch = _swayPitch + MathF.Atan(crosshair.Y) * 0.9f
             + MathHelper.ToRadians(definition.KickDegrees * _tuning.KickRise) * _kick
             - (1f - up) * 0.9f;
-        if (weapons.Phase == WeaponPhase.Striking)
+        float roll = 0f;
+        if (definition.Kind == WeaponKind.Sword)
+        {
+            PlaceSword(weapons, ref place, ref yaw, ref pitch, ref roll);
+        }
+
+        else if (weapons.Phase == WeaponPhase.Striking)
         {
             // A strike: the gun is thrust forward and across, tipped up so the butt leads.
             float swing = StrikeAmount(weapons.PhaseProgress, PlayerWeapons.StrikeLandsSeconds / PlayerWeapons.StrikeSeconds);
@@ -250,7 +257,7 @@ public sealed class WeaponView : IDisposable
             pitch += 0.5f * back;
         }
 
-        Matrix placed = Matrix.CreateRotationX(pitch) * Matrix.CreateRotationY(yaw) * Matrix.CreateTranslation(place);
+        Matrix placed = Matrix.CreateRotationX(pitch) * Matrix.CreateRotationZ(roll) * Matrix.CreateRotationY(yaw) * Matrix.CreateTranslation(place);
 
         // Its own projection and a clean depth buffer: the gun is in view space, in front of everything.
         _device.Clear(ClearOptions.DepthBuffer, Color.Black, 1f, 0);

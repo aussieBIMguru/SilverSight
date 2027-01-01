@@ -113,6 +113,7 @@ public sealed partial class Guards
         {
             // Nothing left to shoot at.
             StopFiring(guard);
+            PutSwordAway(index);
             guard.HasSpotted = false;
             guard.Notice = 0f;
             ReturnToPost(index);
@@ -122,6 +123,11 @@ public sealed partial class Guards
         if (CatchesNotShoots)
         {
             ThinkCatch(index, player);
+            return;
+        }
+
+        if (ThinkSword(index, player, stepSeconds, events))
+        {
             return;
         }
 

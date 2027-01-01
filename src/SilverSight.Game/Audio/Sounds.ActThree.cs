@@ -1,0 +1,92 @@
+using SilverSight.Engine.Audio;
+
+namespace SilverSight.Game.Audio;
+
+// Act Three's armoury, helmets and swords (R62). All first guesses: rendered and measured, never heard.
+public static partial class Sounds
+{
+    /// <summary>A pulse disc going off: a whine that falls away, and the crackle of everything near it stopping.</summary>
+    public const string PulseBurst = "pulse_burst";
+
+    /// <summary>A round off a helmet: a bell with a crack in it.</summary>
+    public const string HelmetRing = "helmet_ring";
+
+    /// <summary>A sword leaving its scabbard: the warning that somebody is coming.</summary>
+    public const string SwordDrawn = "sword_drawn";
+
+    /// <summary>A sword coming down through the air.</summary>
+    public const string SwordSwing = "sword_swing";
+
+    /// <summary>One blade stopped by another.</summary>
+    public const string SwordsClash = "swords_clash";
+
+    private static readonly SfxPreset[] ActThree =
+    [
+        // The dart pistol: a puff of gas, and the click of the breech.
+        new SfxPreset(GunShot("lullaby"),
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 3200f, Volume = 0.55f, Attack = 0.001f, Decay = 0.05f, Sustain = 0.1f, Hold = 0f, Release = 0.04f, Lowpass = 1500f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 1400f, Sweep = 0.9f, Duty = 0.3f, Volume = 0.14f, Delay = 0.05f, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0.006f },
+        ])
+        { Volume = 0.7f },
+
+        // The harpoon gun: rubber let go, and a shaft leaving a tube.
+        new SfxPreset(GunShot("narwhal"),
+        [
+            new SynthVoice { Wave = Waveform.Triangle, Frequency = 190f, Sweep = 0.55f, Volume = 0.9f, Attack = 0.001f, Decay = 0.12f, Sustain = 0.1f, Hold = 0f, Release = 0.06f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2400f, Volume = 0.6f, Attack = 0.002f, Decay = 0.07f, Sustain = 0f, Hold = 0f, Release = 0.05f, Lowpass = 1300f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 620f, Sweep = 0.94f, Duty = 0.2f, Volume = 0.16f, Delay = 0.03f, Attack = 0.001f, Decay = 0.14f, Sustain = 0f, Hold = 0f, Release = 0.06f },
+        ])
+        { Volume = 1f },
+
+        // The belt-fed gun: lower and heavier than the rifle, with the belt's links rattling after each.
+        new SfxPreset(GunShot("thresher"),
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 9000f, Volume = 1f, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 3600f, Volume = 1f, Decay = 0.06f, Sustain = 0.2f, Hold = 0.01f, Release = 0.05f, Lowpass = 2300f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 84f, Sweep = 0.55f, Volume = 1f, Decay = 0.09f, Sustain = 0.1f, Hold = 0f, Release = 0.04f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 6800f, Volume = 0.25f, Delay = 0.05f, Attack = 0.0005f, Decay = 0.014f, Sustain = 0f, Hold = 0f, Release = 0.006f, Lowpass = 5000f },
+        ])
+        { TailSeconds = 0.35f, TailAmount = 0.4f, Volume = 1.9f },
+
+        new SfxPreset(PulseBurst,
+        [
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 1900f, Sweep = 0.12f, Volume = 0.45f, Attack = 0.002f, Decay = 0.4f, Sustain = 0f, Hold = 0f, Release = 0.1f, Lowpass = 3200f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 62f, Sweep = 0.7f, Volume = 1f, Attack = 0.002f, Decay = 0.3f, Sustain = 0f, Hold = 0f, Release = 0.1f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 8000f, Volume = 0.3f, Delay = 0.12f, Attack = 0.001f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.02f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 7000f, Volume = 0.22f, Delay = 0.24f, Attack = 0.001f, Decay = 0.04f, Sustain = 0f, Hold = 0f, Release = 0.02f },
+        ])
+        { Volume = 1.2f },
+
+        new SfxPreset(HelmetRing,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 7000f, Volume = 0.8f, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0.004f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 1480f, Volume = 0.6f, Attack = 0.0005f, Decay = 0.32f, Sustain = 0f, Hold = 0f, Release = 0.1f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 2290f, Volume = 0.4f, Attack = 0.0005f, Decay = 0.2f, Sustain = 0f, Hold = 0f, Release = 0.08f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 3410f, Duty = 0.2f, Volume = 0.1f, Attack = 0.0005f, Decay = 0.09f, Sustain = 0f, Hold = 0f, Release = 0.04f },
+        ])
+        { Volume = 1.3f },
+
+        new SfxPreset(SwordDrawn,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 5200f, Sweep = 1.6f, Volume = 0.55f, Attack = 0.06f, Decay = 0.16f, Sustain = 0f, Hold = 0f, Release = 0.05f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 2750f, Sweep = 1.1f, Volume = 0.3f, Delay = 0.14f, Attack = 0.01f, Decay = 0.35f, Sustain = 0f, Hold = 0f, Release = 0.12f },
+        ])
+        { Volume = 1f },
+
+        new SfxPreset(SwordSwing,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 3400f, Sweep = 0.6f, Volume = 0.8f, Attack = 0.05f, Decay = 0.13f, Sustain = 0f, Hold = 0f, Release = 0.05f, Lowpass = 2400f },
+        ])
+        { Volume = 1f },
+
+        new SfxPreset(SwordsClash,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 9500f, Volume = 0.9f, Attack = 0.0005f, Decay = 0.02f, Sustain = 0f, Hold = 0f, Release = 0.01f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 2140f, Duty = 0.3f, Volume = 0.3f, Attack = 0.0005f, Decay = 0.22f, Sustain = 0f, Hold = 0f, Release = 0.08f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 3320f, Volume = 0.4f, Attack = 0.0005f, Decay = 0.45f, Sustain = 0f, Hold = 0f, Release = 0.15f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 130f, Sweep = 0.7f, Volume = 0.5f, Attack = 0.001f, Decay = 0.08f, Sustain = 0f, Hold = 0f, Release = 0.04f },
+        ])
+        { Volume = 1.3f },
+    ];
+}

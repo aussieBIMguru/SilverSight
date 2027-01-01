@@ -280,10 +280,13 @@ public sealed partial class GameSim
             input = input with { Buttons = input.Buttons | CommandButtons.Reload };
         }
 
+        // A sword has no sights: Aim puts it up to block, and the view stays as it was.
+        gunUp &= Weapons.Current?.Definition.Kind != WeaponKind.Sword;
         PlayerCommand acted = SeatedCommand(Aim.Step(input, gunUp ? Weapons.Current?.Definition : null, stepSeconds));
         acted = SparesDogs(acted);
         StepLean(input, stepSeconds);
-        Player.SpeedScale = (1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom) * WadeScale;
+        Player.SpeedScale = (1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom) * WadeScale
+            * (Weapons.Phase == WeaponPhase.Holstered ? 1f : Weapons.Current?.Definition.CarryScale ?? 1f);
         if (Jumping)
         {
             StepJump(command.Buttons, stepSeconds);
@@ -358,6 +361,7 @@ public sealed partial class GameSim
 
         StepWhiteOut(stepSeconds);
         StepThrown(stepSeconds);
+        StepDarts();
         StepTripBombs(stepSeconds);
 
         // Devices first: holding Use on a reader mustn't also open the door beside it with the same press.
@@ -485,6 +489,7 @@ public sealed partial class GameSim
         }
 
         ResolveGuardShots();
+        ResolveGuardSwings();
         StepEscort();
         KeepPlayerOffBodies();
         PickUpGuns();

@@ -168,7 +168,7 @@ public sealed partial class GameSim
         }
 
         // Out of its case or on its way out of it; a scanner or a shut suitcase is nothing.
-        bool gun = Weapons.OpeningAGun || (Weapons.Phase != WeaponPhase.Holstered && Weapons.Current?.Definition.Kind is WeaponKind.Gun or WeaponKind.Knife or WeaponKind.Grenade);
+        bool gun = Weapons.OpeningAGun || (Weapons.Phase != WeaponPhase.Holstered && Weapons.Current?.Definition.Kind is WeaponKind.Gun or WeaponKind.Knife or WeaponKind.Grenade or WeaponKind.Sword);
         _gunSeen = gun && GunIsSeen(hunt.GunSeenMetres) ? _gunSeen + stepSeconds : MathF.Max(0f, _gunSeen - stepSeconds);
         if (_gunSeen >= hunt.GunSeenSeconds)
         {

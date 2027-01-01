@@ -466,6 +466,7 @@ public sealed partial class SoundDirector : IDisposable
         ApplyWorkshopEvents(sim);
         ApplyLairEvents(sim);
         ApplyActTwoEvents(sim);
+        ApplyActThreeEvents(sim);
         ApplySubwayEvents(sim);
         ApplyQuarryEvents(sim);
         ApplyMansionEvents(sim);

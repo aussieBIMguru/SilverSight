@@ -21,6 +21,10 @@ public enum AmmoKind
     Shell,
     /// <summary>Rockets: the Anvil.</summary>
     Rocket,
+    /// <summary>Sleeping darts: the Lullaby.</summary>
+    Dart,
+    /// <summary>Harpoons: the Narwhal.</summary>
+    Harpoon,
 }
 
 // The guns added after the first seven (R35). They are defined apart from the first file's lists, which
@@ -94,6 +98,7 @@ public static partial class Arsenal
         ShotsPerSecond = 1.8f,
         Damage = 62f,
         HeadAlwaysKills = true,
+        PiercesHelmets = true,
         ReloadSeconds = 2.4f,
         ReloadClickSeconds = 1.6f,
         RaiseSeconds = 0.34f,
@@ -128,6 +133,8 @@ public static partial class Arsenal
         AmmoKind.Rifle => 5,
         AmmoKind.Shell => 5,
         AmmoKind.Rocket => 1,
+        AmmoKind.Dart => 6,
+        AmmoKind.Harpoon => 2,
         _ => 0,
     };
 
@@ -140,6 +147,8 @@ public static partial class Arsenal
         AmmoKind.Rifle => "RIFLE ROUNDS",
         AmmoKind.Shell => "SHELLS",
         AmmoKind.Rocket => "ROCKETS",
+        AmmoKind.Dart => "DARTS",
+        AmmoKind.Harpoon => "HARPOONS",
         _ => string.Empty,
     };
 }

@@ -455,6 +455,9 @@ public sealed record GuardDef(
     /// </summary>
     public bool Watcher { get; init; }
 
+    /// <summary>True for one who carries a sword as well as his gun, and comes for whoever gets close (R62; Guards.Sword.cs).</summary>
+    public bool Sword { get; init; }
+
     /// <summary>True for a man who never puts his hands up, however he is caught.</summary>
     public bool NeverYields { get; init; }
 

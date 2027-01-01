@@ -6,7 +6,8 @@ Starting a round picks from here; closing one and play-testing add to it. Delete
 
 ## Later: how it plays
 
-- **Fights across open water.** A guard on one gantry may not see or hit the player on another across the gap, and the player's shots may stop at the rail (suspected since R15, not checked).
+- **BlitzKrieg holds nothing** in the gallery of `--bay proving`, and is no taller or broader than anybody. Two Kriegs and a bigger build go with the mission he arrives in.
+- **A remark from Quill** the first time a round rings off a helmet (R62): needs a mission with Quill in it, and a clip.
 - **Guards in crowded rooms.** They look for a way round the first 48 things in a room, scenery included, and walk into the rest. `LevelDef.WaysRoundSolidFirst` mends it and only SURFACE has it, since it makes UNDERWORKS, AIRPORT and QUARRY harder than they were passed at (D-524).
 - **A screen for changing keys.** Movement and look are not in `bindings.json`.
 - **The gamepad has never been plugged in.** Stick speeds, the curve, auto-aim's 7° and every vibration strength are guesses. The README says so.

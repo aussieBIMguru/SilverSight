@@ -26,6 +26,9 @@ public readonly record struct ThrownThing(
     /// <summary>For a rocket that was locked on: the helicopter it follows, by its place in the level's list. -1 for one that flies straight.</summary>
     public int Homes { get; init; } = -1;
 
+    /// <summary>For something that can be taken back: which weapon it belongs to. The knife, unless it says otherwise.</summary>
+    public string WeaponId { get; init; } = Arsenal.Knife.Id;
+
     /// <summary>True for a biscuit thrown for a dog.</summary>
     public bool Biscuit { get; init; }
 }
@@ -91,12 +94,13 @@ public sealed partial class GameSim
     /// <summary>Everything thrown that is still in the world: in flight, lying, or about to go off.</summary>
     public IReadOnlyList<ThrownThing> Thrown => _thrown;
 
-    /// <summary>The knife leaves the hand, along the crosshair.</summary>
+    /// <summary>The knife, or a star, leaves the hand along the crosshair.</summary>
     private void ThrowKnife()
     {
+        WeaponDefinition blade = Weapons.Current?.Definition ?? Arsenal.Knife;
         Vector3 aim = Aim.Direction(Player.Yaw, Player.Pitch);
         Vector3 from = HandAhead(aim, 0f);
-        _thrown.Add(new ThrownThing(WeaponKind.Knife, from, aim * Arsenal.Knife.ThrowSpeed, Level.FindRoom(from, Player.Room), 0f, false, false, 0f, true));
+        _thrown.Add(new ThrownThing(WeaponKind.Knife, from, aim * blade.ThrowSpeed, Level.FindRoom(from, Player.Room), 0f, false, false, 0f, true) { WeaponId = blade.Id });
         Events.Add(new SimEvent(SimEventKind.Thrown, -1, from, Direction: aim, Detail: (int)WeaponKind.Knife));
     }
 
@@ -231,9 +235,9 @@ public sealed partial class GameSim
             else if (thing.Resting && !PlayerDead && Vector3.Distance(thing.Position, Player.Position + Vector3.UnitY * 0.5f) < KnifePickUpMetres + 0.5f
                 && Vector2.Distance(new Vector2(thing.Position.X, thing.Position.Z), new Vector2(Player.Position.X, Player.Position.Z)) < KnifePickUpMetres)
             {
-                // Your own knife, back in your hand.
+                // Your own knife, back in your hand, or whatever else of yours it is.
                 _thrown.RemoveAt(i);
-                TakeWeapon(Arsenal.Knife);
+                TakeBackThrown(thing);
                 continue;
             }
 
@@ -262,7 +266,10 @@ public sealed partial class GameSim
         {
             // It finds someone: deadly if he never saw it coming, a wound if he did. It drops at his feet.
             Vector3 point = thing.Position + direction * body.Distance;
-            Guards.OnSlashed(figure, Player.Position, KnifeThrowAware, Seconds, Events, KnifeThrowUnaware);
+            WeaponDefinition blade = Arsenal.Find(thing.WeaponId) ?? Arsenal.Knife;
+            Guards.OnSlashed(
+                figure, Player.Position, blade.ThrownDamage > 0f ? blade.ThrownDamage : KnifeThrowAware, Seconds, Events,
+                blade.ThrownUnawareDamage > 0f ? blade.ThrownUnawareDamage : KnifeThrowUnaware);
             Events.Add(new SimEvent(SimEventKind.MeleeHit, figure, point, 1f, Detail: (int)SurfaceKind.Flesh));
             Vector3 feet = Figures.States[figure].Position;
             return thing with { Position = new Vector3(point.X, feet.Y + 0.05f, point.Z), Velocity = Vector3.Zero, Resting = true, Room = Figures.States[figure].Room };

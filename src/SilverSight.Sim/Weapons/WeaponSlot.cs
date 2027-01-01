@@ -21,6 +21,8 @@ public enum WeaponPhase
     Cooking,
     /// <summary>Changing it to its other form: a silencer going on, a suitcase being opened (R40).</summary>
     Changing,
+    /// <summary>A sword drawn back with the trigger held: a slash if it is let go, a heavy cut if it is not (R62).</summary>
+    WindingUp,
 }
 
 /// <summary>Something a step of the weapon machine did that the rest of the sim or the view must hear about.</summary>

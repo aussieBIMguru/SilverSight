@@ -144,7 +144,7 @@ public static partial class Sounds
     private static IReadOnlyList<SfxPreset>? _all;
 
     /// <summary>Every preset: the first rounds' here, R9's in <c>Sounds.Arsenal.cs</c>.</summary>
-    public static IReadOnlyList<SfxPreset> All => _all ??= [.. Core, .. Later, .. People, .. Gear, .. ActTwo, .. Epilogue];
+    public static IReadOnlyList<SfxPreset> All => _all ??= [.. Core, .. Later, .. People, .. Gear, .. ActTwo, .. Epilogue, .. ActThree];
 
     private static readonly SfxPreset[] Core =
     [

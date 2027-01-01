@@ -27,6 +27,8 @@ public enum WeaponKind
     Tool,
     /// <summary>Not a weapon in the hand but what a launcher sends (<see cref="WeaponDefinition.Rocket"/>), on its way.</summary>
     Rocket,
+    /// <summary>Slashes on a tap, cuts heavily on a hold, and blocks another sword while aiming (R62). Never thrown.</summary>
+    Sword,
 }
 
 /// <summary>What a thrown thing with a fuse does when it goes off.</summary>
@@ -40,6 +42,8 @@ public enum BurstKind
     Stun,
     /// <summary>Fills the room it is in with smoke.</summary>
     Smoke,
+    /// <summary>Stops everything electronic near it for a while, and hurts nobody (R62).</summary>
+    Pulse,
 }
 
 /// <summary>
@@ -132,6 +136,9 @@ public sealed record WeaponDefinition
     /// </summary>
     public bool HeadAlwaysKills { get; init; }
 
+    /// <summary>True for a round that goes through a helmet as if it were not there (R62).</summary>
+    public bool PiercesHelmets { get; init; }
+
     /// <summary>Metres within which a shot does full damage.</summary>
     public float FullDamageRange { get; init; } = 15f;
 
@@ -176,6 +183,30 @@ public sealed record WeaponDefinition
 
     /// <summary>For something thrown with a fuse: what it does when it goes off (R40).</summary>
     public BurstKind Burst { get; init; }
+
+    /// <summary>For a dart: seconds from when it strikes until whoever it struck is asleep. 0 for anything that wounds (R62).</summary>
+    public float SleepSeconds { get; init; }
+
+    /// <summary>True for a round that lies where it stopped and can be picked up and fired again: a harpoon (R62).</summary>
+    public bool Retrievable { get; init; }
+
+    /// <summary>How fast its carrier moves with it in hand, as a share of their usual speed: under 1 for something heavy (R62).</summary>
+    public float CarryScale { get; init; } = 1f;
+
+    /// <summary>For a sword: what its heavy cut does to someone who saw it coming (R62).</summary>
+    public float HeavyDamage { get; init; }
+
+    /// <summary>For a blade: how far it reaches, in metres across the floor; 0 for the knife's reach (R62).</summary>
+    public float ReachMetres { get; init; }
+
+    /// <summary>For something of the knife's kind that is only ever thrown: the trigger throws it, aiming or not (R62).</summary>
+    public bool ThrownFromHip { get; init; }
+
+    /// <summary>For a thrown blade: what it does to someone who saw it coming, and to someone who didn't; 0 for the knife's (R62).</summary>
+    public float ThrownDamage { get; init; }
+
+    /// <inheritdoc cref="ThrownDamage"/>
+    public float ThrownUnawareDamage { get; init; }
 
     /// <summary>Seconds between shots.</summary>
     public float ShotInterval => 1f / MathF.Max(ShotsPerSecond, 0.01f);
@@ -280,6 +311,7 @@ public static partial class Arsenal
         ShotsPerSecond = 0.8f,
         Damage = 100f,
         HeadAlwaysKills = true,
+        PiercesHelmets = true,
         ReloadSeconds = 2.6f,
         ReloadClickSeconds = 1.7f,
         RaiseSeconds = 0.5f,
@@ -544,7 +576,7 @@ public static partial class Arsenal
 
         return id == Kettle.Id ? Kettle : id == Camera.Id ? Camera : id == Cricket.Id ? Cricket : id == Nightcap.Id ? Nightcap : id == Blinker.Id ? Blinker
             : id == LongacreQuiet.Id ? LongacreQuiet : id == Detonator.Id ? Detonator : id == Biscuit.Id ? Biscuit
-            : id == Krieg.Id ? Krieg : id == KriegQuiet.Id ? KriegQuiet : id == OpusMagnum.Id ? OpusMagnum : FindActTwo(id);
+            : id == Krieg.Id ? Krieg : id == KriegQuiet.Id ? KriegQuiet : id == OpusMagnum.Id ? OpusMagnum : FindActTwo(id) ?? FindActThree(id);
     }
 
     /// <summary>

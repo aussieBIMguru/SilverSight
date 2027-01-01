@@ -290,6 +290,12 @@ public sealed class GuardState
     internal bool WasBlind;
     internal int WildLeft;
 
+    /// <summary>What he is doing with his sword, if he carries one (Guards.Sword.cs).</summary>
+    public SwordStage SwordStage { get; internal set; }
+
+    // Seconds left of that stage; with the sword away, seconds before he would come again.
+    internal float SwordLeft;
+
     /// <summary>What he is doing in a fight just now.</summary>
     public FightMove Move { get; internal set; }
 

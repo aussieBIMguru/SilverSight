@@ -243,7 +243,8 @@ public sealed class FigureView : IDisposable
             }
 
             // The gun he carries rides in his right hand.
-            if (figureState.Gun is not null && _heldGuns.TryGetValue(figureState.Gun, out List<(Texture2D Texture, Mesh Mesh)>? gun))
+            string? held = figureState.SwordOut && !figureState.IsDown ? Sword : figureState.Gun;
+            if (held is not null && _heldGuns.TryGetValue(held, out List<(Texture2D Texture, Mesh Mesh)>? gun))
             {
                 world.SetWorld(_parts[(int)BodyPart.HandRight].ToXna());
                 triangles += DrawGun(device, world, gun);
@@ -285,7 +286,10 @@ public sealed class FigureView : IDisposable
     /// Every gun a figure may carry: each has a model for the hand. One that is not here is not seen at all, as the Crimson 8
     /// was not until R61. On the floor a gun is <see cref="PickupView.DrawDropped"/>'s.
     /// </summary>
-    public static IReadOnlyList<string> HeldGunIds { get; } = ["wren9", "halden_s", "kolt_varga_74", "krieg", "krieg_s", "opus_magnum", "longacre", "harrow12", "crimson8"];
+    public static IReadOnlyList<string> HeldGunIds { get; } = ["wren9", "halden_s", "kolt_varga_74", "krieg", "krieg_s", "opus_magnum", "longacre", "harrow12", "crimson8", Sword];
+
+    /// <summary>What a guard has in his hand in place of his gun while his sword is out (R62).</summary>
+    private const string Sword = "katana";
 
     /// <summary>
     /// A gun as a guard holds it, in the space of his right hand: the arm hangs along −Y, so the barrel runs
@@ -294,6 +298,17 @@ public sealed class FigureView : IDisposable
     public static List<(string Texture, MeshBuilder Builder)> BuildHeldGun(string gunId)
     {
         const float metres = 0.3f;
+        if (gunId == Sword)
+        {
+            // On from the end of the arm, so that it goes up when his arms do; wider than life, to be seen coming.
+            return
+            [
+                ("gun_black", new MeshBuilder().AddBox(new Vector3(-0.016f, -0.1f, -0.045f), new Vector3(0.016f, 0.16f, -0.01f), Color.White, metres)),
+                ("brass", new MeshBuilder().AddBox(new Vector3(-0.045f, -0.115f, -0.07f), new Vector3(0.045f, -0.1f, 0.015f), Color.White, metres)),
+                ("gun_silver", new MeshBuilder().AddBox(new Vector3(-0.007f, -0.86f, -0.05f), new Vector3(0.007f, -0.115f, -0.005f), Color.White, metres)),
+            ];
+        }
+
         if (gunId is "wren9" or "halden_s")
         {
             return

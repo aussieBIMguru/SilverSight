@@ -89,7 +89,7 @@ public sealed partial class Devices
             DeviceDef def = _level.Def.Devices[i];
             DeviceStatus status = _status[i];
             status.QuietFor = MathF.Max(0f, status.QuietFor - stepSeconds);
-            if (def.Kind != DeviceKind.Camera)
+            if (def.Kind is not (DeviceKind.Camera or DeviceKind.Microphone))
             {
                 continue;
             }
@@ -101,6 +101,11 @@ public sealed partial class Devices
                 {
                     status.State = DeviceState.Working;
                 }
+            }
+
+            if (def.Kind != DeviceKind.Camera)
+            {
+                continue;
             }
 
             if (status.State != DeviceState.Working)

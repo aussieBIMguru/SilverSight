@@ -40,6 +40,7 @@ public static class WholePictures
     /// <summary>Every such texture: each one the generator says does not repeat, but for <see cref="Surfaces"/>. A test holds the two together.</summary>
     private static readonly HashSet<string> Names = new(
         """
+        coat_ice face_blitz face_haoran face_ice face_twin helmet_plate jacket_blitz mask_kurayami suit_plum tunic_yang tunic_yin wrap_kurayami
         armoured_glass bench_clutter birthday_card biscuit blast_shield blouse_teal blueprint board_body_1 board_body_2 board_face_1 board_face_2
         board_face_3 board_face_4 board_flights_glow board_no_departures boiler_grey brass_bell button_ammo button_armour button_green
         button_heal button_hurt button_red cabin_window_glow canister cap_alpine cap_arctic cap_black cap_blue cap_fur cap_grey cap_knit

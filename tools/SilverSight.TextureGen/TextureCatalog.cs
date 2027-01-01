@@ -743,6 +743,30 @@ public static class TextureCatalog
         new("hair_silver", Tiling.Across, PeoplePainters.HairSilver),
         new("suit_charcoal", Tiling.None, PeoplePainters.SuitCharcoal),
         new("cloth_charcoal", Tiling.Both, PeoplePainters.ClothCharcoal),
+
+        // Act Three's people (R62)
+        new("helmet_plate", Tiling.None, PeoplePainters.HelmetPlate),
+        new("helmet_shell", Tiling.Both, PeoplePainters.HelmetShell),
+        new("face_twin", Tiling.None, PeoplePainters.FaceTwin),
+        new("hair_raven", Tiling.Across, PeoplePainters.HairRaven),
+        new("hair_all_raven", Tiling.Both, PeoplePainters.HairAllRaven),
+        new("tunic_yin", Tiling.None, PeoplePainters.TunicYin),
+        new("tunic_yang", Tiling.None, PeoplePainters.TunicYang),
+        new("face_haoran", Tiling.None, PeoplePainters.FaceHaoran),
+        new("suit_plum", Tiling.None, PeoplePainters.SuitPlum),
+        new("cloth_plum", Tiling.Both, PeoplePainters.ClothPlum),
+        new("face_blitz", Tiling.None, PeoplePainters.FaceBlitz),
+        new("hair_blond", Tiling.Across, PeoplePainters.HairBlond),
+        new("jacket_blitz", Tiling.None, PeoplePainters.JacketBlitz),
+        new("cloth_mustard", Tiling.Both, PeoplePainters.ClothMustard),
+        new("face_ice", Tiling.None, PeoplePainters.FaceIce),
+        new("hair_ice", Tiling.Across, PeoplePainters.HairIce),
+        new("hair_all_ice", Tiling.Both, PeoplePainters.HairAllIce),
+        new("coat_ice", Tiling.None, PeoplePainters.CoatIce),
+        new("fur_ice", Tiling.Both, PeoplePainters.FurIce),
+        new("mask_kurayami", Tiling.None, PeoplePainters.MaskKurayami),
+        new("wrap_kurayami", Tiling.None, PeoplePainters.WrapKurayami),
+        new("cloth_ink", Tiling.Both, PeoplePainters.ClothInk),
     ];
 }
 

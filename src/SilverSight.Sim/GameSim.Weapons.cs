@@ -243,13 +243,21 @@ public sealed partial class GameSim
             if (struck)
             {
                 Vector3 point = origin + direction * bodyHit.Distance;
+                if (gun.SleepSeconds > 0f)
+                {
+                    DartStrikes(figure, bodyHit, gun);
+                    Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, travelled + bodyHit.Distance, -direction, (int)SurfaceKind.Flesh));
+                    return travelled + bodyHit.Distance;
+                }
+
                 float roundDamage = gun.DamageAt(travelled + bodyHit.Distance) * keeps;
-                bool staggers = HitZones.ZoneOf(bodyHit.Part) == HitZone.Head && Guards.HeadShotStaggers(figure, gun);
-                FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events, headKills: gun.Pellets <= 1, headStaggers: staggers);
+                bool staggers = HitZones.ZoneOf(bodyHit.Part) == HitZone.Head && !Figures.HelmetCovers(figure, bodyHit) && Guards.HeadShotStaggers(figure, gun);
+                FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events, headKills: gun.Pellets <= 1, headStaggers: staggers, pierces: gun.PiercesHelmets);
                 Guards.OnRoundPassed(origin, point, figure);
                 RoundNearNests(origin, point, figure);
                 Devices.OnBulletPassed(origin, point, Events, Messages);
                 NoteShotHit(figure, result, bodyHit, direction, roundDamage);
+                LeaveRound(gun, new Vector3(point.X, Figures.States[figure].Position.Y + SpentRoundLift, point.Z), Figures.States[figure].Room);
                 Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, travelled + bodyHit.Distance, -direction, (int)SurfaceKind.Flesh));
                 return travelled + bodyHit.Distance;
             }
@@ -278,6 +286,7 @@ public sealed partial class GameSim
 
             if (through <= 0f)
             {
+                LeaveRound(gun, worldHit.Point + worldHit.Normal * SpentRoundLift, worldHit.Room);
                 return travelled + worldHit.Distance;
             }
 
@@ -332,7 +341,8 @@ public sealed partial class GameSim
     private void LandStrike()
     {
         bool slash = Weapons.StrikeIsSlash;
-        float reachMetres = slash ? KnifeReach : MeleeReach;
+        WeaponDefinition blade = Weapons.Current?.Definition ?? Arsenal.Knife;
+        float reachMetres = !slash ? MeleeReach : blade.ReachMetres > 0f ? blade.ReachMetres : KnifeReach;
         Vector3 eye = Player.Eye;
         int eyeRoom = Level.FindRoom(eye, Player.Room);
         int figure = Figures.FindInReach(eye, Player.Yaw, reachMetres, MeleeConeCosine, except: PartnerFigure);
@@ -343,7 +353,7 @@ public sealed partial class GameSim
             {
                 if (slash)
                 {
-                    Guards.OnSlashed(figure, Player.Position, Arsenal.Knife.Damage, Seconds, Events);
+                    Guards.OnSlashed(figure, Player.Position, Weapons.StrikeIsHeavy ? blade.HeavyDamage : blade.Damage, Seconds, Events);
                 }
                 else
                 {

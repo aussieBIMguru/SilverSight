@@ -737,6 +737,26 @@ public sealed partial class Devices
         return true;
     }
 
+    /// <summary>A pulse disc has gone off: every working camera and microphone within its reach stops for a while (R62).</summary>
+    public void PulseNear(Vector3 at, float metres, float seconds, List<SimEvent> events)
+    {
+        for (int i = 0; i < _status.Length; i++)
+        {
+            DeviceDef def = _level.Def.Devices[i];
+            DeviceStatus status = _status[i];
+
+            // One that is jammed already stays so for the longer of the two.
+            if (def.Kind is DeviceKind.Camera or DeviceKind.Microphone && status.State is DeviceState.Working or DeviceState.Jammed
+                && Vector3.Distance(def.Position, at) <= metres)
+            {
+                status.State = DeviceState.Jammed;
+                status.JamLeft = MathF.Max(status.JamLeft, seconds);
+                status.Seen = 0f;
+                events.Add(new SimEvent(SimEventKind.CameraJammed, i, def.Position));
+            }
+        }
+    }
+
     /// <summary>Seconds of holding Use to pull an emergency brake.</summary>
     public const float BrakeUseSeconds = 1.2f;
 

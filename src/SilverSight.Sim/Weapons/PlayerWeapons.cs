@@ -154,7 +154,7 @@ public sealed partial class PlayerWeapons
     public float Cooked { get; private set; }
 
     /// <summary>True when the strike under way is a slash with the knife: it cuts, where a gun only clubs.</summary>
-    public bool StrikeIsSlash => Phase == WeaponPhase.Striking && !BareHanded && Current?.Definition.Kind == WeaponKind.Knife;
+    public bool StrikeIsSlash => Phase == WeaponPhase.Striking && !BareHanded && Current?.Definition is { ThrownFromHip: false, Kind: WeaponKind.Knife or WeaponKind.Sword };
 
     /// <summary>True while a blow is being struck with the weapons put away: with the hand, and nothing drawn.</summary>
     public bool BareHanded { get; private set; }
@@ -168,6 +168,7 @@ public sealed partial class PlayerWeapons
         _previousButtons = command.Buttons;
         bool firePressed = (pressed & CommandButtons.Fire) != 0;
         bool fireHeld = command.IsHeld(CommandButtons.Fire);
+        NoteAim(command);
 
         PhaseSeconds += stepSeconds;
         _sinceShot += stepSeconds;
@@ -301,15 +302,19 @@ public sealed partial class PlayerWeapons
 
                 return WeaponSignal.None;
 
+            case WeaponPhase.WindingUp:
+                return WindUpStep(fireHeld);
+
             case WeaponPhase.Striking:
-                if (!_struck && PhaseSeconds >= StrikeLandsSeconds)
+                if (!_struck && PhaseSeconds >= StrikeLands)
                 {
                     _struck = true;
                     return WeaponSignal.StrikeLanded;
                 }
 
-                if (PhaseSeconds >= StrikeSeconds)
+                if (PhaseSeconds >= StrikeLength)
                 {
+                    _heavy = false;
                     Enter(BareHanded ? WeaponPhase.Holstered : WeaponPhase.Ready);
                     BareHanded = false;
                 }
@@ -378,8 +383,19 @@ public sealed partial class PlayerWeapons
         {
             // Any gun can be swung as a club. It costs no ammunition and makes almost no noise.
             _struck = false;
+            _heavy = false;
             Enter(WeaponPhase.Striking);
             return WeaponSignal.StrikeStarted;
+        }
+
+        if (gun.Kind == WeaponKind.Sword)
+        {
+            if (firePressed)
+            {
+                Enter(WeaponPhase.WindingUp);
+            }
+
+            return WeaponSignal.None;
         }
 
         if (gun.Kind == WeaponKind.Knife)
@@ -389,8 +405,8 @@ public sealed partial class PlayerWeapons
                 return WeaponSignal.None;
             }
 
-            // Aiming, the trigger throws it; from the hip it slashes.
-            if (command.IsHeld(CommandButtons.Aim))
+            // Aiming, the trigger throws it; from the hip it slashes, unless it is only for throwing.
+            if (gun.ThrownFromHip || command.IsHeld(CommandButtons.Aim))
             {
                 slot.Magazine--;
                 Enter(WeaponPhase.Firing);
@@ -531,7 +547,8 @@ public sealed partial class PlayerWeapons
         WeaponPhase.Lowering => slot.Definition.LowerSeconds,
         WeaponPhase.Reloading => slot.Definition.ReloadSeconds,
         WeaponPhase.Firing => slot.Definition.ShotInterval,
-        WeaponPhase.Striking => StrikeSeconds,
+        WeaponPhase.Striking => StrikeLength,
+        WeaponPhase.WindingUp => HeavyHoldSeconds,
         WeaponPhase.Cooking => slot.Definition.FuseSeconds,
         WeaponPhase.Changing => ChangeSeconds,
         _ => 0f,

@@ -1,17 +1,18 @@
 # SilverSight: Handover
 
-*Rewritten 31 Dec 2026 for version 2.0.0. This page is where things stand now. History is in `ai/rounds/`; older versions of this page are in git.*
+*Rewritten 31 Dec 2026 for version 2.0.0, and brought up to date 1 Jan 2027 for Act Three. This page is where things stand now. History is in `ai/rounds/`; older versions of this page are in git.*
 
 ## Now
 
 - **The game is complete, both acts:** thirty-two missions, two bonus ones (PLATFORM and RESCUE), three difficulties, two endings and two sets of credits. Gavin has played and passed all of it.
-- **[R61](rounds/R61_RELEASE.md), the release round, is done.** Version 2.0.0 is built as an installer in `artifacts\release`. The game it carries was run from outside the repository; **the installer itself has not been run**, since that would replace the copy on Gavin's machine. It was built again on 1 Jan 2027, after the fixes at the end of R61's Feedback (D-629 to D-648). **Left for Gavin:** installing it once over 1.0.0, pushing `develop`, merging it to `main`, and putting the installer and its `.sha256` on the Releases page.
+- **Version 2.0.0 is released,** Gavin says (1 Jan 2027; [R61](rounds/R61_RELEASE.md)). The references on this machine don't show it: no `v2.0.0` tag, and `origin/main` still at 1.0.0, which may only mean nothing has been fetched. Act Three's code is on `develop` from here, so if 2.0.0 is ever built again, build it from `e6da446`.
+- **Act Three has begun.** [R62](rounds/R62_ARMOURY_THREE.md) built its armoury, in `--bay proving`: nothing of it is in a mission, and Acts One and Two are unchanged. R63 (stealth and favours) is next, then R64 (swimming); then the missions, each to Gavin's own brief.
 - **The licence changed** to PolyForm Noncommercial 1.0.0 (D-610). Version 1.0.0, and whatever was pushed before, stays MIT.
 - **Act Two shows in every copy** (`Cases.ActTwoReady`), once COUNTDOWN is closed.
 - **What was put off** is in [`BACKLOG.md`](BACKLOG.md), all of it on purpose (D-617). 
-- **Act Three has a plan and isn't started:** [`ACT3.md`](ACT3.md), from Gavin's brief of 31 Dec 2026, and his answers the same day. What is still open is in its §6, and what to build first in §4. Gavin is playing both acts through on Secret Agent first.
+- **Act Three's plan** is [`ACT3.md`](ACT3.md), from Gavin's briefs of 31 Dec 2026 and 1 Jan 2027 and the answers to both.
 - **The names were swept** for 2.0.0: no copied words, tunes, people or places were found, and Gavin has settled what was worth a choice (D-619).
-- **State:** 0 warnings, 5,642 tests pass and one measurement is skipped by design (about 6 minutes in Release, in three parts at once; far longer in Debug). Work is committed on `develop`; Claude never pushes.
+- **State:** 0 warnings, 5,755 tests pass at the end of R62 and one measurement is skipped by design. `.\dev.ps1 test` takes about 6 minutes: three parts at once, in Release, from a copy, so building can go on meanwhile. Work is committed on `develop`; Claude never pushes.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
 
 ## Not seen or heard by Claude
@@ -26,7 +27,8 @@ Claude sees stills and hears nothing. So nobody but Gavin has judged anything th
 - Gavin's five small ones of 31 Dec: FREIGHTER's pair out of the house, COUNTDOWN's fuel, Hask's new line and the pause before it, HAVEN's missile trails and whether the two stutters are gone, and HAVEN coming apart by degrees (D-632 to D-635);
 - Stroud cut off in the middle of a line and Sparrow's remark on it, a new clip (D-639), and bullet holes that move with what they are in (D-640, D-643: proven by tests, not seen in the game by Claude; HAVEN's plane leaving with its holes above all);
 - what flies off when a round lands, and the splash and sound of one going into water (D-644): stills only, and the numbers are first guesses;
-- the small touches of 1 Jan 2027 (D-645, D-646): the guards' new lines and last words, four more death cries, the armour's zip, the heartbeat, the last rounds' tick, and empty cases.
+- the small touches of 1 Jan 2027 (D-645, D-646): the guards' new lines and last words, four more death cries, the armour's zip, the heartbeat, the last rounds' tick, and empty cases;
+- everything in `--bay proving` (R62). Claude has seen stills of the six weapons in the hand, the block, the six looks, the helmets and a swordsman with his blade up. Not seen: the slash and heavy cut moving, stars and harpoons in flight or lying, the pulse's ring. Not heard: any of its sounds.
 
 ## The missions
 
@@ -124,7 +126,7 @@ How a sim step flows: blasts and fuses; a terminal or safe if one has the contro
 
 After `dotnet run --project src/SilverSight --`, or `.\dev.ps1 run --`. With none, the game opens on the front end.
 
-- `--bay <name>`: a mission by its word, or a test bay: `all`, `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards`, `ambush`, `devices`, `armoury`, `pickups` (every gun and quest item in rows; `--drop` lays the guns down as if dropped).
+- `--bay <name>`: a mission by its word, or a test bay: `all`, `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards`, `ambush`, `devices`, `armoury`, `proving` (Act Three), `pickups` (every gun and quest item in rows; `--drop` lays the guns down as if dropped).
 - `--difficulty agent|secret|covert`. `--night`. `--freeze-guards`. `--unhurt`. `--guards n`. `--clips a,b,c --clip-at 0.5`.
 - `--at x,y,z,yaw,pitch` (stand the player there), `--view x,y,z,yaw,pitch` (a free camera), `--worked id,id` (devices already done), `--time seconds`.
 - `--weapon n`. `--hold fire,aim`. `--tap fire@1.5` (pressed once, that far into `--time`). `--auto-aim 0..1`, `--auto-aim-always`.

@@ -75,8 +75,14 @@ public sealed partial class GameSim
             return;
         }
 
-        float metres = kind switch { BurstKind.Flash => FlashMetres, BurstKind.Stun => StunGrenadeMetres, _ => 0f };
+        float metres = kind switch { BurstKind.Flash => FlashMetres, BurstKind.Stun => StunGrenadeMetres, BurstKind.Pulse => PulseMetres, _ => 0f };
         Events.Add(new SimEvent(SimEventKind.BurstWentOff, -1, at, metres, Detail: (int)kind));
+        if (kind == BurstKind.Pulse)
+        {
+            Pulse(at, room);
+            return;
+        }
+
         if (kind == BurstKind.Smoke)
         {
             if (room >= 0)

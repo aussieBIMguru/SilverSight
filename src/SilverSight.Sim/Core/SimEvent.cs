@@ -297,6 +297,16 @@ public enum SimEventKind
     BlastWave,
     /// <summary>A patch of floor has caught fire (<c>SpreadDef</c>; HAVEN's way out). Subject is the lamp that is its light, or −1; Position its middle.</summary>
     FireCaught,
+    /// <summary>A round has rung a helmet and knocked it off. Subject is the figure; Position where it struck.</summary>
+    HelmetRang,
+    /// <summary>A guard has his sword out and is coming. Subject is the figure.</summary>
+    SwordDrawn,
+    /// <summary>It is over his head. Subject is the figure; Amount the seconds until it comes down.</summary>
+    SwordRaised,
+    /// <summary>It has come down, whether or not it met anything. Subject is the figure.</summary>
+    SwordSwung,
+    /// <summary>The player's blade has stopped a guard's. Subject is his figure; Position between the two.</summary>
+    SwordsClashed,
 }
 
 /// <summary>One event.</summary>

@@ -608,6 +608,33 @@ public sealed class GearView : IDisposable
             Vector3 light = LightSampler.At(level, state, thing.Position, N.Vector3.Zero, thing.Room).ToXna() + new Vector3(0.15f);
             float heading = MathF.Atan2(-thing.Velocity.X, -thing.Velocity.Z);
             float tumble = thing.Resting ? 0f : thing.Age * 22f;
+            if (thing.WeaponId == SilverSight.Sim.Weapons.Arsenal.ThrowingStar.Id)
+            {
+                // Two thin plates crossed, spinning flat; over life size, to be found again.
+                Matrix spun = Matrix.CreateRotationY(thing.Resting ? thing.Position.X * 3f : thing.Age * 30f) * Matrix.CreateTranslation(thing.Position.ToXna() + Vector3.Up * 0.02f);
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.2f, 0.012f, 0.035f) * spun, light * 1.5f);
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.035f, 0.012f, 0.2f) * spun, light * 1.5f);
+                continue;
+            }
+
+            if (thing.WeaponId == SilverSight.Sim.Weapons.Arsenal.HarpoonGun.Id)
+            {
+                // The shaft lying where it stopped, with a yellow band to find it by.
+                Matrix lies = Matrix.CreateRotationY(heading + thing.Position.X) * Matrix.CreateTranslation(thing.Position.ToXna() + Vector3.Up * 0.02f);
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.022f, 0.022f, 0.8f) * lies, light * 1.4f);
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.034f, 0.034f, 0.1f) * lies, light * new Vector3(2f, 1.6f, 0.3f));
+                continue;
+            }
+
+            if (thing.Burst == SilverSight.Sim.Weapons.BurstKind.Pulse)
+            {
+                // A flat puck, its lights going round faster than the eye can follow.
+                Matrix flat = Matrix.CreateRotationY(thing.Age * 9f) * Matrix.CreateTranslation(thing.Position.ToXna() + Vector3.Up * 0.03f);
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.17f, 0.035f, 0.17f) * flat, light * 0.4f);
+                triangles += Draw(device, world, _plain, Matrix.CreateScale(0.12f, 0.045f, 0.12f) * flat, new Vector3(0.4f, 1.3f, 2f));
+                continue;
+            }
+
             if (thing.Kind == SilverSight.Sim.Weapons.WeaponKind.Knife)
             {
                 Matrix placed = Matrix.CreateScale(0.02f, 0.035f, 0.28f) * Matrix.CreateRotationX(tumble)

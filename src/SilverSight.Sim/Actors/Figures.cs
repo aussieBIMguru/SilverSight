@@ -23,6 +23,9 @@ public sealed class FigureState
     /// <summary>Health; a normal guard has 100.</summary>
     public float Health { get; internal set; } = Figures.FullHealth;
 
+    /// <summary>True while a guard has his sword in his hand and not his gun (Guards.Sword.cs).</summary>
+    public bool SwordOut { get; internal set; }
+
     /// <summary>True while the hat is on the head.</summary>
     public bool HatOn { get; internal set; }
 
@@ -356,6 +359,14 @@ public sealed partial class Figures
         return figure >= 0;
     }
 
+    /// <summary>How far up the head a helmet's rim is, in metres from the neck: the top half of it is covered.</summary>
+    public const float HelmetRim = 0.145f;
+
+    /// <summary>Whether a hit landed on a helmet that stops rounds (<see cref="Outfit.Helmet"/>), still on its owner's head.</summary>
+    public bool HelmetCovers(int figure, in BodyHit hit) =>
+        _states[figure].HatOn && (hit.Part == BodyPart.Hat || (hit.Part == BodyPart.Head && hit.LocalPoint.Y >= HelmetRim))
+        && Outfit.Find(_level.Figures[figure].Def.Outfit).Helmet;
+
     /// <summary>Applies a shot that struck a figure: damage by zone, a mark, a lost hat, going down.</summary>
     /// <param name="figure">Which figure.</param>
     /// <param name="hit">Where it was struck.</param>
@@ -372,20 +383,27 @@ public sealed partial class Figures
     /// True to let a man survive this round in the head, reeling: it costs him what it would have done to his
     /// chest. If even that would kill him, it kills. Who is let off is <see cref="Guards.HeadShotStaggers"/>'s to say.
     /// </param>
+    /// <param name="pierces">True for a round that goes through a helmet as if it were not there (<see cref="Weapons.WeaponDefinition.PiercesHelmets"/>).</param>
     public FigureHit ApplyHit(
         int figure, in BodyHit hit, float damage, Vector3 shotDirection, Vector3 worldPoint, double seconds, List<SimEvent>? events,
-        bool headKills = true, bool headStaggers = false)
+        bool headKills = true, bool headStaggers = false, bool pierces = false)
     {
         FigureState state = _states[figure];
-        HitZone zone = HitZones.ZoneOf(hit.Part);
+        bool helmet = HelmetCovers(figure, hit);
+        HitZone zone = !helmet ? HitZones.ZoneOf(hit.Part) : pierces ? HitZone.Head : HitZone.Hat;
         if (zone == HitZone.Hat)
         {
+            if (helmet)
+            {
+                events?.Add(new SimEvent(SimEventKind.HelmetRang, figure, worldPoint));
+            }
+
             state.HatOn = false;
             state.HatLoose = true;
             state.HatPosition = state.PreviousHatPosition = worldPoint;
             state.HatVelocity = shotDirection * HatKnockSpeed + Vector3.UnitY * HatKnockSpeed;
             events?.Add(new SimEvent(SimEventKind.HatShotOff, figure, worldPoint));
-            return new FigureHit(figure, zone, 0f, false);
+            return new FigureHit(figure, zone, 0f, false, Staggered: helmet && !state.IsDown);
         }
 
         if (state.Unhurt)
