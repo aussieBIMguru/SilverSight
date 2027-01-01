@@ -179,7 +179,7 @@ public sealed partial class GameSim
         {
             PropDef drum = Level.Props[hit.Index].Def;
             State.PropGone[hit.Index] = true;
-            Explode(new Blast((drum.Min + drum.Max) / 2f, Level.Props[hit.Index].Room, DrumRadius, DrumDamage) { ByGuard = byGuard });
+            Explode(new Blast((drum.Min + drum.Max) / 2f, Level.Props[hit.Index].Room, DrumRadius, DrumDamage) { ByGuard = byGuard, By = Achievements.Harm.Drum });
         }
 
         // A wooden crate takes a few bullets and then bursts: a small bang, and no more cover (Gavin, 23
@@ -227,6 +227,7 @@ public sealed partial class GameSim
         }
 
         bool wasUp = !PlayerDead;
+        LastHurtBy = cause;
         Vitals.Hurt(damage, towardsHarm, Player.Position, Events);
 
         // Any hit throws you out of a terminal or away from a safe.

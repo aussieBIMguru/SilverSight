@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Achievements;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Weapons;
@@ -130,6 +131,7 @@ public sealed partial class GameSim
     private void Explode(in Blast blast, float noiseMetres = BlastNoiseMetres)
     {
         Explosions++;
+        Harm before = Blame(blast.ByGuard || blast.ByPlace ? default : new Harm(HarmKind.Blast, blast.By ?? string.Empty, Explosions));
         if (!blast.ByGuard)
         {
             NoteLoudBlast(blast.Room);
@@ -214,7 +216,7 @@ public sealed partial class GameSim
             }
             else
             {
-                _chain.Add((new Blast(middle, Level.Props[i].Room, DrumRadius, DrumDamage) { ByGuard = blast.ByGuard }, ChainSeconds));
+                _chain.Add((new Blast(middle, Level.Props[i].Room, DrumRadius, DrumDamage) { ByGuard = blast.ByGuard, By = Harm.Drum }, ChainSeconds));
             }
         }
 
@@ -226,6 +228,8 @@ public sealed partial class GameSim
                 Devices.OnBlast(i, Events, Messages);
             }
         }
+
+        Figures.Doing = before;
     }
 
     /// <summary>

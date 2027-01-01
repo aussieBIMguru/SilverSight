@@ -393,7 +393,9 @@ public sealed partial class GameSim
             // Nobody's kill but the gun's.
             Vector3 point = muzzle + along * bodyHit.Distance;
             Mission.NoteGuardHit(figure, Tick);
+            Achievements.Harm before = Blame(gun.Friend ? new Achievements.Harm(Achievements.HarmKind.DroneGun) : default);
             FigureHit result = Figures.ApplyHit(figure, bodyHit, def.DamageToGuards, along, point, Seconds, Events, headKills: false);
+            Figures.Doing = before;
             Guards.OnShot(figure, result, bodyHit.Part, bodyHit.LocalPoint, along, muzzle, def.DamageToGuards, Events, byGuard: true);
             Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, bodyHit.Distance, -along, (int)SurfaceKind.Flesh));
         }

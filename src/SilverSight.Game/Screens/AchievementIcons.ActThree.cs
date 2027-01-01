@@ -1,0 +1,135 @@
+namespace SilverSight.Game.Screens;
+
+// The pictures for the achievements of Act Three (R68). One letter is one dot: see Colours in AchievementIcons.cs.
+public static partial class AchievementIcons
+{
+    private static Dictionary<string, string> ActThree => new()
+    {
+        ["carrier.sleep"] = """
+            ....kkkkkkk.....
+            ...kwwwwwwwk....
+            ..kwwwwwwwwwk...
+            .kBBBBBBBBBBBk..
+            .kkkkkkkkkkkkk..
+            ..kpppppppppk...
+            ..kpppppppppk...
+            ..kpkkkpkkkpk...
+            ..kpppppppppk...
+            ..kppppmmppccc..
+            ..kppppppppcwwc.
+            ..kppkkkkppcwcc.
+            ..kpppkkpppccc..
+            ...kkpppppkk....
+            ..kbbkkkkkbbk...
+            .kbbbbwwwbbbbk..
+            """,
+        ["carrier.close"] = """
+            ................
+            .kk.............
+            .kgk............
+            .kggk...kkk.....
+            okgggkkkccckkk..
+            yogggggggggggskk
+            okkggddddggkkk..
+            ...kkkkkkkk.....
+            ................
+            kkkkkkkkk.......
+            kyyddyydk.......
+            kddddddk........
+            kdddddk...c...c.
+            bbbbbbbbbbbbbbbb
+            bcbbbbcbbbbbcbbb
+            BBBBBBBBBBBBBBBB
+            """,
+        ["carrier.ocean"] = """
+            ....kkkkkkkk....
+            ....krrkkrrk....
+            .....kkggkk.....
+            ......kggk......
+            ......kggk......
+            kk...kggggk...kk
+            kgkkkggggggkkkgk
+            kggggggddggggggk
+            .kkggggddggggkk.
+            ...kkkggggkkk...
+            .w..w.kggk.w..w.
+            ..w.wwkggkww.w..
+            bbwwccwwwwccwwbb
+            bbbbwwwwwwwwbbbb
+            bBbbbbBBbbbbBbbb
+            BBBBBBBBBBBBBBBB
+            """,
+        ["act3.badges"] = """
+            kkkkkkkkkkkkkkkk
+            kTTTTTTTTTTTTTTk
+            kTBBBBBBBBBBBBTk
+            kTBrrBBwwBBnnBTk
+            kTBrrBBwwBBnnBTk
+            kTByyBByyBByyBTk
+            kTByyBByyBByyBTk
+            kTBBBBBBBBBBBBTk
+            kTBBBBBBBBBBBBTk
+            kTBooBBccBBmmBTk
+            kTBooBBccBBmmBTk
+            kTByyBByyBByyBTk
+            kTByyBByyBByyBTk
+            kTBBBBBBBBBBBBTk
+            kTTTTTTTTTTTTTTk
+            kkkkkkkkkkkkkkkk
+            """,
+        ["act3.earth"] = """
+            kkkwkkkkkkkkkkwk
+            kwkkkkkkkkkkkkkk
+            kkkkkkbbbkskbbbk
+            kkkkkkbbbsssbbbk
+            kkkwkkbbbkskbbbk
+            kkkkkkkkkkokkkkk
+            kkkkkkkkkokkkwkk
+            kkkcccccokkkkkkk
+            kcccnnnccckkkkkk
+            ccnnnnncccckkkkk
+            cnnnnncccncckkkk
+            ccnnncccnnncckkk
+            cccnnccnnnncckkk
+            cccnnnccnnnccckk
+            ccccnncccnnccckk
+            bbbbbbbbbbbbbbkk
+            """,
+        ["act3.more"] = """
+            .....kkk........
+            ....kssk....y...
+            ....kssk...yyy..
+            ...ksssk....y...
+            ..kssskkkkkk....
+            .kssssssssssk...
+            .kssssksssssk...
+            .ksssskkkkkkk...
+            .kssssksssssk...
+            .ksssskkkkkk....
+            .kkssssssssk....
+            ..kkkkkkkkk.....
+            ..koooyoook.....
+            ..krrrrrrrk.....
+            ..kkkkkkkkk.....
+            ..kgdgdgdgk.....
+            """,
+        ["act3.all"] = """
+            kkkkkkkkkkkkkkkk
+            kYYYYYYYYYYYYYYk
+            krrRrrRrrRrrRrrk
+            krrRrkkkkkkrRrrk
+            krrRkkkyykkkRrrk
+            krRrkkkyykkkrRrk
+            krRkyyyyyyyykRrk
+            krRkkyyyyyykkRrk
+            krRkkkyyyykkkRrk
+            krRkkyyyyyykkRrk
+            krRkkyykkyykkRrk
+            krrRkykkkkykRrrk
+            krrRkkkkkkkkRrrk
+            krrRTTTTTTTTRrrk
+            kttttttttttttttk
+            kkkkkkkkkkkkkkkk
+            """,
+    };
+}

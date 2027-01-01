@@ -65,9 +65,11 @@ public sealed partial class GameSim
         bool burning = TankBurns(index);
         crew.TankHit = which;
         crew.TankHealth -= damage;
+        NoteTankHit(index);
         Vector3 at = HelicopterPoint(index, TankPlace with { X = TankPlace.X * which });
         if (crew.TankHealth <= 0f)
         {
+            NoteHelicopterEnd(index, _tankTouchedByOther![index] ? Achievements.HelicopterEnd.Tanks : Achievements.HelicopterEnd.TanksByCrimson);
             Messages.Add(TankGoneMessage);
             Events.Add(new SimEvent(SimEventKind.Explosion, -1, at, TankFireMetres));
             Flash(at, TankFireMetres * 3f);

@@ -113,6 +113,9 @@ public sealed record LaunchOptions
     /// <summary>A smoke run's picture is of the very end of <c>--time</c>, not of half a second after it: for a stroke or a toss.</summary>
     public bool Still { get; init; }
 
+    /// <summary>An achievement's id (<c>--toast any.hats</c>): its slip comes up as if it had just been earned, for a picture. Nothing is kept.</summary>
+    public string? Toast { get; init; }
+
     /// <summary>How many times it is pressed,<see cref="TapGapSeconds"/> apart (<c>--tap fire@1x3</c>): to picture the third of something.</summary>
     public int TapTimes { get; init; } = 1;
 
@@ -518,6 +521,18 @@ public sealed record LaunchOptions
                     else
                     {
                         warnings.Add("--hold needs button names, e.g. --hold fire,aim or --hold use@3");
+                    }
+
+                    break;
+
+                case "--toast":
+                    if (HasValue(args, i))
+                    {
+                        options = options with { Toast = args[++i].ToLowerInvariant() };
+                    }
+                    else
+                    {
+                        warnings.Add("--toast needs an achievement's id, e.g. --toast any.hats");
                     }
 
                     break;

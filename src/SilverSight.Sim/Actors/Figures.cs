@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Achievements;
 using SilverSight.Sim.Bodies;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.World;
@@ -208,6 +209,13 @@ public sealed partial class Figures
     private readonly Pose _pose = new();
     private readonly Matrix4x4[] _parts = new Matrix4x4[Skeleton.PartCount];
     private double _seconds;
+    private readonly Harm[] _downBy;
+
+    /// <summary>What is being done to people just now: whoever goes down while it says so is put down to it. Nothing, unless the player is at something.</summary>
+    internal Harm Doing { get; set; }
+
+    /// <summary>What put a figure down, if it is down.</summary>
+    public Harm DownBy(int figure) => _downBy[figure];
 
     /// <summary>Creates the state for every figure in a level.</summary>
     public Figures(Level level)
@@ -215,6 +223,7 @@ public sealed partial class Figures
         _level = level;
         _states = new FigureState[level.Figures.Count];
         _skeletons = new Skeleton[level.Figures.Count];
+        _downBy = new Harm[level.Figures.Count];
         for (int i = 0; i < _states.Length; i++)
         {
             Figure figure = level.Figures[i];

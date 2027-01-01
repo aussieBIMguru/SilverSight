@@ -237,6 +237,12 @@ public sealed partial class GameHost
             _flow.NoteSceneSeen();
         }
 
+        // Before anything ends: what the last moment earned is earned, whichever way it went (R68).
+        if (_flow.Screen == FlowScreen.Mission)
+        {
+            _flow.NoteFeats(_sim.Feats.Earned);
+        }
+
         Mission mission = _sim.Mission;
         if (_flow.Screen == FlowScreen.Mission && mission.Outcome == MissionOutcome.Complete)
         {
@@ -322,6 +328,29 @@ public sealed partial class GameHost
             PaperScreens.DrawWipe(canvas, _wipeStamp, _wipeInk, _wipeClock, _target?.Picture);
         }
     }
+
+    private FeatToasts? _pictured;
+
+    /// <summary>Moves on the slip that says an achievement has been earned. It waits while the titles, an ending or its credits are up.</summary>
+    private void StepTheToasts(float frameSeconds)
+    {
+        if (_options.Toast is string shown && _pictured is null)
+        {
+            // For a picture: one slip, with no file and nothing earned.
+            _pictured = new FeatToasts();
+            _pictured.Add([shown]);
+        }
+
+        bool held = _flow is { Screen: FlowScreen.Credits or FlowScreen.Spy or FlowScreen.Title or FlowScreen.Ending or FlowScreen.EndCredits };
+        if ((_pictured ?? _flow?.Toasts)?.Step(frameSeconds, held) == true)
+        {
+            _sounds?.Ui(Sounds.Stamp, ToastVolume);
+        }
+    }
+
+    /// <summary>How loud the stamp on the slip is, next to one on a form: it comes in over a mission. A first guess until heard.</summary>
+    private const float ToastVolume = 0.6f;
+
     private readonly List<string> _flowSounds = [];
     private FlowScreen? _heardScreen;
     private float _heardClock;
@@ -390,9 +419,9 @@ public sealed partial class GameHost
 
         _heardScreen = screen;
         _heardClock = _flow.Clock;
-        bool atTheDesk = screen is FlowScreen.Files or FlowScreen.Shred or FlowScreen.CreditsChoice or FlowScreen.Clearance or FlowScreen.Cases or FlowScreen.Dossier or FlowScreen.Story or FlowScreen.Report;
+        bool atTheDesk = screen is FlowScreen.Files or FlowScreen.Shred or FlowScreen.CreditsChoice or FlowScreen.Clearance or FlowScreen.Cases or FlowScreen.Dossier or FlowScreen.Story or FlowScreen.Feats or FlowScreen.Report;
         // The dossier's loop is also the ending's office scene (STORY §8: "clean and warm ... the last office scene").
-        bool reading = screen is FlowScreen.Dossier or FlowScreen.Story || _flow.EndingNow is { Music: Music.Dossier };
+        bool reading = screen is FlowScreen.Dossier or FlowScreen.Story or FlowScreen.Feats || _flow.EndingNow is { Music: Music.Dossier };
         _sounds.Desk(atTheDesk && !reading, frameSeconds);
         _sounds.DossierMusic(reading, frameSeconds);
     }

@@ -160,7 +160,7 @@ public sealed partial class GameSim
             {
                 // It goes off where the beam was broken, not at the wall: whoever broke it is what it is for.
                 _tripBombs.RemoveAt(i);
-                Explode(new Blast(at, Level.FindRoom(at, bomb.Room), TripBlastMetres, Arsenal.TripBomb.Damage));
+                Explode(new Blast(at, Level.FindRoom(at, bomb.Room), TripBlastMetres, Arsenal.TripBomb.Damage) { By = Arsenal.TripBomb.Id });
             }
         }
     }
@@ -210,7 +210,7 @@ public sealed partial class GameSim
             Vector3 middle = _tripBombs[i].Position + _tripBombs[i].Normal * TripStandOff;
             if (ReachesThing(blast, middle))
             {
-                _chain.Add((new Blast(middle, _tripBombs[i].Room, TripBlastMetres, Arsenal.TripBomb.Damage), ChainSeconds));
+                _chain.Add((new Blast(middle, _tripBombs[i].Room, TripBlastMetres, Arsenal.TripBomb.Damage) { By = Arsenal.TripBomb.Id }, ChainSeconds));
                 _tripBombs.RemoveAt(i);
             }
         }

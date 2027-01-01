@@ -13,7 +13,7 @@ namespace SilverSight.Tests.Screens;
 public sealed class SitePhotoTests
 {
     /// <summary>Every case that is played: the sixteen and the rig. The story's folder is read, not played, and has no site.</summary>
-    public static TheoryData<string> DeskCases => [.. Cases.All(null).Where(entry => entry.Source != CaseSource.Story).Select(entry => entry.Id)];
+    public static TheoryData<string> DeskCases => [.. Cases.All(null).Where(entry => !entry.IsToRead).Select(entry => entry.Id)];
 
     /// <summary>Act Two's, and its bonus. They were looked for one at a time, mission by mission, and MANSION had none (Gavin, 1 Jan 2027).</summary>
     public static TheoryData<string> ActTwoCases => [.. Cases.ActTwo.Append(Cases.Rescue).Select(entry => entry.Id)];
@@ -55,7 +55,7 @@ public sealed class SitePhotoTests
     [Fact]
     public void NoTwoCasesShareAPhotograph()
     {
-        string[] files = [.. Cases.All(null).Where(entry => entry.Source != CaseSource.Story).Concat(Cases.ActTwo).Append(Cases.Rescue).DistinctBy(entry => entry.Id).Select(PhotoOf)];
+        string[] files = [.. Cases.All(null).Where(entry => !entry.IsToRead).Concat(Cases.ActTwo).Append(Cases.Rescue).DistinctBy(entry => entry.Id).Select(PhotoOf)];
         Assert.Equal(files.Length, files.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.Equal(files.Length, files.Select(file => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)))).Distinct().Count());
     }

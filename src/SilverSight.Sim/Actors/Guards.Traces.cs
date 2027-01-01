@@ -55,8 +55,12 @@ public sealed partial class Guards
         sent.Interest = position;
         sent.InterestRoom = room;
         sent.Notice = MathF.Max(sent.Notice, Suspicious);
+        LastSentToLook = nearest;
         return true;
     }
+
+    /// <summary>Whoever was last sent, by place in <see cref="All"/>; −1 before anybody has been.</summary>
+    internal int LastSentToLook { get; private set; } = -1;
 
     private readonly RoutePath _looksAlong = new();
 

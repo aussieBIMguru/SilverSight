@@ -19,6 +19,9 @@ public sealed partial class GameSim
         public double Due;
         public bool Boxed, GoingOut;
 
+        /// <summary>For a wreck: whether it was the player who made it one.</summary>
+        public bool ByPlayer;
+
         /// <summary>For one that hunts (GameSim.SledHunt.cs): that it has left the line it came in on; that it is after the player just now; that it is past them; that it has had them in front of it since it last was; and that it is making for its way out.</summary>
         public bool Hunting, After, Past, Ahead, Homing;
 

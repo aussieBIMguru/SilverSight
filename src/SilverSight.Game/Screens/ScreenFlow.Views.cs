@@ -47,6 +47,7 @@ public sealed partial class ScreenFlow
         FlowScreen.Cases => CasesView(),
         FlowScreen.Dossier => DossierView(),
         FlowScreen.Story => StoryView(),
+        FlowScreen.Feats => FeatsView(),
         FlowScreen.Casualty => new FlowView(
             Screen, FailedAlive ? "FAILURE REPORT" : "CASUALTY FORM",
             [
@@ -119,8 +120,8 @@ public sealed partial class ScreenFlow
     /// <summary>One folder's tab: its number and name, and its stamp. A sealed case shows its number only.</summary>
     private string CaseLine(CaseEntry entry)
     {
-        string number = entry.Number > 0 ? $"{entry.Number:00}" : entry.Bonus || entry.Source == CaseSource.StandIn ? "--" : entry.Source == CaseSource.Story ? "::" : "++";
-        if (entry.Source == CaseSource.Story)
+        string number = entry.Number > 0 ? $"{entry.Number:00}" : entry.Bonus || entry.Source == CaseSource.StandIn ? "--" : entry.IsToRead ? "::" : "++";
+        if (entry.IsToRead)
         {
             return $"{number} {entry.Title.ToUpperInvariant(),-22}TO READ";
         }

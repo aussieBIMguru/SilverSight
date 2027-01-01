@@ -178,11 +178,12 @@ public sealed partial class GameSim
             int room = Level.FindRoom(where, rocket.Room);
             if (room >= 0)
             {
-                Explode(new Blast(where, room, RocketRadius, Arsenal.Launcher.Damage));
+                Explode(new Blast(where, room, RocketRadius, Arsenal.Launcher.Damage) { By = Arsenal.Launcher.Id });
             }
 
             if (struck >= 0)
             {
+                NoteHelicopterEnd(struck, Achievements.HelicopterEnd.Rocket);
                 BringDown(struck);
             }
 

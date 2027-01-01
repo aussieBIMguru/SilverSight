@@ -501,6 +501,14 @@ There was a level designer here, from R11 to R60. It is gone (D-603); git has it
 
 Each act is a list in `Cases` (`CasesOf`), a story entry and a bonus; `ScreenFlow.ActsOf` says how many a file has a tab for, each one coming with the last case of the one before. Act Three's desk follows the same rules and is drawn by `PaperScreens.ActThree.cs`: loose papers until its first case is closed (`ScreenFlow.InTheCockpit`), then displays with a map and a fuel gauge, whose sums are `FlightPlan`'s. A case may have its folder before its level (`Cases.Drafts`): it can be read and not started. `MissionDef.OrdersFrom` makes the order a note in one agent's hand, and the other's `DossierNote` the answer to it. `ActThreeDeskTests` holds all of it, and that the story folder gives nothing away.
 
+### Achievements (R68)
+
+- **`AchievementBook`** (`Sim/Achievements/`) is the list, an act to a file: an id (`<level>.<word>`, kept in save files and never changed), a name, what it is for, and how much of it may be shown early (`Reveal`).
+- **`AchievementWatch`** (`GameSim.Feats`) is what earns them. It is the last thing in a step, reads the step's events and the sim's state, and changes nothing. Its rules are written with a few helpers (`When`, `AtTheEnd`, `Lasting`, `OnDown`, `OnDone`). A rule that names a thing the level hasn't got puts it in `Missing`, which a test holds empty for every mission.
+- **`Harm`** says what put somebody down. Whatever the player does sets `Figures.Doing` while it does it (`GameSim.Blame`), and `Figures.DownBy` keeps it. Anything new that can put a person down must do the same, or it counts as nobody's.
+- **Outside a mission:** `PersonnelFile.Feats` keeps them; `ScreenFlow.NoteFeats` is told each frame and saves at once; `DeskFeats` works out those that are read off the file; `FeatToasts` is the slip; `AchievementIcons` holds the pictures as letters, one a dot.
+- **For a new mission:** lines in the book, a method in the watch, a picture each, and rows in `AchievementRuleTests` or `AchievementStateRuleTests` (a test fails until there is one).
+
 ## 11. Missions and people (R12)
 
 ### A mission is data in the level

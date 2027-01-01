@@ -197,6 +197,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
         _devices.Poll(Window, captureMouse: ReadsDevices && IsActive && !_paused && !FlowHasThePicture);
         IsMouseVisible = !_devices.MouseCaptured;
         HearTheFlow(frameSeconds);
+        StepTheToasts(frameSeconds);
 
         // The front end: its clock runs, and while one of its screens has the picture nothing else happens.
         KeepTheCreditsInTime(frameSeconds);
@@ -407,6 +408,7 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
             }
         }
 
+        (_pictured ?? _flow?.Toasts)?.Draw(_hudCanvas);
         _hudCanvas.End();
         _target.Present();
         _hudCanvas.Present(_target.PresentedArea, _target.SoftScale);

@@ -83,6 +83,10 @@ public static partial class PaperScreens
             {
                 DrawStoryFolder(canvas, flow, big);
             }
+            else if (desk[flow.Picked].Source == CaseSource.Feats)
+            {
+                DrawFeatsFolder(canvas, flow, big);
+            }
             else
             {
                 DrawBigFolder(canvas, flow, desk[flow.Picked], big, scene, justClosed == flow.Picked);
@@ -90,7 +94,7 @@ public static partial class PaperScreens
         }
 
         Paper.Note(canvas, flow.Note, 216);
-        Paper.Keys(canvas, desk.Count > 0 && desk[flow.Picked].Source == CaseSource.Story ? (flow.Acts > 1 ? "Enter: read   A D: acts   Esc: clearance" : "Enter: read   Esc: clearance")
+        Paper.Keys(canvas, desk.Count > 0 && desk[flow.Picked].IsToRead ? (flow.Acts > 1 ? "Enter: read   A D: acts   Esc: clearance" : "Enter: read   Esc: clearance")
             : flow.Acts > 1 ? "Enter: open   Tab: go in   A D: acts   Esc: back" : "Enter: open   Tab: straight in   Esc: clearance");
     }
 
@@ -130,7 +134,7 @@ public static partial class PaperScreens
         return true;
     }
 
-    private static string NumberOf(CaseEntry entry) => entry.Number > 0 ? $"{entry.Number:00}" : entry.Bonus || entry.Source == CaseSource.StandIn ? "--" : entry.Source == CaseSource.Story ? "::" : "++";
+    private static string NumberOf(CaseEntry entry) => entry.Number > 0 ? $"{entry.Number:00}" : entry.Bonus || entry.Source == CaseSource.StandIn ? "--" : entry.IsToRead ? "::" : "++";
 
     /// <summary>The picked folder: closed with its stamp and best time, open with its photograph, or sealed with a number only.</summary>
     /// <summary>What a sealed bonus folder says under its seal.</summary>

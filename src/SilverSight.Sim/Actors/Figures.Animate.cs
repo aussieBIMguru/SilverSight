@@ -72,6 +72,7 @@ public sealed partial class Figures
 
     private void FallDown(int figure)
     {
+        _downBy[figure] = Doing;
         if (_states[figure].Animated)
         {
             Play(figure, Poses.Find("down"), FallSeconds);

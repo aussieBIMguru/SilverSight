@@ -186,6 +186,7 @@ public sealed partial class GameSim
             return;
         }
 
+        KettleUsed = true;
         LetOffSteam(Player.Room, Player.Position);
         Messages.Add("STEAM");
         Guards.OnNoise(Player.Position, Player.Room, KettleNoiseMetres, gunshot: false, seconds: 0.5f);

@@ -638,9 +638,9 @@ public sealed class ScreenFlowTests : IDisposable
         File.WriteAllText(Levels.PathOf("gatehouse"), LevelJson.Write(plain with { Mission = mission }));
         File.WriteAllText(Levels.PathOf("plain"), LevelJson.Write(plain));
 
-        // Below the platform and the old rig.
+        // Below the platform, the story and the achievements.
         ScreenFlow flow = AtTheCases(custom: true);
-        Press(flow, FlowKey.Down, FlowKey.Down);
+        Press(flow, FlowKey.Down, FlowKey.Down, FlowKey.Down);
         FlowView desk = flow.View();
         Assert.Equal("++ THE GATEHOUSE         OPEN", desk.Lines[desk.Selected]);
         Assert.Single(desk.Lines, line => line.StartsWith("++ THE GATE", StringComparison.Ordinal));

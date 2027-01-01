@@ -143,6 +143,7 @@ public sealed partial class GameSim
             State.PropGone[_trapProp[index]] = true;
         }
 
+        Achievements.Harm before = Blame(new Achievements.Harm(Achievements.HarmKind.Trap));
         switch (trap.Kind)
         {
             case TrapKind.Blast:
@@ -171,6 +172,7 @@ public sealed partial class GameSim
                 break;
         }
 
+        Figures.Doing = before;
         DownedByTraps += GuardsDown() - downBefore;
     }
 

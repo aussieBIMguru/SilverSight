@@ -17,6 +17,8 @@ public enum CaseSource
     Custom,
     /// <summary>Not a case at all: the story so far, as a folder of its own on the desk (R22).</summary>
     Story,
+    /// <summary>Nor is this: the achievements, in a folder under the story's (R68).</summary>
+    Feats,
 }
 
 /// <summary>One folder on the desk.</summary>
@@ -33,6 +35,9 @@ public sealed record CaseEntry(string Id, CaseSource Source, int Number, string 
 
     /// <summary>True for an act's bonus file, sealed until the act's last case is closed.</summary>
     public bool Bonus => Id is Cases.RigId or Cases.RescueId or Cases.ErrandId;
+
+    /// <summary>True for a folder that is there to be read and not played.</summary>
+    public bool IsToRead => Source is CaseSource.Story or CaseSource.Feats;
 
     /// <summary>True if there is a level to play.</summary>
     public bool Built => Source != CaseSource.Campaign || Level is not null;
@@ -116,10 +121,10 @@ public static partial class Cases
     {
         if (act > 1)
         {
-            return act == 2 ? [.. ActTwo, Rescue, StoryTwo] : [.. ActThree, Errand, StoryThree];
+            return [.. CasesOf(act), BonusOf(act), StoryOf(act), FeatsOf(act)];
         }
 
-        List<CaseEntry> all = [.. Campaign, Rig, Story];
+        List<CaseEntry> all = [.. Campaign, Rig, Story, FeatsOf(1)];
         foreach (string name in custom?.Names() ?? [])
         {
             if (custom!.Load(name, []) is { Mission: MissionDef mission })

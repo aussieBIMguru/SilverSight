@@ -35,6 +35,8 @@ public enum FlowScreen
     Settings,
     /// <summary>The story so far: a folder of its own on the desk, read and not played (R22).</summary>
     Story,
+    /// <summary>The achievements: a folder under the story's (R68).</summary>
+    Feats,
     /// <summary>One of the ending's three scenes (R36): the set has the picture, with its words over it.</summary>
     Ending,
     /// <summary>The closing credits: the reel (R37), cut to its own music.</summary>
@@ -419,6 +421,10 @@ public sealed partial class ScreenFlow
                 PressStory(key);
                 break;
 
+            case FlowScreen.Feats:
+                PressFeats(key);
+                break;
+
             case FlowScreen.Casualty:
                 return PressCasualty(key);
 
@@ -492,6 +498,7 @@ public sealed partial class ScreenFlow
             }
 
             Save();
+            KeepFeats([]);
         }
 
         _report = report;
@@ -594,6 +601,12 @@ public sealed partial class ScreenFlow
             Go(FlowScreen.Story);
             Spread = Math.Clamp(spread - 1, 0, Story.Spreads.Count - 1);
             return true;
+        }
+
+        // "feats", "feats4" for its fourth page, "feats0" for the folder shut, and "feats4@20" for that page as a file with the first twenty of the act's earned would see it.
+        if (screen.StartsWith("feats", StringComparison.OrdinalIgnoreCase))
+        {
+            return JumpToFeats(screen[5..]);
         }
 
         // "ending.escape", "ending.office", "ending.room", "ending.credits": a scene of the ending, or its credits.
@@ -702,6 +715,9 @@ public sealed partial class ScreenFlow
 
             File = read ?? new PersonnelFile();
             Save();
+
+            // What it had done before there was anybody counting (R68).
+            KeepFeats([]);
             Go(FlowScreen.Clearance, File.LastClearance);
             _note = note.ToUpperInvariant();
         }
@@ -783,6 +799,12 @@ public sealed partial class ScreenFlow
             Case = picked;
             Spread = 0;
             Go(FlowScreen.Story);
+            return default;
+        }
+
+        if (picked.Source == CaseSource.Feats)
+        {
+            OpenFeats(picked);
             return default;
         }
 

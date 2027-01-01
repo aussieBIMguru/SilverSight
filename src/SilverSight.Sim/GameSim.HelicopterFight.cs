@@ -371,6 +371,7 @@ public sealed partial class GameSim
                     if (!crew.PilotUp)
                     {
                         Messages.Add(PilotDownMessage);
+                        NoteHelicopterEnd(h, Achievements.HelicopterEnd.Pilot);
                         BringDown(h);
                     }
                 }

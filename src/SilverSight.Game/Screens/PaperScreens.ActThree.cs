@@ -133,6 +133,10 @@ public static partial class PaperScreens
         {
             DrawStoryFolder(canvas, flow, big);
         }
+        else if (entry.Source == CaseSource.Feats)
+        {
+            DrawFeatsFolder(canvas, flow, big);
+        }
         else if (flying)
         {
             DrawNavigation(canvas, flow, entry, big);
@@ -143,7 +147,7 @@ public static partial class PaperScreens
         }
 
         Paper.Note(canvas, flow.Note, 216);
-        Paper.Keys(canvas, entry.Source == CaseSource.Story ? "Enter: read   A D: acts   Esc: clearance" : "Enter: open   Tab: go in   A D: acts   Esc: back");
+        Paper.Keys(canvas, entry.IsToRead ? "Enter: read   A D: acts   Esc: clearance" : "Enter: open   Tab: go in   A D: acts   Esc: back");
     }
 
     /// <summary>One case as a torn scrap of paper, each torn a little differently.</summary>
@@ -166,7 +170,7 @@ public static partial class PaperScreens
             return;
         }
 
-        canvas.Typed(entry.Title, x + 22, y + 3, picked ? EagleBlue : Paper.Faded, slanted: entry.Source != CaseSource.Story);
+        canvas.Typed(entry.Title, x + 22, y + 3, picked ? EagleBlue : Paper.Faded, slanted: !entry.IsToRead);
         if (state == CaseState.Closed)
         {
             canvas.Line(new Vector2(x + 20, y + 7), new Vector2(x + 24 + entry.Title.Length * PixelFont.Advance, y + 5), 1f, Paper.StampRed);

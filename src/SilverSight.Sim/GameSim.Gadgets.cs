@@ -137,6 +137,7 @@ public sealed partial class GameSim
         {
             // Whatever else they make of it, one of them comes to see.
             _lureSent = Guards.SendNearestToLook(_lureAt, _lureRoom);
+            LuredGuard = _lureSent ? Guards.LastSentToLook : LuredGuard;
         }
     }
 
@@ -194,7 +195,10 @@ public sealed partial class GameSim
         {
             Weapons.SetUses(Arsenal.Blinker.Id, 1);
             Messages.Add("NO CAMERA IN ITS SIGHT");
+            return;
         }
+
+        BlinkerTick = Tick;
     }
 
     /// <summary>

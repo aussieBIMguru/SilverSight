@@ -49,7 +49,7 @@ public sealed partial class ScreenFlow
         _storyPretend = null;
         screen = _pretendAct > 0 ? screen[ActTwoPrefix.Length..] : screen;
         int mark = screen.IndexOf('@');
-        if (mark > 0 && !screen.StartsWith("story", StringComparison.OrdinalIgnoreCase) && int.TryParse(screen[(mark + 1)..], out int closed))
+        if (mark > 0 && !screen.StartsWith("story", StringComparison.OrdinalIgnoreCase) && !screen.StartsWith("feats", StringComparison.OrdinalIgnoreCase) && int.TryParse(screen[(mark + 1)..], out int closed))
         {
             _storyPretend = StoryProgress.Through(closed, evidence: false);
             return screen[..mark];
@@ -96,7 +96,7 @@ public sealed partial class ScreenFlow
     /// <summary>The first case on the desk that is open and can be played; failing that, the newest open on its act's ladder.</summary>
     private int NewestOpen()
     {
-        int at = _cases.FindIndex(entry => entry.Built && entry.Source != CaseSource.Story && StateOf(entry) == CaseState.Open);
+        int at = _cases.FindIndex(entry => entry.Built && !entry.IsToRead && StateOf(entry) == CaseState.Open);
         return at >= 0 ? at : CaseLadder.NewestOpen(_storyPretend?.Best ?? Cases.CampaignBest(File, Act), Clearance);
     }
 

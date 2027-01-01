@@ -20,6 +20,9 @@ public readonly record struct Blast(Vector3 Position, int Room, float Radius, fl
 
     /// <summary>True for a charge the player planted: some things nothing else will break (<see cref="DeviceDef.ChargeOnly"/>).</summary>
     public bool Planted { get; init; }
+
+    /// <summary>What went off, where it matters to somebody afterwards (<see cref="Achievements.Harm"/>): a weapon's id, or null.</summary>
+    public string? By { get; init; }
 }
 
 // Planting (R8): bugs, trackers, the data copier and charges go on marked spots. Being seen at it gives you
@@ -118,7 +121,7 @@ public sealed partial class Devices
                 if ((onFuse && status.Timer <= 0f) || (!onFuse && (detonate || tripped)))
                 {
                     status.State = DeviceState.Broken;
-                    PendingBlasts.Add(new Blast(def.Position, status.Room, ChargeRadius, ChargeDamage) { Planted = true });
+                    PendingBlasts.Add(new Blast(def.Position, status.Room, ChargeRadius, ChargeDamage) { Planted = true, By = Achievements.Harm.Charge });
                 }
             }
         }

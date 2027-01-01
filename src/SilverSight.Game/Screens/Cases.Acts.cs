@@ -54,6 +54,17 @@ public static partial class Cases
     /// <param name="act">The act, from 1.</param>
     public static CaseEntry StoryOf(int act) => act switch { 2 => StoryTwo, 3 => StoryThree, _ => Story };
 
+    /// <summary>An act's bonus file.</summary>
+    /// <param name="act">The act, from 1.</param>
+    public static CaseEntry BonusOf(int act) => act switch { 2 => Rescue, 3 => Errand, _ => Rig };
+
+    private static readonly CaseEntry[] FeatFolders =
+        [.. Enumerable.Range(1, 3).Select(act => new CaseEntry(act == 1 ? "feats" : $"act{act}.feats", CaseSource.Feats, 0, "Achievements", "What has been done, and how") { Act = act })];
+
+    /// <summary>An act's folder of achievements (R68): read, not played.</summary>
+    /// <param name="act">The act, from 1.</param>
+    public static CaseEntry FeatsOf(int act) => FeatFolders[Math.Clamp(act, 1, 3) - 1];
+
     /// <summary>True once a file has closed an act's last case at any clearance.</summary>
     public static bool Finished(PersonnelFile file, int act) => file.BestOf(CasesOf(act)[^1].Id) != CaseLadder.Never;
 

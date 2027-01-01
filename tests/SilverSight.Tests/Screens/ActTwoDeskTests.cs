@@ -67,7 +67,7 @@ public sealed class ActTwoDeskTests : IDisposable
     public void ActTwo_IsSixteenFoldersABonusAndAStory_WithNamesForIds_AndAllOfItBuilt()
     {
         Assert.Equal(Enumerable.Range(1, 16), Cases.ActTwo.Select(entry => entry.Number));
-        Assert.Equal(18, Cases.All(null, 2).Count);
+        Assert.Equal([.. Cases.ActTwo, Cases.Rescue, Cases.StoryTwo, Cases.FeatsOf(2)], Cases.All(null, 2));
         string[] ids = [.. Cases.All(null, 1).Concat(Cases.All(null, 2)).Select(entry => entry.Id)];
         Assert.Equal(ids.Length, ids.Distinct().Count());
         Assert.All(Cases.All(null, 2), entry => Assert.Equal(2, entry.Act));

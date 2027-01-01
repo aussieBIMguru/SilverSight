@@ -50,6 +50,20 @@ public sealed record PersonnelFile
     /// </summary>
     public string[] ScenesSeen { get; init; } = [];
 
+    /// <summary>The achievements earned, by id, in the order they were (R68). A file written before there were any has none.</summary>
+    public string[]? Feats { get; init; } = [];
+
+    // Asked over and over while a mission runs, so nothing is made by asking.
+    /// <summary>Whether an achievement has been earned.</summary>
+    public bool HasFeat(string id) => Feats is not null && Array.IndexOf(Feats, id) >= 0;
+
+    /// <summary>This file with some achievements earned. Only ever added to.</summary>
+    public PersonnelFile WithFeats(IReadOnlyList<string> earned)
+    {
+        List<string> fresh = [.. earned.Where(id => !HasFeat(id)).Distinct()];
+        return fresh.Count == 0 ? this : this with { Feats = [.. Feats ?? [], .. fresh] };
+    }
+
     /// <summary>Whether a case's long scene has been sat through.</summary>
     public bool HasSeenScene(string caseId) => ScenesSeen is not null && Array.IndexOf(ScenesSeen, caseId) >= 0;
 

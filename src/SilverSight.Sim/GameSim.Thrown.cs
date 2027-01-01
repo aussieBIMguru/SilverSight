@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Achievements;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Bodies;
 using SilverSight.Sim.Core;
@@ -117,14 +118,14 @@ public sealed partial class GameSim
         if (fuse <= 0f && grenade.Burst != BurstKind.Blast)
         {
             // Held to the end, but there is nothing in it to kill anyone: you get all of what it does.
-            GoOff(grenade.Burst, from, Level.FindRoom(from, Player.Room));
+            GoOff(grenade.Burst, from, Level.FindRoom(from, Player.Room), with: grenade.Id);
             return;
         }
 
         if (fuse <= 0f)
         {
             // It never left the hand. No difficulty softens that: the blast, and then whatever is left of you.
-            Explode(new Blast(from, Level.FindRoom(from, Player.Room), GrenadeRadius, grenade.Damage));
+            Explode(new Blast(from, Level.FindRoom(from, Player.Room), GrenadeRadius, grenade.Damage) { By = grenade.Id });
             if (!PlayerDead)
             {
                 HurtPlayer(InTheHandDamage, aim, from, cause: DeathCauses.Blast);
@@ -137,7 +138,7 @@ public sealed partial class GameSim
         // (Warned already): they hurt nobody, and a guard who ran clear of every one would never be caught.
         fuse = grenade.Burst == BurstKind.Smoke ? grenade.FuseSeconds : fuse;
         bool harmless = grenade.Burst != BurstKind.Blast;
-        _thrown.Add(new ThrownThing(WeaponKind.Grenade, from, aim * grenade.ThrowSpeed, Level.FindRoom(from, Player.Room), fuse, false, false, 0f, harmless, grenade.Burst));
+        _thrown.Add(new ThrownThing(WeaponKind.Grenade, from, aim * grenade.ThrowSpeed, Level.FindRoom(from, Player.Room), fuse, false, false, 0f, harmless, grenade.Burst) { WeaponId = grenade.Id });
         Events.Add(new SimEvent(SimEventKind.Thrown, -1, from, Direction: aim, Detail: (int)WeaponKind.Grenade));
     }
 
@@ -219,7 +220,7 @@ public sealed partial class GameSim
                 if (thing.Fuse <= 0f)
                 {
                     _thrown.RemoveAt(i);
-                    GoOff(thing.Burst, thing.Position, thing.Room, thing.ByGuard);
+                    GoOff(thing.Burst, thing.Position, thing.Room, thing.ByGuard, thing.WeaponId);
                     continue;
                 }
             }
@@ -268,9 +269,11 @@ public sealed partial class GameSim
             // It finds someone: deadly if he never saw it coming, a wound if he did. It drops at his feet.
             Vector3 point = thing.Position + direction * body.Distance;
             WeaponDefinition blade = Arsenal.Find(thing.WeaponId) ?? Arsenal.Knife;
+            Harm before = Blame(new Harm(HarmKind.ThrownBlade, blade.Id));
             Guards.OnSlashed(
                 figure, Player.Position, blade.ThrownDamage > 0f ? blade.ThrownDamage : KnifeThrowAware, Seconds, Events,
                 blade.ThrownUnawareDamage > 0f ? blade.ThrownUnawareDamage : KnifeThrowUnaware);
+            Figures.Doing = before;
             Events.Add(new SimEvent(SimEventKind.MeleeHit, figure, point, 1f, Detail: (int)SurfaceKind.Flesh));
             Vector3 feet = Figures.States[figure].Position;
             return thing with { Position = new Vector3(point.X, feet.Y + 0.05f, point.Z), Velocity = Vector3.Zero, Resting = true, Room = Figures.States[figure].Room };

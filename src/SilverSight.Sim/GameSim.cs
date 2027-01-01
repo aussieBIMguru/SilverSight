@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Achievements;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Bodies;
 using SilverSight.Sim.Missions;
@@ -119,6 +120,7 @@ public sealed partial class GameSim
             }
         }
         _footprints = new BodyFootprint[1 + level.Figures.Count];
+        Feats = new AchievementWatch(this);
     }
 
     /// <summary>The level.</summary>
@@ -243,6 +245,7 @@ public sealed partial class GameSim
         Tick++;
         Seconds += stepSeconds;
         int messagesBefore = Messages.Count;
+        Feats.Begin();
         _commanded = command.Buttons;
 
         // Once the player is down nothing they press does anything; the world goes on without them.
@@ -554,6 +557,9 @@ public sealed partial class GameSim
         Mission.Step(this, stepSeconds);
         TakeTurnsOnTheAir(messagesBefore);
         NoteTheAir(messagesBefore);
+
+        // And then the achievements, which only look (R68).
+        Feats.Step(stepSeconds);
     }
 
     /// <summary>

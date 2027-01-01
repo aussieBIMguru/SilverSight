@@ -59,7 +59,7 @@ public sealed class ActThreeDeskTests : IDisposable
     {
         Assert.Equal(Enumerable.Range(1, StoryProgress.Missions), Cases.ActThree.Select(entry => entry.Number));
         List<CaseEntry> desk = Cases.All(null, 3);
-        Assert.Equal([.. Cases.ActThree, Cases.Errand, Cases.StoryThree], desk);
+        Assert.Equal([.. Cases.ActThree, Cases.Errand, Cases.StoryThree, Cases.FeatsOf(3)], desk);
         Assert.All(desk, entry => Assert.True(entry.Act == 3 && entry.Id.StartsWith("act3.", StringComparison.Ordinal) && !entry.Id[5..].Any(char.IsDigit)));
         string[] ids = [.. Enumerable.Range(1, 3).SelectMany(act => Cases.All(null, act)).Select(entry => entry.Id)];
         Assert.Equal(ids.Length, ids.Distinct().Count());

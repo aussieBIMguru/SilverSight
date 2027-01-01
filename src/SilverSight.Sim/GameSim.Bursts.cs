@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Achievements;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Gear;
@@ -67,11 +68,11 @@ public sealed partial class GameSim
     public float WhiteOut => MathF.Min(1f, _whiteLeft / WhiteFadeSeconds);
 
     /// <summary>Something thrown goes off, by its kind.</summary>
-    private void GoOff(BurstKind kind, Vector3 at, int room, bool byGuard = false)
+    private void GoOff(BurstKind kind, Vector3 at, int room, bool byGuard = false, string with = "")
     {
         if (kind == BurstKind.Blast)
         {
-            Explode(new Blast(at + Vector3.UnitY * 0.1f, room, GrenadeRadius, Arsenal.Grenade.Damage) { ByGuard = byGuard });
+            Explode(new Blast(at + Vector3.UnitY * 0.1f, room, GrenadeRadius, Arsenal.Grenade.Damage) { ByGuard = byGuard, By = Arsenal.Grenade.Id });
             return;
         }
 
@@ -105,7 +106,9 @@ public sealed partial class GameSim
         }
         else
         {
+            Harm before = Blame(byGuard ? default : new Harm(HarmKind.Stun, with));
             StunAll(at, room);
+            Figures.Doing = before;
         }
     }
 

@@ -1,4 +1,5 @@
 using System.Numerics;
+using SilverSight.Sim.Achievements;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Bodies;
 using SilverSight.Sim.Core;
@@ -44,6 +45,7 @@ public sealed partial class GameSim
         new (int, FigureHit, BodyHit, Vector3, float)[16];
 
     private int _shotHitCount;
+    private bool _dartHit;
 
     /// <summary>
     /// How strongly shots from the hip are pulled onto someone near the centre of the view: 0 off, 1 full.
@@ -114,6 +116,7 @@ public sealed partial class GameSim
     private void FireShot()
     {
         WeaponDefinition gun = Weapons.Current!.Definition;
+        _shotProps.Clear();
         Vector3 eye = ViewEye;
         int eyeRoom = Level.FindRoom(eye, Player.Room);
         bool moving = new Vector2(Player.Velocity.X, Player.Velocity.Z).Length() > SpeedCountsAsMoving || !Player.Grounded;
@@ -153,11 +156,14 @@ public sealed partial class GameSim
         {
             Events.Add(new SimEvent(SimEventKind.ShotFired, -1, eye, Weapons.LastShotNoiseMetres, aim, Weapons.CurrentIndex));
             Mission.Stats.NoteShot(false);
+            _shotHitCount = 0;
+            NoteLastShot(gun, struck: false);
             LaunchRocket(gun, aim);
             return;
         }
 
         _shotHitCount = 0;
+        Harm before = Blame(new Harm(HarmKind.Gun, gun.Id));
         int pellets = Math.Max(1, gun.Pellets);
         for (int pellet = 0; pellet < pellets; pellet++)
         {
@@ -178,7 +184,9 @@ public sealed partial class GameSim
 
         // Everyone hit reacts once, to the whole of what hit them: nine pellets are one heavy blow.
         Mission.Stats.NoteShot(_shotHitCount > 0 || _boardHit);
-        _boardHit = false;
+        NoteLastShot(gun, struck: _shotHitCount > 0 || _boardHit || _dartHit);
+        _boardHit = _dartHit = false;
+        Figures.Doing = before;
         for (int i = 0; i < _shotHitCount; i++)
         {
             (int figure, FigureHit result, BodyHit body, Vector3 direction, float damage) = _shotHits[i];
@@ -246,6 +254,7 @@ public sealed partial class GameSim
                 if (gun.SleepSeconds > 0f)
                 {
                     DartStrikes(figure, bodyHit, gun);
+                    _dartHit = true;
                     Events.Add(new SimEvent(SimEventKind.BulletHit, figure, point, travelled + bodyHit.Distance, -direction, (int)SurfaceKind.Flesh));
                     return travelled + bodyHit.Distance;
                 }
@@ -279,6 +288,11 @@ public sealed partial class GameSim
             }
 
             StrikeWorld(worldHit, from: origin);
+            if (worldHit.Kind == RayHitKind.Prop)
+            {
+                _shotProps.Add(worldHit.Index);
+            }
+
             if (worldHit.Kind == RayHitKind.Prop && IsTank(worldHit.Index))
             {
                 BreakTank(worldHit.Index);
@@ -353,7 +367,9 @@ public sealed partial class GameSim
             {
                 if (slash)
                 {
+                    Harm before = Blame(new Harm(HarmKind.Slash, blade.Id));
                     Guards.OnSlashed(figure, Player.Position, Weapons.StrikeIsHeavy ? blade.HeavyDamage : blade.Damage, Seconds, Events);
+                    Figures.Doing = before;
                 }
                 else
                 {
@@ -386,6 +402,8 @@ public sealed partial class GameSim
             return;
         }
 
+        Harm before = Blame(new Harm(HarmKind.Blow));
         Guards.OnStruck(figure, Player.Position, Seconds, Events, certain);
+        Figures.Doing = before;
     }
 }

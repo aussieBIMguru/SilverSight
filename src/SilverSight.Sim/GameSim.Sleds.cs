@@ -339,7 +339,9 @@ public sealed partial class GameSim
     {
         sled.Speed = 0f;
         sled.InADoorway = LiesInADoorway(sled.At);
+        sled.ByPlayer = byPlayer;
         TurnSled(index, sled, SledStage.Wrecked);
+        Achievements.Harm before = Blame(byPlayer ? new Achievements.Harm(Achievements.HarmKind.Blast, Achievements.Harm.Sled) : default);
         foreach (int guard in (ReadOnlySpan<int>)[sled.Driver, sled.Passenger])
         {
             if (OnIt(guard))
@@ -355,7 +357,8 @@ public sealed partial class GameSim
             }
         }
 
-        Explode(new Blast(sled.At + Vector3.UnitY * SledBlastHigh, sled.Room, SledBlastRadius, SledBlastDamage) { ByGuard = !byPlayer });
+        Explode(new Blast(sled.At + Vector3.UnitY * SledBlastHigh, sled.Room, SledBlastRadius, SledBlastDamage) { ByGuard = !byPlayer, By = Achievements.Harm.Sled });
+        Figures.Doing = before;
     }
 
     private void SeatThem(Sled sled)
