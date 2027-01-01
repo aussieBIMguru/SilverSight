@@ -31,14 +31,14 @@ public static partial class Cases
     public static IReadOnlyList<CaseEntry> ActThree { get; } =
     [
         Third(1, "Carrier", "A flight deck at sea, by night", Sparrow) with { Fix = new MapFix(-38f, 42f) },
-        Third(2, "Factory", "A works the Meridian run", Sparrow),
-        Third(3, "Command", "The same works, by the front", Eagle),
+        Third(2, "Factory", "A works in the Chilean desert", Sparrow) with { Fix = new MapFix(-69f, -23f) },
+        Third(3, "Command", "The same works, by the front", Eagle) with { Fix = new MapFix(-69f, -23f) },
         Third(4, "Hotel", "A tower hotel in China", Sparrow) with { Fix = new MapFix(121f, 31f) },
         Third(5, "Village", "A mountain village in China", Eagle) with { Fix = new MapFix(103f, 27f) },
         Third(6, "Casino", "America, after midnight", Sparrow) with { Fix = new MapFix(-115f, 36f) },
         Third(7, "Canyon", "America, in the open", Eagle) with { Fix = new MapFix(-109f, 39f) },
         Third(8, "River", "London, by water", Sparrow) with { Fix = new MapFix(0f, 51f) },
-        Third(9, "Depths", "Under the sea", Eagle),
+        Third(9, "Depths", "Under the Indian Ocean", Eagle) with { Fix = new MapFix(78f, -28f) },
         Third(10, "Temple", "Japan, in silence", Sparrow) with { Fix = new MapFix(136f, 35f) },
         Third(11, "Castle", "Japan, over the rooftops", Eagle) with { Fix = new MapFix(133f, 34f) },
         Third(12, "Complex", "Rows and rows of machines", Sparrow),

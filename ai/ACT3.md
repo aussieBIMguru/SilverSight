@@ -53,7 +53,7 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 |---|---|---|---|
 | | **Part 1: Hunted** | | |
 | 1 | **CARRIER** ◆ | Sparrow ◆ | A stealth jet for two, off a flight deck at night. Darts only until the Meridian land on the deck (D-682). Briefed: [R66](rounds/R66_CARRIER.md) |
-| 2 | **FACTORY** ◆ | Sparrow ◆ | The distance microphone; mirrors, and parts of a craft |
+| 2 | **FACTORY** ◆ | Sparrow ◆ | A works in the Chilean desert (D-690). The distance microphone; mirrors, and parts of a craft |
 | 3 | **COMMAND** ◆ | Eagle ◆ | The same site, loud: the mainframe |
 | | **Part 2: Cat and mouse** | | |
 | 4 | **HOTEL** | Sparrow | China. The mirrors' buyer, a party, a room to be in before he is |
@@ -61,7 +61,7 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 | 6 | **CASINO** | Sparrow | America. Where the ransom is to be paid: the vault behind the tables |
 | 7 | **CANYON** | Eagle | America. Their test range. A trial mirror burns a moving line of light across the canyon, and you cross it. First grapples |
 | 8 | **RIVER** ◆ | Sparrow | London. The Registry is raided by its own country. Darts only: get Quill and Pemberton out by water. Hask stays behind so that you can, and the Meridian have him |
-| 9 | **DEPTHS** ◆ | Eagle | The undersea base. Hask, found and then lost ◆ |
+| 9 | **DEPTHS** ◆ | Eagle | The undersea base, in the Indian Ocean (D-690). Hask, found and then lost ◆ |
 | 10 | **TEMPLE** | Sparrow | Japan. The quietest mission in the game |
 | 11 | **CASTLE** | Eagle | Japan. Swords, rooftops, grapples; where the data centre is |
 | | **Part 3: The curtain** | | |

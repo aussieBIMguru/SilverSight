@@ -68,4 +68,6 @@ CARRIER itself (R66). CARRIER's pages in the story folder, which need its eviden
 
 ## Feedback
 
+**1 Jan 2027, Gavin: "great".** FACTORY and COMMAND to go somewhere not covered yet, "maybe south america", and the undersea base in an ocean. Done: the desert in Chile, and the Indian Ocean (D-690). COMPLEX and LAUNCH still read NO FIX, and HELIOS always will.
+
 ## Result

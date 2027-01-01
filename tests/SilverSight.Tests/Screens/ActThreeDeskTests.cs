@@ -288,7 +288,13 @@ public sealed class ActThreeDeskTests : IDisposable
         Assert.InRange(FlightPlan.FuelAfter(carrier, japan), 1f - FlightPlan.LongestFlightUses, FlightPlan.FuelAfter(carrier, london));
 
         // It stands where it last landed, and never anywhere the player hasn't been.
-        Assert.Equal(carrier, FlightPlan.JetAt(entry => entry.Number <= 3 ? CaseState.Closed : CaseState.Open));
-        Assert.Equal(london, FlightPlan.JetAt(entry => entry.Number <= 9 ? CaseState.Closed : CaseState.Open));
+        Assert.Equal(carrier, FlightPlan.JetAt(entry => entry.Number <= 1 ? CaseState.Closed : CaseState.Open));
+        Assert.Equal(london, FlightPlan.JetAt(entry => entry.Number <= 8 ? CaseState.Closed : CaseState.Open));
+
+        // FACTORY and COMMAND are one site, on land; DEPTHS is out at sea (D-690).
+        MapFix works = Cases.ActThree[1].Fix!.Value, depths = Cases.ActThree[8].Fix!.Value;
+        Assert.Equal(works, Cases.ActThree[2].Fix);
+        Assert.True(LandAt(works.East, works.North));
+        Assert.False(LandAt(depths.East, depths.North));
     }
 }
