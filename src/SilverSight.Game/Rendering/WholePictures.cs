@@ -45,7 +45,7 @@ public static class WholePictures
         board_face_3 board_face_4 board_flights_glow board_no_departures boiler_grey brass_bell button_ammo button_armour button_green
         button_heal button_hurt button_red cabin_window_glow canister cap_alpine cap_arctic cap_black cap_blue cap_fur cap_grey cap_knit
         cap_olive cape_oilskin car_wheel card_eaglet card_stroke cargo_case cell_bars church_window cinema_screen clear coat_agent coat_alpine
-        coat_arctic coat_berry coat_mac coat_rail coat_rust coat_singed coat_sky coat_sparrow coat_white cockpit_engines_glow
+        coat_arctic coat_berry coat_mac coat_rail coat_rust coat_singed coat_sky coat_sparrow coat_white cockpit_engines_glow jet_board_glow jet_engines_glow
         cockpit_flight_glow cockpit_levers_glow cockpit_switches_glow cold_case container_blue_doors container_green_doors container_red_doors
         container_rust_doors crate_metal crate_stencil crate_wood cufflink dawn_glow decal_concrete decal_glass decal_metal decal_wood
         deck_down deck_one deck_p1 deck_p2 deck_three deck_two dinner_plate door_baize door_barred door_blast door_controls_glow door_french

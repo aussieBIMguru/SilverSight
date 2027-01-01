@@ -15,7 +15,8 @@ public sealed class TextureGenTests
         // Raised from 280 when four levels were built at once (R30 to R33): sixteen missions' worth.
         // Raised from 340 for Act Two (R41), which brings about a dozen a mission.
         // Raised from 620 for SURFACE (R56), with the last mission still to come.
-        Assert.InRange(TextureCatalog.All.Count, 28, 680);
+        // Raised from 680 for Act Three (R66), which brings as many a mission as Act Two did.
+        Assert.InRange(TextureCatalog.All.Count, 28, 880);
         Assert.Equal(TextureCatalog.All.Count, TextureCatalog.All.Select(spec => spec.Name).Distinct().Count());
         Assert.All(TextureCatalog.All, spec => Assert.Matches("^[a-z0-9_]+$", spec.Name));
     }

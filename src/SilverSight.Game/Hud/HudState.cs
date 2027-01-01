@@ -138,6 +138,9 @@ public readonly record struct HudState
     /// <inheritdoc cref="Favours"/>
     public bool FavourReady { get; init; }
 
+    /// <summary>The favour that is at work and the seconds left of it, or null.</summary>
+    public (SilverSight.Sim.World.Favour Kind, float SecondsLeft)? FavourRunning { get; init; }
+
     /// <summary>The favours on the wheel while it is up, or null; why each can't be done, or null where it can; and which is picked out, or −1.</summary>
     public IReadOnlyList<SilverSight.Sim.World.Favour>? FavourWheel { get; init; }
 
@@ -604,6 +607,7 @@ public sealed class HudDirector
             Jet = JetGauge.Of(sim),
             Favours = sim.PlayerDead || sim.FavoursLeft < 0 ? null : sim.FavoursLeft,
             FavourReady = sim.FavourWait <= 0f,
+            FavourRunning = sim.PlayerDead ? null : sim.FavourRunning,
             FavourWheel = sim.FavourWheelOpen ? sim.Level.Def.Mission?.Favours?.Kinds : null,
             FavourRefusals = sim.FavourRefusals,
             FavourPicked = sim.FavourPicked,

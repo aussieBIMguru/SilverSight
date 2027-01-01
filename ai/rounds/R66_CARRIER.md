@@ -1,6 +1,6 @@
 # R66: CARRIER
 
-*Briefed 1 Jan 2027 · Act Three, mission 1 · P1 unattended · Status: Building, P1 (the jet) done and waiting for Gavin to fly it · After [R65](R65_ACT_THREE_DESK.md), the dossier*
+*Briefed 1 Jan 2027 · Act Three, mission 1 · Unattended · Status: Building · After [R65](R65_ACT_THREE_DESK.md), the dossier*
 
 **◆** is Gavin's. **◇** is a default he can overrule.
 
@@ -37,6 +37,21 @@ The first mission of Act Three: Sparrow crosses an aircraft carrier unseen, hold
 | 7 | Favours | Lights, comms, distraction, alarm, camera. 5 on Agent, 4 on Secret Agent, 3 on Covert Agent, 20 s apart. The wheel closes once Eagle is beside you |
 | 8 | Mockingbird | Back after 45 s. Each guard still falls for it only once |
 
+### The level itself ◆ (1 Jan 2027, the second set)
+
+| # | Question | Answer |
+|---|---|---|
+| 9 | How long, and in what parts? | About 15 minutes: ten of stealth below in three areas (chain room and engineering; crew quarters and mess; operations and the computer room), then five on the flight deck |
+| 10 | The opening | A short climb up the chain in the player's own hands, about 30 s, pausing for a searchlight, then in through the chain's opening |
+| 11 | The crew | Armed watchmen on patrol, and unarmed sailors asleep, eating and working who run for an alarm. All can be darted; none may be killed |
+| 12 | Quill's hack | Plug it in, then stay unseen nearby for about 40 s while a patrol comes through. Found, it pauses until it is put back. No fight |
+| 13 | Routes | Two ways through each area, a main passage and a quieter one; the three pieces of intel are off the main path |
+| 14 | The deck fight | Two helicopters, three groups, behind parked aircraft; then about 40 s covering Eagle at the hangar's doors. Fewer on Agent, more on Covert |
+| 15 | Eagle on the deck | Driven back, never killed: work on the doors stops until the attackers are cleared |
+| 16 | The jet | "great mechanically its perfect, its a bt reough around the edges": the model and the cockpit are to be polished first. The ship was "plain" too, which is mended as the level is built |
+
+After it is built, a hostile review, unattended, as for every mission.
+
 ## What is new to build
 
 - **Driving the jet** (riskiest, so first): start, throttle, speed gauge, lift off or the sea. *Built, P1.*
@@ -56,10 +71,12 @@ Rigged panels (Gavin: "No stealth sabotage yet"). The dossier (R65).
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P1 | The jet, in `--bay jet` | It can be flown off a deck, and into the sea | Done; Gavin is to fly it |
-| P2 | Favours: comms, alarm, distraction; Mockingbird's recharge | In `--bay proving`, tested | |
+| P1 | The jet, in `--bay jet` | It can be flown off a deck, and into the sea | Done; flown and passed by Gavin |
+| P1a | The jet and its cockpit, polished | Looked at from outside and from the seat | Done |
+| P2 | Favours: comms, alarm, distraction; Mockingbird's recharge | In `--bay proving`, tested | Done |
 | P3 | The ship: chain, lower decks, intel, Quill's hack | A bot can cross it unseen | |
 | P4 | The flight deck: parked aircraft, the Meridian, covering Eagle, the jet | It plays from end to end at each clearance | |
+| P5 | Hostile review, and what it finds mended | Every finding is fixed or written down | |
 
 ## P1: the jet ◇
 
@@ -84,6 +101,11 @@ To try it: `.\dev.ps1 run -- --bay jet`, with `--difficulty agent`, `secret` or 
 - **Story notes** (`862d551`): Haoran built COMPLEX's data centre, and the long table is in DEPTHS (D-692, D-693).
 - **P1, the jet.** `JetDef`, `GameSim.Jet.cs`, `JetBay`, `JetView`, `HudRenderer.Jet.cs`, `SoundDirector.Jet.cs`. Two things came of testing and looking. Letting go of the throttle to pull back dropped the speed just under the green and was called too soon, so the green now holds for a little below where it began. And the first jet was blue, on a rusty deck, with its dials below the bottom of the view. Judgement calls are D-694 to D-698. 0 warnings; 5,913 tests pass and one is skipped by design.
 
+- **P1a, the jet polished.** A hull of angled plates, with wheels, intakes, a framed canopy and a lining; and a cockpit with lit screens, a stick and throttles that the hands move (`JetView.Model.cs`, `JetPainters.cs`, `GameSim.JetStick`).
+- **P2, three favours** (`Guards.Jammed.cs`). Jammed radios: for 20 s a shout or a shot brings nobody from another room. A silenced alarm: one that is ringing stops, and none can be raised for 30 s. A noise: everybody within 16 m turns to it for 8 s and nobody leaves his post. The time left is shown under the count. A test found that turning to a noise swung a man's side vision onto the player and he noticed them at once, so a man staring at one is now six times slower to notice what is beside him. Mockingbird comes back after 45 s. Judgement calls are D-700 to D-703.
+
 ## Not seen or heard by Claude
+
+Of the favours, a still of the wheel was seen with all twelve signs on it. Not seen: the countdown while one runs, or a head turning. Not heard: any of their sounds.
 
 Stills were looked at of the jet outside, the climb in, the seat, the run, the green, the edge, the climb away and the fall. Nobody has seen it move: the shake, the lean, the canopy shutting, how long the run feels. Nobody has heard any of its sounds.

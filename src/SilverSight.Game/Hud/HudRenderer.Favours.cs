@@ -22,6 +22,14 @@ public sealed partial class HudRenderer
         int right = canvas.Width - Margin, x = right - _text.Length * PixelFont.Advance;
         canvas.Text(_text, x + 1, Margin + 1, Shadow);
         canvas.Text(_text, x, Margin, Ink * (state.FavourReady && count > 0 ? 0.85f : 0.4f));
+        if (state.FavourRunning is { } running)
+        {
+            _text.Clear().Append(RunningName(running.Kind)).Append(' ').Append((int)MathF.Ceiling(running.SecondsLeft));
+            x = right - _text.Length * PixelFont.Advance;
+            canvas.Text(_text, x + 1, Margin + LinePitch + 1, Shadow);
+            canvas.Text(_text, x, Margin + LinePitch, GoColour);
+        }
+
         if (state.FavourWheel is not { Count: > 0 } wheel)
         {
             return;
@@ -45,6 +53,19 @@ public sealed partial class HudRenderer
             DrawWheelLine(canvas, why, (int)middle.X, below + LinePitch, Ink * 0.7f);
         }
     }
+
+    /// <summary>What a favour at work is called, beside the seconds it has left.</summary>
+    private static string RunningName(Favour favour) => favour switch
+    {
+        Favour.Camera => "CAMERA BLIND",
+        Favour.Lights => "LIGHTS OUT",
+        Favour.Lock => "DOOR LOCKED",
+        Favour.DroneGun => "GUN TURNED",
+        Favour.Comms => "RADIOS JAMMED",
+        Favour.Alarm => "ALARMS SILENT",
+        Favour.Distraction => "LOOKING AWAY",
+        _ => "SMOKE",
+    };
 
     private void DrawWheelLine(HudCanvas canvas, string text, int middle, int top, Color colour)
     {
@@ -127,6 +148,28 @@ public sealed partial class HudRenderer
                 canvas.Disc(at + new Vector2(-4f, 2f), 4f, ink);
                 canvas.Disc(at + new Vector2(3f, 3f), 4f, ink);
                 canvas.Disc(at + new Vector2(0f, -3f), 4f, ink);
+                break;
+
+            case Favour.Comms:
+                // A handset with its aerial up, struck through.
+                canvas.Rect(x - 4, y - 3, 8, 11, ink);
+                canvas.Rect(x + 2, y - 8, 2, 5, ink);
+                canvas.Line(at + new Vector2(-8f, 7f), at + new Vector2(8f, -7f), 1.5f, ink);
+                break;
+
+            case Favour.Alarm:
+                // A bell, struck through.
+                canvas.Disc(at + new Vector2(0f, -2f), 5f, ink);
+                canvas.Rect(x - 7, y + 2, 14, 2, ink);
+                canvas.Rect(x - 1, y + 5, 3, 2, ink);
+                canvas.Line(at + new Vector2(-8f, 7f), at + new Vector2(8f, -7f), 1.5f, ink);
+                break;
+
+            case Favour.Distraction:
+                // Something dropped, and the noise of it going out.
+                canvas.Disc(at, 2.5f, ink);
+                canvas.Ring(at, 5f, 1f, ink);
+                canvas.Ring(at, 8f, 1f, ink);
                 break;
 
             default:

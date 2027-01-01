@@ -41,7 +41,15 @@ public sealed partial class SoundDirector
                     break;
 
                 case SimEventKind.FavourAsked:
-                    _player.Play(FavourTune((Favour)simEvent.Detail), FavourVolume);
+                    _player.Play(FavourTune((Favour)simEvent.Detail, sim.Level.Def.Mission?.Favours?.From), FavourVolume);
+                    break;
+
+                case SimEventKind.FavourDone when (Favour)simEvent.Detail == Favour.Distraction:
+                    Placed(sim, Sounds.LockerShut, simEvent.Position, SteelMetres);
+                    break;
+
+                case SimEventKind.FavourDone when (Favour)simEvent.Detail == Favour.Comms:
+                    _player.Play(Sounds.RadioVoice, FavourVolume);
                     break;
 
                 case SimEventKind.FavourRefused:
@@ -102,6 +110,9 @@ public sealed partial class SoundDirector
     public const float FavourVolume = 0.7f;
 
     /// <summary>Whose tune a favour comes in on: Sparrow's take things away and nobody knows, Eagle's add things and everybody does (ACT3). Pure.</summary>
-    public static string FavourTune(Favour favour) =>
-        favour is Favour.Camera or Favour.Lights or Favour.Lock or Favour.Telephone or Favour.Shot ? Sounds.SparrowComing : Sounds.EagleComing;
+    /// <param name="favour">Which.</param>
+    /// <param name="from">Who does them all in this level, if one of the two does (<see cref="FavoursDef.From"/>).</param>
+    public static string FavourTune(Favour favour, string? from = null) =>
+        from is not null ? from == "sparrow" ? Sounds.SparrowComing : Sounds.EagleComing
+        : favour is Favour.Comms or Favour.Alarm or Favour.Camera or Favour.Lights or Favour.Lock or Favour.Telephone or Favour.Shot ? Sounds.SparrowComing : Sounds.EagleComing;
 }

@@ -49,9 +49,27 @@ public sealed class JetViewTests
     public void EveryPieceOfIt_IsPaintedInSomethingThereIs_AndItIsLightEnoughToDraw()
     {
         HashSet<string> painted = [.. TextureCatalog.All.Select(spec => spec.Name)];
-        VehicleModel[] models = [JetView.Hull(), JetView.Canopy(), JetView.Cockpit()];
+        VehicleModel[] models = [JetView.Hull(), JetView.Canopy(), JetView.Lining(), JetView.Cockpit(), JetView.Stick(), JetView.StickHand(), JetView.Throttles(), JetView.ThrottleHand()];
         Assert.All(models.SelectMany(model => model.Builders.Keys), name => Assert.Contains(name, painted));
-        Assert.InRange(models.Sum(model => model.Builders.Values.Sum(mesh => mesh.TriangleCount)), 150, 700);
+        Assert.InRange(models.Sum(model => model.Builders.Values.Sum(mesh => mesh.TriangleCount)), 400, 1300);
+    }
+
+    [Fact]
+    public void TheStick_GoesWhereTheHandTakesIt()
+    {
+        GameSim sim = InTheSeat();
+        for (int i = 0; i < 30; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Move = new N.Vector2(1f, -1f) }, Step);
+        }
+
+        Assert.True(sim.JetStick.X > 0.5f && sim.JetStick.Y > 0.9f);
+        for (int i = 0; i < 90; i++)
+        {
+            sim.Step(PlayerCommand.Idle, Step);
+        }
+
+        Assert.InRange(sim.JetStick.Length(), 0f, 0.05f);
     }
 
     [Fact]

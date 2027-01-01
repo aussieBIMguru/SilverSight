@@ -47,7 +47,29 @@ public sealed partial class GameSim
     private int _favoursLeft = -1;
     private double _favourFrom;
 
-    private FavoursDef? FavoursOffered => Level.Def.Mission?.Favours;
+    private FavoursDef? FavoursOffered => Level.Def.Mission?.Favours is FavoursDef def && (def.Until is not string until || Mission.StateOf(until) != ObjectiveState.Done) ? def : null;
+
+    /// <summary>How long the radios are jammed, the alarms are quiet, and heads stay turned, in seconds; and how far off a bang turns them, in metres.</summary>
+    public const float CommsJammedSeconds = 20f, AlarmsQuietSeconds = 30f, HeadsTurnedSeconds = 8f, HeadsTurnedMetres = 16f;
+
+    private (Favour Kind, double Until)? _favourRunning;
+
+    /// <summary>The last favour done that lasts a while, and how many seconds of it are left; null once there are none.</summary>
+    public (Favour Kind, float SecondsLeft)? FavourRunning => _favourRunning is { } running && running.Until > Seconds ? (running.Kind, (float)(running.Until - Seconds)) : null;
+
+    /// <summary>How long a favour lasts once it is done, in seconds; 0 for one that is over at once.</summary>
+    private static float LastsFor(Favour favour) => favour switch
+    {
+        Favour.Camera => CameraBlindSeconds,
+        Favour.Lights => LightsOutSeconds,
+        Favour.Lock => DoorLockedSeconds,
+        Favour.DroneGun => GunOursSeconds,
+        Favour.Smoke => SmokeSeconds,
+        Favour.Comms => CommsJammedSeconds,
+        Favour.Alarm => AlarmsQuietSeconds,
+        Favour.Distraction => HeadsTurnedSeconds,
+        _ => 0f,
+    };
 
     /// <summary>How many favours are left, or −1 where nobody is there to do one.</summary>
     public int FavoursLeft => FavoursOffered is not FavoursDef def ? -1
@@ -76,6 +98,9 @@ public sealed partial class GameSim
         Favour.ThreeShots => "THREE SHOTS",
         Favour.DroneGun => "TURN THE GUN",
         Favour.Smoke => "SMOKE",
+        Favour.Comms => "JAM THEIR RADIOS",
+        Favour.Alarm => "SILENCE THE ALARM",
+        Favour.Distraction => "MAKE A NOISE",
         _ => "START A FIGHT",
     };
 
@@ -243,6 +268,12 @@ public sealed partial class GameSim
             case Favour.Fight:
                 at = def.Front ?? at;
                 return def.Front is null ? "THERE'S NOBODY HERE TO FIGHT." : null;
+
+            case Favour.Comms:
+                return null;
+
+            case Favour.Alarm:
+                return Guards.HasAlarms || Guards.AlarmOn ? null : "THERE'S NO ALARM HERE.";
         }
 
         // A door or a room: whatever the middle of the view rests on.
@@ -252,6 +283,13 @@ public sealed partial class GameSim
         }
 
         at = hit.Point;
+        if (kind == Favour.Distraction)
+        {
+            // Just this side of what was looked at. A man looked at is looked past: it is the place that matters.
+            at -= forward * 0.2f;
+            return Guards.WouldTurnTo(at, HeadsTurnedMetres) > 0 ? null : "NOBODY WOULD HEAR IT THERE.";
+        }
+
         if (kind == Favour.Lock)
         {
             target = hit.Kind == RayHitKind.Door ? hit.Index : -1;
@@ -325,7 +363,13 @@ public sealed partial class GameSim
             return;
         }
 
-        _favourFrom = Seconds + FavoursOffered!.WaitSeconds;
+        // The last one may land after they have ended.
+        _favourFrom = Seconds + Level.Def.Mission!.Favours!.WaitSeconds;
+        if (LastsFor(coming.Kind) is > 0f and float lasts)
+        {
+            _favourRunning = (coming.Kind, Seconds + lasts);
+        }
+
         Events.Add(new SimEvent(SimEventKind.FavourDone, coming.Target, coming.At, Detail: (int)coming.Kind));
     }
 
@@ -369,6 +413,17 @@ public sealed partial class GameSim
             case Favour.Smoke:
                 State.Smoke[target] = SmokeSeconds;
                 return true;
+
+            case Favour.Comms:
+                Guards.Jam(CommsJammedSeconds);
+                return true;
+
+            case Favour.Alarm:
+                Guards.QuietAlarms(AlarmsQuietSeconds, Events);
+                return true;
+
+            case Favour.Distraction:
+                return Guards.TurnHeads(at, HeadsTurnedMetres, HeadsTurnedSeconds) > 0;
 
             case Favour.DroneGun:
                 DroneGunState gun = DroneGuns[target];

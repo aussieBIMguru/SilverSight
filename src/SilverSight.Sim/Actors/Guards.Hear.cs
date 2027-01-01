@@ -88,7 +88,7 @@ public sealed partial class Guards
                 continue;
             }
 
-            if (i != except && Hears(i, heardAt, heardRoom, loudnessMetres, out float strength))
+            if (i != except && Reached(_figures.States[_guards[i].Figure].Room, heardRoom) && Hears(i, heardAt, heardRoom, loudnessMetres, out float strength))
             {
                 heard[count] = i;
                 how[count++] = strength;

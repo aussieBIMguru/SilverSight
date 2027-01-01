@@ -60,6 +60,9 @@ public sealed partial class GameSim
     /// <summary>How quickly its nose follows where it is going, per second. A first guess.</summary>
     private const float JetNoseFollows = 1.8f;
 
+    /// <summary>How quickly the stick goes where the hand takes it, per second. A first guess.</summary>
+    private const float JetStickFollows = 9f;
+
     /// <summary>How long it is said that the pull was too soon, in seconds. A first guess.</summary>
     private const float JetSaysTooSoon = 1.1f;
 
@@ -83,6 +86,9 @@ public sealed partial class GameSim
 
     /// <summary>How far the throttle is open, 0 to 1.</summary>
     public float JetThrottle { get; private set; }
+
+    /// <summary>Where the pilot has the stick: X to the right and Y back, each −1 to 1.</summary>
+    public Vector2 JetStick { get; private set; }
 
     /// <summary>What Use would do at it, or what there is to do in it; empty for nothing.</summary>
     public UsePrompt JetPrompt { get; private set; } = UsePrompt.None;
@@ -264,6 +270,7 @@ public sealed partial class GameSim
         _jetTooSoon = MathF.Max(0f, _jetTooSoon - stepSeconds);
         bool pulling = command.Move.Y < JetPullsAt || command.IsHeld(CommandButtons.Jump), pulled = pulling && !_jetPulled;
         _jetPulled = pulling;
+        StickTo(new Vector2(_jetSteer, pulling ? 1f : 0f), stepSeconds);
 
         bool onDeck = JetAlong < def.RunMetres;
         JetThrottle = onDeck && _jetLock <= 0f ? Math.Clamp(command.Move.Y, 0f, 1f) : 0f;
@@ -325,6 +332,8 @@ public sealed partial class GameSim
             : JetSpeed < 1f ? new UsePrompt("PUSH FORWARD", 0f, true) : UsePrompt.None;
     }
 
+    private void StickTo(Vector2 to, float stepSeconds) => JetStick += (to - JetStick) * MathF.Min(1f, JetStickFollows * stepSeconds);
+
     private void NoseTo(float pitch, float stepSeconds) => JetPitch += (pitch - JetPitch) * MathF.Min(1f, JetNoseFollows * stepSeconds);
 
     /// <summary>One step of climbing away, which it goes on doing once it is over.</summary>
@@ -334,6 +343,7 @@ public sealed partial class GameSim
         JetSpeed = MathF.Min(JetAirSpeed, JetSpeed + JetAirQuickens * stepSeconds);
         _jetRise = MathF.Min(JetClimbs, _jetRise + JetClimbQuickens * stepSeconds);
         float turning = JetStage == JetStage.Over ? 1f : Smooth(Math.Clamp((JetSeconds - JetTurnsAfter) / 2f, 0f, 1f));
+        StickTo(new Vector2(turning * 0.5f, 0.7f * (1f - turning)), stepSeconds);
         NoseTo(JetNoseUp + (JetLevels - JetNoseUp) * turning, stepSeconds);
         JetRoll = -JetLeans * turning;
         JetYaw -= JetTurns * turning * stepSeconds;

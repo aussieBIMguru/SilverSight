@@ -197,6 +197,11 @@ public sealed partial class Guards
             }
         }
 
+        if (ThinkDrawn(index, stepSeconds))
+        {
+            return;
+        }
+
         switch (guard.Mind)
         {
             case GuardMind.Post:

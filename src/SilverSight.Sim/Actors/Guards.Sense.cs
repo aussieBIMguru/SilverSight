@@ -171,6 +171,7 @@ public sealed partial class Guards
             time *= player.Speed > Tuning.RunningAbove ? Tuning.RunTimeScale : 1f;
             time *= guard.Alert ? Tuning.AlertTimeScale : 1f;
             time *= guard.InHabit ? Tuning.HabitTimeScale : 1f;
+            time *= LooksPast(guard, body.Position, player.Feet) ? DrawnTimeScale : 1f;
             time *= Tuning.DifficultyTimeScale;
             if (Disguised && !guard.HasSpotted && !DoubtsUniform(guard, player, distance, ref time))
             {

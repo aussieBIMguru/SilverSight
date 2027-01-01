@@ -143,6 +143,7 @@ public sealed partial class Guards
         SampleLightOnPlayer(player, seconds);
         NoteFault(player);
         GiveWayToThoseHeTrusts();
+        StepJammed(stepSeconds);
         StepWaves(stepSeconds, events);
         StepGroup(stepSeconds);
         _steps++;

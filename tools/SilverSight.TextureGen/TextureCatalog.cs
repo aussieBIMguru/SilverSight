@@ -771,6 +771,11 @@ public static class TextureCatalog
         new("mask_kurayami", Tiling.None, PeoplePainters.MaskKurayami),
         new("wrap_kurayami", Tiling.None, PeoplePainters.WrapKurayami),
         new("cloth_ink", Tiling.Both, PeoplePainters.ClothInk),
+
+        // CARRIER (R66)
+        new("jet_skin", Tiling.Both, JetPainters.Skin),
+        new("jet_board_glow", Tiling.None, JetPainters.Board),
+        new("jet_engines_glow", Tiling.None, JetPainters.Engines),
     ];
 }
 

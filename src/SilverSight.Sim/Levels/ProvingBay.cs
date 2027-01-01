@@ -94,9 +94,9 @@ public static class ProvingBay
             Senses = new SensesDef { Vigilant = true },
 
             // One of each, to be tried as often as anybody likes: a mission has four, three or two.
-            Favours = new FavoursDef(Favour.Shot, Favour.ThreeShots, Favour.Camera, Favour.Lights, Favour.Lock, Favour.Telephone, Favour.DroneGun, Favour.Smoke, Favour.Fight)
+            Favours = new FavoursDef(Favour.Shot, Favour.ThreeShots, Favour.Camera, Favour.Lights, Favour.Lock, Favour.Telephone, Favour.DroneGun, Favour.Smoke, Favour.Fight, Favour.Comms, Favour.Alarm, Favour.Distraction)
             {
-                Counts = [9, 9, 9], Telephones = [new Vector3(-9f, 1f, -0.7f)], Front = new Vector3(5f, 1f, 7f),
+                Counts = [12, 12, 12], Telephones = [new Vector3(-9f, 1f, -0.7f)], Front = new Vector3(5f, 1f, 7f),
             },
             Listening =
             [
@@ -211,6 +211,9 @@ public static class ProvingBay
         b.Prop("yard.desk", yard, new Vector3(-9.8f, 0f, -1.1f), new Vector3(-8.2f, 0.8f, -0.2f), "wood_polished");
         b.Prop("yard.telephone", yard, new Vector3(-9.15f, 0.8f, -0.8f), new Vector3(-8.85f, 0.94f, -0.55f), "gun_black");
         b.Prop("store.locker", store, new Vector3(-20.2f, 0f, -25f), new Vector3(-19.6f, 1.95f, -23.8f), "lockers");
+
+        // An alarm to be silenced (R66).
+        b.Button("yard.alarm", yard, new Vector3(-20.17f, 1.3f, -7f), ButtonAction.Alarm, "button_hurt");
         b.Guard("yard.post", yard, new Vector3(-18.6f, 0f, -3f), 45f, new GuardDef(GuardKind.Soldier), "helmet_guard");
     }
 

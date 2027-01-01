@@ -36,7 +36,7 @@ public sealed partial class Guards
     /// <summary>Buttons whose wire has been cut somewhere else, as a bit each: whole to look at, and they ring nothing.</summary>
     private long _buttonsCut;
 
-    private bool ButtonWorks(int slot) => !_buttonBroken[slot] && (_buttonsCut & (1L << slot)) == 0;
+    private bool ButtonWorks(int slot) => !AlarmsQuiet && !_buttonBroken[slot] && (_buttonsCut & (1L << slot)) == 0;
 
     /// <summary>Whether pressing an alarm button would do nothing: shot out, or its wire cut. The index is the button's in the level.</summary>
     public bool IsAlarmButtonDead(int button)
@@ -397,7 +397,7 @@ public sealed partial class Guards
     /// <param name="button">The button pressed, or −1.</param>
     public void RaiseAlarmAt(Vector3 position, int room, List<SimEvent> events, int button = -1)
     {
-        if (AlarmOn)
+        if (AlarmOn || AlarmsQuiet)
         {
             return;
         }

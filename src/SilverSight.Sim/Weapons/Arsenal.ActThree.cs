@@ -164,7 +164,7 @@ public static partial class Arsenal
     /// The Mockingbird: a handset that speaks in somebody's own sergeant's voice. The trigger sends whoever is looked at to some
     /// other part of the place. Each falls for it once (R63).
     /// </summary>
-    public static WeaponDefinition Spoofer => _spoofer ??= Blinker with { Id = "mockingbird", Name = "MOCKINGBIRD", RechargeSeconds = 20f };
+    public static WeaponDefinition Spoofer => _spoofer ??= Blinker with { Id = "mockingbird", Name = "MOCKINGBIRD", RechargeSeconds = 45f };
 
     /// <summary>The Long Ear: a distance microphone. Held on somebody with the trigger down, it hears what they say, through glass and all (R63).</summary>
     public static WeaponDefinition LongEar => _longEar ??= Camera with { Id = "long_ear", Name = "LONG EAR", Inert = true, MagazineSize = 1, StartingMagazine = 1, NoiseMetres = 0f, MaxNoiseMetres = 0f };

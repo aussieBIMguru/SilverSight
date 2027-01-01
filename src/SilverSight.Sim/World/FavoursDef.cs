@@ -23,6 +23,12 @@ public enum Favour
     Smoke,
     /// <summary>A fight at the front: whoever is free goes to it.</summary>
     Fight,
+    /// <summary>Their radios are jammed: a shout or a shot brings nobody from another room (R66).</summary>
+    Comms,
+    /// <summary>A ringing alarm stops, and none can be raised for a while (R66).</summary>
+    Alarm,
+    /// <summary>A bang where the player looks: whoever is near turns to it for a few seconds, and doesn't leave his post (R66).</summary>
+    Distraction,
 }
 
 /// <summary>
@@ -40,6 +46,12 @@ public sealed record FavoursDef(params Favour[] Kinds)
 
     /// <summary>Seconds from the call to its being done: the partner's tune plays in them. A first guess.</summary>
     public float LandsSeconds { get; init; } = 1.2f;
+
+    /// <summary>The objective that ends them once it is done, such as meeting the partner; null for never.</summary>
+    public string? Until { get; init; }
+
+    /// <summary>Who does them all, "eagle" or "sparrow", for the tune they come in on; null for each by its kind.</summary>
+    public string? From { get; init; }
 
     /// <summary>Where the telephones are that can be rung.</summary>
     public Vector3[] Telephones { get; init; } = [];

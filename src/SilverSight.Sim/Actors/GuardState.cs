@@ -250,6 +250,10 @@ public sealed class GuardState
     internal Vector3 LostTo;
     internal float LostIn;
 
+    // What he has been made to look at, and seconds left of looking at it (Guards.Jammed.cs).
+    internal Vector3 DrawnTo;
+    internal float DrawnLeft;
+
     /// <summary>How far he has got with coming in through a window (Guards.Breach.cs).</summary>
     public BreachStage Breach { get; internal set; }
 
