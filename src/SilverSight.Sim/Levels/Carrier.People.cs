@@ -12,8 +12,11 @@ public static partial class Carrier
     /// <inheritdoc cref="Eagle"/>
     public const float WatchmanRunsAfter = 3f, SailorRunsAfter = 1f;
 
-    /// <summary>The waves: the patrol that comes through while Quill works, the men on each helicopter's ropes, those behind the deck houses, and the two lots who come for Eagle.</summary>
-    public const int PatrolWave = 3, FirstLot = 4, SecondLot = 5, ThirdLot = 6, FirstRush = 7, SecondRush = 8;
+    /// <summary>Behind the two deck houses, out of sight from the whole of the deck aft of them: where men come from who come on their feet.</summary>
+    private static readonly (float X, float Z)[] BehindTheHouses = [(20.6f, -73.4f), (-20.6f, -73.4f), (19.3f, -73.4f), (-19.3f, -73.4f)];
+
+    /// <summary>The waves: the watchmen who turn out for an alarm, the patrol that comes through while Quill works, the men on each helicopter's ropes, those behind the deck houses, and the two lots who come for Eagle.</summary>
+    public const int TurnoutWave = 1, PatrolWave = 3, FirstLot = 4, SecondLot = 5, ThirdLot = 6, FirstRush = 7, SecondRush = 8;
 
     private const string SailorClothes = "sailor", WatchClothes = "navy_watch", OfficerClothes = "navy_officer", CookClothes = "waiter", WorksClothes = "lair_worker", DeckClothes = "ground_agent", MeridianClothes = "shadow", HeavyClothes = "shadow_elite";
 
@@ -25,9 +28,9 @@ public static partial class Carrier
     [
         (FirstLot, "first", [(FirstHover.X - 1.5f, FirstHover.Y), (FirstHover.X + 1.5f, FirstHover.Y)], [3, 4, 5]),
         (SecondLot, "second", [(SecondHover.X - 1.5f, SecondHover.Y), (SecondHover.X + 1.5f, SecondHover.Y)], [3, 4, 5]),
-        (ThirdLot, "third", [(22.8f, -69f), (-22.8f, -69f), (22.8f, -67f), (-22.8f, -67f)], [2, 3, 4]),
-        (FirstRush, "rush", [(22.8f, -69f), (-22.8f, -69f), (22.8f, -67f), (-22.8f, -67f)], [2, 3, 4]),
-        (SecondRush, "last", [(-22.8f, -69f), (22.8f, -69f), (-22.8f, -67f), (22.8f, -67f)], [2, 3, 4]),
+        (ThirdLot, "third", BehindTheHouses, [2, 3, 4]),
+        (FirstRush, "rush", BehindTheHouses, [2, 3, 4]),
+        (SecondRush, "last", BehindTheHouses, [2, 3, 4]),
     ];
 
     /// <summary>The ids of everybody in the Meridian's pay, whose deaths nobody is asked about.</summary>
@@ -38,8 +41,8 @@ public static partial class Carrier
         static GuardDef From(GuardDef guard, string clearance) => guard with { From = clearance };
 
         // The lookout has no gun: whoever is halfway up a chain can't do anything about one.
-        // He looks along the bow for a few seconds, and then out to sea for as many: that and his light are what there is to wait for.
-        Crew(b, "lookout", Lookout, 7.6f, -251.7f, FaceNorth, Sailor with { RunsForAlarmAfter = 2.5f }, WatchClothes, (6.5f, -251.4f, FaceWest));
+        // He looks along the bow all the time, and sees what his light is on and nothing else: so the light is the one thing to wait for.
+        Crew(b, "lookout", Lookout, 6.5f, -251.4f, FaceWest, Sailor with { RunsForAlarmAfter = 4f, Dazzled = true }, WatchClothes);
         Crew(b, "chain.hand", ChainRoom, 6.2f, -238.4f, FaceEast, Sailor, WorksClothes);
         Crew(b, "chain.watch", ChainRoom, -6.8f, -238.4f, FaceSouth, From(Watchman, FromCovert), WatchClothes, (1.6f, -238.2f, FaceNorth));
 
@@ -78,8 +81,14 @@ public static partial class Carrier
         Crew(b, "computer.hand", Computers, -9.6f, -149f, FaceSouth, Sailor, SailorClothes, (-9.6f, -133f, FaceNorth));
 
         // Nobody knows anything is wrong: they come through the computers because they always do.
-        Crew(b, "patrol.1", ReadyRoom, -9.8f, -129.8f, FaceEast, Watchman with { Wave = PatrolWave, Hidden = true, Torch = true }, WatchClothes, (-2.9f, -139f, FaceNorth), (-13.2f, -149f, FaceSouth), (-13.2f, -133f, FaceEast));
-        Crew(b, "patrol.2", ReadyRoom, -9.8f, -126.4f, FaceEast, From(Watchman, FromSecret) with { Wave = PatrolWave, Hidden = true, Torch = true }, WatchClothes, (-6.1f, -133f, FaceNorth), (-6.1f, -149f, FaceWest));
+        Crew(b, "patrol.1", ReadyRoom, -9.8f, -129.8f, FaceEast, Watchman with { Wave = PatrolWave, Hidden = true, OnRounds = true, Torch = true }, WatchClothes, (-2.9f, -139f, FaceNorth), (-13.2f, -149f, FaceSouth), (-13.2f, -133f, FaceEast));
+        Crew(b, "patrol.2", ReadyRoom, -9.8f, -126.4f, FaceEast, From(Watchman, FromSecret) with { Wave = PatrolWave, Hidden = true, OnRounds = true, Torch = true }, WatchClothes, (-6.1f, -133f, FaceNorth), (-6.1f, -149f, FaceWest));
+
+        // And three who turn out for an alarm. Where one doesn't fail the mission, it has to cost something.
+        foreach ((int number, float x, float z) in ((int, float, float)[])[(1, -4f, -130.2f), (2, -3.4f, -125.2f), (3, -5f, -125.2f)])
+        {
+            Crew(b, $"turnout.{number}", ReadyRoom, x, z, FaceEast, Watchman with { Wave = TurnoutWave, Hidden = true }, WatchClothes);
+        }
 
         BuildDeckCrew(b);
         b.Ally(Eagle, Island, new Vector3(18.6f, 0f, -112.2f), 50f, "eaglet");

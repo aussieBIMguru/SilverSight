@@ -331,7 +331,14 @@ public sealed record PadDef(string Id, string Room, Vector3 Position, float YawD
 /// <param name="BottomY">Height of its foot.</param>
 /// <param name="TopY">Height of its top, usually the sill of the portal above it.</param>
 /// <param name="Texture">Texture name.</param>
-public sealed record LadderDef(string Id, string Room, Vector2 A, Vector2 B, float BottomY, float TopY, string Texture);
+public sealed record LadderDef(string Id, string Room, Vector2 A, Vector2 B, float BottomY, float TopY, string Texture)
+{
+    /// <summary>How fast it is climbed, as a share of the usual: a wet chain is slower than rungs (CARRIER).</summary>
+    public float Speed { get; init; } = 1f;
+
+    /// <summary>True for one the player can't step or jump off part-way: it is held on to until the foot or the top of it.</summary>
+    public bool Holds { get; init; }
+}
 
 /// <summary>A place to sit: the player can take it if nobody is in it.</summary>
 /// <param name="Id">Stable id.</param>
@@ -453,6 +460,18 @@ public sealed record GuardDef(
 
     /// <summary>What his chance to hit is multiplied by, on top of the level's and the clearance's own: a man firing into a blizzard (ESCAPE's walls). Below 1, his misses miss even with the muzzle against you.</summary>
     public float Aim { get; init; } = 1f;
+
+    /// <summary>
+    /// True for a man held back for a wave (<see cref="Wave"/>) who is only on his rounds when he comes (CARRIER's patrol): he finds the
+    /// fallen, holds and searches as anybody does. Without it a late wave is taken for men storming a house, who step over them.
+    /// </summary>
+    public bool OnRounds { get; init; }
+
+    /// <summary>
+    /// True for somebody stood behind a searchlight (CARRIER's lookout): their eyes are no good for the dark beside it, so they see the
+    /// player only where there is light on them. Then the light is the one thing to wait for.
+    /// </summary>
+    public bool Dazzled { get; init; }
 
     /// <summary>
     /// True for a man who only watches (TRIAL's Pemberton): unarmed and without a word, he walks his round and goes to

@@ -10,7 +10,10 @@ public static partial class Carrier
     public const string Chain = "chain.climb", Searchlight = "bow.searchlight";
 
     /// <summary>Seconds the light takes over one sweep there and back, and how wide it swings, in degrees: the gap between is the time there is to get past. First guesses.</summary>
-    public const float SearchlightSeconds = 9f, SearchlightSwings = 78f;
+    public const float SearchlightSeconds = 16f, SearchlightSwings = 78f;
+
+    /// <summary>How fast the chain is climbed, as a share of a ladder: hand over hand, and wet. At a ladder's speed the whole climb was six seconds. A first guess.</summary>
+    public const float ChainSpeed = 0.5f;
 
     private static void BuildBow(LevelBuilder b, List<string> trouble)
     {
@@ -38,7 +41,7 @@ public static partial class Carrier
             b.Scenery($"chain.link.{link}", Boat, new Vector3(flat ? -wide : -0.07f, y, Hull - (flat ? 0.12f : 0.17f)), new Vector3(flat ? wide : 0.07f, MathF.Min(y + pitch + 0.1f, LowY - 0.02f), Hull - (flat ? 0.03f : 0.01f)), "chain_steel", 0.6f);
         }
 
-        b.Ladder(Chain, Boat, new Vector2(-0.45f, Hull), new Vector2(0.45f, Hull), BoatY, LowY, "clear");
+        b.Ladder(new LadderDef(Chain, Boat, new Vector2(-0.45f, Hull), new Vector2(0.45f, Hull), BoatY, LowY, "clear") { Speed = ChainSpeed, Holds = true });
         b.Box(Hawse, -1f, Hull, 1f, -247f, LowY, LowY + 2.1f, new RoomLook("hull_rust", "hull_rust", "hull_rust"), room => Below(0.16f)(room) with { EdgeTextures = ["haze_grey"] });
         b.Link(Boat, Hawse);
         b.Scenery("hawse.lip", Boat, new Vector3(-1.25f, LowY - 0.25f, Hull - 0.12f), new Vector3(1.25f, LowY, Hull), "hull_rust", 1f);
@@ -81,7 +84,9 @@ public static partial class Carrier
             .Hang(North, -5.6f, 3f, 1.4f, 2.1f, "pipes", 1.2f, 0.2f).Hang(North, 5.6f, 3f, 1.4f, 2.1f, "pipes", 1.2f, 0.2f).Hang(South, 3.6f, 1f, 1.3f, 1.9f, "notice_board", 1f).Hang(West, -241f, 1f, 1.1f, 1.8f, "lifebelt", 0.8f)
             .Lamp(WhiteLamp * 0.7f, 8f, (4.4f, -238.4f)).Lamp(RedLamp, 6f, (-3f, -235f)).Beacon(8.6f, 2.7f, -234.4f);
         Locker(b, ChainRoom, -9f, -237.6f, -8.3f, -234.9f);
-        b.Button("alarm.chain", ChainRoom, new Vector3(8.97f, LowY + 1.3f, -239f), ButtonAction.Alarm, "button_hurt");
+
+        // Across the room from the man at work in it: two steps from him, and no dart could have been quick enough.
+        b.Button("alarm.chain", ChainRoom, new Vector3(-8.97f, LowY + 1.3f, -243.5f), ButtonAction.Alarm, "button_hurt");
     }
 
     private static void BuildEngines(LevelBuilder b, List<string> trouble)

@@ -393,9 +393,11 @@ public sealed partial class GameSim
         StepCapture(stepSeconds);
         StepFugitive(stepSeconds);
         StepAllies(stepSeconds);
+
+        // Before the partner, who would otherwise have a step in which the crew are still fair game.
+        StepTruce(stepSeconds);
         StepPartner(stepSeconds);
         StepPlug(stepSeconds);
-        StepTruce(stepSeconds);
         StepStormDoors(stepSeconds);
         StepParties(stepSeconds);
         StepReinforcements(stepSeconds);
@@ -460,7 +462,14 @@ public sealed partial class GameSim
             (string id, int count) = Devices.WeaponsFound.Dequeue();
             if (Arsenal.Find(id) is WeaponDefinition left)
             {
-                TakeWeapon(count > 0 ? left with { StartingMagazine = count } : left);
+                if (count > 0 && left.Kind == WeaponKind.Gun)
+                {
+                    TakeWeapon(left, count);
+                }
+                else
+                {
+                    TakeWeapon(count > 0 ? left with { StartingMagazine = count } : left);
+                }
             }
         }
 
@@ -552,12 +561,19 @@ public sealed partial class GameSim
     /// A weapon comes into the player's hands (R9): one already carried gives its magazine as ammunition, a
     /// new one joins the number keys. You carry everything you find.
     /// </summary>
-    public void TakeWeapon(WeaponDefinition weapon)
+    /// <param name="weapon">What it is.</param>
+    /// <param name="rounds">How many rounds come with it in all, or 0 for what it holds: a pistol that holds one dart is no find by itself.</param>
+    public void TakeWeapon(WeaponDefinition weapon, int rounds = 0)
     {
-        int slot = Weapons.Give(weapon, out bool isNew);
-        Events.Add(new SimEvent(SimEventKind.GunPickedUp, -1, Player.Position, weapon.MagazineSize, Detail: slot));
+        int all = Math.Max(weapon.MagazineSize, rounds), slot = Weapons.Give(weapon, out bool isNew);
+        if (all > weapon.MagazineSize)
+        {
+            Weapons.AddAmmo(slot, all - weapon.MagazineSize);
+        }
+
+        Events.Add(new SimEvent(SimEventKind.GunPickedUp, -1, Player.Position, all, Detail: slot));
         Messages.Add(isNew ? "PICKED UP " + weapon.Name
-            : weapon.Kind == WeaponKind.Gun ? $"{weapon.Name}: {weapon.MagazineSize} ROUNDS"
+            : weapon.Kind == WeaponKind.Gun ? $"{weapon.Name}: {all} ROUNDS"
             : weapon.Name);
     }
 

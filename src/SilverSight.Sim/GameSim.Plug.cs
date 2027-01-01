@@ -27,6 +27,9 @@ public sealed partial class GameSim
     /// <summary>How near it somebody who has found the player must be to put a stop to it, in metres. A first guess.</summary>
     public const float PlugFoundMetres = 24f;
 
+    /// <summary>How far through it is, 0 to 1, when the patrol comes even if the player is looking at where it comes from. A first guess.</summary>
+    private const float PatrolWaitsUntil = 0.5f;
+
     private int _plugDevice = -2;
     private float _plugWorked;
     private bool _plugPatrolSent, _plugBegun, _plugFarSaid;
@@ -74,7 +77,7 @@ public sealed partial class GameSim
             SayOnTheAir(def.Begins);
         }
 
-        bool near = Vector3.DistanceSquared(at, Player.Position) <= def.Metres * def.Metres;
+        bool near = Vector3.DistanceSquared(at, Player.Position) <= def.Metres * def.Metres && (def.Room is not string inside || (Player.Room >= 0 && Level.Rooms[Player.Room].Def.Id == inside));
         PlugStage = near ? PlugStage.Running : PlugStage.TooFar;
         if (!near)
         {
@@ -89,8 +92,9 @@ public sealed partial class GameSim
 
         _plugWorked += stepSeconds;
         PlugProgress = Math.Clamp(_plugWorked / MathF.Max(1f, Of(def.Seconds)), 0f, 1f);
-        if (!_plugPatrolSent && def.Patrol > 0 && PlugProgress >= def.PatrolAt)
+        if (!_plugPatrolSent && def.Patrol > 0 && PlugProgress >= def.PatrolAt && (PlugProgress >= PatrolWaitsUntil || !PartyInView(def.Patrol)))
         {
+            // Not out of thin air while the player is looking at the place, unless they look at it half the time there is.
             _plugPatrolSent = true;
             Guards.PostUnwarned(def.Patrol);
             SayOnTheAir(def.PatrolComes);
@@ -122,6 +126,12 @@ public sealed partial class GameSim
         for (int g = 0; g < Guards.All.Count; g++)
         {
             GuardState guard = Guards.All[g];
+            if (guard.Def.Unarmed && Guards.AlarmOn)
+            {
+                // On the floor with his hands over his head: he still sees the player, and pulls nothing out.
+                continue;
+            }
+
             if (guard is { SeesPlayer: true, HasSpotted: true, Senseless: false } && guard.Mind is not (GuardMind.HandsUp or GuardMind.Down or GuardMind.Reserve)
                 && Vector3.DistanceSquared(Guards.BodyOf(g).Position, at) < PlugFoundMetres * PlugFoundMetres)
             {

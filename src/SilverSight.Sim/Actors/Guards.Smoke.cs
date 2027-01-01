@@ -153,7 +153,7 @@ public sealed partial class Guards
         {
             SetMind(index, GuardMind.Post);
         }
-        else if (guard.Wave >= SiegeDef.FirstWave)
+        else if (Storms(guard))
         {
             GoTo(index, guard.Interest, Tuning.WarySpeed);
         }

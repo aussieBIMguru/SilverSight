@@ -29,6 +29,9 @@ public sealed partial class Guards
         StopFiring(guard);
         Halt(index);
         guard.Truce = true;
+
+        // Not one of those out looking any more: counted as one, he kept the newcomers from being sent.
+        guard.Responding = guard.ClosingIn = false;
         if (guard.Seated)
         {
             StandUp(index);

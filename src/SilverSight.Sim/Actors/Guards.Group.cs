@@ -33,7 +33,7 @@ public sealed partial class Guards
     private float _nextTeamIn;
 
     /// <summary>True for a siege's or a party's men: they come straight for the player, and neither hold nor form up.</summary>
-    private static bool Storms(GuardState guard) => guard.Wave >= SiegeDef.FirstWave;
+    private static bool Storms(GuardState guard) => guard.Wave >= SiegeDef.FirstWave && !guard.Def.OnRounds;
 
     /// <summary>Whether a guard answers fire as one of a group: not a man storming a house, nor a colleague who only catches.</summary>
     private bool ActsWithOthers(GuardState guard) => !Storms(guard) && !CatchesNotShoots;
@@ -298,7 +298,7 @@ public sealed partial class Guards
     private bool CanBeRoused(GuardState guard)
     {
         FigureState body = _figures.States[guard.Figure];
-        return !guard.Senseless && !guard.Posed && !body.IsDown && !body.Absent
+        return !guard.Senseless && !guard.Posed && !guard.Truce && !body.IsDown && !body.Absent
             && guard.Mind is not (GuardMind.HandsUp or GuardMind.Reserve or GuardMind.Down);
     }
 

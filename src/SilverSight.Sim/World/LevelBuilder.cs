@@ -350,6 +350,9 @@ public sealed partial class LevelBuilder
     public void Ladder(string id, string room, Vector2 a, Vector2 b, float bottomY, float topY, string texture) =>
         _ladders.Add(new LadderDef(id, room, a, b, bottomY, topY, texture));
 
+    /// <summary>Adds a ladder that is more than a ladder: slower, or held on to.</summary>
+    public void Ladder(LadderDef ladder) => _ladders.Add(ladder);
+
     /// <summary>Adds a place to sit, at floor height on the seat itself.</summary>
     public void Seat(string id, string room, Vector3 position, float yawDegrees) => _seats.Add(new SeatDef(id, room, position, yawDegrees));
 

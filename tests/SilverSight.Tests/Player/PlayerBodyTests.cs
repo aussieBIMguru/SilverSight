@@ -323,6 +323,28 @@ public sealed class PlayerBodyTests
         Assert.DoesNotContain(sim.Events, e => e.Kind == SimEventKind.Landed && e.Amount > Tuning.LadderSpeed + 0.5f);
     }
 
+    /// <summary>CARRIER's chain: a step to the side or a jump half-way up was a fall of ten metres on to the boat.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ALadderThatIsHeldOnTo_IsNotJumpedOrSteppedOff(bool holds)
+    {
+        LevelBuilder b = new("chain");
+        b.Box("shaft", -4f, 2f, 6f, 6f, 0f, 12f, TestLevels.Look);
+        b.Box("upper", 0f, -2f, 2f, 2f, 9f, 12f, TestLevels.Look);
+        b.Link("shaft", "upper");
+        b.Ladder(new LadderDef("chain", "shaft", new Vector2(0.6f, 2f), new Vector2(1.4f, 2f), 0f, 9f, "ladder") { Speed = 0.5f, Holds = holds });
+        GameSim sim = new(TestLevels.Built(b), new Vector3(1f, 0f, 2.5f), North);
+        Run(sim, Forward, 3f);
+        float up = sim.Player.Position.Y;
+        Assert.InRange(up, 2.4f, 3.4f);
+
+        Run(sim, PlayerCommand.Idle with { Move = Vector2.UnitX }, 1f);
+        Run(sim, With(PlayerCommand.Idle, CommandButtons.Jump), 1f);
+        Assert.Equal(holds, sim.Player.OnLadder);
+        Assert.Equal(holds, MathF.Abs(sim.Player.Position.Y - up) < 0.1f);
+    }
+
     [Fact]
     public void RandomWandering_NeverLeavesTheLevel_OrEntersAWall()
     {

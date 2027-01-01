@@ -47,7 +47,7 @@ public static partial class Carrier
         Passage = "passage", Duct = "duct", Computers = "computers", ReadyRoom = "ready", Operations = "operations", FlagOffice = "flag", Trunk = "trunk", IslandHead = "island.head", Island = "island", Hangar = "hangar";
 
     /// <summary>The stretches of the flight deck, from the bow aft.</summary>
-    public static IReadOnlyList<string> Decks { get; } = ["deck.1", "deck.2", "deck.3", "deck.4", "deck.5", "deck.6", "deck.7"];
+    public static IReadOnlyList<string> Decks { get; } = ["deck.1", "deck.2", "deck.3", "deck.4", "deck.5", "deck.6", "deck.7", "deck.8"];
 
     private const int North = LevelBuilder.North, East = LevelBuilder.East, South = LevelBuilder.South, West = LevelBuilder.West;
     private const float FaceNorth = 0f, FaceWest = 90f, FaceSouth = 180f, FaceEast = -90f;

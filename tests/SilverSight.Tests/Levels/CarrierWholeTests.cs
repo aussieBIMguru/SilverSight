@@ -270,10 +270,34 @@ internal sealed class CarrierWholeRun
         for (int i = 0; i < 60 * 40 && !Done("aboard") && !Sim.PlayerDead && Sim.Mission.Outcome == MissionOutcome.Playing; i++)
         {
             float turn = MathF.IEEERemainder(MathF.PI - Sim.Player.Yaw, MathF.Tau);
-            Send(PlayerCommand.Idle with { Move = Vector2.UnitY, LookYaw = Math.Clamp(turn, -0.1f, 0.1f), LookPitch = Math.Clamp(0.5f - Sim.Player.Pitch, -0.05f, 0.05f) });
+            Send(PlayerCommand.Idle with { Move = StopsForTheLight && TheLightIsComing() ? Vector2.Zero : Vector2.UnitY, LookYaw = Math.Clamp(turn, -0.1f, 0.1f), LookPitch = Math.Clamp(0.5f - Sim.Player.Pitch, -0.05f, 0.05f) });
         }
 
         return Done("aboard");
+    }
+
+    /// <summary>Whether it stops on the chain for the light, as it is told to, or climbs as if there were none.</summary>
+    public bool StopsForTheLight { get; init; } = true;
+
+    /// <summary>Whether to climb on would be to climb into the light, and to stay is to be out of it: what anybody can see who has watched it swing once.</summary>
+    private bool TheLightIsComing()
+    {
+        const float ahead = 5f;
+        MovingLightDef light = Built.Def.MovingLights.Single(one => one.Id == Carrier.Searchlight);
+        bool Lit(float seconds, float climbed)
+        {
+            LightBeam beam = MovingLights.BeamAt(light, Sim.Seconds + seconds);
+            return MovingLights.Strength(beam, Sim.Player.Position + Vector3.UnitY * (climbed + 0.4f)) > 0.02f || MovingLights.Strength(beam, Sim.Player.Position + Vector3.UnitY * (climbed + 1.5f)) > 0.02f;
+        }
+
+        bool climbingIsLit = false, stayingIsLit = false;
+        for (float t = 0f; t < ahead; t += 0.1f)
+        {
+            climbingIsLit |= Lit(t, t * Sim.Player.Tuning.LadderSpeed * Carrier.ChainSpeed);
+            stayingIsLit |= Lit(t, 0f);
+        }
+
+        return climbingIsLit && !stayingIsLit;
     }
 
     /// <summary>Over the catwalk; down to the stores first, where there is something to fetch.</summary>
@@ -373,7 +397,7 @@ internal sealed class CarrierWholeRun
         Next("the deck");
         Sim.Guards.Frozen = false;
         _ = _rifle.GoTo(18.4f, -109.7f, 20f, 0f) && _rifle.Hold(6f, () => false);
-        (float X, float Z)[] covers = [(10f, -113f), (9.4f, -104f), (-9f, -94f), (8.6f, -88f), (-8f, -78.6f), (9.6f, -70f), (-9.4f, -62f), (7.6f, -48f), (-8f, -41f), (9f, -34.4f), (4.6f, -15f)];
+        (float X, float Z)[] covers = [(10f, -113f), (9.4f, -104f), (-9f, -94f), (8.6f, -88f), (-8f, -78.6f), (9.6f, -70f), (-9.4f, -62f), (7.6f, -48f), (-8f, -41f), (9f, -34.4f), (6.7f, -15f)];
         foreach ((float x, float z) in covers)
         {
             if (!_rifle.GoTo(x, z, 60f, 0f))
@@ -394,7 +418,7 @@ internal sealed class CarrierWholeRun
 
         // Behind the pallets, with them between it and the deck: round the end of them without stopping to shoot, which is where it was hit.
         _dashing = true;
-        bool there = _rifle.GoTo(4.6f, -11.4f, 30f, 0f);
+        bool there = _rifle.GoTo(6.7f, -11.4f, 30f, 0f);
         _dashing = false;
         return there && _rifle.Hold(240f, () => Done("doors"));
     }
@@ -453,18 +477,27 @@ public sealed class CarrierWholeTests(ITestOutputHelper output)
         Assert.True(end.StartsWith("won", StringComparison.Ordinal), end);
     }
 
-    /// <summary>The light is got past by whoever waits for it: there are times to start that it never finds anybody in, and times it does.</summary>
+    /// <summary>The light is got past by whoever stops on the chain for it, whenever they start, and by luck alone by whoever doesn't.</summary>
     [Fact]
-    public void TheClimb_HasMomentsForIt()
+    public void TheClimb_IsForWhoeverStopsForTheLight()
     {
-        string[] seen = new string[18];
-        Parallel.For(0, seen.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
+        const int starts = 18;
+        string[] stopping = new string[starts], not = new string[starts];
+        float[] seconds = new float[starts];
+        Parallel.For(0, starts * 2, new ParallelOptions { MaxDegreeOfParallelism = 4 }, n =>
         {
-            CarrierWholeRun run = new("covert", "near-perfect", 1u, waits: i * 0.5f);
-            seen[i] = (run.TheClimb() ? "up " : "not up ") + run.SeenBy;
+            int i = n / 2;
+            bool stops = n % 2 == 0;
+            CarrierWholeRun run = new("covert", "near-perfect", 1u, waits: i * 0.5f) { StopsForTheLight = stops };
+            (stops ? stopping : not)[i] = (run.TheClimb() ? "up " : "not up ") + run.SeenBy;
+            seconds[i] = stops ? (float)run.Sim.Seconds - run.Waits : seconds[i];
         });
-        output.WriteLine(string.Join("\n", seen.Select((how, i) => $"{i * 0.5f:0.0} s: {how}")));
-        Assert.InRange(seen.Count(one => one == "up "), 5, 15);
+        output.WriteLine(string.Join("\n", stopping.Select((how, i) => $"{i * 0.5f:0.0} s: stopping, {seconds[i]:0.0} s, {how} | not: {not[i]}")));
+        Assert.True(stopping.Count(one => one == "up ") >= 14, "stopping");
+        Assert.True(not.Count(one => one != "up ") >= 7, "not stopping");
+
+        // About the half minute that was asked for, with the wait in the boat and a look round at the top.
+        Assert.InRange(seconds.Average(), 13f, 30f);
     }
 
     [Theory]

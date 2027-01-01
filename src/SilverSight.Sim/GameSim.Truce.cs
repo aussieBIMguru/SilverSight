@@ -87,6 +87,7 @@ public sealed partial class GameSim
         }
 
         Guards.StopAlarm(Events);
+        Guards.AlarmsOver = true;
         _truceFights = new AlliesDef([], def.After) { RangeMetres = def.RangeMetres, HitChance = def.HitChance, MissSpread = def.MissSpread };
     }
 }

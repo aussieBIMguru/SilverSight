@@ -18,6 +18,9 @@ public sealed record PlugDef(string Device, string Objective)
     /// <summary>How far from it the player can be before it waits for them, in metres.</summary>
     public float Metres { get; init; } = 14f;
 
+    /// <summary>The id of the room the player must stay in as well, or null for anywhere that near: CARRIER's could be sat out in the duct, where nobody can come.</summary>
+    public string? Room { get; init; }
+
     /// <summary>The men who come through while it runs (<see cref="GuardDef.Wave"/>), knowing nothing, and how far through it is when they do, 0 to 1. 0 for nobody.</summary>
     public int Patrol { get; init; }
 
@@ -40,10 +43,11 @@ public sealed record PlugDef(string Device, string Objective)
 /// <summary>
 /// The moment the people aboard stop being against the player (CARRIER, R66): a worse lot have come. Whoever isn't one of
 /// <paramref name="Enemies"/> forgets the player, any alarm stops, those with guns fire at the newcomers, badly, and the rest keep down.
-/// To kill one of them still counts.
+/// To kill one of them still counts. The newcomers never fire back at them: everybody aboard is to wake up in the morning (Gavin's rule
+/// for the crew), and a sailor shot by somebody else would be lost with nothing the player could have done.
 /// </summary>
 /// <param name="After">The id of the objective from which it holds.</param>
-/// <param name="Enemies">The ids of the figures who are still against the player, and now against everybody.</param>
+/// <param name="Enemies">The ids of the figures who are still against the player, and whom the rest now fire at.</param>
 public sealed record TruceDef(string After, string[] Enemies)
 {
     /// <summary>How far one of them shoots at the newcomers, in metres; seconds between shots; the chance one is aimed true; and how wide the rest go, as a share of the distance. First guesses.</summary>

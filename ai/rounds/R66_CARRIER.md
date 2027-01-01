@@ -1,6 +1,6 @@
 # R66: CARRIER
 
-*Briefed 1 Jan 2027 · Act Three, mission 1 · Unattended · Status: Building · After [R65](R65_ACT_THREE_DESK.md), the dossier*
+*Briefed 1 Jan 2027 · Act Three, mission 1 · Unattended · Status: Built and reviewed; waiting for Gavin to play it · After [R65](R65_ACT_THREE_DESK.md), the dossier*
 
 **◆** is Gavin's. **◇** is a default he can overrule.
 
@@ -76,7 +76,7 @@ Rigged panels (Gavin: "No stealth sabotage yet"). The dossier (R65).
 | P2 | Favours: comms, alarm, distraction; Mockingbird's recharge | In `--bay proving`, tested | Done |
 | P3 | The ship: chain, lower decks, intel, Quill's hack | A bot can cross it unseen | Done |
 | P4 | The flight deck: parked aircraft, the Meridian, covering Eagle, the jet | It plays from end to end at each clearance | Done |
-| P5 | Hostile review, and what it finds mended | Every finding is fixed or written down | |
+| P5 | Hostile review, and what it finds mended | Every finding is fixed or written down | Done |
 
 ## P1: the jet ◇
 
@@ -123,6 +123,35 @@ To try it: `.\dev.ps1 run -- --bay jet`, with `--difficulty agent`, `secret` or 
 Code knows the way and never stops to look, so the 15 minutes asked for is not proven: Gavin's first play will say.
 
 To try it: `.\dev.ps1 run -- --bay carrier`, or from the desk with `--act-three`. To start part way: `carrier.engines`, `carrier.quarters`, `carrier.command`, `carrier.island`, `carrier.hangar`. Begun part way, what came before is still to do.
+
+## First hostile review (1 Jan 2027)
+
+Two reviewers read the level and its rules: one as a player, one as a programmer. Neither could run it.
+
+| Found | Done |
+|---|---|
+| **The climb was six seconds, and the lookout saw a player in the dark seven metres off,** so stopping for the light didn't help | The chain is climbed at half a ladder's speed, the light swings slower, and the lookout sees only what it is on. By test, whoever stops for it always gets up, in 15 to 21 s; about half of those who don't are caught |
+| A jump or a step to the side off the chain was a fatal fall | The player holds on until the top or the foot |
+| Each spare dart pistol held one dart | Six come with each |
+| Sailors stood two steps from the alarm in the chain room and in operations: nothing could stop them | Both buttons are across the room. The lookout takes 4 s to go for his |
+| Quill's hack could be sat out in the duct, where nobody can come | It runs only while the player is in the computer room |
+| Eagle set to work at the hangar with the player forty metres away | The last stretch of deck is 18 m long, and is what has to be reached |
+| On Agent an alarm cost nothing, and rang for ever | Three watchmen turn out for it, and it gives up after 50 s |
+| The last two lots could appear in plain sight | They come from behind the deck houses. A test looks for them from five places by the doors |
+| What the papers say was heard only on a clearance that asked for them, though the dossier speaks of them always | Said when they are picked up; whoever walks past them is told by Quill |
+| Two directions over the radio were wrong, and a sign by the way up pointed down | Reworded, and a new sign |
+| Calling a favour was explained after the climb, where the first one is wanted | Said in the boat |
+| Eagle spoke over the radio while standing beside the player | In the room's voice |
+| Once the crew had stood down, they still counted as out looking, and the alarm could ring again | They hear and answer nothing, and no alarm is raised |
+| A sailor cowering on the floor could pull Quill's lead out | He can't |
+| The patrol walked past bodies | It finds them (`GuardDef.OnRounds`) |
+| Eagle could shoot a watchman in the step the crew changed sides | The crew change sides first |
+| The jet could clip the crates by the hangar | Moved out of its path, and the test is as wide as the path |
+| Eagle's seat in the jet was never given back to the graphics card | It is |
+
+**Left as it is, on purpose:** the Meridian don't shoot back at the crew (D-712), and a broken rule doesn't end the mission there and then (D-713).
+
+Played by code after it: 12 of 12 on Agent, 9 of 12 on Secret Agent, 7 of 12 on Covert Agent, where the last rush at the doors is the hardest part. Aim on Covert Agent was eased to get there (0.45 of the usual, from 0.5).
 
 ## Not seen or heard by Claude
 

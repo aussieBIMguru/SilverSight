@@ -69,7 +69,7 @@ public static class WholePictures
         sign_checkin_glow sign_customs_glow sign_danger sign_departures_glow sign_exit sign_exit_left sign_first sign_gate_one_glow sign_gate_two_glow
         sign_guns_glow sign_halcyon sign_harbour sign_harrow sign_hats_glow sign_information_glow sign_junction sign_lost sign_lost_property
         sign_lounges_glow sign_outpost_1 sign_outpost_2 sign_outpost_3 sign_registry sign_relay_glow sign_silo_1_glow sign_silo_2_glow
-        sign_silo_3_glow sign_smile_glow sign_staff_only sign_stair_down sign_taxi_glow sign_tickets sign_wash smock_plain souwester
+        sign_silo_3_glow sign_smile_glow sign_staff_only sign_stair_down sign_stair_up sign_taxi_glow sign_tickets sign_wash smock_plain souwester
         stamp_closed stamp_decommissioned stamp_written_off subway_front subway_map suit_charcoal suit_evening suit_hazmat sun_glow
         symbol_meridian symbol_scratched tail_glow tank_cyan_glow tape_drive target_board terminal_glow ticket_gate ticket_machine toolboard
         trial_board trial_door trial_wedding trial_xray uniform_black uniform_blue uniform_grey uniform_olive uniform_teal vent_grille

@@ -8,13 +8,13 @@
 - **Version 2.0.0 is released,** Gavin says (1 Jan 2027; [R61](rounds/R61_RELEASE.md)). The references on this machine don't show it: no `v2.0.0` tag, and `origin/main` still at 1.0.0, which may only mean nothing has been fetched. Act Three's code is on `develop` from here, so if 2.0.0 is ever built again, build it from `e6da446`.
 - **Act Three has begun.** [R62](rounds/R62_ARMOURY_THREE.md) built its armoury and [R63](rounds/R63_STEALTH_THREE.md) its stealth, favours, drone tank and grapples, and [R64](rounds/R64_SWIMMING.md) its swimming, all in `--bay proving`. None of it is in a mission. The only change to Acts One and Two is that bodies can be carried and hidden. Gavin has played the bay once: swimming, darts, harpoon, Thresher, pulse disc, grapples and the tank are passed, and everything else said was done the same day (Feedback in R62 and R63, D-676 to D-681). Gavin has tried those changes: "this all works well".
 - **Act Three's dossier is built** ([R65](rounds/R65_ACT_THREE_DESK.md)): a third tab once HAVEN is closed, with CARRIER the first of its missions that can be played. It shows in a development build, or with `--act-three`, and never in a released copy (`Cases.ActThreeReady`). 
-- **[R66](rounds/R66_CARRIER.md), CARRIER, is built** and plays from the boat to the air at every clearance (`--bay carrier`). Gavin has flown the jet ("mechanically its perfect") and not yet seen the ship. Its hostile review is next.
+- **[R66](rounds/R66_CARRIER.md), CARRIER, is built** and plays from the boat to the air at every clearance (`--bay carrier`). Gavin has flown the jet ("mechanically its perfect") and not yet seen the ship. Its hostile review is done and every finding fixed or written down in the round file. Gavin's first play is next.
 - **The licence changed** to PolyForm Noncommercial 1.0.0 (D-610). Version 1.0.0, and whatever was pushed before, stays MIT.
 - **Act Two shows in every copy** (`Cases.ActTwoReady`), once COUNTDOWN is closed.
 - **What was put off** is in [`BACKLOG.md`](BACKLOG.md), all of it on purpose (D-617). 
 - **Act Three's plan** is [`ACT3.md`](ACT3.md), from Gavin's briefs of 31 Dec 2026 and 1 Jan 2027 and the answers to both.
 - **The names were swept** for 2.0.0: no copied words, tunes, people or places were found, and Gavin has settled what was worth a choice (D-619).
-- **State:** 0 warnings, 5,992 tests pass with CARRIER in, and one measurement is skipped by design. `.\dev.ps1 test` takes about 7 minutes: three parts at once, in Release, from a copy, so building can go on meanwhile. Work is committed on `develop`; Claude never pushes.
+- **State:** 0 warnings, 6,010 tests pass with CARRIER in and reviewed, and one measurement is skipped by design. `.\dev.ps1 test` takes about 7 minutes: three parts at once, in Release, from a copy, so building can go on meanwhile. Work is committed on `develop`; Claude never pushes.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
 
 ## Not seen or heard by Claude

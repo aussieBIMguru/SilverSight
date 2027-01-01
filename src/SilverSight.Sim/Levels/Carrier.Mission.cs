@@ -20,9 +20,17 @@ public static partial class Carrier
     public const string EagleRadio = "egr", EagleInRoom = "eg";
 
     /// <summary>How well those aboard shoot, against the usual, where there is armour to find and where there isn't. First guesses.</summary>
-    public const float AimScale = 0.34f, HardAimScale = 0.5f;
+    public const float AimScale = 0.34f, HardAimScale = 0.45f;
+
+    /// <summary>Seconds before an alarm nobody has shut off gives up. A first guess.</summary>
+    public const float AlarmRings = 50f;
+
+    /// <summary>How many darts lie with each spare pistol. A first guess.</summary>
+    public const int SpareDarts = 6;
 
     private static RadioCueDef EagleSays(string line) => new(line) { Voice = EagleRadio, Caption = "EAGLE" };
+
+    private static RadioCueDef EagleBeside(string line) => new(line) { Voice = EagleInRoom, Caption = "EAGLE" };
 
     private static RadioCueDef SparrowSays(string line) => new(line) { Voice = Underworks.SparrowRadio, Caption = "SPARROW" };
 
@@ -35,12 +43,15 @@ public static partial class Carrier
         b.Item(Receipt, Laundry, new Vector3(-4.7f, LowY + 0.88f, -161.5f), ItemKind.Quest);
 
         // More darts where there is somebody asleep to be careful of, and one vest, half-way, before the only fight there is.
-        b.Weapon("darts.berths", Washroom, new Vector3(-5f, LowY + 0.05f, -182.6f), "lullaby");
-        b.Weapon("darts.ready", ReadyRoom, new Vector3(-7.4f, LowY + 0.82f, -128.3f), "lullaby");
+        // The pistol holds one, so each is left with a handful: picked up by itself it was one dart.
+        foreach ((string id, string room, Vector3 at) in ((string, string, Vector3)[])[("darts.berths", Washroom, new Vector3(-5f, LowY + 0.05f, -182.6f)), ("darts.ready", ReadyRoom, new Vector3(-7.4f, LowY + 0.82f, -128.3f))])
+        {
+            b.Add(new ItemDef(id, room, at, ItemKind.Weapon, Weapon: "lullaby") { Count = SpareDarts });
+        }
 
         // Rounds for Eagle's rifle, by something to stand behind: half-way down the deck, and where the doors are held from.
         b.Weapon("deck.krieg", DeckAt(-62f), new Vector3(-9.4f, 0.05f, -62f), "krieg");
-        b.Weapon("doors.krieg", DeckAt(-11.4f), new Vector3(4.6f, 0.05f, -11.4f), "krieg");
+        b.Weapon("doors.krieg", DeckAt(-11.4f), new Vector3(6.7f, 0.05f, -11.4f), "krieg");
         b.Item("island.vest", Island, new Vector3(18.4f, 1.12f, -108.65f), ItemKind.Armour);
 
         b.Pad(StartPad, Boat, new Vector3(0f, BoatY, -252.5f), FaceSouth);
@@ -56,26 +67,34 @@ public static partial class Carrier
         // Each waits for the last: the radio takes turns.
         SparrowSays("I'm at the chain. There's a light on it.") with { Rooms = [Boat], NotBefore = 1.5f },
         EagleSays("It swings. Stop when it's near you, climb when it isn't.") with { Rooms = [Boat], NotBefore = 4f },
-        EagleSays("I'm aboard. After the hangar codes. If you want something broken, call.") with { WhenDone = Aboard, AfterSeconds = 1.5f },
-        SparrowSays("Lights, radios, cameras. Nothing that explodes.") with { WhenDone = Aboard, AfterSeconds = 7f },
-        EagleSays("You take the fun out of this.") with { WhenDone = Aboard, AfterSeconds = 11f },
-        SparrowSays("Engine room. Across the floor, or the catwalk over it.") with { Rooms = [EnginesFore] },
-        SparrowSays("Crew quarters. Straight on is quick. Through the bunks is quiet.") with { Rooms = [EnginesAft] },
-        EagleSays("There's a cable duct off to your right. It comes out in the computer room.") with { Rooms = [Cross] },
 
-        // What each of the three says. Nothing is explained that the two of them don't yet know.
-        SparrowSays("Mirrors. Hundreds of them, shipped to a factory. Nobody is that vain.") with { WhenDone = "list", AfterSeconds = 0.8f },
-        SparrowSays("This is a contract. On both of us. Three names, half paid in advance.") with { WhenDone = "contract", AfterSeconds = 0.8f },
-        EagleSays("Three? I'm flattered.") with { WhenDone = "contract", AfterSeconds = 7f },
+        // Before the climb: the light is the first thing worth a call.
+        EagleSays("I'm aboard. After the hangar codes. If you want something broken, call.") with { Rooms = [Boat], NotBefore = 8f },
+        SparrowSays("Lights, radios, cameras. Nothing that explodes.") with { WhenDone = Aboard, AfterSeconds = 1.5f },
+        EagleSays("You take the fun out of this.") with { WhenDone = Aboard, AfterSeconds = 5f },
+        SparrowSays("Engine room. Across the floor, or the catwalk over it.") with { Rooms = [EnginesFore] },
+        SparrowSays("Crew quarters. The left-hand door is quick. The right-hand one goes by the bunks, and it's quiet.") with { Rooms = [EnginesAft] },
+        EagleSays("There's a cable duct opposite the laundry. It comes out in the computer room.") with { Rooms = [Cross] },
+
+        // What each of the three says, when it is picked up: it may be found on a clearance that doesn't ask for it. Nothing is explained that the two of them don't yet know.
+        SparrowSays("Mirrors. Hundreds of them, shipped to a factory. Nobody is that vain.") with { WhenTaken = ShippingList },
+        SparrowSays("This is a contract. On both of us. Three names, half paid in advance.") with { WhenTaken = Contract },
+        EagleSays("Three? I'm flattered.") with { Follows = true },
         SparrowSays("The jet was paid for with a government cheque. Not the one that owns this ship.") with { WhenDone = "papers", AfterSeconds = 0.8f },
 
         new RadioCueDef("A RECEIPT: ONE AIRCRAFT, THREE MONTHS, CASH, NO QUESTIONS") { WhenTaken = Receipt, Seen = true },
 
         new RadioCueDef("Got it! There was a tracker in that jet. It's dead now. Oh. They'll notice that, won't they?") { WhenDone = Hack, AfterSeconds = 0.8f },
         EagleSays("I've got the codes. I'm in the foot of the tower. Come up.") with { WhenDone = Hack, AfterSeconds = 9f },
-        EagleSays("That's a lot of rope. Stay behind something, and work your way aft.") with { WhenDone = Deck, AfterSeconds = 16f },
+
+        // What the dossier will say was found, for whoever walked past it.
+        new RadioCueDef("There's a contract in this computer, too. On both of you! Three names. I thought you would want to know.") { WhenDone = Hack, AfterSeconds = 16f, UnlessTaken = Contract },
+        new RadioCueDef("And mirrors. Somebody has sent hundreds of them to a factory. I can't think why.") { WhenDone = Hack, AfterSeconds = 24f, UnlessTaken = ShippingList },
+
+        // From the deck on the two of them are side by side, and not on the radio.
+        EagleBeside("That's a lot of rope. Stay behind something, and work your way aft.") with { WhenDone = Deck, AfterSeconds = 16f },
         SparrowSays("The crew are on our side for once. Mind who you hit.") with { WhenDone = Deck, AfterSeconds = 23f },
-        EagleSays("Doors are open. After you. No, really, I can't fly.") with { WhenDone = Doors, AfterSeconds = 1f },
+        EagleBeside("Doors are open. After you. No, really, I can't fly.") with { WhenDone = Doors, AfterSeconds = 1f },
     ];
 
     private static MissionDef TheMission() => new("Carrier")
@@ -100,6 +119,8 @@ public static partial class Carrier
             new DossierNote("marsh", "Neither of you exists this month, so nobody has signed for any of it. O."),
         ],
         TargetSeconds = 900f,
+        AlarmSeconds = AlarmRings,
+        PartiesPressFrom = FirstLot,
         Loadout = [new LoadoutItem("lullaby"), new LoadoutItem("mockingbird")],
         RadioVoice = Raid.QuillVoice,
         RadioTakesTurns = true,
@@ -107,7 +128,7 @@ public static partial class Carrier
         Favours = new FavoursDef(Favour.Lights, Favour.Comms, Favour.Distraction, Favour.Alarm, Favour.Camera) { Counts = [5, 4, 3], WaitSeconds = 20f, Until = Deck, From = Eagle },
         Plug = new PlugDef(Port, Hack)
         {
-            Patrol = PatrolWave, Metres = 17f,
+            Patrol = PatrolWave, Metres = 17f, Room = Computers,
             Begins = "I'm in! Forty seconds, or so. Hide near it, and don't let anybody pull me out.",
             PatrolComes = "Somebody is coming through. Keep down.",
             Pulled = ["They've pulled me out! Lose them, and put me back. I've kept my place.", "Out again! I'm still where I was."],

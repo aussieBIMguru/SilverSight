@@ -84,9 +84,65 @@ public sealed class CarrierTests
         PropDef[] solid = [.. Def.Props.Where(prop => Carrier.Decks.Contains(prop.Room) && !prop.Scenery && prop.Id != Carrier.HangarBar && prop.Min.Y < 1f && prop.Max.Y > 1f)];
         for (float z = -108f; z < -4f; z += 2f)
         {
-            Assert.DoesNotContain(solid, prop => prop.Min.Z < z && prop.Max.Z > z && prop.Max.X > -3f && prop.Min.X < 2.9f);
+            // As far either way as it can be steered, and half the width of its body: it went through the pallets by the doors.
+            Assert.DoesNotContain(solid, prop => prop.Min.Z < z && prop.Max.Z > z && prop.Max.X > -Swept && prop.Min.X < Swept);
             Assert.Contains(solid, prop => MathF.Abs((prop.Min.Z + prop.Max.Z) / 2f - z) < 9f && MathF.Abs((prop.Min.X + prop.Max.X) / 2f) < 12f);
         }
+    }
+
+    /// <summary>Half the width of what the jet may pass through on its run.</summary>
+    private static float Swept => Def.Mission!.Jet!.SteersMetres + 1.5f;
+
+    /// <summary>An unarmed sailor two steps from a button could be stopped by nothing: a dart takes a second and a half, and Quill's favour more than one.</summary>
+    [Fact]
+    public void NoSailorStandsBesideAnAlarm()
+    {
+        foreach (FigureDef one in Def.Figures.Where(figure => figure.Guard is { Unarmed: true, Asleep: false }))
+        {
+            ButtonDef[] near = [.. Def.Buttons.Where(button => button.Action == ButtonAction.Alarm && button.Room == one.Room)];
+            float least = one.Room == Carrier.Lookout ? 0f : 8f;
+            Assert.All(near, button => Assert.True(Vector3.Distance(button.Position, one.Position) >= least, $"{one.Id} is {Vector3.Distance(button.Position, one.Position):0.0} m from {button.Id}"));
+        }
+
+        // The lookout's gallery is too small for that, so he has longer to make up his mind.
+        Assert.True(Def.Figures.Single(figure => figure.Id == "crew.lookout").Guard!.RunsForAlarmAfter >= 4f);
+    }
+
+    /// <summary>Men who come on foot come out from behind the deck houses, and are not there to be seen appearing by whoever is aft of them.</summary>
+    [Fact]
+    public void TheLaterLots_AppearWhereNobodyAtTheHangarCanSee()
+    {
+        FigureDef[] later = [.. Def.Figures.Where(figure => figure.Guard is { Wave: Carrier.ThirdLot or Carrier.FirstRush or Carrier.SecondRush })];
+        Assert.NotEmpty(later);
+        LevelState state = new(World);
+        foreach (Vector3 eye in (Vector3[])[new(6.7f, 1.7f, -11.4f), new(-6.6f, 1.7f, -12f), new(0f, 1.7f, -18f), new(14f, 1.7f, -9f), new(-13f, 1.7f, -9f)])
+        {
+            int room = World.FindRoom(eye);
+            Assert.All(later, one => Assert.False(World.HasLineOfSight(state, eye, one.Position + Vector3.UnitY * 1.2f, room), $"{one.Id} from {eye}"));
+        }
+    }
+
+    /// <summary>What is found is spoken of on every clearance, since it lies there on every one, and what was walked past is told.</summary>
+    [Fact]
+    public void WhatThePapersSay_IsHeardWhetherOrNotTheyWereAskedFor()
+    {
+        RadioCueDef[] cues = Def.Mission!.Cues;
+        foreach (string item in (string[])[Carrier.Contract, Carrier.ShippingList])
+        {
+            Assert.Contains(cues, cue => cue.WhenTaken == item);
+            Assert.Contains(cues, cue => cue.UnlessTaken == item && cue.WhenDone == "hack");
+        }
+    }
+
+    /// <summary>To have reached the hangar is to be near it: Eagle set to work with the player forty metres off.</summary>
+    [Fact]
+    public void TheLastStretchOfDeck_IsShort_AndAnAlarmBringsSomebodyOnEveryClearance()
+    {
+        RoomDef last = Def.Rooms.Single(room => room.Id == Carrier.Decks[^1]);
+        Assert.InRange(last.Outline.Max(corner => corner.Y) - last.Outline.Min(corner => corner.Y), 10f, 20f);
+        Assert.Equal(Carrier.Computers, Def.Mission!.Plug!.Room);
+        Assert.True(Def.Mission.AlarmSeconds > 0f);
+        Assert.True(Def.Figures.Count(figure => figure.Guard is { Wave: Carrier.TurnoutWave, From: "agent" }) >= 2);
     }
 
     /// <summary>An edge with a doorway in it is drawn as a wall as high as its room: on a deck 40 m high that was a blank slab in front of the tower, and another over the hangar.</summary>

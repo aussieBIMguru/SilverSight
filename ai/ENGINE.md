@@ -281,6 +281,8 @@ Numbers are first guesses, named at the top of each file. `--bay proving` has ev
 - **Something plugged in** (`PlugDef`, `GameSim.Plug.cs`): it runs while the player is near and unseen, a wave comes through meanwhile, and being found pulls it out without losing what is done.
 - **A truce** (`TruceDef`, `GameSim.Truce.cs`): from one objective on, the crew forget the player and fight whoever has come aboard.
 - **Nobody armed to the teeth but them:** `GuardDef.Unarmed` runs for an alarm, keeps down once it rings, and otherwise stays where he is.
+- **A ladder can be slower and held on to** (`LadderDef.Speed`, `.Holds`), and somebody behind a searchlight sees only what it is on (`GuardDef.Dazzled`).
+- **A late wave is taken for men storming a house,** who step over bodies. For a patrol that only comes late, set `GuardDef.OnRounds`.
 - **A railed edge with a doorway in it is a wall as high as its room,** under the sky too: keep such a room's ceiling down to what stands behind it.
 - **A seated guard is placed on the floor,** not at the height of the seat; one in a bunk is placed at the height of the bunk.
 

@@ -28,7 +28,7 @@ public static partial class Carrier
             passage.Lamp(i == 2 ? WhiteLamp * 0.7f : RedLamp, 5.5f, (0f, z + 3.5f));
         }
 
-        passage.Show(1.2f, -156.7f, 1.5f, -120f, 2.2f, 2.46f, "pipes", 0.9f).Hang(West, -142f, 0.9f, 1.1f, 1.8f, "deck_plan", 1f).Hang(South, 1f, 0.7f, 1.3f, 1.8f, "sign_stair_down", 0.7f).Beacon(0f, 2.4f, -133f);
+        passage.Show(1.2f, -156.7f, 1.5f, -120f, 2.2f, 2.46f, "pipes", 0.9f).Hang(West, -142f, 0.9f, 1.1f, 1.8f, "deck_plan", 1f).Hang(South, 1f, 0.7f, 1.3f, 1.8f, "sign_stair_up", 0.7f).Beacon(0f, 2.4f, -133f);
 
         // Over the middle of it, watching the way from the bow.
         b.Device(new DeviceDef
@@ -92,7 +92,9 @@ public static partial class Carrier
 
         operations.Solid(6.6f, -147.4f, 10.8f, -143.4f, 0.95f, "haze_grey", 1.4f).Show(6.8f, -147.2f, 10.6f, -143.6f, 0.95f, 0.98f, "radar_glow", 3.8f).Glow(8.7f, 1.6f, -145.4f, ScopeGlow * 0.8f, 4.6f)
             .Solid(4.4f, -140.6f, 6.6f, -139.8f, 1.3f, "filing_cabinet", 1.2f).Solid(11.6f, -139.4f, 13.2f, -138.4f, 1.3f, "filing_cabinet", 1.2f).Hang(North, 9f, 6f, 0.7f, 2.9f, "ship_chart", 3f).Hang(South, 5f, 1.4f, 1.2f, 2f, "duty_board", 1.4f).Beacon(2.6f, 2.8f, -152.4f);
-        b.Button("alarm.operations", Operations, new Vector3(13.6f, LowY + 1.3f, -152.97f), ButtonAction.Alarm, "button_hurt");
+
+        // By the officer's cabinets, and not by the scopes: from the nearest of those it was under three metres.
+        b.Button("alarm.operations", Operations, new Vector3(3f, LowY + 1.3f, -137.03f), ButtonAction.Alarm, "button_hurt");
 
         new RoomFitter(b, FlagOffice).Solid(7.4f, -132.8f, 9.6f, -131.4f, 0.8f, "wood_polished", 1.2f).Chair(10.3f, -132.1f, East, "cloth_blue").Solid(11.3f, -136.4f, 12f, -133.8f, 2f, "bookshelf", 1.8f).Solid(1.8f, -136.7f, 3f, -135.9f, 1.3f, "filing_cabinet", 1.2f).Sofa(3f, -128.1f, 6f, -127.1f, false, "cloth_blue")
             .Rug(5.6f, -134.6f, 11f, -129.6f, "carpet_red").Hang(South, 9f, 1.5f, 1.1f, 2f, "painting_landscape", 1.5f).Hang(West, -133.6f, 1.2f, 1.1f, 1.9f, "ship_chart", 1.2f).Glow(7.8f, 1.2f, -132.5f, WarmLamp, 4.4f).Show(7.7f, -132.6f, 7.9f, -132.4f, 0.8f, 1.14f, "lamp_glow", 0.3f);

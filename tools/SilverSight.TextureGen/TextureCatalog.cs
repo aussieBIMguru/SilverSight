@@ -540,6 +540,7 @@ public static class TextureCatalog
         new("notice_mirror", Tiling.None, () => SubwaySigns.Notice("GLASS HERE", "MIRROR THERE", "PEMBERTON", "STOP WAVING")),
         new("slat_timber", Tiling.Both, ChambersPainters.SlatTimber),
         new("sign_stair_down", Tiling.None, ChambersPainters.SignStairDown),
+        new("sign_stair_up", Tiling.None, ChambersPainters.SignStairUp),
         new("gold_leaf", Tiling.Both, ChambersPainters.GoldLeaf),
         new("emblem_council", Tiling.None, ChambersPainters.EmblemCouncil),
         new("door_ornate", Tiling.None, ChambersPainters.DoorOrnate),

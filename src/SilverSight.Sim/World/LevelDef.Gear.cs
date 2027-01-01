@@ -141,7 +141,7 @@ public sealed record ItemDef(
     /// <summary>True for a vest that is there on every clearance, the hardest too: the one before a fight at the end of a level with no way back to it (UNDERWORKS).</summary>
     public bool OnEveryClearance { get; init; }
 
-    /// <summary>For a weapon that is thrown: how many lie there; 0 for the usual handful.</summary>
+    /// <summary>For a weapon that is thrown: how many lie there; for a gun, the rounds that come with it. 0 for the usual handful, or what the gun holds.</summary>
     public int Count { get; init; }
 
     /// <summary>

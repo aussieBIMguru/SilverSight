@@ -261,6 +261,11 @@ public sealed partial class PlayerBody
         Ladder? ladder = _ladderLockout > 0f ? null : FindLadder(level, plan, feet);
         float climb = ladder is null ? 0f : Vector2.Dot(wish, ladder.IntoWall);
         OnLadder = ladder is not null && (!Grounded || climb > 0.1f);
+        if (OnLadder && ladder!.Def.Holds)
+        {
+            jumpPressed = false;
+        }
+
         if (OnLadder && jumpPressed)
         {
             planVelocity = -ladder!.IntoWall * _tuning.LadderJumpOffSpeed;
@@ -273,10 +278,16 @@ public sealed partial class PlayerBody
         if (OnLadder)
         {
             Grounded = false;
-            rise = climb * _tuning.LadderSpeed;
-            if (feet >= ladder!.Def.TopY && rise > 0f)
+            rise = climb * _tuning.LadderSpeed * ladder!.Def.Speed;
+            if (feet >= ladder.Def.TopY && rise > 0f)
             {
                 rise = 0f;
+            }
+
+            if (ladder.Def.Holds)
+            {
+                // Neither side of it: only up, down, or in at the top.
+                wish = ladder.IntoWall * climb;
             }
 
             // Never drift backwards off the rungs; only sideways or through the opening at the top.

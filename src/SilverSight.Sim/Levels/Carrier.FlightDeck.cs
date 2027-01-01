@@ -21,7 +21,8 @@ public static partial class Carrier
     /// <summary>How high over the deck the helicopters hang.</summary>
     private const float HoverHigh = 13f;
 
-    private static readonly float[] DeckLines = [BowZ, -195f, -150f, -120f, -108f, -75f, -40f, HangarZ];
+    /// <summary>Where each stretch ends and the next begins. The last is short: to be on it is to have reached the hangar, and Eagle sets to work then.</summary>
+    private static readonly float[] DeckLines = [BowZ, -195f, -150f, -120f, -108f, -75f, -40f, -20f, HangarZ];
 
     /// <summary>Where each hangs: short of the hangar, one forward and one aft.</summary>
     private static readonly Vector2 FirstHover = new(-4f, -84f), SecondHover = new(4f, -52f);
@@ -252,7 +253,7 @@ public static partial class Carrier
 
         // To fight from while Eagle works: pallets, a tractor, and a blast wall to each side.
         RoomFitter front = new(b, deck);
-        front.Solid(3f, -13.4f, 6.4f, -12.2f, 1.15f, "crate_stencil", 1.2f).Solid(13.2f, -10.6f, 16.4f, -9.6f, 1.2f, "crate_stencil", 1.2f).Solid(-7f, -14f, -4f, -12.8f, 1.15f, "cargo_case", 1.2f).Solid(-15.4f, -11f, -12f, -10f, 1.2f, "sandbags", 1.2f);
+        front.Solid(5.1f, -13.4f, 8.5f, -12.2f, 1.15f, "crate_stencil", 1.2f).Solid(13.2f, -10.6f, 16.4f, -9.6f, 1.2f, "crate_stencil", 1.2f).Solid(-8.1f, -14f, -5.1f, -12.8f, 1.15f, "cargo_case", 1.2f).Solid(-15.4f, -11f, -12f, -10f, 1.2f, "sandbags", 1.2f);
     }
 
     private static void BuildHangar(LevelBuilder b, List<string> trouble)

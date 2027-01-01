@@ -261,7 +261,7 @@ public sealed partial class Guards
         guard.FoundBody = -1;
         guard.Alert = true;
         guard.AlarmButton = -1;
-        if (!AlarmOn)
+        if (!AlarmOn && !AlarmsOver)
         {
             // Nearest first, by the straight line; the first he can find a way to is the one.
             Span<bool> tried = stackalloc bool[_alarmStands.Length];
@@ -380,6 +380,9 @@ public sealed partial class Guards
         StartSearch(index, Tuning.SearchPlaces);
     }
 
+    /// <summary>True once there is nobody left who would answer an alarm (GameSim.Truce.cs): none is raised from then on, and nobody leaves a fight to run for one.</summary>
+    internal bool AlarmsOver { get; set; }
+
     /// <summary>The alarm goes off: it rings, the beacons light, and every guard is on alert from now on.</summary>
     public void RaiseAlarm(int button, List<SimEvent> events)
     {
@@ -397,7 +400,7 @@ public sealed partial class Guards
     /// <param name="button">The button pressed, or −1.</param>
     public void RaiseAlarmAt(Vector3 position, int room, List<SimEvent> events, int button = -1)
     {
-        if (AlarmOn || AlarmsQuiet)
+        if (AlarmOn || AlarmsQuiet || AlarmsOver)
         {
             return;
         }

@@ -155,7 +155,7 @@ public sealed partial class JetView : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        foreach (Part part in (Part[])[.. _hull, .. _canopy, .. _lining, .. _cockpit, .. _flame, .. _stick, .. _stickHand, .. _throttles, .. _throttleHand])
+        foreach (Part part in (Part[])[.. _hull, .. _canopy, .. _lining, .. _cockpit, .. _flame, .. _stick, .. _stickHand, .. _throttles, .. _throttleHand, .. _passenger])
         {
             part.Mesh.Dispose();
         }

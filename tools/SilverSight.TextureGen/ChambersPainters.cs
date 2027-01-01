@@ -40,6 +40,21 @@ internal static class ChambersPainters
         return canvas.Quantise([blue, white, edge]);
     }
 
+    /// <summary>The same sign for a stair going up: the steps climb to the right, and the arrow with them.</summary>
+    public static Canvas SignStairUp()
+    {
+        Rgba blue = C(0x1E4E8C), white = C(0xECECE0), edge = C(0x12325A);
+        Canvas canvas = new Canvas(32, 32, blue);
+        canvas.Rect(0, 0, 32, 2, edge).Rect(0, 30, 32, 2, edge).Rect(0, 0, 2, 32, edge).Rect(30, 0, 2, 32, edge);
+        for (int i = 0; i < 5; i++)
+        {
+            canvas.Rect(4 + i * 4, 25 - i * 4, 5, 2, white).Rect(4 + i * 4, 25 - i * 4, 1, 5, white);
+        }
+
+        canvas.Rect(8, 7, 2, 8, white).Rect(5, 7, 8, 2, white).Rect(7, 5, 4, 2, white);
+        return canvas.Quantise([blue, white, edge]);
+    }
+
     /// <summary>Beaten gold leaf, laid in squares that never quite match. Tiles both ways.</summary>
     public static Canvas GoldLeaf()
     {

@@ -93,6 +93,9 @@ public sealed partial class Guards
     /// </summary>
     public float SightCapMetres { get; set; } = float.MaxValue;
 
+    /// <summary>How dark it must be on the player, 0 to 1, for somebody behind a searchlight (<see cref="World.GuardDef.Dazzled"/>) to see nothing of them. A first guess.</summary>
+    private const float DazzledDark = 0.6f;
+
     private void Sense(int index, in PlayerSeen player, float stepSeconds, double seconds)
     {
         GuardState guard = _guards[index];
@@ -111,7 +114,8 @@ public sealed partial class Guards
         bool powerCut = player.Room >= 0 && _state.AmbientShare[player.Room] < 1f && dark > 0.5f;
         float cap = powerCut ? MathF.Min(SightCapMetres, Tuning.PowerCutSightMetres) : SightCapMetres;
         float torchScale = PlayerTorchSeenScale > 0f ? PlayerTorchSeenScale : 1f;
-        if (player.Alive && distance < MathF.Min(cap, Tuning.SightMetres * Tuning.SenseRangeScale * rangeScale * torchScale) && distance > 0.01f)
+        bool blind = guard.Def.Dazzled && !guard.HasSpotted && _playerDark > DazzledDark;
+        if (player.Alive && !blind && distance <MathF.Min(cap, Tuning.SightMetres * Tuning.SenseRangeScale * rangeScale * torchScale) && distance > 0.01f)
         {
             // Where you are in his view: clear, at the edge, or out of it.
             Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
@@ -208,7 +212,7 @@ public sealed partial class Guards
 
         // A siege's attackers are storming a house: they step over the fallen and keep coming. (With
         // men down on the stairs, half of two waves stood over them until the siege was called off.)
-        if (guard.Wave >= SiegeDef.FirstWave)
+        if (Storms(guard))
         {
             return;
         }
@@ -305,7 +309,7 @@ public sealed partial class Guards
         strength = 0f;
         GuardState guard = _guards[index];
         FigureState body = _figures.States[guard.Figure];
-        if (guard.Senseless || body.IsDown || guard.Posed || guard.Mind == GuardMind.Reserve)
+        if (guard.Senseless || body.IsDown || guard.Posed || guard.Truce || guard.Mind == GuardMind.Reserve)
         {
             return false;
         }
