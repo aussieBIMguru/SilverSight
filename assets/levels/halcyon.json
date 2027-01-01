@@ -7205,6 +7205,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7246,6 +7247,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7287,6 +7289,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7328,6 +7331,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7369,6 +7373,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7410,6 +7415,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7454,6 +7460,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7495,6 +7502,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7536,6 +7544,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7577,6 +7586,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7618,6 +7628,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7659,6 +7670,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7700,6 +7712,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7744,6 +7757,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7787,6 +7801,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7831,6 +7846,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7874,6 +7890,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7918,6 +7935,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -7963,6 +7981,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -8009,6 +8028,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -8055,6 +8075,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -8098,6 +8119,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -8142,6 +8164,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -8186,6 +8209,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -8230,6 +8254,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -8273,6 +8298,7 @@
           "Sword": false,
           "NeverYields": false,
           "RunsForAlarmAfter": null,
+          "Unarmed": false,
           "NightEyes": false,
           "AnswersWithin": 0,
           "AnswersOwnFloor": false
@@ -9403,6 +9429,8 @@
       "Hanging": null,
       "RideOut": null,
       "Jet": null,
+      "Plug": null,
+      "Truce": null,
       "Scenes": [],
       "WallRun": null,
       "Witness": null,

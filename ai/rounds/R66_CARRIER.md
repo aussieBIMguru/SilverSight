@@ -74,8 +74,8 @@ Rigged panels (Gavin: "No stealth sabotage yet"). The dossier (R65).
 | P1 | The jet, in `--bay jet` | It can be flown off a deck, and into the sea | Done; flown and passed by Gavin |
 | P1a | The jet and its cockpit, polished | Looked at from outside and from the seat | Done |
 | P2 | Favours: comms, alarm, distraction; Mockingbird's recharge | In `--bay proving`, tested | Done |
-| P3 | The ship: chain, lower decks, intel, Quill's hack | A bot can cross it unseen | |
-| P4 | The flight deck: parked aircraft, the Meridian, covering Eagle, the jet | It plays from end to end at each clearance | |
+| P3 | The ship: chain, lower decks, intel, Quill's hack | A bot can cross it unseen | Done |
+| P4 | The flight deck: parked aircraft, the Meridian, covering Eagle, the jet | It plays from end to end at each clearance | Done |
 | P5 | Hostile review, and what it finds mended | Every finding is fixed or written down | |
 
 ## P1: the jet ◇
@@ -104,7 +104,29 @@ To try it: `.\dev.ps1 run -- --bay jet`, with `--difficulty agent`, `secret` or 
 - **P1a, the jet polished.** A hull of angled plates, with wheels, intakes, a framed canopy and a lining; and a cockpit with lit screens, a stick and throttles that the hands move (`JetView.Model.cs`, `JetPainters.cs`, `GameSim.JetStick`).
 - **P2, three favours** (`Guards.Jammed.cs`). Jammed radios: for 20 s a shout or a shot brings nobody from another room. A silenced alarm: one that is ringing stops, and none can be raised for 30 s. A noise: everybody within 16 m turns to it for 8 s and nobody leaves his post. The time left is shown under the count. A test found that turning to a noise swung a man's side vision onto the player and he noticed them at once, so a man staring at one is now six times slower to notice what is beside him. Mockingbird comes back after 45 s. Judgement calls are D-700 to D-703.
 
+- **P3 and P4, the ship and her deck** (`Levels/Carrier*.cs`; rules in `GameSim.Plug.cs`, `GameSim.Truce.cs`, `Guards.Truce.cs`). A player made of code (`CarrierWholeTests`) plays all of it in one life, from the boat to the air, with everybody awake. What playing it found:
+  - It ran upright through the whole ship, because it let go of the crouch for as long as it had darts. Crouched, and asking for the alarm to be silenced when somebody ran for a button, it got through Covert Agent unseen.
+  - **Somebody who had broken a rule was left standing beside the jet** with no way to finish. They can fly now, and are told at the end of it.
+  - **Sailors with no guns walked up and walled the player in.** They stop where they are.
+  - The engine room's alarm button was an arm's length from the watchman on the landing. It is at the other end of the hall.
+  - Eagle's rifle ran dry with nothing to fill it: there are two more on the deck.
+  - **The deck was two blank walls 40 m high**, which hid the tower and the hangar's roof. Both can be seen, with galleries, lit ports, a funnel, domes and aerials.
+  - Those at dinner hung half a metre over the bench.
+
+| Played by code, 12 lives each | Agent, an average player | Secret Agent, a good one | Covert Agent, a nearly perfect one |
+|---|---:|---:|---:|
+| Finished | 11 | 8 | 8 |
+| Lost to the alarm | 0 | 2 | 4 |
+| Killed | 1 | 2 | 0 |
+| Minutes | 6 to 8 | 7 to 10 | 8 to 9½ |
+
+Code knows the way and never stops to look, so the 15 minutes asked for is not proven: Gavin's first play will say.
+
+To try it: `.\dev.ps1 run -- --bay carrier`, or from the desk with `--act-three`. To start part way: `carrier.engines`, `carrier.quarters`, `carrier.command`, `carrier.island`, `carrier.hangar`. Begun part way, what came before is still to do.
+
 ## Not seen or heard by Claude
+
+Of CARRIER, stills were looked at of every room, the deck, the tower, the aircraft, the hangar, the climb, the plug's bar and the clothes. Not seen: Eagle beside the player in the jet, the hangar with its doors run back, the helicopters coming in, anybody moving. Not heard: Eagle's voice, the music, anything.
 
 Of the favours, a still of the wheel was seen with all twelve signs on it. Not seen: the countdown while one runs, or a head turning. Not heard: any of their sounds.
 

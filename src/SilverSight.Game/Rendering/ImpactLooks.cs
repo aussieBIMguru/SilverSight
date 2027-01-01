@@ -52,6 +52,7 @@ public static class ImpactLooks
             "metal", "steel", "iron", "grating", "grate", "plate", "deck_", "pipes", "hull", "container", "crate_", "drum", "hatch", "engine", "missile", "heli_", "plane_skin", "server", "cabinet", "locker", "railing",
             "vent_", "live_rail", "train", "subway_car", "subway_front", "car_", "gun_", "door_metal", "door_blast", "door_barred", "gate_", "tank", "silo", "console", "hold_", "lift", "machine", "crane", "mast", "boiler",
             "lathe", "lever", "monorail", "shed", "van_", "bus_", "cell_bars", "cargo", "fence_wire", "launch_", "tape_drive", "reactor", "avionics", "shield", "brass", "ship_hull", "ship_deck", "ladder", "range_front", "hazard", "lair_car",
+            "haze_grey", "navy_skin", "jet_skin", "flight_deck", "carrier_bulkhead", "carrier_overhead",
         ]),
     ];
 

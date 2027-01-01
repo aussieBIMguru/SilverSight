@@ -344,6 +344,9 @@ public sealed class GuardState
     internal Vector3 AllyAt;
     internal double AllyUntil;
 
+    /// <summary>True once somebody worse than the player has come, and he is against the player no more (Guards.Truce.cs).</summary>
+    public bool Truce { get; internal set; }
+
     /// <summary>True for one told off to deal with the player's partner, who does so though he can see the player (<see cref="PartnerDef"/>).</summary>
     internal bool AllyFirst;
 

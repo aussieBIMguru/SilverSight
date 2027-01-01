@@ -168,6 +168,11 @@ public sealed partial class Guards
             return;
         }
 
+        if (KeepsOutOfIt(index))
+        {
+            return;
+        }
+
         // What overrides whatever he was doing, most pressing first.
         if (guard.Mind != GuardMind.HandsUp)
         {
@@ -236,6 +241,10 @@ public sealed partial class Guards
                 if (Tuning.Shoots && guard.Armed)
                 {
                     ThinkFight(index, player, stepSeconds, events);
+                }
+                else if (guard.Def.Unarmed)
+                {
+                    StayOutOfReach(index, player);
                 }
                 else
                 {

@@ -114,6 +114,9 @@ public class VigilantGuardTests
         Assert.Equal(vigilant, went > 0f);
     }
 
+    /// <summary>The missions of Act Three, which the rule was made for.</summary>
+    private static readonly Type[] ActThree = [typeof(Carrier)];
+
     /// <summary>Acts One and Two were passed without any of this, and none of their levels may ask for it.</summary>
     [Fact]
     public void NoLevelOfTheFirstTwoActsAsksForIt()
@@ -124,6 +127,12 @@ public class VigilantGuardTests
             if (type.GetMethod("Build", BindingFlags.Public | BindingFlags.Static, Type.EmptyTypes) is MethodInfo build && build.ReturnType == typeof(LevelDef))
             {
                 LevelDef def = (LevelDef)build.Invoke(null, null)!;
+                if (Array.IndexOf(ActThree, type) >= 0)
+                {
+                    Assert.True(def.Mission?.Senses?.Vigilant, type.Name);
+                    continue;
+                }
+
                 missions += def.Mission is null ? 0 : 1;
                 Assert.False(def.Mission?.Senses?.Vigilant == true, type.Name);
             }

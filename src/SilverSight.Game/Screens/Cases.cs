@@ -175,10 +175,9 @@ public static partial class Cases
     }
 
     /// <summary>
-    /// A case's briefing and objectives: from its level if it has one, a built-in one's from its builder and the player's own from
-    /// its file; else the folder written ahead of its level, where there is one.
+    /// A case's briefing and objectives, from its level if it has one: a built-in one's from its builder, the player's own from its file.
     /// </summary>
-    public static MissionDef? MissionOf(CaseEntry entry, LevelFiles? custom) => LevelOf(entry, custom)?.Mission ?? (entry.Built ? null : Drafts.GetValueOrDefault(entry.Id));
+    public static MissionDef? MissionOf(CaseEntry entry, LevelFiles? custom) => LevelOf(entry, custom)?.Mission;
 
     /// <summary>A case's level, for the plan of the site in its dossier: a built-in one's from its builder, the player's own from its file.</summary>
     public static LevelDef? LevelOf(CaseEntry entry, LevelFiles? custom) => entry.Source switch
@@ -236,6 +235,7 @@ public static partial class Cases
         [Surface.Bay] = new(() => Surface.Build()),
         [Haven.Bay] = new(() => Haven.Build()),
         [SilverSight.Sim.Levels.Rescue.Bay] = new(() => SilverSight.Sim.Levels.Rescue.Build()),
+        [Carrier.Bay] = new(() => Carrier.Build()),
     };
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());

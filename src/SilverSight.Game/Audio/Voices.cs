@@ -91,6 +91,9 @@ public static partial class Voices
     /// <summary>Lucan Dray (CHAMBERS), who has the hall's loudspeakers and is pleased with them: the third guard's speaker, high and unhurried, treated as the radio's is.</summary>
     public const string DrayVoice = "dy";
 
+    /// <summary>Eagle (CARRIER), in a room and over the radio: younger and quicker than Sparrow's, and put through the same thing, for the same reason.</summary>
+    public const string EagleVoice = Carrier.EagleInRoom, EagleRadio = Carrier.EagleRadio;
+
     /// <summary>Sparrow (UNDERWORKS), in a room and over the radio: a voice put through something, so that it is nobody's (<see cref="VoiceEffects.Warped"/>).</summary>
     public const string SparrowVoice = "sp", SparrowRadio = "spr";
 
@@ -109,7 +112,7 @@ public static partial class Voices
     /// tried: the Chief (COUNTDOWN: her code, on Marsh's radio), somebody picked up on the channel (SIEGE), and
     /// the usual handler on somebody else's mission (RAID).
     /// </summary>
-    private static readonly string[] OtherRadios = [ChiefRadio, StroudRadio, DrayVoice, QuillRadio, SparrowRadio, Radio];
+    private static readonly string[] OtherRadios = [ChiefRadio, StroudRadio, DrayVoice, QuillRadio, SparrowRadio, EagleRadio, Radio];
 
     /// <summary>The name of the clip a radio line is said with: in the voice of whoever is on the mission's radio, or of whoever else has said it.</summary>
     /// <param name="mission">The mission.</param>
@@ -132,7 +135,7 @@ public static partial class Voices
     public static bool IsSomebody(MissionDef? mission, string words) => SpokenBy(mission, words) is string voice && voice != BaseVoice;
 
     /// <summary>Whether a voice is heard over the radio, and its clips treated so.</summary>
-    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice or StroudRadio or QuillRadio or DrayVoice or SparrowRadio or WirelessVoice;
+    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice or StroudRadio or QuillRadio or DrayVoice or SparrowRadio or EagleRadio or WirelessVoice;
 
     /// <summary>
     /// Who speaks for each voice: a speech model, how fast he talks, and how his pitch is moved. Three
@@ -160,7 +163,8 @@ public static partial class Voices
         NewsVoice => new VoiceCast("en_US-kristin-medium", 0.92f, 1.01f),
         PembertonVoice => new VoiceCast("en_US-bryce-medium", 1.4f, 1.15f),
         BaseVoice => new VoiceCast("en_US-kristin-medium", 1.2f, 0.88f),
-        SparrowVoice or SparrowRadio or SparrowHushed => new VoiceCast("en_US-norman-medium", 1.06f, 1.08f),
+        EagleVoice or EagleRadio => new VoiceCast("en_US-john-medium", 0.93f, 1.14f),
+        SparrowVoice or SparrowRadio or SparrowHushed =>new VoiceCast("en_US-norman-medium", 1.06f, 1.08f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
     };
 
@@ -193,6 +197,7 @@ public static partial class Voices
     /// <param name="speaker">The number its lines are spoken under: a guard's index, or below zero for anyone else.</param>
     public static string OfFigure(string id, string outfit, int speaker) =>
         id == Archive.Marsh || id == Siege.Marsh ? MarshVoice
+        : id == Carrier.Eagle ? EagleVoice
         : id == Siege.Hask ? HaskVoice
         : id == SilverSight.Sim.Levels.Countdown.Varrick ? VarrickVoice
         : id == Archive.TheChief || id == Summit.Ellery ? ChiefVoice
@@ -389,6 +394,10 @@ public static partial class Voices
         AddCaptureAndPartner(lines, Haven.Build());
         AddHandlerLines(lines, Rescue.Build());
         AddHeld(lines, Rescue.Build());
+        AddHandlerLines(lines, Carrier.Build());
+        AddHeld(lines, Carrier.Build());
+        AddCaptureAndPartner(lines, Carrier.Build());
+        AddSmallTalk(lines, Carrier.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.
@@ -504,6 +513,7 @@ public static partial class Voices
         string voice = RadioOf(level.Mission);
         IEnumerable<string> said = (level.Mission?.Objectives ?? []).Select(objective => objective.Radio ?? string.Empty).Where(text => SpokenBy(level.Mission, text) is null)
             .Concat((level.Mission?.Cues ?? []).Where(cue => !cue.Seen && cue.Voice is null).Select(cue => cue.Line))
+            .Concat(level.Mission?.Plug is PlugDef plug ? [plug.Begins, plug.PatrolComes, plug.TooFar, .. plug.Pulled] : [])
             .Append(level.Mission?.Reception?.UnwarnedRadio ?? string.Empty).Append(level.Mission?.Reception?.ReadyRadio ?? string.Empty);
         foreach (string text in said)
         {

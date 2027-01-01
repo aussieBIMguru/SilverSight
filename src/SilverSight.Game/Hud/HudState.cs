@@ -162,6 +162,15 @@ public readonly record struct HudState
     /// <inheritdoc cref="Partner"/>
     public float? PartnerHealth { get; init; }
 
+    /// <summary>Whoever is working through what the player plugged in, in capitals; how that is getting on; and how far through it they are, 0 to 1 (CARRIER).</summary>
+    public string? Plug { get; init; }
+
+    /// <inheritdoc cref="Plug"/>
+    public PlugStage PlugStage { get; init; }
+
+    /// <inheritdoc cref="Plug"/>
+    public float PlugProgress { get; init; }
+
     /// <summary>True while the player's uniform still fools the guards: said at the lower left, with how near one is to seeing through it.</summary>
     public bool Disguised { get; init; }
 
@@ -615,6 +624,9 @@ public sealed class HudDirector
             PartnerDoes = sim.PartnerDoes,
             PartnerProgress = sim.PartnerProgress,
             PartnerHealth = sim.PartnerHealth,
+            Plug = sim.PlayerDead ? null : sim.Level.Def.Mission?.Plug?.Name,
+            PlugStage = sim.PlugStage,
+            PlugProgress = sim.PlugProgress,
             Disguised = sim.Guards.Disguised && !sim.PlayerDead,
             Passenger = !gear.HasUniform && sim.Level.Def.Mission?.PassengerCover == true,
             Seated = sim.PlayerSeated,

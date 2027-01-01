@@ -276,6 +276,14 @@ Numbers are first guesses, named at the top of each file. `--bay proving` has ev
 - **The view is the jet's attitude with the player's look on top,** so banking rolls it (`ViewRoll`). `GameSim.JetEye` is where the eyes are, and `JetView`'s model is built round it: move one and a test on the other fails.
 - **The runway must be long enough.** A level with a jet needs the tests in `JetTests`: away at every clearance, and still away after one early pull.
 
+### As built (R66): CARRIER's rules
+
+- **Something plugged in** (`PlugDef`, `GameSim.Plug.cs`): it runs while the player is near and unseen, a wave comes through meanwhile, and being found pulls it out without losing what is done.
+- **A truce** (`TruceDef`, `GameSim.Truce.cs`): from one objective on, the crew forget the player and fight whoever has come aboard.
+- **Nobody armed to the teeth but them:** `GuardDef.Unarmed` runs for an alarm, keeps down once it rings, and otherwise stays where he is.
+- **A railed edge with a doorway in it is a wall as high as its room,** under the sky too: keep such a room's ceiling down to what stands behind it.
+- **A seated guard is placed on the floor,** not at the height of the seat; one in a bunk is placed at the height of the bunk.
+
 ## 6. HUD
 
 - Drawn on a fixed low-res canvas over the scene, at full frame rate.

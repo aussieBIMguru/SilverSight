@@ -82,8 +82,8 @@ public static class VoiceEffects
 
     private static short[] Heard(string name, short[] clip, int rate) =>
         IsIn(name, Voices.VarrickVoice) ? OverLoudspeakers(clip, rate)
-        : IsIn(name, Voices.SparrowVoice) ? Warped(clip, rate)
-        : IsIn(name, Voices.SparrowRadio) ? OverRadio(Warped(clip, rate), rate)
+        : IsIn(name, Voices.SparrowVoice) || IsIn(name, Voices.EagleVoice) ? Warped(clip, rate)
+        : IsIn(name, Voices.SparrowRadio) || IsIn(name, Voices.EagleRadio) ? OverRadio(Warped(clip, rate), rate)
         : IsIn(name, Voices.SparrowHushed) ? Hushed(clip, rate)
         : IsIn(name, Voices.Radio) || IsIn(name, Voices.RadioChief) || IsIn(name, Voices.ChiefRadio) || IsIn(name, Voices.MarshRadio) || IsIn(name, Voices.QuillRadio) || IsIn(name, Voices.WirelessVoice) ? OverRadio(clip, rate)
         : clip;

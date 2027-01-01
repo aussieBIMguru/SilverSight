@@ -473,6 +473,12 @@ public sealed record GuardDef(
     /// </summary>
     public float? RunsForAlarmAfter { get; init; }
 
+    /// <summary>
+    /// True for a man with no gun (CARRIER's sailors): he sees and hears as anyone does, and all he can do about the player is run for an alarm
+    /// (<see cref="RunsForAlarmAfter"/>). Once it rings he keeps down where he is.
+    /// </summary>
+    public bool Unarmed { get; init; }
+
     /// <summary>True for a man with night vision on from the start (FORTRESS): the dark hides nobody from him.</summary>
     public bool NightEyes { get; init; }
 

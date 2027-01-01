@@ -56,8 +56,8 @@ public sealed partial class PickupView
     public static QuestLook LookOf(string? id) => id?[(id.LastIndexOf('.') + 1)..] switch
     {
         "letter" or "envelope" => QuestLook.Letter,
-        "carbon_sheet" or "sign-out_sheet" or "house_log" or "quarry_deed" => QuestLook.Sheet,
-        "telegram" or "number" or "docket" or "note" or "dead_drop" or "calder_and_voss" => QuestLook.Slip,
+        "carbon_sheet" or "sign-out_sheet" or "house_log" or "quarry_deed" or "contract" => QuestLook.Sheet,
+        "telegram" or "number" or "receipt" or "docket" or "note" or "dead_drop" or "calder_and_voss" => QuestLook.Slip,
         "plan" or "plans" or "villa_drawing" or "search_map" or "drawing_of_a_bench" or "seating" => QuestLook.Roll,
         "prison_register" or "visitors_book" or "logbook" => QuestLook.Book,
         "place_card" or "pillow_card" => QuestLook.Card,

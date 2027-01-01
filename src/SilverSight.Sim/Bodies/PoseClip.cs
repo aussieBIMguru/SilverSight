@@ -751,6 +751,18 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>Kurayami: a black lacquer mask, and ink blue wrapped close, gloves and all. Never a face, and never he or she.</summary>
     public static Outfit Kurayami { get; } = new("kurayami", "mask_kurayami", "balaclava", null, "wrap_kurayami", "cloth_ink", "cloth_black", "boot") { Nose = "gun_black" };
 
+    /// <summary>A ship's company (CARRIER, R66): a sailor in a blue shirt with nothing on his head, and a woman of the same; a watchman in a helmet; an officer in khaki.</summary>
+    public static Outfit Sailor { get; } = Registry with { Name = "sailor", Hat = null, Legs = "cloth_slate" };
+
+    /// <inheritdoc cref="Sailor"/>
+    public static Outfit SailorWoman { get; } = RegistryWoman with { Name = "sailor_woman", Hat = null, Legs = "cloth_slate" };
+
+    /// <inheritdoc cref="Sailor"/>
+    public static Outfit NavyWatch { get; } = Registry with { Name = "navy_watch", Face = "face_guard_a", Head = "hair_dark", Hat = "helmet_steel", HatCloth = "cloth_grey", Legs = "cloth_slate" };
+
+    /// <inheritdoc cref="Sailor"/>
+    public static Outfit NavyOfficer { get; } = new("navy_officer", "face_guard_b", "hair_brown", "cap_olive", "smock_plain", "cloth_khaki", "skin", "boot");
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
@@ -773,6 +785,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         PembertonMended, SparrowShaded, Eaglet, Newsreader, CouncillorByDay,
         EagletPrisoner, StroudShaded, MeridianShaded, GuestShaded, GuestDarkShaded, GuestRedShaded,
         HelmetGuard, SwordGuard, Yin, Yang, Haoran, BlitzKrieg, IceQueen, Kurayami,
+        Sailor, SailorWoman, NavyWatch, NavyOfficer,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

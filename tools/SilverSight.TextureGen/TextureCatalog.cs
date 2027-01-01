@@ -776,6 +776,16 @@ public static class TextureCatalog
         new("jet_skin", Tiling.Both, JetPainters.Skin),
         new("jet_board_glow", Tiling.None, JetPainters.Board),
         new("jet_engines_glow", Tiling.None, JetPainters.Engines),
+        new("carrier_bulkhead", Tiling.Both, CarrierPainters.Bulkhead),
+        new("carrier_lino", Tiling.Both, CarrierPainters.Lino),
+        new("carrier_overhead", Tiling.Both, CarrierPainters.Overhead),
+        new("haze_grey", Tiling.Both, CarrierPainters.HazeGrey),
+        new("flight_deck", Tiling.Both, CarrierPainters.FlightDeck),
+        new("chain_steel", Tiling.Both, CarrierPainters.ChainSteel),
+        new("hull_number", Tiling.None, CarrierPainters.HullNumber),
+        new("navy_skin", Tiling.Both, CarrierPainters.NavySkin),
+        new("radar_glow", Tiling.None, CarrierPainters.Radar),
+        new("deck_plan", Tiling.None, CarrierPainters.DeckPlan),
     ];
 }
 

@@ -21,6 +21,9 @@ public sealed partial class JetView
     /// <summary>The top of the console between the seats, and how far along it the throttles stand with the engines idling. High and well forward, so that the hand on them is in the pilot's view.</summary>
     private const float ConsoleY = 2.13f, LeverZ = -4.62f;
 
+    /// <summary>The middle of the seat the player isn't in.</summary>
+    private static readonly float OtherSeatX = -GameSim.JetEye.X;
+
     /// <summary>What the player's stick turns about.</summary>
     private static readonly Vector3 StickFoot = new(GameSim.JetEye.X, FloorY + 0.09f, -4.68f);
 
@@ -294,6 +297,30 @@ public sealed partial class JetView
         }
 
         model.Box(Steel, x - 0.28f, 1.5f, -3.4f, x + 0.28f, 2.9f, -3.36f);
+    }
+
+    /// <summary>Whoever is in the other seat (Eagle): strapped in, helmet on and visor down, with a hand on each knee and nothing to do.</summary>
+    internal static VehicleModel Passenger()
+    {
+        VehicleModel model = new();
+        float x = OtherSeatX;
+        model.Box(Pad, x - 0.19f, 1.86f, -3.86f, x + 0.19f, 2.42f, -3.62f);
+        model.Box(Glove, x - 0.06f, 2.42f, -3.79f, x + 0.06f, 2.5f, -3.68f);
+        model.Box(Dark, x - 0.13f, 2.48f, -3.88f, x + 0.13f, 2.76f, -3.6f);
+        model.Box("glass_dark", x - 0.11f, 2.55f, -3.9f, x + 0.11f, 2.66f, -3.86f);
+        model.Box(Steel, x - 0.05f, 2.46f, -3.93f, x + 0.05f, 2.54f, -3.86f);
+        foreach (float side in (float[])[-1f, 1f])
+        {
+            Vector3 shoulder = new(x + side * 0.23f, 2.34f, -3.74f), elbow = new(x + side * 0.27f, 2.06f, -3.86f), hand = new(x + side * 0.12f, 2.02f, -4.14f), hip = new(x + side * 0.1f, 1.94f, -3.8f), knee = new(x + side * 0.12f, 1.95f, -4.24f);
+            Bar(model, Pad, shoulder, elbow, 0.06f);
+            Bar(model, Pad, elbow, hand, 0.045f);
+            Bar(model, Pad, hip, knee, 0.085f);
+            Bar(model, Pad, knee, new Vector3(knee.X, FloorY + 0.05f, -4.34f), 0.065f);
+            model.Box(Glove, hand.X - 0.05f, hand.Y - 0.01f, hand.Z - 0.07f, hand.X + 0.05f, hand.Y + 0.05f, hand.Z + 0.05f);
+            model.Box(Steel, x + side * 0.1f - 0.022f, 1.96f, -3.875f, x + side * 0.1f + 0.022f, 2.42f, -3.855f);
+        }
+
+        return model;
     }
 
     private static void StickAt(VehicleModel model, Vector3 foot)

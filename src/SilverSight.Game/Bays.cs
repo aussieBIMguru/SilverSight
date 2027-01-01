@@ -78,6 +78,7 @@ public static class Bays
             : bay == Surface.Bay ? Surface.Build(out builderProblems)
             : bay == Haven.Bay ? Haven.Build(out builderProblems)
             : bay == Rescue.Bay ? Rescue.Build(out builderProblems)
+            : bay == Carrier.Bay || Carrier.StageBays.Contains(bay) ? Carrier.Build(out builderProblems)
             : bay == ArmouryBay.Bay ? ArmouryBay.Build(out builderProblems)
             : bay == ProvingBay.Bay ? ProvingBay.Build(out builderProblems)
             : bay == JetBay.Bay ? JetBay.Build(out builderProblems)

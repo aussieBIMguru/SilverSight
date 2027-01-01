@@ -642,6 +642,12 @@ public sealed record MissionDef(string Title)
     /// <summary>A jet the player flies off a flight deck at the end (CARRIER). Null for none.</summary>
     public JetDef? Jet { get; init; }
 
+    /// <summary>Something plugged in and left running while the player hides by it (CARRIER). Null for none.</summary>
+    public PlugDef? Plug { get; init; }
+
+    /// <summary>When the people here stop being against the player (CARRIER). Null for never.</summary>
+    public TruceDef? Truce { get; init; }
+
     /// <summary>Scenes played from the player's own eyes, with the controls taken from them (RESCUE). Empty for none.</summary>
     public SceneDef[] Scenes { get; init; } = [];
 

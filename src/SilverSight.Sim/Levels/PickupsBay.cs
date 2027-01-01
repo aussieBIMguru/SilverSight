@@ -28,7 +28,7 @@ public static class PickupsBay
         {
             Arsenal.Wren9, Arsenal.HaldenS, Arsenal.Crimson8, Arsenal.Crimson8Quiet, Arsenal.OpusMagnum, Arsenal.Krieg, Arsenal.KriegQuiet,
             Arsenal.KoltVarga74, Arsenal.Longacre, Arsenal.LongacreQuiet, Arsenal.Harrow12, Arsenal.Launcher, Arsenal.Knife, Arsenal.Grenade,
-            Arsenal.StunGrenade, Arsenal.Coconut, Arsenal.Nightcap, Arsenal.Blinker, Arsenal.Cricket,
+            Arsenal.StunGrenade, Arsenal.Coconut, Arsenal.Nightcap, Arsenal.Blinker, Arsenal.Cricket, Arsenal.DartPistol,
         }.Select(weapon => weapon.Id),
     ];
 

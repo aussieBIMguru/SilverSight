@@ -161,7 +161,7 @@ public sealed partial class GameSim
             if (_allyShotIn[i] <= 0f)
             {
                 _allyShotIn[i] = def.ShotSeconds * (0.75f + 0.5f * Roll(i, 1));
-                AllyFires(ally, body, him, def, i);
+                AllyFires(ally.Figure, body, him, def, i);
             }
         }
 
@@ -209,7 +209,7 @@ public sealed partial class GameSim
     }
 
     /// <summary>One shot from an ally at a guard: held if anyone who is not a guard, or the player, is in its way.</summary>
-    private void AllyFires(Person ally, FigureState body, FigureState him, AlliesDef def, int index)
+    private void AllyFires(int shooter, FigureState body, FigureState him, AlliesDef def, int index)
     {
         Vector3 forward = new(-MathF.Sin(body.Yaw), 0f, -MathF.Cos(body.Yaw));
         Vector3 muzzle = body.Position + Vector3.UnitY * AllyMuzzleHeight + forward * 0.45f;
@@ -219,17 +219,18 @@ public sealed partial class GameSim
         int room = Level.FindRoom(muzzle, body.Room);
         bool hitWorld = Level.RayCast(State, muzzle, aim, GuardShotRange, room, out RayHit worldHit);
         float reach = hitWorld ? worldHit.Distance : GuardShotRange;
-        bool hitFigure = Figures.RayCast(muzzle, aim, reach, Seconds, out int figure, out BodyHit bodyHit) && figure != ally.Figure;
+        bool hitFigure = Figures.RayCast(muzzle, aim, reach, Seconds, out int figure, out BodyHit bodyHit) && figure != shooter;
 
         // He holds his fire with the player in the lane, or anyone who is not one of the enemy. A partner, who is behind the
         // player for most of a mission, shoots past them: held back, they would hardly fire in any corridor.
-        if ((!PlayerDead && ally.Figure != PartnerFigure && RayHitsPlayer(muzzle, aim, distance + 6f, out _)) || (hitFigure && Guards.GuardOf(figure) < 0))
+        int struck = hitFigure ? Guards.GuardOf(figure) : -1;
+        if ((!PlayerDead && shooter != PartnerFigure && RayHitsPlayer(muzzle, aim, distance + 6f, out _)) || (hitFigure && (struck < 0 || Guards.All[struck].Truce)))
         {
             return;
         }
 
         Events.Add(new SimEvent(SimEventKind.GuardFired, -1, muzzle, 0f, aim, 1));
-        Events.Add(new SimEvent(SimEventKind.Tracer, ally.Figure, muzzle, hitFigure ? bodyHit.Distance : reach, aim, Detail: 1));
+        Events.Add(new SimEvent(SimEventKind.Tracer, shooter, muzzle, hitFigure ? bodyHit.Distance : reach, aim, Detail: 1));
         Guards.OnNoise(muzzle, room, AllyShotNoiseMetres, gunshot: true);
         AllyShots++;
         if (hitFigure)

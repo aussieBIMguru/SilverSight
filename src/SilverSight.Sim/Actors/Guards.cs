@@ -254,6 +254,11 @@ public sealed partial class Guards
             {
                 // A train is due and he is on its line: out of the way first (Guards.Trains.cs).
             }
+            else if (!reacting && !Frozen && guard.Truce)
+            {
+                // Somebody worse than the player has come (Guards.Truce.cs).
+                StepTruce(i);
+            }
             else if (!reacting && !Frozen && guard.TurnedOnHostage)
             {
                 // He has turned on his hostage and is counting (BRIEF §9): he stands, faces them, and does

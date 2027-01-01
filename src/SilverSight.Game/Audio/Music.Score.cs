@@ -105,5 +105,8 @@ public static partial class Music
         new(HavenLastName, HavenLastCalm, HavenLastTense, HavenLastTempo, HavenLastBeats, true, false, HavenLastRiff, HavenLastMelody, PerformHavenLast) { Whose = RiffOwner.Both },
         new(HavenClimbName, HavenClimbCalm, HavenClimbTense, HavenClimbTempo, HavenClimbBeats, false, true, HavenClimbRiff, HavenClimbMelody, PerformHavenClimb) { Whose = RiffOwner.Both },
         new("rescue", RescueCalm, RescueTense, RescueTempo, RescueBeats, true, false, RescueRiff, RescueMelody, PerformRescue) { Whose = RiffOwner.Both },
+
+        // Act Three.
+        new("carrier", CarrierCalm, CarrierTense, CarrierTempo, CarrierBeats, true, false, CarrierRiff, CarrierMelody, PerformCarrier) { Whose = RiffOwner.Sparrow },
     ]);
 }

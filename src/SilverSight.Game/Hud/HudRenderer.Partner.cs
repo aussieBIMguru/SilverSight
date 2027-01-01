@@ -21,10 +21,29 @@ public sealed partial class HudRenderer
         _ => string.Empty,
     };
 
-    private void DrawPartner(HudCanvas canvas, in HudState state)
+    /// <summary>What is said of something plugged in (CARRIER), after the name of whoever is working through it.</summary>
+    public static string PlugWords(PlugStage stage) => stage switch
     {
-        bool held = state.PartnerDoes is PartnerDoing.HeldUp or PartnerDoing.WaitsForGuns;
-        _text.Clear().Append(state.Partner).Append(PartnerWords(state.PartnerDoes));
+        PlugStage.Running => ": WORKING. KEEP OUT OF SIGHT",
+        PlugStage.TooFar => ": STAY CLOSER",
+        PlugStage.Pulled => ": UNPLUGGED",
+        _ => string.Empty,
+    };
+
+    private void DrawPlug(HudCanvas canvas, in HudState state)
+    {
+        if (state.Plug is not null && PlugWords(state.PlugStage) is { Length: > 0 } words)
+        {
+            DrawTask(canvas, state.Plug, words, state.PlugStage != PlugStage.Running, state.PlugProgress, null);
+        }
+    }
+
+    private void DrawPartner(HudCanvas canvas, in HudState state) =>
+        DrawTask(canvas, state.Partner!, PartnerWords(state.PartnerDoes), state.PartnerDoes is PartnerDoing.HeldUp or PartnerDoing.WaitsForGuns, state.PartnerProgress, state.PartnerHealth);
+
+    private void DrawTask(HudCanvas canvas, string who, string words, bool held, float progress, float? left0To1)
+    {
+        _text.Clear().Append(who).Append(words);
         int x = (canvas.Width - _text.Length * PixelFont.Advance) / 2, y = Margin + PixelFont.LineHeight + 2;
 
         // On a dark plate: it is read over white walls, lit windows and leaves, in the middle of a fight.
@@ -34,8 +53,8 @@ public sealed partial class HudRenderer
 
         int left = (canvas.Width - PartnerBarWidth) / 2, top = y + PixelFont.GlyphHeight + 4;
         canvas.Rect(left - 1, top - 1, PartnerBarWidth + 2, PromptBarPixels + 2, Shadow);
-        canvas.Rect(left, top, (int)(PartnerBarWidth * Math.Clamp(state.PartnerProgress, 0f, 1f)), PromptBarPixels, held ? HealthLow : GoColour);
-        if (state.PartnerHealth is float health)
+        canvas.Rect(left, top, (int)(PartnerBarWidth * Math.Clamp(progress, 0f, 1f)), PromptBarPixels, held ? HealthLow : GoColour);
+        if (left0To1 is float health)
         {
             int under = top + PromptBarPixels + 3;
             canvas.Rect(left - 1, under - 1, PartnerBarWidth + 2, PartnerHealthPixels + 2, Shadow);

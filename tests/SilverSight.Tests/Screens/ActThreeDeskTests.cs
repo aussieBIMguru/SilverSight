@@ -107,25 +107,18 @@ public sealed class ActThreeDeskTests : IDisposable
     }
 
     [Fact]
-    public void CarriersFolder_CanBeRead_AndNotStarted_ByAnyWayIn()
+    public void CarrierCanBePlayed_AndItsEvidenceGoesOnFile_AndTheNextCaseIsNotBuilt()
     {
         ScreenFlow flow = AtTheDesk(Finished());
-        Assert.Equal(default, flow.Press(FlowKey.Start));
-        Assert.Equal((FlowScreen.Cases, ScreenFlow.NotBuiltNote), (flow.Screen, flow.Note));
-
         flow.Press(FlowKey.Confirm);
         Assert.Equal((FlowScreen.Dossier, "Carrier"), (flow.Screen, flow.Mission!.Title));
-        Assert.Equal(default, flow.Press(FlowKey.Start));
-        Assert.Equal((FlowScreen.Cases, ScreenFlow.NotBuiltNote), (flow.Screen, flow.Note));
 
-        flow.Press(FlowKey.Confirm);
-        for (int page = 0, pages = flow.SpreadCount; page < pages; page++)
-        {
-            Assert.Equal(FlowScreen.Dossier, flow.Screen);
-            Assert.Equal(default, flow.Press(FlowKey.Confirm));
-        }
-
-        Assert.Equal((FlowScreen.Cases, ScreenFlow.NotBuiltNote, Cases.ActThree[0]), (flow.Screen, flow.Note, flow.Desk[flow.Picked]));
+        flow = AtTheDesk(Finished());
+        Assert.Equal(new FlowRequest(FlowAction.StartMission, Cases.ActThree[0], "secret"), flow.Press(FlowKey.Start));
+        flow.Completed(900f, ["TIME            15:00"], found: [Carrier.Receipt]);
+        Assert.Contains(1, flow.StoryProgress.Placed);
+        Assert.Contains(StoryBook.Pages(flow.StoryProgress, 3), page => page.Mission == 1 && page.Lines.Any(line => line.Text.Contains("parking", StringComparison.Ordinal)));
+        Assert.Equal(Cases.ActThree[0], Cases.WithLevel(Carrier.Bay));
 
         // With CARRIER closed the next is open, and has no folder to read.
         flow = AtTheDesk(Finished().WithClosed("act3.carrier", 1, 300f));
@@ -140,7 +133,7 @@ public sealed class ActThreeDeskTests : IDisposable
     [InlineData(320)]
     public void CarriersOrders_AreANoteFromEagle_AnsweredBySparrow_AndAllOfItLiesOnItsPages(int width)
     {
-        MissionDef mission = Carrier.Folder;
+        MissionDef mission = Carrier.Build().Mission!;
         int page = DossierLayout.PageWidthFor(width);
         DossierLayout layout = new(mission, 1, page, DossierLayout.Issued(mission));
         DossierSide note = layout.Spreads[0].Left;
@@ -165,8 +158,9 @@ public sealed class ActThreeDeskTests : IDisposable
     [Fact]
     public void TheTwoOfThem_AreNeverHeOrShe_InAnythingWrittenForTheAct()
     {
+        MissionDef carrier = Carrier.Build().Mission!;
         foreach (string text in new[] { StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.sparrow"), StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.eagle"), StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.wanted.kurayami") }
-            .SelectMany(sheet => sheet.Texts).Select(text => text.Text).Concat(Carrier.Folder.Briefing).Concat(Carrier.Folder.Notes.Select(note => note.Text)))
+            .SelectMany(sheet => sheet.Texts).Select(text => text.Text).Concat(carrier.Briefing).Concat(carrier.Notes.Select(note => note.Text)).Concat(carrier.Cues.Select(cue => cue.Line)))
         {
             Assert.DoesNotMatch(@"(?i)\b(he|she|him|her|his|hers)\b", text);
         }

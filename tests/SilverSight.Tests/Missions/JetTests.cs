@@ -224,6 +224,27 @@ public sealed class JetTests
         Assert.Equal(JetStage.Airborne, sim.JetStage);
     }
 
+    /// <summary>Somebody who has already failed can still fly away, and is told at the end of it: nobody is left standing beside it (R66).</summary>
+    [Fact]
+    public void WithSomethingFailed_ItStillFlies_AndTheMissionIsLost()
+    {
+        LevelDef built = JetBay.Build(out _);
+        MissionDef mission = built.Mission! with { Objectives = [new ObjectiveDef("quiet", ObjectiveKind.Avoid, "Raise no alarm") { Rule = AvoidRule.Alarm }, .. built.Mission!.Objectives] };
+        GameSim sim = Bays.NewSimAt(Level.Build(built with { Mission = mission }), JetBay.Bay, Difficulty.SecretAgent, new Vector3(-2.6f, 0f, JetBay.StandsAt + GameSim.JetEye.Z), -MathF.PI / 2f);
+        sim.Step(PlayerCommand.Idle, Step);
+        sim.Guards.RaiseAlarmAt(sim.Player.Position, sim.Player.Room, sim.Events);
+        RunUntil(sim, PlayerCommand.Idle, () => sim.Mission.StateOf("quiet") == ObjectiveState.Failed, 2f);
+        sim.Step(Use, Step);
+        RunUntil(sim, PlayerCommand.Idle, () => sim.JetStage == JetStage.Seated, 3f);
+        sim.Step(PlayerCommand.Idle, Step);
+        sim.Step(Use, Step);
+        RunUntil(sim, PlayerCommand.Idle, () => sim.JetStage == JetStage.Rolling, 4f);
+        RunUntil(sim, Push, () => sim.JetWillFly);
+        sim.Step(Pull, Step);
+        RunUntil(sim, PlayerCommand.Idle, () => sim.Mission.Outcome != MissionOutcome.Playing, 15f);
+        Assert.Equal(MissionOutcome.Failed, sim.Mission.Outcome);
+    }
+
     [Fact]
     public void AmongOtherThingsLeftToDo_ItWaits()
     {

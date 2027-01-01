@@ -25,8 +25,11 @@ public sealed partial class JetView : IDisposable
 
     private readonly record struct Part(Texture2D Texture, Mesh Mesh, bool Glow);
 
-    private readonly Part[] _hull, _canopy, _lining, _cockpit, _flame, _stick, _stickHand, _throttles, _throttleHand;
+    private readonly Part[] _hull, _canopy, _lining, _cockpit, _flame, _stick, _stickHand, _throttles, _throttleHand, _passenger;
     private readonly bool _any;
+
+    /// <summary>The room it stands in, which may have a roof: it is seen wherever that is, as well as wherever there is sky.</summary>
+    private readonly int _room;
     private Matrix _turn = Matrix.Identity;
     private Vector3 _foot;
     private Vector2 _stickAt;
@@ -37,6 +40,7 @@ public sealed partial class JetView : IDisposable
     public JetView(GraphicsDevice device, Level level, TextureSet textures)
     {
         _any = level.Def.Mission?.Jet is not null;
+        _room = level.Def.Props.FirstOrDefault(prop => prop.Id == level.Def.Mission?.Jet?.Hull) is PropDef hull ? level.RoomIndex(hull.Room) : -1;
         Part[] Made(Func<VehicleModel> model) => !_any ? [] : [.. model().Builders.Select(pair => new Part(textures.Get(pair.Key), pair.Value.Upload(device), pair.Key.EndsWith(RoomMeshBuilder.GlowSuffix, StringComparison.OrdinalIgnoreCase)))];
         _hull = Made(Hull);
         _canopy = Made(Canopy);
@@ -47,6 +51,9 @@ public sealed partial class JetView : IDisposable
         _stickHand = Made(StickHand);
         _throttles = Made(Throttles);
         _throttleHand = Made(ThrottleHand);
+
+        // Whoever fought at the player's side comes too. Where there is nobody, the other seat is empty.
+        _passenger = level.Def.Mission?.Partner is null ? [] : Made(Passenger);
     }
 
     /// <summary>How far the eye is drawn from where the last step left it, for whoever is in it; see <see cref="GearView.WithTheEye"/>.</summary>
@@ -85,7 +92,7 @@ public sealed partial class JetView : IDisposable
     /// <summary>Draws it. Returns the triangles drawn.</summary>
     public int Draw(GraphicsDevice device, WorldEffect world, PortalView inView, Fog fog)
     {
-        if (!_any || !inView.SeesSky || _wrecked)
+        if (!_any || _wrecked || !(_aboard || inView.SeesSky || inView.IsVisible(_room)))
         {
             return 0;
         }
@@ -106,6 +113,11 @@ public sealed partial class JetView : IDisposable
         }
 
         triangles += Draw(device, world, _cockpit, placed, Inside);
+        if (_aboard)
+        {
+            triangles += Draw(device, world, _passenger, placed, Inside);
+        }
+
         Matrix stick = Matrix.CreateTranslation(-StickFoot) * Matrix.CreateRotationX(_stickAt.Y * StickLeans) * Matrix.CreateRotationZ(-_stickAt.X * StickLeans) * Matrix.CreateTranslation(StickFoot) * placed;
         Matrix throttles = Matrix.CreateTranslation(0f, 0f, -_throttleAt * ThrottleSlides) * placed;
         triangles += Draw(device, world, _stick, stick, Inside) + Draw(device, world, _throttles, throttles, Inside);

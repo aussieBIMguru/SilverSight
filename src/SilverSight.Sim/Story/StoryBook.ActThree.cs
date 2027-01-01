@@ -12,7 +12,20 @@ public static partial class StoryBook
     private const int ContractFound = 1, BlitzKriegMet = 5, IceQueenMet = 6, KurayamiMet = 10;
 
     /// <summary>What Act Three's missions say, in order; null for one not written yet, whose tab stays locked until it is closed.</summary>
-    private static readonly CaseWords?[] WrittenThree = new CaseWords?[StoryProgress.Missions];
+    private static readonly CaseWords?[] WrittenThree =
+    [
+        new("CARRIER",
+            "SPARROW went up an anchor chain and through a warship, and every sailor aboard woke up in the morning. EAGLE opened one door, in a little under a minute.",
+            "The jet was paid for with a government's cheque, and not the one that owns the ship. Somebody shipped mirrors by the hundred, to a factory. And there is a contract out on the two of them, with three names to it.",
+            "There was a tracker in the jet. There isn't now! Nobody can see where you go. I can't either. Please telephone. B.Q.", false,
+            "The Meridian were there in minutes. They had been close by, and waiting for the tracker to stop.",
+            "A receipt for parking: one aircraft, three months, paid in cash, no questions. It had been through the wash.",
+            "An officer with something to hide sent his jacket to be cleaned. They always forget the pockets. O.")
+        {
+            NotedAt = (0, "The mirrors on the shipping list are all one shape, and none of them is flat."),
+        },
+        .. new CaseWords?[StoryProgress.Missions - 1],
+    ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsThree = new(() =>
         [CoverThree, OpeningThree, SparrowHome, EaglePage, .. CaseSheets(WrittenThree, "act3."), .. WantedSheets(), .. PeopleSheetsThree()]);

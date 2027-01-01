@@ -109,6 +109,14 @@ public sealed partial class GameSim
             return;
         }
 
+        if (InJet)
+        {
+            // In the seat beside the player: what is seen of them there is the jet's (JetView).
+            body.Absent = true;
+            (PartnerWorking, PartnerDoes) = (false, PartnerDoing.Nothing);
+            return;
+        }
+
         NoteTrail();
         PartnerJobDef? job = JobNow(def);
         PadDef? post = job is not null && DronesBroken(job) ? Level.FindPad(job.Pad) : PartnerEndDue(def) ? Level.FindPad(def.End!.Pad) : null;
@@ -373,7 +381,7 @@ public sealed partial class GameSim
         if (_partnerShotIn <= 0f)
         {
             _partnerShotIn = def.ShotSeconds * (0.75f + 0.5f * Roll(_partnerFigure, 1));
-            AllyFires(_partner!, body, him, _partnerFights!, _partnerFigure);
+            AllyFires(_partnerFigure, body, him, _partnerFights!, _partnerFigure);
         }
     }
 

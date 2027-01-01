@@ -1,0 +1,138 @@
+using System.Numerics;
+using SilverSight.Sim.World;
+
+namespace SilverSight.Sim.Levels;
+
+// Who is aboard: watchmen with pistols, sailors with nothing, Eagle, and the Meridian. Every number is a first guess.
+public static partial class Carrier
+{
+    /// <summary>Eagle, and what the two who carry the alarm to a button are given: seconds of knowing the player before they go, a watchman's and a sailor's.</summary>
+    public const string Eagle = "eagle";
+
+    /// <inheritdoc cref="Eagle"/>
+    public const float WatchmanRunsAfter = 3f, SailorRunsAfter = 1f;
+
+    /// <summary>The waves: the patrol that comes through while Quill works, the men on each helicopter's ropes, those behind the deck houses, and the two lots who come for Eagle.</summary>
+    public const int PatrolWave = 3, FirstLot = 4, SecondLot = 5, ThirdLot = 6, FirstRush = 7, SecondRush = 8;
+
+    private const string SailorClothes = "sailor", WatchClothes = "navy_watch", OfficerClothes = "navy_officer", CookClothes = "waiter", WorksClothes = "lair_worker", DeckClothes = "ground_agent", MeridianClothes = "shadow", HeavyClothes = "shadow_elite";
+
+    private static readonly GuardDef Watchman = new() { Gun = "wren9", RunsForAlarmAfter = WatchmanRunsAfter }, Sailor = new() { Unarmed = true, RunsForAlarmAfter = SailorRunsAfter };
+    private static readonly GuardDef Sleeping = Sailor with { Asleep = true }, Sitting = Sailor with { Seated = true };
+
+    /// <summary>The Meridian: each lot's wave, where they come from, and how many there are at each clearance, easiest first.</summary>
+    private static readonly (int Wave, string Id, (float X, float Z)[] From, int[] Counts)[] Lots =
+    [
+        (FirstLot, "first", [(FirstHover.X - 1.5f, FirstHover.Y), (FirstHover.X + 1.5f, FirstHover.Y)], [3, 4, 5]),
+        (SecondLot, "second", [(SecondHover.X - 1.5f, SecondHover.Y), (SecondHover.X + 1.5f, SecondHover.Y)], [3, 4, 5]),
+        (ThirdLot, "third", [(22.8f, -69f), (-22.8f, -69f), (22.8f, -67f), (-22.8f, -67f)], [2, 3, 4]),
+        (FirstRush, "rush", [(22.8f, -69f), (-22.8f, -69f), (22.8f, -67f), (-22.8f, -67f)], [2, 3, 4]),
+        (SecondRush, "last", [(-22.8f, -69f), (22.8f, -69f), (-22.8f, -67f), (22.8f, -67f)], [2, 3, 4]),
+    ];
+
+    /// <summary>The ids of everybody in the Meridian's pay, whose deaths nobody is asked about.</summary>
+    public static string[] Meridian { get; } = [.. Lots.SelectMany(lot => Enumerable.Range(1, lot.Counts[^1]).Select(i => $"meridian.{lot.Id}.{i}"))];
+
+    private static void BuildCrew(LevelBuilder b)
+    {
+        static GuardDef From(GuardDef guard, string clearance) => guard with { From = clearance };
+
+        // The lookout has no gun: whoever is halfway up a chain can't do anything about one.
+        // He looks along the bow for a few seconds, and then out to sea for as many: that and his light are what there is to wait for.
+        Crew(b, "lookout", Lookout, 7.6f, -251.7f, FaceNorth, Sailor with { RunsForAlarmAfter = 2.5f }, WatchClothes, (6.5f, -251.4f, FaceWest));
+        Crew(b, "chain.hand", ChainRoom, 6.2f, -238.4f, FaceEast, Sailor, WorksClothes);
+        Crew(b, "chain.watch", ChainRoom, -6.8f, -238.4f, FaceSouth, From(Watchman, FromCovert), WatchClothes, (1.6f, -238.2f, FaceNorth));
+
+        Crew(b, "engines.watch", Engines, 7.8f, -225.6f, FaceWest, Watchman, WatchClothes, (-0.6f, -226.2f, FaceSouth), (0.4f, -211f, FaceSouth), (9.4f, -211f, FaceNorth));
+        Crew(b, "engines.hand", Engines, 11.9f, -213.6f, FaceEast, Sailor, WorksClothes);
+        Crew(b, "engines.fitter", Engines, -8.3f, -212.8f, FaceWest, From(Sailor, FromSecret), WorksClothes);
+        Crew(b, "catwalk.watch", Catwalk, -10.9f, -226.6f, FaceSouth, Watchman with { Torch = true }, WatchClothes, (-10.6f, -210.4f, FaceNorth));
+        Crew(b, "landing.watch", EnginesAft, -1f, -206.6f, FaceWest, From(Watchman, FromCovert), WatchClothes, (-9.6f, -206.6f, FaceEast));
+        Crew(b, "storeman", Stores, 16.4f, -222.3f, FaceNorth, Sailor, SailorClothes);
+
+        Crew(b, "alley.watch", Alley, 0.3f, -198f, FaceSouth, Watchman, WatchClothes, (0.3f, -163f, FaceNorth));
+        Crew(b, "alley.second", Alley, -0.3f, -172f, FaceNorth, From(Watchman, FromCovert), WatchClothes, (-0.3f, -184f, FaceSouth));
+        Crew(b, "mess.1", Mess, 9f, -188.97f, FaceSouth, Sitting, SailorClothes);
+        Crew(b, "mess.2", Mess, 10.8f, -187.03f, FaceNorth, Sitting, SailorClothes);
+        Crew(b, "mess.3", Mess, 12f, -183.87f, FaceSouth, From(Sitting, FromSecret), "sailor_woman");
+        Crew(b, "cook", Galley, 6.6f, -173.9f, FaceNorth, Sailor, CookClothes);
+        Crew(b, "cabin.officer", Cabin, 7.9f, -170.1f, FaceEast, Sleeping, OfficerClothes, high: 0.55f);
+        int sleeper = 0;
+        foreach (int bunk in (int[])[0, 1, 3, 4, 6, 7, 9])
+        {
+            (float x, float z) = Bunks[bunk];
+            GuardDef one = ++sleeper > 5 ? From(Sleeping, FromSecret) : Sleeping;
+            Crew(b, $"sleeper.{sleeper}", Berths, x, z, FaceNorth, one, sleeper % 3 == 0 ? "sailor_woman" : SailorClothes, high: BunkLow);
+        }
+
+        Crew(b, "washing", Washroom, -15f, -180f, FaceWest, Sailor, SailorClothes);
+        Crew(b, "laundry.hand", Laundry, -14.6f, -169f, FaceWest, From(Sailor, FromSecret), SailorClothes, (-6.3f, -162.2f, FaceEast));
+        Crew(b, "cross.watch", Cross, 6.8f, -158.3f, FaceWest, From(Watchman, FromSecret), WatchClothes, (-9.4f, -158f, FaceEast));
+
+        Crew(b, "passage.watch", Passage, 0.3f, -152f, FaceSouth, Watchman, WatchClothes, (0.3f, -122f, FaceNorth));
+        Crew(b, "scope.1", Operations, 15.4f, -150.4f, FaceEast, Sailor, SailorClothes);
+        Crew(b, "scope.2", Operations, 15.4f, -143.6f, FaceEast, Sailor, "sailor_woman");
+        Crew(b, "scope.3", Operations, 15.4f, -140.2f, FaceEast, From(Sailor, FromCovert), SailorClothes);
+        Crew(b, "operations.officer", Operations, 8.7f, -142.6f, FaceNorth, Watchman with { Kind = GuardKind.Officer }, OfficerClothes, (11.6f, -145.4f, FaceWest), (8.7f, -148.4f, FaceSouth));
+        Crew(b, "flag.officer", FlagOffice, 10.3f, -132.1f, FaceWest, From(Watchman, FromSecret) with { Kind = GuardKind.Officer, Seated = true }, OfficerClothes);
+        Crew(b, "computer.hand", Computers, -9.6f, -149f, FaceSouth, Sailor, SailorClothes, (-9.6f, -133f, FaceNorth));
+
+        // Nobody knows anything is wrong: they come through the computers because they always do.
+        Crew(b, "patrol.1", ReadyRoom, -9.8f, -129.8f, FaceEast, Watchman with { Wave = PatrolWave, Hidden = true, Torch = true }, WatchClothes, (-2.9f, -139f, FaceNorth), (-13.2f, -149f, FaceSouth), (-13.2f, -133f, FaceEast));
+        Crew(b, "patrol.2", ReadyRoom, -9.8f, -126.4f, FaceEast, From(Watchman, FromSecret) with { Wave = PatrolWave, Hidden = true, Torch = true }, WatchClothes, (-6.1f, -133f, FaceNorth), (-6.1f, -149f, FaceWest));
+
+        BuildDeckCrew(b);
+        b.Ally(Eagle, Island, new Vector3(18.6f, 0f, -112.2f), 50f, "eaglet");
+    }
+
+    private static void BuildDeckCrew(LevelBuilder b)
+    {
+        Crew(b, "deck.watch.1", Decks[4], -11.6f, -96f, FaceSouth, Watchman, WatchClothes);
+        Crew(b, "deck.watch.2", Decks[5], 11.8f, -45f, FaceNorth, Watchman, WatchClothes);
+        Crew(b, "deck.hand.1", Decks[5], -11.6f, -57f, FaceEast, Sailor, DeckClothes);
+        Crew(b, "deck.hand.2", Decks[6], 11.6f, -24f, FaceWest, Sailor, DeckClothes);
+
+        string[] clearances = ["agent", FromSecret, FromCovert];
+        foreach ((int wave, string id, (float X, float Z)[] from, int[] counts) in Lots)
+        {
+            for (int i = 0; i < counts[^1]; i++)
+            {
+                (float x, float z) = from[i % from.Length];
+                bool heavy = i >= counts[1];
+                GuardDef one = new(Wave: wave, Hidden: true) { Gun = "krieg", NeverYields = true, From = clearances[Array.FindIndex(counts, count => i < count)], Health = heavy ? 1.3f : 1f };
+                b.Guard($"meridian.{id}.{i + 1}", DeckAt(z), new Vector3(x, 0f, z), FaceSouth, one, heavy ? HeavyClothes : MeridianClothes);
+            }
+        }
+    }
+
+    /// <summary>One of the ship's own, and the round he walks if he has one.</summary>
+    private static void Crew(LevelBuilder b, string id, string room, float x, float z, float yaw, GuardDef guard, string outfit, params (float X, float Z, float Yaw)[] round) => Crew(b, id, room, x, z, yaw, guard, outfit, 0f, round);
+
+    /// <summary>The same, for somebody who starts that far over the floor, in a bunk. Not for a seat: sitting is measured from the floor already.</summary>
+    private static void Crew(LevelBuilder b, string id, string room, float x, float z, float yaw, GuardDef guard, string outfit, float high, params (float X, float Z, float Yaw)[] round)
+    {
+        string name = "crew." + id;
+        if (round.Length > 0)
+        {
+            // A round may go from room to room: each place on it is in whichever room it is in.
+            float y = b.RoomOf(room)!.FloorY;
+            List<string> route = [];
+            if (!guard.Hidden)
+            {
+                b.Pad($"{name}.0", room, new Vector3(x, y, z), yaw);
+                route.Add($"{name}.0");
+            }
+
+            for (int i = 0; i < round.Length; i++)
+            {
+                // Those who are sent for walk the computer room, and not the room they were waiting in.
+                b.Pad($"{name}.{i + 1}", guard.Hidden ? Computers : room, new Vector3(round[i].X, y, round[i].Z), round[i].Yaw);
+                route.Add($"{name}.{i + 1}");
+            }
+
+            guard = guard with { Route = [.. route] };
+        }
+
+        b.Guard(name, room, new Vector3(x, b.RoomOf(room)!.FloorY + high, z), yaw, guard, outfit);
+    }
+}

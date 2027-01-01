@@ -234,7 +234,8 @@ public sealed partial class GameSim
             return false;
         }
 
-        if (!Mission.OnlyBoardingLeft)
+        // Once something has failed there is nothing left to wait for: it flies, and the mission is over at the end of it. Standing beside it with no way to finish was worse.
+        if (Mission.CanBeCompleted && !Mission.OnlyBoardingLeft)
         {
             JetPrompt = new UsePrompt("NOT YET", 0f, false);
             if (usePressed && Mission.NotYet() is string left)

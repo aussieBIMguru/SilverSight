@@ -20,7 +20,7 @@ public sealed class DossierLayoutTests
     /// <summary>The two page widths there are: a wide picture's, and a 4:3 one's.</summary>
     private static readonly int[] PageWidths = [DossierLayout.PageWidthFor(426), DossierLayout.PageWidthFor(320)];
 
-    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Summit.Bay, Prison.Bay, Tower.Bay, Caves.Bay, Workshop.Bay, Freighter.Bay, SilverSight.Sim.Levels.Countdown.Bay, Lair.Bay, Siege.Bay, Streets.Bay, Raid.Bay, Chambers.Bay, Subway.Bay, Trial.Bay, Quarry.Bay, Mansion.Bay, Underworks.Bay, Airport.Bay, SilverSight.Sim.Levels.Plane.Bay, Retreat.Bay, Escape.Bay, Fortress.Bay, Surface.Bay, Haven.Bay, Rescue.Bay, PlatformRig.Bay, "all"];
+    public static TheoryData<string> BuiltLevels => [Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Summit.Bay, Prison.Bay, Tower.Bay, Caves.Bay, Workshop.Bay, Freighter.Bay, SilverSight.Sim.Levels.Countdown.Bay, Lair.Bay, Siege.Bay, Streets.Bay, Raid.Bay, Chambers.Bay, Subway.Bay, Trial.Bay, Quarry.Bay, Mansion.Bay, Underworks.Bay, Airport.Bay, SilverSight.Sim.Levels.Plane.Bay, Retreat.Bay, Escape.Bay, Fortress.Bay, Surface.Bay, Haven.Bay, Rescue.Bay, Carrier.Bay, PlatformRig.Bay, "all"];
 
     private static MissionDef MissionOf(string bay)
     {
@@ -34,7 +34,7 @@ public sealed class DossierLayoutTests
     private static void AssertSound(DossierLayout layout, MissionDef mission, int clearance)
     {
         Rectangle page = new(0, 0, layout.PageWidth, DossierLayout.PageHeight);
-        List<string> typedOrders = [], pencil = [], marsh = [], quill = [], objectives = [], headings = [];
+        List<string> typedOrders = [], answered = [], pencil = [], marsh = [], quill = [], objectives = [], headings = [];
         Assert.True(layout.Spreads.Count >= ScreenFlow.LeastSpreads);
         Assert.Equal(DossierSideKind.Stamp, layout.Spreads[^1].Right.Kind);
         Assert.Equal(DossierSideKind.Orders, layout.Spreads[0].Left.Kind);
@@ -61,7 +61,7 @@ public sealed class DossierLayoutTests
                     }
                     else if (at.Kind == DossierSideKind.Orders)
                     {
-                        (line.Ink is DossierInk.Pencil or DossierInk.Hand ? pencil : typedOrders).Add(line.Text);
+                        (line.Ink is DossierInk.Sparrow ? answered : line.Ink is DossierInk.Pencil or DossierInk.Hand ? pencil : typedOrders).Add(line.Text);
                     }
                     else if (at.Kind == DossierSideKind.Objectives && line.Text != "-")
                     {
@@ -103,6 +103,7 @@ public sealed class DossierLayoutTests
 
         // Every word, in order: the order as typed, Hask's pencil, Marsh's notes, Quill's slips, the objectives.
         Assert.Equal(Words(mission.Briefing), Words(typedOrders));
+        Assert.Equal(Words(mission.Notes.Where(note => string.Equals(note.From, "sparrow", StringComparison.OrdinalIgnoreCase)).Select(note => note.Text)), Words(answered));
         Assert.Equal(Words(mission.Notes.Where(note => note.From.ToLowerInvariant() is "hask" or "ellery").Select(note => note.Text)), Words(pencil));
         Assert.Equal(Words(mission.Notes.Where(note => string.Equals(note.From, "marsh", StringComparison.OrdinalIgnoreCase)).Select(note => note.Text)), Words(marsh));
         Assert.Equal(Words(mission.Notes.Where(note => string.Equals(note.From, "quill", StringComparison.OrdinalIgnoreCase)).Select(note => note.Text)), Words(quill));
@@ -117,6 +118,11 @@ public sealed class DossierLayoutTests
         {
             Assert.True(layout.Spreads[0].Left.Stone);
             Assert.Empty(headings);
+        }
+        else if (layout.Spreads[0].Left.Ruled)
+        {
+            // A note between the two agents, which starts with what it has to say (CARRIER).
+            Assert.DoesNotContain(DossierLayout.SituationHeading, headings);
         }
         else if (mission.Briefing.Length > 0)
         {

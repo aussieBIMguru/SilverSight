@@ -26,7 +26,7 @@ public sealed partial class Guards
     {
         GuardState state = _guards[guard];
         FigureState body = _figures.States[state.Figure];
-        return !body.IsDown && !body.Absent && !state.Posed && !state.Senseless && !state.Asleep && state.Armed
+        return !body.IsDown && !body.Absent && !state.Posed && !state.Senseless && !state.Asleep && state.Armed && !state.Truce
             && state.Mind is not (GuardMind.Reserve or GuardMind.HandsUp or GuardMind.Down);
     }
 

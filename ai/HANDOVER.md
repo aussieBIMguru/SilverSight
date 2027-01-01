@@ -7,14 +7,14 @@
 - **The game is complete, both acts:** thirty-two missions, two bonus ones (PLATFORM and RESCUE), three difficulties, two endings and two sets of credits. Gavin has played and passed all of it.
 - **Version 2.0.0 is released,** Gavin says (1 Jan 2027; [R61](rounds/R61_RELEASE.md)). The references on this machine don't show it: no `v2.0.0` tag, and `origin/main` still at 1.0.0, which may only mean nothing has been fetched. Act Three's code is on `develop` from here, so if 2.0.0 is ever built again, build it from `e6da446`.
 - **Act Three has begun.** [R62](rounds/R62_ARMOURY_THREE.md) built its armoury and [R63](rounds/R63_STEALTH_THREE.md) its stealth, favours, drone tank and grapples, and [R64](rounds/R64_SWIMMING.md) its swimming, all in `--bay proving`. None of it is in a mission. The only change to Acts One and Two is that bodies can be carried and hidden. Gavin has played the bay once: swimming, darts, harpoon, Thresher, pulse disc, grapples and the tank are passed, and everything else said was done the same day (Feedback in R62 and R63, D-676 to D-681). Gavin has tried those changes: "this all works well".
-- **Act Three's dossier is built** ([R65](rounds/R65_ACT_THREE_DESK.md)): a third tab once HAVEN is closed, with none of its missions playable yet and CARRIER's folder there to read. It shows in a development build, or with `--act-three`, and never in a released copy (`Cases.ActThreeReady`). 
-- **[R66](rounds/R66_CARRIER.md), CARRIER, is being built.** Its first part is done: the jet, in `--bay jet`, for Gavin to fly. Next are its three new favours and Mockingbird's recharge, then the ship.
+- **Act Three's dossier is built** ([R65](rounds/R65_ACT_THREE_DESK.md)): a third tab once HAVEN is closed, with CARRIER the first of its missions that can be played. It shows in a development build, or with `--act-three`, and never in a released copy (`Cases.ActThreeReady`). 
+- **[R66](rounds/R66_CARRIER.md), CARRIER, is built** and plays from the boat to the air at every clearance (`--bay carrier`). Gavin has flown the jet ("mechanically its perfect") and not yet seen the ship. Its hostile review is next.
 - **The licence changed** to PolyForm Noncommercial 1.0.0 (D-610). Version 1.0.0, and whatever was pushed before, stays MIT.
 - **Act Two shows in every copy** (`Cases.ActTwoReady`), once COUNTDOWN is closed.
 - **What was put off** is in [`BACKLOG.md`](BACKLOG.md), all of it on purpose (D-617). 
 - **Act Three's plan** is [`ACT3.md`](ACT3.md), from Gavin's briefs of 31 Dec 2026 and 1 Jan 2027 and the answers to both.
 - **The names were swept** for 2.0.0: no copied words, tunes, people or places were found, and Gavin has settled what was worth a choice (D-619).
-- **State:** 0 warnings, 5,913 tests pass with CARRIER's jet in, and one measurement is skipped by design. `.\dev.ps1 test` takes about 7 minutes: three parts at once, in Release, from a copy, so building can go on meanwhile. Work is committed on `develop`; Claude never pushes.
+- **State:** 0 warnings, 5,992 tests pass with CARRIER in, and one measurement is skipped by design. `.\dev.ps1 test` takes about 7 minutes: three parts at once, in Release, from a copy, so building can go on meanwhile. Work is committed on `develop`; Claude never pushes.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
 
 ## Not seen or heard by Claude
@@ -33,7 +33,8 @@ Claude sees stills and hears nothing. So nobody but Gavin has judged anything th
 - everything in `--bay proving` (R62). Claude has seen stills of the six weapons in the hand, the block, each stroke of the sword, the star's toss, a darted man swaying, the six looks, the helmets and a swordsman with his blade up. Not seen: any of it moving, stars and harpoons in flight or lying, the pulse's ring. Not heard: any of its sounds;
 - R63's half of the same bay: stills seen of the yard, the tank, both tools, the favour wheel, a body carried and put down, and the grapple. Not seen: the wheel with one picked out, a body put in a locker, the tank moving or firing, any favour arriving but the lights, a guard going to look at an open door. Not heard: the partners' tunes, the tank, the spoofer, the grapple. And bodies carried in the older missions, whose lockers were counted but not tried one by one;
 - R64's water, in the same bay: stills seen from above, from below, in the passage and in the pocket. Not seen: any of it moving, the leap out, a harpoon fired under water, the bar gone red. Not heard: the splash, the gasp, the hush below;
-- the jet, in `--bay jet` (R66): stills seen of it from outside and from the seat, at each stage. Not seen: any of it moving, the canopy shutting, the shake. Not heard: any of its sounds;
+- CARRIER (R66): stills seen of every room, the deck, the tower and the hangar. Not seen: Eagle in the jet's other seat, the hangar with its doors run back, the helicopters coming in, anybody moving. Not heard: Eagle's voice, its music, anything;
+- the jet, in `--bay jet` (R66), polished since Gavin flew it: stills seen of it from outside and from the seat, at each stage. Not seen: any of it moving, the canopy shutting, the shake. Not heard: any of its sounds;
 - Act Three's dossier (R65): stills seen of every kind of page, at both widths. Not seen: the ring beating on the map, pages turning on the new backgrounds, and a card with three acts closed on it.
 
 ## The missions

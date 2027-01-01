@@ -209,6 +209,10 @@ public sealed partial class HudRenderer
         {
             DrawPartner(canvas, state);
         }
+        else if (state.Screen == HudScreen.None)
+        {
+            DrawPlug(canvas, state);
+        }
 
         if (state.Message is not null && state.MessageAlpha > 0f)
         {

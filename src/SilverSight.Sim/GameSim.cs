@@ -394,6 +394,8 @@ public sealed partial class GameSim
         StepFugitive(stepSeconds);
         StepAllies(stepSeconds);
         StepPartner(stepSeconds);
+        StepPlug(stepSeconds);
+        StepTruce(stepSeconds);
         StepStormDoors(stepSeconds);
         StepParties(stepSeconds);
         StepReinforcements(stepSeconds);

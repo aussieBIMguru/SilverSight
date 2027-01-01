@@ -1,11 +1,9 @@
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.Missions;
-using SilverSight.Sim.World;
 
 namespace SilverSight.Game.Screens;
 
-// Act Three's cases (ACT3.md §2): sixteen in three parts, a bonus and a story. None has a level yet. A case
-// whose brief has been given may have a folder before it has a level: it can be read, and not started.
+// Act Three's cases (ACT3.md §2): sixteen in three parts, a bonus and a story. Each gets its level with its round.
 public static partial class Cases
 {
     /// <summary>
@@ -30,7 +28,7 @@ public static partial class Cases
     /// </summary>
     public static IReadOnlyList<CaseEntry> ActThree { get; } =
     [
-        Third(1, "Carrier", "A flight deck at sea, by night", Sparrow) with { Fix = new MapFix(-38f, 42f) },
+        Third(1, "Carrier", "A flight deck at sea, by night", Sparrow) with { Fix = new MapFix(-38f, 42f), Level = Carrier.Bay },
         Third(2, "Factory", "A works in the Chilean desert", Sparrow) with { Fix = new MapFix(-69f, -23f) },
         Third(3, "Command", "The same works, by the front", Eagle) with { Fix = new MapFix(-69f, -23f) },
         Third(4, "Hotel", "A tower hotel in China", Sparrow) with { Fix = new MapFix(121f, 31f) },
@@ -68,9 +66,6 @@ public static partial class Cases
         (_, string number, string name) = Parts.First(part => entry.Number <= part.Last);
         return (number, name);
     }
-
-    /// <summary>The folders written before there is a level to play, by case: to be read at the desk, and no more.</summary>
-    private static readonly Dictionary<string, MissionDef> Drafts = new() { ["act3.carrier"] = Carrier.Folder };
 
     private static CaseEntry Third(int number, string title, string place, string agent) =>
         new("act3." + title.ToLowerInvariant(), CaseSource.Campaign, number, title, place) { Act = 3, Agent = agent, Partner = agent == Sparrow ? Eagle : Sparrow };
