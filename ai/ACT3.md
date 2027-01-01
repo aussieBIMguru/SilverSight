@@ -85,7 +85,7 @@ Agreed as a base ◆ (1 Jan 2027, D-649). Each is still briefed by Gavin, with a
 | 6 CASINO | Card tables, count room, vault. Take the ransom ledger | **Ice Queen**: a talk at the table, then a hunt. She gets away |
 | 7 CANYON | Grapples, and the test beam crossing the canyon | **BlitzKrieg**, finished here |
 | 8 RIVER | The Registry is raided. Darts only; Quill and Pemberton leave by boat, and Hask stays | The police and the army, who mustn't be killed |
-| 9 DEPTHS | The harpoon gun, and short swims between cut-off sections. Hask found, then lost | The sea |
+| 9 DEPTHS | The harpoon gun, and short swims between cut-off sections. The Meridian's long table, which was here all along ◆ (D-693). Hask found, then lost | The sea |
 | 10 TEMPLE | Near silence, and no jokes on the radio | **Kurayami**: one duel in the dark. Sparrow wins the katana |
 | 11 CASTLE | Rooftops, swordsmen, grapples, and the way to the data centre | The Meridian's sword guards |
 
@@ -119,6 +119,13 @@ The last three were hired by the Meridian after CARRIER, so bullets are allowed 
 - **COMPLEX is what sends him to the station** ◇. Until then he runs Helios from a podium, as a man the world trusts. Exposed, he has nowhere left on Earth. (But he has to be up there already when he appears on the screen: he left as the worm went in, or had gone the day before and spoke to the world from there.)
 - **A canyon gives the weapon a face.** The player should have run from the light once, small, before a city is under it.
 - **The jet is the hub** ◆. Between missions the dossier is its cockpit, with a map and a fuel gauge; before CARRIER it is loose papers. Orders are notes between the two of them. Built in [R65](rounds/R65_ACT_THREE_DESK.md).
+- **Haoran built the data centre** ◆ (1 Jan 2027, D-692), and was never paid for it, as with the parts and the launch time. So Sparrow breaking into COMPLEX is what gets Haoran's attention, and DEN is where that leads. Until DEN the Chinese are not helping anybody.
+- **The long table is in the undersea base, and always was** ◆ (1 Jan 2027, D-693): the room at the end of Act One and of Act Two, which has never had a window. Eagle walks into it in DEPTHS. How ◇:
+  - It is the same room to the centimetre, built by the same code (`Ending.BuildLongTable`): three low lamps, nine chairs, the sideboard, the clock. The player should know it before anybody says so, and the radio leaves them a moment to.
+  - Nobody is in it. The chairs are pushed back, the glasses are still full, and the files on the table are the ones we watched being passed across it.
+  - What is new is the sound of the sea on the other side of the panelling, and one panel that opens on to the water.
+  - Nothing before DEPTHS gives it away: not the dossier, nor a radio line.
+  - The table in RESCUE is another: that one was in the mountain fortress, and Sparrow left it down a rope.
 - **Kingpin:** a Chinese syndicate's head in Tokyo needs a line saying why he is there. In exile, and the prisoner is how he goes home.
 
 ### To watch
