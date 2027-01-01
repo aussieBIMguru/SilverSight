@@ -42,6 +42,16 @@ public sealed class PartnerTests
         Assert.InRange(Vector3.Distance(Friend(sim).Position, sim.Player.Position), 1f, 6f);
     }
 
+    /// <summary>Before the player has walked anywhere there is no way behind to follow: they used to come and stand in the player (R67, seen in a picture).</summary>
+    [Fact]
+    public void ToAPlayerWhoStandsStill_TheyComeNear_AndNotOnTop()
+    {
+        GameSim sim = At(new PartnerDef("friend", "begun"), new Vector3(14f, 0f, 5f));
+        Run(sim, 8f);
+        Assert.True(sim.PartnerIn);
+        Assert.InRange(Vector3.Distance(Friend(sim).Position, sim.Player.Position), 1.5f, 5f);
+    }
+
     [Fact]
     public void LeftFarBehind_TheyAreBroughtUpOutOfSight()
     {

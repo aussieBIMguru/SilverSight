@@ -44,21 +44,8 @@ public sealed partial class Guards
     /// </summary>
     public bool SendNearestToLook(Vector3 position, int room)
     {
-        int nearest = -1;
-        float best = float.MaxValue;
-        for (int i = 0; i < _guards.Length; i++)
-        {
-            GuardState guard = _guards[i];
-            FigureState body = _figures.States[guard.Figure];
-            bool free = guard.Mind is GuardMind.Post or GuardMind.Patrol or GuardMind.Chat or GuardMind.Curious;
-            float distance = Vector3.DistanceSquared(body.Position, position);
-            if (free && !guard.Senseless && !guard.Posed && !body.IsDown && !Frozen && distance < best)
-            {
-                best = distance;
-                nearest = i;
-            }
-        }
-
+        // The nearest who has a way there; where nobody has, the nearest, who goes as far as they can.
+        int nearest = NearestFree(position, room, withAWay: true) is >= 0 and int walks ? walks : NearestFree(position, room, withAWay: false);
         if (nearest < 0)
         {
             return false;
@@ -69,6 +56,28 @@ public sealed partial class Guards
         sent.InterestRoom = room;
         sent.Notice = MathF.Max(sent.Notice, Suspicious);
         return true;
+    }
+
+    private readonly RoutePath _looksAlong = new();
+
+    private int NearestFree(Vector3 position, int room, bool withAWay)
+    {
+        int nearest = -1;
+        float best = float.MaxValue;
+        for (int i = 0; i < _guards.Length; i++)
+        {
+            GuardState guard = _guards[i];
+            FigureState body = _figures.States[guard.Figure];
+            bool free = guard.Mind is GuardMind.Post or GuardMind.Patrol or GuardMind.Chat or GuardMind.Curious;
+            float distance = Vector3.DistanceSquared(body.Position, position);
+            if (free && !guard.Senseless && !guard.Posed && !body.IsDown && !Frozen && distance < best && (!withAWay || Planner.Plan(body.Position, body.Room, position, room, _looksAlong)))
+            {
+                best = distance;
+                nearest = i;
+            }
+        }
+
+        return nearest;
     }
 
     /// <summary>The player is standing in a spotlight's beam: every guard who can see them has spotted them.</summary>

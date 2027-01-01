@@ -458,7 +458,7 @@ public sealed partial class GamePresenter : IDisposable
 
         _lines.Draw(_level.View, _level.Projection);
 
-        if (request.FirstPerson && !sim.Jumping && !sim.Boarded && !sim.RopingIn && !sim.InScene)
+        if (request.FirstPerson && !sim.Jumping && !sim.Boarded && !sim.RopingIn && !sim.Stowed && !sim.InScene)
         {
             // The gun takes the light where the player stands: the room's, plus any beam he is caught in.
             N.Vector3 light = LightSampler.ForCharacter(sim.Level, sim.State, camera.Eye, camera.Room, out N.Vector3 towards);

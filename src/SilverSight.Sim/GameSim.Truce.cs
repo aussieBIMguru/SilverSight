@@ -128,11 +128,13 @@ public sealed partial class GameSim
             return;
         }
 
-        TruceRan++;
-        if (Guards.FightsInTruce(guard) && guard % 2 == 0)
+        if ((Guards.FightsInTruce(guard) && guard % 2 == 0) || Guards.All[guard].LeavesFor is not null)
         {
+            // They stand and fight, or were on their way already, and are not among those who run for it.
             return;
         }
+
+        TruceRan++;
 
         PadDef? nearest = null;
         foreach (string id in Level.Def.Mission?.FleeTo ?? [])

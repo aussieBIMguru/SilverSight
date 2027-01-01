@@ -20,18 +20,18 @@ public static partial class Factory
     private static readonly GuardDef Guard = new() { Gun = "wren9", RunsForAlarmAfter = GuardRunsAfter }, Worker = new() { Unarmed = true, RunsForAlarmAfter = WorkerRunsAfter };
 
     /// <summary>Where people get out by, in rooms to the side: whoever gets there is away. None of them is a way the player has to go.</summary>
-    private static readonly (string Id, string Room, float X, float Z)[] WaysOut =
+    private static readonly (string Id, string Room, float X, float Z, int Wall)[] WaysOut =
     [
-        ("away.intake", Intake, -26.5f, -6.9f), ("away.lockers", Lockers, -31f, -26.6f), ("away.plant", Plant, 30.6f, -58.9f), ("away.stores", Stores, -30.8f, -61.4f), ("away.drawing", Drawing, -35f, -81f), ("away.laboratory", Laboratory, 35.2f, -89f),
+        ("away.intake", Intake, -26.5f, -6.9f, South), ("away.lockers", Lockers, -31f, -26.6f, West), ("away.plant", Plant, 30.6f, -58.9f, North), ("away.stores", Stores, -30.8f, -61.4f, West), ("away.drawing", Drawing, -35f, -81f, West), ("away.laboratory", Laboratory, 35.2f, -89f, East),
     ];
 
     /// <summary>The Meridian: each lot's wave, where they come from, and how many there are at each clearance, easiest first.</summary>
     private static readonly (int Wave, string Id, string Room, (float X, float Z)[] From, int[] Counts)[] Lots =
     [
         (RopesAssembly, "roof", Assembly, [(-12f, -92f), (12f, -92f)], [2, 3, 4]),
-        (SidesAssembly, "side", Drawing, [(-27f, -82.4f), (-34f, -87.6f), (-27.6f, -81f)], [2, 2, 3]),
+        (SidesAssembly, "side", Drawing, [(-34.6f, -82.6f), (-33.2f, -81.4f), (-31.8f, -82.4f)], [2, 2, 3]),
         (RopesMachining, "crane", Machining, [(-1.5f, -39.5f), (10.5f, -33.5f)], [3, 3, 4]),
-        (SidesMachining, "door", Plant, [(23.4f, -44.4f), (29.6f, -45f), (23.2f, -47.4f)], [2, 2, 3]),
+        (SidesMachining, "door", Plant, [(29.9f, -57.6f), (28.9f, -59f), (30.8f, -56.2f)], [2, 2, 3]),
         (InGoods, "goods", Goods, [(-18f, -10.6f), (-11.8f, -14.6f)], [1, 2, 2]),
         (RoundTheJet, "jet", Apron, [(-16f, 30f), (22.8f, 27f), (-22f, 36f), (10.6f, 41f), (-9f, 40f)], [3, 4, 5]),
         (FromTheHelicopter, "heli", Apron, [(Hover.X - 1.5f, Hover.Y), (Hover.X + 1.5f, Hover.Y)], [2, 3, 4]),
@@ -60,18 +60,19 @@ public static partial class Factory
         Crew(b, "machining.1", Machining, -7f, -20.6f, FaceNorth, Worker, WorkerClothes);
         Crew(b, "machining.2", Machining, 2.4f, -33.9f, FaceSouth, Worker, WorkerClothes);
         Crew(b, "machining.3", Machining, 15f, -20.6f, FaceNorth, From(Worker, FromSecret), WorkerClothes);
-        Crew(b, "machining.loader", Machining, -14.3f, -47.4f, FaceEast, Worker, WorkerClothes);
+        // At the shelf, with his back to the belt: where it is climbed on to is no place for somebody to be looking.
+        Crew(b, "machining.loader", Machining, -18f, -56f, FaceWest, Worker, WorkerClothes);
         Crew(b, "machining.guard", Machining, -2.6f, -27.2f, FaceEast, Guard, GuardClothes, (17.6f, -27.2f, FaceNorth), (17.6f, -53f, FaceWest), (17.6f, -27.2f, FaceWest));
-        Crew(b, "machining.second", Machining, -3f, -53f, FaceWest, From(Guard, FromCovert), GuardClothes, (-10f, -38.6f, FaceSouth));
+        Crew(b, "machining.second", Machining, -3f, -53f, FaceEast, From(Guard, FromCovert), GuardClothes, (-10f, -38.6f, FaceSouth));
 
         Crew(b, "lockers.1", Lockers, -30.4f, -21f, FaceWest, Worker, WorkerClothes);
         Crew(b, "canteen.1", Canteen, -25.4f, -42.47f, FaceSouth, Worker with { Seated = true }, WorkerClothes);
         Crew(b, "canteen.2", Canteen, -24.2f, -38.87f, FaceSouth, Worker with { Seated = true }, CoatWomanClothes);
         Crew(b, "canteen.3", Canteen, -26f, -35.27f, FaceSouth, From(Worker, FromSecret) with { Seated = true }, WorkerClothes);
         Crew(b, "tools.1", Tools, -30.5f, -54.5f, FaceWest, Worker, WorkerClothes);
-        Crew(b, "inspection.1", Inspection, 29.1f, -24.3f, FaceWest, Worker, CoatClothes, (29.1f, -29.4f, FaceWest));
+        Crew(b, "inspection.1", Inspection, 24.3f, -29.4f, FaceEast, Worker, CoatClothes, (24.3f, -34.5f, FaceEast));
         Crew(b, "inspection.2", Inspection, 24.3f, -24.3f, FaceEast, From(Worker, FromCovert), CoatWomanClothes);
-        Crew(b, "plant.1", Plant, 28.6f, -48f, FaceWest, Worker, WorkerClothes, (29.8f, -55f, FaceEast));
+        Crew(b, "plant.1", Plant, 30.6f, -48f, FaceEast, Worker, WorkerClothes, (29.8f, -55f, FaceEast));
 
         Crew(b, "spine.guard", Spine, -3.4f, -62.2f, FaceNorth, Guard, GuardClothes, (-3.4f, -74.4f, FaceNorth));
         Crew(b, "clean.1", Clean, 5.9f, -66.1f, FaceSouth, Worker, CoatClothes);
@@ -85,7 +86,7 @@ public static partial class Factory
         Crew(b, "assembly.3", Assembly, 14f, -99.6f, FaceSouth, From(Worker, FromSecret), CoatWomanClothes);
         Crew(b, "assembly.guard", Assembly, 17f, -95f, FaceWest, Guard, GuardClothes, (17f, -106f, FaceWest), (-18f, -106f, FaceSouth), (-18f, -95f, FaceWest), (-18f, -106f, FaceEast), (17f, -106f, FaceNorth));
         Crew(b, "assembly.second", Assembly, 9f, -116f, FaceWest, From(Guard, FromCovert), GuardClothes, (-9f, -116f, FaceEast));
-        Crew(b, "drawing.1", Drawing, -33.4f, -90f, FaceEast, Worker, CoatClothes);
+        Crew(b, "drawing.1", Drawing, -33.4f, -90f, FaceWest, Worker, CoatClothes);
         Crew(b, "laboratory.1", Laboratory, 30.5f, -95.6f, FaceSouth, Worker, CoatWomanClothes);
 
         // Three who turn out for an alarm. Where one doesn't fail the mission, it has to cost something.
@@ -99,15 +100,16 @@ public static partial class Factory
         b.Guard(ManagerOnTheFloor, Machining, new Vector3(8.4f, 0f, -41.7f), FaceNorth, Worker, ManagerClothes);
         b.Guard(Engineer, Machining, new Vector3(9.8f, 0f, -41.7f), 20f, Worker, CoatClothes);
         b.Guard(ManagerAtTheWindow, Office, new Vector3(0f, OfficeY, -120.9f), FaceSouth, Worker with { RunsForAlarmAfter = null, Hidden = true, Wave = 30 }, ManagerClothes);
-        b.Pad("manager.off", Spine, new Vector3(-3f, 0f, -74f), FaceNorth);
-        b.Pad("manager.leaves", Office, new Vector3(-8f, OfficeY, -128f), FaceNorth);
-        foreach ((string id, string room, float x, float z) in WaysOut)
+        b.Pad("manager.leaves", Office, new Vector3(-8.2f, OfficeY, -128f), FaceWest);
+        foreach ((string id, string room, float x, float z, int wall) in WaysOut)
         {
+            // A fire door, with a sign over it: people run to somewhere, and the Meridian come from somewhere.
             b.Pad(id, room, new Vector3(x, 0f, z), FaceNorth);
+            new RoomFitter(b, room, "way.").Hang(wall, wall is West or East ? z : x, 1f, 0f, 2.1f, "door_side").Hang(wall, wall is West or East ? z : x, 0.5f, 2.25f, 2.75f, "sign_exit");
         }
 
         BuildMeridian(b);
-        b.Ally(Eagle, Apron, new Vector3(27f, 0f, 3f), FaceWest, "eaglet");
+        b.Ally(Eagle, Apron, new Vector3(EagleX, 0f, 1.1f), FaceWest, "eaglet");
     }
 
     private static void BuildMeridian(LevelBuilder b)
@@ -144,8 +146,9 @@ public static partial class Factory
     private static PartyDef[] Parties =>
     [
         new PartyDef(SidesAssembly) { After = Loud, AfterSeconds = 42f, Call = "MORE, FROM THE WEST SIDE" },
-        new PartyDef(SidesMachining) { Box = [-20f, -44f, 20f, MachiningSouth], BoxAfter = Loud, Call = "MORE, FROM THE EAST SIDE" },
-        new PartyDef(InGoods) { Box = [-20f, -26f, 20f, MachiningSouth], BoxAfter = Loud },
+        // As wide as the inspection room, or going round by it would miss them.
+        new PartyDef(SidesMachining) { Box = [-20f, -40f, 33f, MachiningSouth], BoxAfter = Loud, Call = "MORE, FROM THE EAST SIDE" },
+        new PartyDef(InGoods) { Box = [-20f, -26f, 33f, MachiningSouth], BoxAfter = Loud },
         new PartyDef(RoundTheJet) { After = Back },
         new PartyDef(LastOnes) { After = Back, AfterSeconds = 42f, Call = "MORE, BEHIND THE STORES" },
     ];

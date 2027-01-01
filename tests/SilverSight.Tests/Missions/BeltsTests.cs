@@ -149,6 +149,18 @@ public class BeltsTests
         Assert.NotEqual(GuardMind.Post, sim.Guards.All[0].Mind);
     }
 
+    /// <summary>On Covert the first touch is the alarm; with the alarms dead it cost nothing at all.</summary>
+    [Fact]
+    public void WithTheAlarmsDead_AMachineMetStillBringsSomebodyToLook()
+    {
+        GameSim sim = At(6.8f, 2.65f, "covert");
+        sim.Guards.QuietAlarms(60f, sim.Events);
+        Run(sim, 0.8f);
+        Assert.Equal(1, sim.MachinesMet);
+        Assert.False(sim.Guards.AlarmOn);
+        Assert.Contains(sim.Messages, message => message.Contains("SOMEBODY IS COMING", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void APress_LetsSomebodyUnderItWhileItIsUp_AndMeetsThemWhenItIsDown()
     {

@@ -386,6 +386,22 @@ public sealed partial class GameSim
         Show(_heliWreck![index], true);
         Turn(index, HelicopterStage.Down);
         Explode(crash + Vector3.UnitY * 0.5f, CrashRadius, CrashDamage);
+        Shatter(crash, def.ShattersMetres);
+    }
+
+    /// <summary>Breaks every pane of glass within so many metres of a place.</summary>
+    private void Shatter(Vector3 at, float metres)
+    {
+        for (int i = 0; metres > 0f && i < Level.Props.Count; i++)
+        {
+            PropDef prop = Level.Props[i].Def;
+            Vector3 middle = (prop.Min + prop.Max) / 2f;
+            if (prop.Glass && !State.PropGone[i] && Vector3.Distance(middle, at) < metres)
+            {
+                State.PropGone[i] = true;
+                Events.Add(new SimEvent(SimEventKind.GlassBroken, i, middle));
+            }
+        }
     }
 
     /// <summary>Moves one on to what it does next, and tells the sound of it.</summary>

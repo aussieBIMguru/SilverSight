@@ -17,6 +17,9 @@ public sealed record BeltsDef(BeltDef[] Belts, BeltMachineDef[] Machines)
     /// <summary>How long a jam stops the line, in seconds.</summary>
     public float JamSeconds { get; init; } = 14f;
 
+    /// <summary>Ids of the pads whoever comes about a jam looks from, the nearest to it: for a line through a tunnel nobody can walk in. Empty for as near as they can get.</summary>
+    public string[] LookFrom { get; init; } = [];
+
     /// <summary>The id of the objective that ends all this once it is done: from then on the line stands still, and nothing on it minds who touches it. Null for never.</summary>
     public string? Until { get; init; }
 

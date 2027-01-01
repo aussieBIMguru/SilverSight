@@ -89,13 +89,15 @@ public sealed class WorksRulesTests
 
     private static readonly HeardLine Asks = new("MANAGER", "mg", "Is it finished?"), Answers = new("VOSS", "vs", "Close the factory. All of it, please.");
 
-    private static GameSim TwoTalking(string? after = null)
+    private static GameSim TwoTalking(string? after = null, RadioCueDef[]? cues = null)
     {
         Level level = Hall(b =>
         {
             b.Guard("talker", "hall", new Vector3(20f, 0f, 5f), -90f, Worker);
             b.Mission = new MissionDef("TEST")
             {
+                RadioTakesTurns = true,
+                Cues = cues ?? [],
                 Listening = [new ListenDef("talker", 4f) { Said = [Asks, Answers], After = after }],
                 Objectives = [new ObjectiveDef("hear", ObjectiveKind.Listen, "Hear them out") { Targets = ["talker"] }, new ObjectiveDef("wait", ObjectiveKind.Hold, "Wait")],
             };
@@ -112,7 +114,12 @@ public sealed class WorksRulesTests
     public void ATalk_IsHeardLineByLine_EachInItsOwnName()
     {
         GameSim sim = TwoTalking();
-        Run(sim, 4.3f, Fire);
+
+        // Heard only when the last of it has been said, however short a time somebody has written down for it.
+        float needs = GameSim.AirSeconds(Asks.Text.Length) + GameSim.AirSeconds(Answers.Text.Length);
+        Run(sim, needs - 0.3f, Fire);
+        Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("hear"));
+        Run(sim, 0.6f, Fire);
         string[] said = [.. sim.Messages.Where(m => m.StartsWith(Mission.RadioPrefix, StringComparison.Ordinal))];
         Assert.Equal([Mission.RadioPrefix + "IS IT FINISHED?", Mission.RadioPrefix + "CLOSE THE FACTORY. ALL OF IT, PLEASE."], said);
         Assert.Equal("VOSS: CLOSE THE FACTORY. ALL OF IT, PLEASE.", HudDirector.Captioned(sim.Level.Def.Mission, said[1]));
@@ -126,6 +133,71 @@ public sealed class WorksRulesTests
         Run(sim, 5f, Fire);
         Assert.Equal(ObjectiveState.Open, sim.Mission.StateOf("hear"));
         Assert.DoesNotContain(sim.Messages, m => m.StartsWith(Mission.RadioPrefix, StringComparison.Ordinal));
+    }
+
+    /// <summary>The radio finishes before a talk begins, and has nothing to say until it is over: FACTORY's first run had Quill in the middle of it.</summary>
+    [Fact]
+    public void NobodyOnTheRadio_BreaksIntoATalk()
+    {
+        // The first is already being said by the time the microphone is in the hand, and takes ten seconds.
+        const string before = "You want to point that at whoever is doing the talking, and hold the trigger until they have finished.", during = "Are you hearing it?";
+        GameSim sim = TwoTalking(cues: [new RadioCueDef(before) { Rooms = ["hall"] }, new RadioCueDef(during) { Rooms = ["hall"], NotBefore = 4f }]);
+        Run(sim, 4f, Fire);
+        Assert.True(sim.Listening);
+        Assert.DoesNotContain(Mission.RadioPrefix + Asks.Text.ToUpperInvariant(), sim.Messages);
+        Run(sim, 20f, Fire);
+        string[] said = [.. sim.Messages.Where(m => m.StartsWith(Mission.RadioPrefix, StringComparison.Ordinal)).Select(m => m[Mission.RadioPrefix.Length..])];
+        Assert.Equal([Asks.Text.ToUpperInvariant(), Answers.Text.ToUpperInvariant(), during.ToUpperInvariant()], said[^3..]);
+    }
+
+    [Fact]
+    public void ATalk_StopsWhileAnAlarmRings()
+    {
+        GameSim sim = TwoTalking();
+        sim.Guards.RaiseAlarmAt(sim.Player.Position, sim.Player.Room, sim.Events);
+        Assert.True(sim.Guards.AlarmOn);
+        Run(sim, 3f, Fire);
+        Assert.Equal("NOBODY TALKS OVER AN ALARM", sim.ListenPrompt.Text);
+        Assert.DoesNotContain(sim.Messages, m => m.StartsWith(Mission.RadioPrefix, StringComparison.Ordinal));
+    }
+
+    /// <summary>Put to sleep on the way, they lay on the one floor and stood on the other at once.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NobodyIsInTwoPlacesAtOnce(bool killed)
+    {
+        Level level = TwoHalls(null, b =>
+        {
+            b.Guard("him", "west", new Vector3(6f, 0f, 3f), 0f, Worker);
+            b.Guard("him.again", "east", new Vector3(20f, 0f, 3f), 0f, Worker with { Hidden = true, Wave = 7 });
+            b.Pad("off", "west", new Vector3(10f, 0f, 3f), 0f);
+            b.Mission = new MissionDef("TEST")
+            {
+                Listening = [new ListenDef("him.again", 2f)],
+                Objectives = [new ObjectiveDef("there", ObjectiveKind.Reach, "Get there") { Targets = ["west"] }, new ObjectiveDef("hear", ObjectiveKind.Listen, "Hear him") { Targets = ["him.again"] }],
+                WalkOffs = [new WalkOffDef("him", "there", "off") { AfterSeconds = 0.5f, Becomes = "him.again", BecomesSeconds = 1f, Found = "FOUND" }],
+            };
+        });
+
+        // Looked at, lying there: he stays, and is nowhere else.
+        GameSim sim = new(level, new Vector3(2f, 0f, 3f), -MathF.PI / 2f, seed: 1, guardTuning: Quiet);
+        Run(sim, 0.1f);
+        sim.Figures.Hurt(sim.Guards.All[0].Figure, killed ? 10000f : 0f, sim.Seconds, sim.Events);
+        Body(sim, 0).KnockedOut = !killed;
+        Run(sim, 4f);
+        if (killed)
+        {
+            Assert.True(Body(sim, 1).IsDown);
+            Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("hear"));
+            return;
+        }
+
+        Assert.Equal((false, true), (Body(sim, 0).Absent, Body(sim, 1).Absent));
+        sim.Player.Place(sim.Level, new Vector3(2f, 0f, 3f), MathF.PI / 2f);
+        Run(sim, 0.5f);
+        Assert.Equal((true, false), (Body(sim, 0).Absent, Body(sim, 1).Absent));
+        Assert.Contains("FOUND", sim.Messages);
     }
 
     [Fact]

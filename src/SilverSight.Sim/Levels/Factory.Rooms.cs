@@ -33,8 +33,9 @@ public static partial class Factory
             .Hang(West, -20f, 6f, 1f, 2.1f, "coat_rail", 2f, 0.3f).Hang(South, -26f, 1.2f, 1f, 2.2f, "sign_works_shoes").Solid(-32f, -13.6f, -30.6f, -12.1f, 0.9f, "wall_tiles", 1f);
         Locker(b, Lockers, -21.6f, -19.5f, -20.4f, -18f);
 
-        // Three long tables, a counter, and the window on to the floor is a picture of one.
+        // Three long tables, a counter, and a screen inside the lockers' door, so that nobody at the tables is looking at it.
         RoomFitter canteen = new(b, Canteen);
+        canteen.Solid(-30f, -31f, -26.6f, -30.3f, 2f, "locker_row", 2f);
         canteen.Lamp(SoftLamp, 8f, (-29f, -40f), (-23f, -40f), (-29f, -32f), (-23f, -32f));
         foreach (float z in (float[])[-41.6f, -38f, -34.4f])
         {

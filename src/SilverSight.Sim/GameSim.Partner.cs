@@ -36,6 +36,9 @@ public sealed partial class GameSim
     /// <summary>How far behind the partner runs harder, and above it does not stop to shoot, in metres; and how fast that is, in metres a second.</summary>
     private const float PartnerBehindMetres = 8f, PartnerRunSpeed = 6.3f;
 
+    /// <summary>Closer than this to the player is no place to stand, in metres.</summary>
+    private const float PartnerElbowMetres = 1.2f;
+
     /// <summary>How near the player a man must be to leave the partner alone, in metres.</summary>
     private const float PartnerLeftForMetres = 5f;
 
@@ -288,6 +291,12 @@ public sealed partial class GameSim
         partner.AllySpeed = gap > PartnerBehindMetres ? PartnerRunSpeed : People.RunSpeed;
         partner.AllyFacing = post is PadDef at ? at.YawDegrees * MathF.PI / 180f : null;
         Vector3 goal = post?.Position ?? Behind(def.FollowMetres);
+        if (post is null && gap <= def.FollowMetres && Vector3.Distance(goal, Player.Position) < PartnerElbowMetres)
+        {
+            // Near enough, and the player has hardly moved since they met: there is no way behind to stand on yet, and without this they would stand in the player.
+            goal = body.Position;
+        }
+
         if (post is not null || Vector3.DistanceSquared(goal, partner.AllyGoal) > 1f)
         {
             People.SendAlly(partner, goal);

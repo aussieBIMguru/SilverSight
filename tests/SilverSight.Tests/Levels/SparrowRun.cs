@@ -78,7 +78,7 @@ internal abstract class SparrowRun
                 _rifleSlot = slot;
                 _rifle = new LairFighter(Sim, _skill, _seed + 50u, weapon: slot + 1)
                 {
-                    AfterStep = After, SidestepsWhenStuck = true, EngageMetres = _skill.Name == "average" ? 24f : 40f, AimsAfreshSeconds = 0.5f, PullsTheTrigger = slot != krieg, LeavesAlone = guard => !IsMeridian(guard.Id), HoldsFireWhen = OthersInTheWay, AlsoFights = AtWhatFlies,
+                    AfterStep = After, SidestepsWhenStuck = true, EngageMetres = _skill.Name == "average" ? 24f : 40f, AimsAfreshSeconds = 0.5f, PullsTheTrigger = slot != krieg, LeavesAlone = guard => !IsMeridian(guard.Id), HoldsFireWhen = OthersInTheWay, AlsoFights = AtWhatFlies, FightsWhen = HasRounds,
                 };
             }
 
@@ -178,16 +178,34 @@ internal abstract class SparrowRun
     {
         foreach ((float x, float z) in way)
         {
+            Fetch();
             if (!Rifle.GoTo(x, z, 150f, 0f))
             {
                 return false;
             }
 
-            _ = Rifle.Hold(stops, () => false);
+            _ = Rifle.Hold(stops, () => !HasRounds());
             Loot();
         }
 
         return true;
+    }
+
+    private bool HasRounds() => Sim.Weapons.Slots.Any(slot => slot.Definition.Id is "krieg" or "wren9_s" && slot.Magazine + slot.Reserve > 0);
+
+    /// <summary>With nothing left to fire, it goes for the nearest rifle lying about: one that is there, or will be again.</summary>
+    private void Fetch()
+    {
+        for (int tries = 0; tries < 4 && !HasRounds() && !Sim.PlayerDead; tries++)
+        {
+            ItemDef? nearest = Built.Def.Items.Where((item, i) => item.Weapon == "krieg" && (!Sim.Devices.ItemTaken[i] || item.BackAfterSeconds > 0f)).MinBy(item => Vector3.Distance(item.Position, Sim.Player.Position));
+            if (nearest is null || !Rifle.GoTo(nearest.Position.X, nearest.Position.Z, 30f, 0f))
+            {
+                return;
+            }
+
+            _ = Rifle.Hold(nearest.BackAfterSeconds, HasRounds);
+        }
     }
 
     private readonly HashSet<int> _looted = [];

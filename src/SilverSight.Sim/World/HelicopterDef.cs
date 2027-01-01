@@ -65,6 +65,12 @@ public sealed record HelicopterDef(string Id, string Props, string Body)
     /// <summary>Where its body comes down if it is hit, in the level: ground nobody has to cross.</summary>
     public Vector3 CrashAt { get; init; }
 
+    /// <summary>
+    /// How near to where it comes down a pane of glass is shattered by it, in metres, whatever its blast reaches: a long window over the place is out of
+    /// the blast's reach, and a blast big enough for it would kill whoever stood on the ground. 0 for the blast's alone.
+    /// </summary>
+    public float ShattersMetres { get; init; }
+
     /// <summary>Seconds it takes to fall.</summary>
     public float FallSeconds { get; init; } = 2.2f;
 

@@ -31,7 +31,7 @@ public static partial class Factory
     private static readonly BeltMachineDef Arm = new("machine.arm", new Vector3(-13f, BeltTop + 0.13f, -72.3f), new Vector3(-11f, BeltTop + 0.8f, -72f)) { Travel = new Vector3(-2.1f, 0f, 0f), PeriodSeconds = 3.6f, ClearShare = 0.5f };
 
     private static BeltsDef TheLine => new(
-        [new BeltDef(LineIn, new Vector2(0f, -LineSpeed)), new BeltDef(LineThrough, new Vector2(0f, -LineSpeed)), new BeltDef(LineOut, new Vector2(0f, -LineSpeed))], [Bar, Press, Arm]) { Until = Loud };
+        [new BeltDef(LineIn, new Vector2(0f, -LineSpeed)), new BeltDef(LineThrough, new Vector2(0f, -LineSpeed)), new BeltDef(LineOut, new Vector2(0f, -LineSpeed))], [Bar, Press, Arm]) { Until = Loud, LookFrom = ["line.look.s", "line.look.n"] };
 
     private static void BuildGoods(LevelBuilder b, List<string> trouble)
     {
@@ -68,6 +68,8 @@ public static partial class Factory
         dispatch.Lamp(WhiteLamp, 13f, (1f, -12f), (9f, -12f), (17f, -12f), (1f, -4f), (9f, -4f), (17f, -4f))
             .Solid(-2.6f, -6.6f, -0.6f, -5.3f, 1.2f, "crate_stencil", 1.2f).Solid(8.4f, -5.6f, 11.2f, -4.4f, 1.2f, "cargo_case", 1.2f).Solid(0.6f, -11.3f, 3.4f, -10.1f, 1.2f, "cargo_case", 1.2f).Solid(12.6f, -11.6f, 15.4f, -10.4f, 1.2f, "crate_stencil", 1.2f)
             .Solid(15.6f, -2.4f, 19.8f, -0.3f, 2.4f, "crate_metal", 1.2f).Solid(18.7f, -9f, 19.9f, -4f, 2.6f, "shelf_stores", 2.6f)
+            // The way out at the end, to be noticed on the way in.
+            .Hang(South, ShutterX, 0.8f, 4.3f, 5.1f, "sign_exit")
             .Hang(North, 1f, 1.6f, 1.2f, 2.8f, "sign_works_dispatch").Show(1.2f, -4.2f, 6.8f, -4.08f, 0f, 0.012f, "hazard_stripes", 0.6f);
         Locker(b, Dispatch, 14.6f, -15.9f, 16f, -14.7f);
         b.Button("alarm.goods", Goods, new Vector3(-4.18f, 1.3f, -10.4f), ButtonAction.Alarm, "button_hurt");
@@ -139,6 +141,8 @@ public static partial class Factory
         // The line starts here: parts go on to it by hand.
         LineBox(b, LineIn, Machining, MachiningNorth, -44f, 4);
         hall.Solid(-16.9f, -46.4f, -15.3f, -44.6f, 1f, "crate_metal", 1f).Solid(-19.9f, -58f, -18.9f, -54f, 2f, "shelf_stores", 2f)
+            // What the parts come out of: a cabin over the near end of the belt.
+            .Solid(-13.1f, -45.3f, -10.9f, -43.9f, 1.3f, "machine_white", 1.4f).Show(-12.9f, -45.34f, -11.1f, -45.3f, 0.42f, 1.1f, "belt_rubber", 1f)
             .Show(-13.3f, MachiningNorth, -13.16f, -44f, 0f, 0.014f, "hazard_stripes", 0.6f).Show(-10.84f, MachiningNorth, -10.7f, -44f, 0f, 0.014f, "hazard_stripes", 0.6f);
 
         // Overhead: a crane on two rails the length of the hall, and pipes along both sides.
@@ -214,7 +218,7 @@ public static partial class Factory
 
         b.Scenery("office.sill", Assembly, new Vector3(-9.3f, OfficeY - 0.5f, AssemblyNorth), new Vector3(9.3f, OfficeY, AssemblyNorth + 0.3f), "machine_white", 1f);
         b.Scenery("office.head", Assembly, new Vector3(-9.3f, OfficeTop, AssemblyNorth), new Vector3(9.3f, OfficeTop + 0.4f, AssemblyNorth + 0.3f), "machine_white", 1f);
-        new RoomFitter(b, Office).Lamp(SoftLamp, 9f, (-5f, -124f), (5f, -124f)).Solid(-2.4f, -126.4f, 2.4f, -125f, 0.78f, "wood_polished", 1.4f).Show(-0.5f, -125.9f, 0f, -125.5f, 0.78f, 0.88f, "meridian_phone", 0.5f).Solid(-8.9f, -129.9f, -6f, -129.3f, 2.1f, "filing_cabinet", 2.1f).Hang(North, 2f, 5f, 1f, 2.8f, "blueprint", 2.6f);
+        new RoomFitter(b, Office).Lamp(SoftLamp, 9f, (-5f, -124f), (5f, -124f)).Solid(-2.4f, -126.4f, 2.4f, -125f, 0.78f, "wood_polished", 1.4f).Show(-0.5f, -125.9f, 0f, -125.5f, 0.78f, 0.88f, "meridian_phone", 0.5f).Solid(-5.9f, -129.9f, -3f, -129.3f, 2.1f, "filing_cabinet", 2.1f).Hang(West, -128f, 1f, 0f, 2.1f, "door_side").Hang(North, 2f, 5f, 1f, 2.8f, "blueprint", 2.6f);
 
         BuildRing(b);
 
@@ -227,6 +231,11 @@ public static partial class Factory
         MirrorRack(b, Assembly, 1, -14f, -98f);
         MirrorRack(b, Assembly, 2, 14f, -98f);
         LineBox(b, LineOut, Assembly, -82f, AssemblySouth, 2);
+
+        // And what they go into at this end. Nobody and nothing is stopped by it: whoever rides the line gets off through its curtain.
+        b.Ghost("line.hood", Assembly, new Vector3(-13.1f, BeltTop, -82.1f), new Vector3(-10.9f, 1.3f, -80.9f), "belt_rubber", 1f);
+        b.Pad("line.look.s", Machining, new Vector3(-10.2f, 0f, -59f), FaceWest);
+        b.Pad("line.look.n", Assembly, new Vector3(-10.2f, 0f, -77f), FaceWest);
         hall.Solid(-13.2f, -83.6f, -10.8f, -82.2f, 0.34f, "machine_white", 1.2f)
             .Hang(South, 4f, 3.2f, 3.6f, 6.8f, "sign_works_assembly").Hang(West, -106f, 20f, 8f, 8.7f, "pipes", 1.6f, 0.4f).Hang(East, -106f, 20f, 8f, 8.7f, "pipes", 1.6f, 0.4f).Beacon(-23.7f, 4f, -104f).Beacon(23.7f, 4f, -104f)
             .Show(-9.6f, -106f, 9.6f, -105.85f, 0f, 0.012f, "hazard_stripes", 0.6f).Show(-9.6f, -90.15f, 9.6f, -90f, 0f, 0.012f, "hazard_stripes", 0.6f).Show(-9.6f, -106f, -9.45f, -90f, 0f, 0.012f, "hazard_stripes", 0.6f).Show(9.45f, -106f, 9.6f, -90f, 0f, 0.012f, "hazard_stripes", 0.6f);

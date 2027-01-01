@@ -75,6 +75,8 @@ public sealed class WorksLoudTests
         b.Box("field", 0f, 0f, 80f, 40f, 0f, 4f, Look, room => room with { Ambient = Lit, OpenSky = true });
         b.Scenery("heli.body", "field", new Vector3(38.5f, HoverY, 17f), new Vector3(41.5f, HoverY + 2f, 23f), "steel");
         b.Scenery("wreck.body", "field", new Vector3(58f, 0f, 33f), new Vector3(62f, 1.6f, 39f), "steel");
+        b.Glass("pane.near", "field", new Vector3(69f, 0f, 35f), new Vector3(69.1f, 2f, 37f));
+        b.Glass("pane.far", "field", new Vector3(77f, 0f, 35f), new Vector3(77.1f, 2f, 37f));
         b.Pad("land", "field", new Vector3(40f, 0f, 20f), 90f);
         b.Ally("friend", "field", new Vector3(12f, 0f, 20f), -90f, "guard");
         foreach (int i in (int[])[1, 2])
@@ -94,7 +96,7 @@ public sealed class WorksLoudTests
             [
                 new HelicopterDef("one", "heli.", "heli.body")
                 {
-                    After = "go", AfterSeconds = 1f, From = new Vector3(0f, 10f, -60f), Away = new Vector3(0f, 25f, 90f), FlySeconds = 6f, HoverSeconds = 3f, CrashAt = new Vector3(60f, 0f, 36f), Wreck = "wreck.", PartnerHits = partnerHits,
+                    After = "go", AfterSeconds = 1f, From = new Vector3(0f, 10f, -60f), Away = new Vector3(0f, 25f, 90f), FlySeconds = 6f, HoverSeconds = 3f, CrashAt = new Vector3(60f, 0f, 36f), ShattersMetres = 13f, Wreck = "wreck.", PartnerHits = partnerHits,
                 },
             ],
         };
@@ -113,6 +115,10 @@ public sealed class WorksLoudTests
         RunUntil(sim, () => sim.HelicopterDoing(0) is HelicopterStage.Down or HelicopterStage.Left, 20f);
         Assert.Equal(down ? HelicopterStage.Down : HelicopterStage.Left, sim.HelicopterDoing(0));
         Assert.Equal(down, sim.Messages.Contains(GameSim.TankGoneMessage));
+
+        // The pane by the wreck is out of its blast's reach, and breaks all the same; one a long way off doesn't.
+        bool Gone(string pane) => sim.State.PropGone[sim.Level.Props.ToList().FindIndex(prop => prop.Def.Id == pane)];
+        Assert.Equal((down, false), (Gone("pane.near"), Gone("pane.far")));
     }
 
     /// <summary>Hit on its way in, with everybody still aboard: none of them can ever be found on the ground, so they have to count as dealt with.</summary>

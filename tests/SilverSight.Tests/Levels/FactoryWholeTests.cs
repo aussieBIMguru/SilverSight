@@ -85,7 +85,7 @@ internal sealed class FactoryWholeRun(string clearance, string skill, uint seed,
     private bool TheCall()
     {
         Next("the call");
-        _ = Dart.Hold(12f, () => !Sim.Figures.States[World.Def.Figures.ToList().FindIndex(one => one.Id == Factory.ManagerAtTheWindow)].Absent);
+        _ = Dart.Hold(40f, () => !Sim.Figures.States[World.Def.Figures.ToList().FindIndex(one => one.Id == Factory.ManagerAtTheWindow)].Absent);
         return Hear(Factory.ManagerAtTheWindow, Factory.Loud);
     }
 
@@ -93,6 +93,9 @@ internal sealed class FactoryWholeRun(string clearance, string skill, uint seed,
     private bool TheWayBack()
     {
         Next("the way back");
+
+        // The works' own are still at their posts until the ropes come down, and there is a guard in the passage: quietly, then, as on the way in.
+        _ = Creep((11f, -80f), (-2.8f, -78f), (-4.2f, -73f));
         Sim.Guards.Frozen = false;
         TakeOut("wren9_s");
 
@@ -184,6 +187,24 @@ public sealed class FactoryWholeTests(ITestOutputHelper output)
         output.WriteLine(end);
         output.WriteLine(string.Join("\n", run.Shown));
         Assert.True(end.StartsWith("won", StringComparison.Ordinal), end);
+
+        // What is said, in the order it makes sense in: nothing of a talk is over before it has been heard, and nobody answers a thing before it is asked.
+        string[] inOrder =
+        [
+            "COMFORTABLE?", "IN A BOX", "I'LL STOP A BELT", "NOBODY GETS HURT", "HOLD THE TRIGGER DOWN", "HOW FLAT IS IT", "I ADVISE YOU TO DO THE SAME", "BEYOND MILITARY GRADE", "IT WEIGHS NOTHING", "HAS A CALL BOOKED",
+            "LATE WITH MY FIGURES", "JEWEL OF THE MANDARIN", "NINE IN THE EVENING", "CLOSE IT. ALL OF IT.", "SOUNDED VERY FINAL", "SOMETHING'S GOING DOWN", "GOOD, BECAUSE", "SHOOTING AT THE WORKERS", "THE MISSION REMAINS",
+            "WHERE ARE YOU?", "AT THE LOADING DOORS", "ROUND OUR JET",
+        ];
+        int at = -1;
+        foreach (string words in inOrder)
+        {
+            int next = run.Shown.FindIndex(line => line.Contains(words, StringComparison.Ordinal));
+            Assert.True(next > at, $"\"{words}\" was {(next < 0 ? "never said" : "said too soon")}:\n{string.Join("\n", run.Shown)}");
+            at = next;
+        }
+
+        int asked = run.Shown.FindIndex(line => line.Contains("WHERE ARE YOU?", StringComparison.Ordinal));
+        Assert.True(run.Shown.FindIndex(line => line.Contains("LAST OF THEM", StringComparison.Ordinal)) > asked);
         Assert.Contains(run.Shown, line => line.Contains("GOT OUT ALIVE", StringComparison.Ordinal));
     }
 

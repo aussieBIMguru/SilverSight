@@ -47,14 +47,38 @@ public sealed partial class GameSim
             {
                 _walkOffStage[i] = 2;
             }
-            else if (Seconds >= _walkOffAt[i] + def.BecomesSeconds)
+            else if (Seconds >= _walkOffAt[i] + def.BecomesSeconds && GuardNamed(def.Who) is >= 0 and int first && GuardNamed(def.Becomes) is >= 0 and int next && IsGone(first, next, def.Found))
             {
                 _walkOffStage[i] = 2;
-                if (GuardNamed(def.Becomes) is >= 0 and int next)
-                {
-                    Guards.Appear(next);
-                }
             }
         }
+    }
+
+    /// <summary>
+    /// Has the same person be in the second place, once they are not in the first: nobody is in two places at once, and nobody disappears while the
+    /// player looks at them. Put to sleep, they are found and woken, so that the mission can go on; killed, they are not met again.
+    /// </summary>
+    private bool IsGone(int first, int next, string found)
+    {
+        FigureState body = Guards.BodyOf(first);
+        if (!body.IsAlive)
+        {
+            Figures.Hurt(Guards.All[next].Figure, CrashDamage * 10f, Seconds, null);
+            return true;
+        }
+
+        if (!body.Absent && (InSight(body.Position) || Carrying == Guards.All[first].Figure))
+        {
+            return false;
+        }
+
+        if (body.IsDown && !body.Absent)
+        {
+            Messages.Add(found);
+        }
+
+        body.Absent = true;
+        Guards.Appear(next);
+        return true;
     }
 }

@@ -210,7 +210,36 @@ public sealed class RoutePlanner
         bool notTooFarDown = floorHere - floorBeyond <= _dropDown + 1e-3f;
         bool tallEnough = MathF.Min(portal.Head, beyond.Top) - MathF.Max(standBeyond, floorHere) >= _shape.Height - 1e-3f;
         bool wideEnough = Vector2.Distance(portal.A, portal.B) >= _shape.Radius * 2f;
-        return lowEnoughToStepUp && notTooFarDown && tallEnough && wideEnough && !portal.Def.Fence;
+        return lowEnoughToStepUp && notTooFarDown && tallEnough && wideEnough && !portal.Def.Fence && !(_shape.KeepsOff && KeptOffAll(portal));
+    }
+
+    /// <summary>
+    /// Whether what people keep off (<see cref="PropDef.KeepOff"/>) leaves no room to walk in an opening: a belt that fills its own tunnel. Without this the
+    /// tunnel was the shortest way between FACTORY's halls, and whoever took it stood pushing at the end of the belt.
+    /// </summary>
+    private bool KeptOffAll(Portal portal)
+    {
+        const float every = 0.1f, near = 0.1f;
+        float width = Vector2.Distance(portal.A, portal.B), free = 0f;
+        for (float along = 0f; along <= width; along += every)
+        {
+            Vector2 at = Vector2.Lerp(portal.A, portal.B, along / width);
+            bool kept = false;
+            for (int i = 0; i < _level.Props.Count && !kept; i++)
+            {
+                PropDef prop = _level.Props[i].Def;
+                kept = prop.KeepOff && (_level.Props[i].Room == portal.RoomA || _level.Props[i].Room == portal.RoomB)
+                    && at.X > prop.Min.X - near && at.X < prop.Max.X + near && at.Y > prop.Min.Z - near && at.Y < prop.Max.Z + near;
+            }
+
+            free = kept ? 0f : free + every;
+            if (free >= _shape.Radius * 2f)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>The shortest chain of portals from one room to another, into <see cref="_chain"/>.</summary>

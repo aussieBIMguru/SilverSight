@@ -82,6 +82,11 @@ public sealed partial class GameSim
                 Events.Add(new SimEvent(SimEventKind.LineStarted, -1, Player.Position));
             }
         }
+        else if (ran && LineIsOver(def))
+        {
+            // For good, and heard to: nobody stopped it, so nobody else says so.
+            Events.Add(new SimEvent(SimEventKind.LineStopped, -1, Player.Position));
+        }
 
         BeltUnderfoot = PlayerDead || !Player.Grounded ? -1 : BeltUnder(Player.Position);
         if (_lineRan && BeltUnderfoot >= 0)
@@ -182,10 +187,28 @@ public sealed partial class GameSim
         StopLine(def.JamSeconds);
         if (MachinesMet >= def.AlarmAtTouch[Math.Min(Mission.RankOf(Difficulty.Name), def.AlarmAtTouch.Length - 1)])
         {
+            bool ringing = Guards.AlarmOn;
             Guards.RaiseAlarmAt(who, room, Events);
-            return;
+            if (Guards.AlarmOn && !ringing)
+            {
+                return;
+            }
+
+            // The bells are dead, or ringing already: the line has jammed all the same, and somebody comes for that.
         }
 
-        Messages.Add(Guards.SendNearestToLook(who, room) ? "THE LINE HAS JAMMED. SOMEBODY IS COMING" : "THE LINE HAS JAMMED");
+        // Where nobody can walk to it, they look along the belt from the nearer end.
+        (Vector3 look, int lookRoom) = (who, room);
+        float best = float.MaxValue;
+        foreach (string id in def.LookFrom)
+        {
+            if (Level.FindPad(id) is PadDef pad && Vector3.DistanceSquared(pad.Position, who) < best)
+            {
+                best = Vector3.DistanceSquared(pad.Position, who);
+                (look, lookRoom) = (pad.Position, Level.FindRoom(pad.Position + Vector3.UnitY * 0.5f));
+            }
+        }
+
+        Messages.Add(Guards.SendNearestToLook(look, lookRoom) ? "THE LINE HAS JAMMED. SOMEBODY IS COMING" : "THE LINE HAS JAMMED");
     }
 }

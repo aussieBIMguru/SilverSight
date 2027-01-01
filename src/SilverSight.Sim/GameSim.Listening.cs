@@ -32,11 +32,28 @@ public sealed partial class GameSim
         {
             if (ListenDefs[i].Who == who)
             {
-                return _heardFor[i] >= ListenDefs[i].Seconds;
+                return _heardFor[i] >= LengthOf(ListenDefs[i]);
             }
         }
 
         return false;
+    }
+
+    /// <summary>How long nobody else comes on the radio after a talk between people has been listened to, in seconds: into the middle of it, or into a breath of the trigger. A first guess.</summary>
+    private const float OverhearsSeconds = 1.5f;
+
+    private double _overhearsUntil;
+
+    /// <summary>How long somebody must be listened to, in seconds. A talk line by line takes as long as its lines do, or it would be over, with all that follows, before it had been heard.</summary>
+    private static float LengthOf(ListenDef def)
+    {
+        float whole = def.Said.Length == 0 ? def.Seconds : 0f;
+        foreach (HeardLine line in def.Said)
+        {
+            whole += AirSeconds(line.Text.Length);
+        }
+
+        return whole;
     }
 
     /// <summary>The trigger with the spoofer in the hand: whoever is looked at is told to be somewhere else.</summary>
@@ -95,22 +112,36 @@ public sealed partial class GameSim
         }
 
         ListenDef def = defs[mark];
-        float before = _heardFor[mark];
-        if (before >= def.Seconds)
+        float before = _heardFor[mark], whole = LengthOf(def);
+        if (before >= whole)
         {
             ListenPrompt = new UsePrompt("HEARD IT ALL", 0f, false);
             return;
         }
 
+        if (def.Said.Length > 0 && Guards.AlarmOn)
+        {
+            ListenPrompt = new UsePrompt("NOBODY TALKS OVER AN ALARM", before / whole, false);
+            return;
+        }
+
         if (!triggerHeld)
         {
-            ListenPrompt = new UsePrompt("HOLD FIRE: LISTEN", before / def.Seconds, true);
+            ListenPrompt = new UsePrompt("HOLD FIRE: LISTEN", before / whole, true);
             return;
         }
 
         Listening = true;
-        float now = _heardFor[mark] = MathF.Min(def.Seconds, before + stepSeconds);
-        ListenPrompt = new UsePrompt("LISTENING", now / def.Seconds, true);
+        _overhearsUntil = def.Said.Length > 0 ? Seconds + OverhearsSeconds : _overhearsUntil;
+        if (Seconds < _airClearAt && ALineBegins(def, before, before + stepSeconds))
+        {
+            // Whoever is on the radio finishes first. Nothing of the talk is missed by it, and nothing of it is counted as heard.
+            ListenPrompt = new UsePrompt("LISTENING", before / whole, true);
+            return;
+        }
+
+        float now = _heardFor[mark] = MathF.Min(whole, before + stepSeconds);
+        ListenPrompt = new UsePrompt("LISTENING", now / whole, true);
 
         // Each line as its share of the time begins.
         for (int line = 0; line < def.Lines.Length && def.Said.Length == 0; line++)
@@ -124,24 +155,35 @@ public sealed partial class GameSim
 
         SayHeard(def, before, now);
 
-        if (now >= def.Seconds)
+        if (now >= whole)
         {
             Events.Add(new SimEvent(SimEventKind.HeardOut, _heardOf[mark], MarkChest(_heardOf[mark])));
         }
     }
 
+    private static bool ALineBegins(ListenDef def, float before, float now)
+    {
+        float begins = 0f;
+        foreach (HeardLine line in def.Said)
+        {
+            if (begins >= before && begins < now)
+            {
+                return true;
+            }
+
+            begins += AirSeconds(line.Text.Length);
+        }
+
+        return false;
+    }
+
     /// <summary>The lines of a talk between two people whose time has come: each has as much of it as it takes to say.</summary>
     private void SayHeard(ListenDef def, float before, float now)
     {
-        float whole = 0f, gone = 0f;
+        float gone = 0f;
         foreach (HeardLine line in def.Said)
         {
-            whole += AirSeconds(line.Text.Length);
-        }
-
-        foreach (HeardLine line in def.Said)
-        {
-            float begins = def.Seconds * gone / whole;
+            float begins = gone;
             gone += AirSeconds(line.Text.Length);
             if (begins >= before && begins < now)
             {

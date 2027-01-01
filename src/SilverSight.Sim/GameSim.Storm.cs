@@ -198,6 +198,12 @@ public sealed partial class GameSim
                 continue;
             }
 
+            if (Seconds < _overhearsUntil && !lastWord && !inScene && !cue.CutsIn)
+            {
+                // The player is listening to something through the microphone: it can wait.
+                continue;
+            }
+
             // A loudspeaker doesn't wait for everything there is to be said, but it does let whoever is speaking finish.
             if ((lastWord && !LastWordsMayBeSaid()) || (cue.Loudspeaker ? SomebodyIsSpeaking(cues) : Seconds < _cueQuietUntil && !cue.CutsIn && !cue.Follows && !inScene && !lastWord))
             {

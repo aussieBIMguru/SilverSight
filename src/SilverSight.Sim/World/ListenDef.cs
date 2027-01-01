@@ -5,15 +5,15 @@ namespace SilverSight.Sim.World;
 /// until all of what they say has been heard. What has been heard stays heard when they are lost for a while. First guesses.
 /// </summary>
 /// <param name="Who">The id of the figure who talks.</param>
-/// <param name="Seconds">How long they must be listened to, in all.</param>
-public sealed record ListenDef(string Who, float Seconds)
+/// <param name="Seconds">How long they must be listened to, in all. Not used with <see cref="Said"/>, which takes as long as its lines do.</param>
+public sealed record ListenDef(string Who, float Seconds = 0f)
 {
     /// <summary>What they are heard to say, spread evenly over <see cref="Seconds"/>.</summary>
     public string[] Lines { get; init; } = [];
 
     /// <summary>
     /// What is heard where more than one of them speaks (FACTORY, R67), each line with whose it is: shown and said as a line on the radio is,
-    /// and taking its turn with those. Each has a share of <see cref="Seconds"/> by how long it is. Used instead of <see cref="Lines"/>.
+    /// and waiting for whoever is on it. The talk has been heard when the last line has been said, and no radio cue breaks into it. Used instead of <see cref="Lines"/>.
     /// </summary>
     public HeardLine[] Said { get; init; } = [];
 

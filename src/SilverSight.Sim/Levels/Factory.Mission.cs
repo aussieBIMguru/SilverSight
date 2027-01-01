@@ -43,25 +43,28 @@ public static partial class Factory
 
     private static ListenDef[] Talks =>
     [
-        new ListenDef(ManagerOnTheFloor, 30f)
+        new ListenDef(ManagerOnTheFloor)
         {
             Said =
             [
                 Manager("How flat is it?"), Asked("To a few atoms, sir. From one side to the other."), Manager("And the frame? It will be hot on one side and cold on the other."),
-                Asked("Two hundred degrees in the light. As much below nothing in the shade. It doesn't bend."), Manager("Good. Every one of them must point at the same place."), Asked("What place, sir?"), Manager("I only ask how flat it is. I advise you to do the same."),
+                Asked("We've tried it, sir. It doesn't bend."), Manager("Good. Every one of them must point at the same place."), Asked("What place, sir?"), Manager("I only ask how flat it is. I advise you to do the same."),
             ],
         },
-        new ListenDef(ManagerAtTheWindow, 44f)
+        new ListenDef(ManagerAtTheWindow)
         {
             After = Part, Metres = 48f,
             Said =
             [
                 Voss("You are late with my figures."), Manager("The last ring is finished, Miss Voss. It goes out tonight."), Voss("We do not use names on this line."), Manager("No. Of course. Where do I send the papers?"),
-                Voss("To me. The Jewel of the Mandarin, in Shanghai. I meet our suppliers there on Friday, at nine in the evening."), Manager("Shall I bring them myself?"), Voss("No. That will not be necessary."),
+                Voss("To me. The Jewel of the Mandarin, in Shanghai."), Voss("I meet our suppliers there on Friday, at nine in the evening."), Manager("Shall I bring them myself?"), Voss("No. That will not be necessary."),
                 Manager("And the works?"), Voss("It has done what it was for. Close it."), Manager("There are people on shift."), Voss("Close it. All of it."),
             ],
         },
     ];
+
+    /// <summary>How long after one of the rifles left lying about is taken there is another there, in seconds. A first guess.</summary>
+    private const float SpareGunSeconds = 30f;
 
     private static void BuildThings(LevelBuilder b)
     {
@@ -80,8 +83,9 @@ public static partial class Factory
         // A vest half-way back across the machining hall, and one on the way out to the jet; rounds by the loading doors and by the jet.
         b.Item("machining.vest", Machining, new Vector3(-3.1f, 1.17f, -48.8f), ItemKind.Armour);
         b.Item("apron.vest", Apron, new Vector3(5.7f, 1.17f, 15f), ItemKind.Armour);
-        b.Weapon("dispatch.krieg", Dispatch, new Vector3(3.6f, 0.05f, -9.7f), "krieg");
-        b.Weapon("apron.krieg.door", Apron, new Vector3(-2.3f, 0.05f, 6.6f), "krieg");
+        // Those two come back: nobody gets to the apron and has nothing left to clear it with.
+        b.Add(new ItemDef("dispatch.krieg", Dispatch, new Vector3(3.6f, 0.05f, -9.7f), ItemKind.Weapon, Weapon: "krieg") { BackAfterSeconds = SpareGunSeconds });
+        b.Add(new ItemDef("apron.krieg.door", Apron, new Vector3(-2.3f, 0.05f, 6.6f), ItemKind.Weapon, Weapon: "krieg") { BackAfterSeconds = SpareGunSeconds });
         b.Weapon("apron.krieg", Apron, new Vector3(9.2f, 0.05f, 25.6f), "krieg");
 
         b.Pad(StartPad, Intake, new Vector3(CrateX - CrateRide, BeltTop, CrateZ), FaceEast);
@@ -95,42 +99,49 @@ public static partial class Factory
 
     private static RadioCueDef[] TheCues =>
     [
-        // Each waits for the last: the radio takes turns.
-        EagleSays("Comfortable?") with { Rooms = [Intake], NotBefore = 1f },
-        SparrowSays("I'm in a box, on a belt, in a desert.") with { Rooms = [Intake], NotBefore = 3f },
-        EagleSays("I'm round the front, after the mainframe. Call, and I'll stop that belt, or kill their alarms, or the lights.") with { Rooms = [Intake], NotBefore = 7f },
-        SparrowSays("They only work here. Nobody gets hurt.") with { Rooms = [Goods], AfterSeconds = 2f },
-        QuillSays("The manager is out on the floor. Point the Long Ear at him, hold the trigger down, and stay out of his way. It hears through glass, too!") with { Rooms = [Machining], AfterSeconds = 1f },
-        QuillSays("Oh, I can see what you see. Look at those machines! They cut to a thousandth of a hair. Nobody needs that.") with { Rooms = [Machining], AfterSeconds = 12f },
+        // Each waits for the last: the radio takes turns. The crate has come out into goods in by the second of them, and may have been got out of by the fourth.
+        EagleSays("Comfortable?") with { Rooms = [Intake, Goods], NotBefore = 1f },
+        SparrowSays("I'm in a box, on a belt, in a desert.") with { Rooms = [Intake, Goods], NotBefore = 1.5f },
+        EagleSays("I'm round the front, after the mainframe. Call, and I'll stop a belt, or kill their alarms, or the lights.") with { Rooms = [Intake, Goods, Lockers, Dispatch], NotBefore = 2f },
+        SparrowSays("They only work here. Nobody gets hurt.") with { Rooms = [Goods, Lockers, Dispatch], NotBefore = 2.5f },
+        QuillSays("The manager is out on the floor. Point the Long Ear at him, and hold the trigger down!") with { Rooms = [Lockers, Dispatch, Machining], UnlessDone = FirstTalk },
+        QuillSays("Look at those machines! They cut to a thousandth of a hair. Nobody needs that.") with { Rooms = [Machining], UnlessDone = Loud },
 
         QuillSays("A few atoms? That's beyond military grade. I don't know anything that has to be as good as that.") with { WhenDone = FirstTalk, AfterSeconds = 1.5f },
-        QuillSays("There's a prototype in the clean room, past the passage. The doors have just been opened for him. Bring me one. Please!") with { WhenDone = FirstTalk, AfterSeconds = 9f },
-        SparrowSays("The belt goes the same way. Duck under the bar, wait for the press, and mind the arm.") with { Box = [-16f, -48f, -9f, -42f] },
+        QuillSays("There's a prototype in the clean room, past the passage. The doors have just been opened for him. Bring me one. Please!") with { WhenDone = FirstTalk, AfterSeconds = 9f, UnlessTaken = Prototype },
+        SparrowSays("The belt goes the same way. Duck under the bar, wait for the press, and mind the arm.") with { Box = [-16f, -48f, -9f, -42f], OnlyAfter = FirstTalk, UnlessDone = Part },
 
-        QuillSays("It weighs nothing. And it's made for cold, and for heat, both at once. I've an idea what it's for, and I'm going to keep it to myself until I'm sure.") with { WhenTaken = Prototype, AfterSeconds = 1f },
-        EagleSays("The manager has a call booked, in the glass office at the far end. You'll hear it from the floor.") with { WhenDone = Part, AfterSeconds = 10f },
-        QuillSays("What is that? It's a ring, with mirrors all the way round. Why would anybody... No. I'll tell you when I'm sure.") with { Rooms = [Assembly], AfterSeconds = 3f },
+        QuillSays("It weighs nothing! And it's made for cold, and for heat, both at once.") with { WhenTaken = Prototype },
+        EagleSays("The manager has a call booked, in the glass office at the far end. The Long Ear hears through glass.") with { WhenDone = Part, AfterSeconds = 6f, UnlessDone = Loud },
+        QuillSays("What is that? It's a ring, with mirrors all the way round. Why would anybody... No. I'll tell you when I'm sure.") with { Rooms = [Assembly], UnlessDone = Loud },
 
+        QuillSays("They measure them in the inspection room, by the loading doors. I'd love to see the sheet!") with { Rooms = [Goods, Dispatch], From = FromSecret, UnlessTaken = MeasureSheet },
+        QuillSays("And there'll be an order, in the stores. How many of these do they want?") with { WhenDone = FirstTalk, AfterSeconds = 16f, From = FromCovert, UnlessTaken = OrderSheet },
         SparrowSays("Measurements. Every mirror has a number, and an angle to three decimal places.") with { WhenTaken = MeasureSheet },
         QuillSays("Three? I don't measure my own shoes as well as that.") with { Follows = true },
         SparrowSays("An order for four hundred of them. Paid in full, by a company with no address.") with { WhenTaken = OrderSheet },
         new RadioCueDef("NEXT WEEK'S SHIFTS. SOMEBODY HAS CROSSED OUT EVERY NAME") { WhenTaken = Rota, Seen = true },
 
         // How it turns (Gavin, 1 Jan 2027). COMMAND opens on the same words, from the other end of them.
-        EagleSays("Voss. As in Calder and Voss. I broke into their tower once. And did you hear that last part? It sounded very final.") with { WhenDone = Loud, AfterSeconds = 1.5f },
-        SparrowSays("Heads up. Something's going down here.") with { WhenDone = Loud, AfterSeconds = 11f },
-        EagleSays("Good, because if it wasn't them, it would have been me tripping the alarm with what I'm about to do.") with { WhenDone = Loud, AfterSeconds = 14f },
+        EagleSays("Voss. As in Calder and Voss. And that last part sounded very final.") with { WhenDone = Loud, AfterSeconds = 0.5f },
+        SparrowSays("Heads up. Something's going down here.") with { WhenDone = Loud, AfterSeconds = 9f },
+        EagleSays("Good, because if it wasn't them, it would have been me tripping the alarm with what I'm about to do.") with { WhenDone = Loud, AfterSeconds = 12f },
         SparrowSays("They're shooting at the workers as well.") with { WhenDone = Loud, AfterSeconds = 23f },
         EagleSays("We can only save so many people. Do what we can. The mission remains.") with { WhenDone = Loud, AfterSeconds = 26f },
         QuillSays("Are those... helmets? They've got helmets! Aim lower, or aim twice.") with { WhenDone = Loud, AfterSeconds = 36f },
 
-        EagleSays("I've got it all, and they know it. I'm coming out by the front. Where are you?") with { Box = [-20f, -40f, 20f, MachiningSouth], OnlyAfter = Loud },
-        SparrowSays("At the loading doors. Run.") with { WhenDone = Back, AfterSeconds = 0.5f },
-        EagleBeside("There's a great many of them round our jet.") with { WhenDone = Back, AfterSeconds = 8f },
-        QuillSays("It has fuel tanks, on its sides! Hit one of those.") with { WhenHelicopterFights = Heli, AfterSeconds = 2f },
-        QuillSays("That explosion was more expensive than my calculator supports, I suspect...") with { WhenHelicopterDown = Heli, AfterSeconds = 4f },
-        EagleBeside("That's the last of them. Get us off the ground. And mind the lorries.") with { WhenDone = "clear", AfterSeconds = 1f },
+        EagleSays("I've got it all, and they know it. I'm coming out by the front. Where are you?") with { WhenDone = Back },
+        SparrowSays("At the loading doors. Run.") with { Follows = true },
+        EagleBeside("There's a great many of them round our jet. And there's a helicopter coming.") with { WhenDone = Back, AfterSeconds = 9f },
+        QuillSays("It has fuel tanks, on its sides! Hit one of those.") with { WhenHelicopterFights = Heli },
+        QuillSays("That explosion was more expensive than my calculator supports, I suspect...") with { WhenHelicopterDown = Heli },
+
+        // The same words, when it is true: on Agent the helicopter is Eagle's business, and above that it has to come down first.
+        EagleBeside(AllClear) with { WhenDone = "clear", AfterSeconds = 1f, Upto = "agent" },
+        EagleBeside(AllClear) with { WhenDone = "clear", AfterSeconds = 1f, OnlyAfter = "helicopter", From = FromSecret },
     ];
+
+    private const string AllClear = "That's the last of them. Get us off the ground. And mind the lorries.";
 
     private static MissionDef TheMission() => new("Factory")
     {
@@ -162,12 +173,12 @@ public static partial class Factory
 
         // It is as bright as day all through and there is no dark to wait in, so they see less far and less wide than usual: these are people with work to mind.
         Senses = new SensesDef { Vigilant = true, AimScale = AimScale, HardestAimScale = HardAimScale, SightMetres = 22f, EdgeDegrees = 60f, NoticeTimeScale = 1.5f },
-        Stowed = new StowDef(Crate, new Vector3(-CrateRide, 0f, 0f), "crate.out") { Leaves = [OpenCrate] },
+        Stowed = new StowDef(Crate, new Vector3(-CrateRide, 0f, 0f), "crate.out") { Seconds = 18f, Leaves = [OpenCrate] },
         Favours = new FavoursDef(Favour.Line, Favour.DeadAlarms, Favour.Lights) { Counts = [5, 4, 3], WaitSeconds = 20f, Until = Loud, From = Eagle },
         Listening = Talks,
         WalkOffs =
         [
-            new WalkOffDef(ManagerOnTheFloor, FirstTalk, "manager.off") { AfterSeconds = 4f, Becomes = ManagerAtTheWindow, BecomesSeconds = 6f },
+            new WalkOffDef(ManagerOnTheFloor, FirstTalk, "away.laboratory") { AfterSeconds = 4f, Becomes = ManagerAtTheWindow, BecomesSeconds = 14f, Found = "THE MANAGER HAS BEEN FOUND, AND WOKEN" },
             new WalkOffDef(ManagerAtTheWindow, Loud, "manager.leaves") { AfterSeconds = 2f },
         ],
         Truce = new TruceDef(Loud, Meridian) { AfterSeconds = 18f, Hunted = true, CountedAt = "clear" },
@@ -187,15 +198,15 @@ public static partial class Factory
         [
             new ObjectiveDef(FirstTalk, ObjectiveKind.Listen, "Hear what the manager says about the mirrors") { Targets = [ManagerOnTheFloor] },
             new ObjectiveDef(Part, ObjectiveKind.Collect, "Take a prototype for Quill") { Targets = [Prototype], After = FirstTalk },
-            new ObjectiveDef("measure", ObjectiveKind.Collect, "Find out how exact the mirrors are") { Targets = [MeasureSheet], From = FromSecret },
-            new ObjectiveDef("order", ObjectiveKind.Collect, "Find out how many were ordered") { Targets = [OrderSheet], From = FromCovert },
+            new ObjectiveDef("measure", ObjectiveKind.Collect, "Find the measurements in the inspection room") { Targets = [MeasureSheet], From = FromSecret },
+            new ObjectiveDef("order", ObjectiveKind.Collect, "Find the order in the stores") { Targets = [OrderSheet], From = FromCovert },
             new ObjectiveDef(Loud, ObjectiveKind.Listen, "Hear who the manager answers to") { Targets = [ManagerAtTheWindow], After = Part },
             new ObjectiveDef(Back, ObjectiveKind.Reach, "Get back to the loading doors") { Targets = [Dispatch], After = Loud },
-            new ObjectiveDef("helicopter", ObjectiveKind.Destroy, "Bring the helicopter down") { Targets = [Heli], From = FromSecret, After = Back },
+            new ObjectiveDef("helicopter", ObjectiveKind.Destroy, "Bring down the helicopter they send") { Targets = [Heli], From = FromSecret, After = Back },
             new ObjectiveDef("clear", ObjectiveKind.Eliminate, "Clear the Meridian from round the jet") { Targets = [.. AtTheJet], DownWillDo = true, After = Back },
             new ObjectiveDef("jet", ObjectiveKind.Board, "Take off"),
             new ObjectiveDef("workers", ObjectiveKind.Avoid, "Spare the people who work there") { Rule = AvoidRule.GuardDeaths, Except = Meridian, Until = Loud },
-            new ObjectiveDef("alarm", ObjectiveKind.Avoid, "Raise no alarm before the call") { Rule = AvoidRule.Alarm, From = FromSecret, Until = Loud },
+            new ObjectiveDef("alarm", ObjectiveKind.Avoid, "Raise no alarm until you've heard the call") { Rule = AvoidRule.Alarm, From = FromSecret, Until = Loud },
         ],
     };
 }

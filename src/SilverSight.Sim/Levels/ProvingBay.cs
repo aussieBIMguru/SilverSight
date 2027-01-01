@@ -110,7 +110,7 @@ public static class ProvingBay
             Loadout =
             [
                 new LoadoutItem("lullaby"), new LoadoutItem("narwhal"), new LoadoutItem("thresher"), new LoadoutItem("katana"),
-                new LoadoutItem("star", 8), new LoadoutItem("pulse_disc", 4), new LoadoutItem("mockingbird"), new LoadoutItem("long_ear"), new LoadoutItem("wren9"), new LoadoutItem("longacre"),
+                new LoadoutItem("star", 8), new LoadoutItem("pulse_disc", 4), new LoadoutItem("mockingbird"), new LoadoutItem("long_ear"), new LoadoutItem("wren9_s"), new LoadoutItem("wren9"), new LoadoutItem("longacre"),
             ],
             DroneGuns = [new DroneGunDef("proving.gun", electronics, new Vector3(19.6f, 1.5f, -17f)) { RestYawDegrees = 90f, HiddenBy = new Vector3(0.8f, 0f, 0f), Damage = 3f, RangeMetres = 9f }, Tank],
         };

@@ -79,7 +79,7 @@ public sealed partial class GameSim
             }
 
             (plan, room) = (clear, landed);
-            y = Level.Rooms[room].FloorAt(plan);
+            y = _carryCollider.SupportHeight(Level, plan, Level.Rooms[room].FloorAt(plan), LyingShape, Level.Rooms[room].FloorAt(plan));
         }
 
         Figures.Place(figure, new Vector3(plan.X, y, plan.Y), body.Yaw, room);

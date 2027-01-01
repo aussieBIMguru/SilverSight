@@ -1,7 +1,10 @@
 using System.Numerics;
+using SilverSight.Game;
 using SilverSight.Sim;
 using SilverSight.Sim.Actors;
+using SilverSight.Sim.Core;
 using SilverSight.Sim.Design;
+using SilverSight.Sim.Input;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.Missions;
 using SilverSight.Sim.World;
@@ -17,7 +20,7 @@ public sealed class FactoryTests
     private static bool CanWalk(Vector3 from, Vector3 to, params string[] without)
     {
         Level world = without.Length == 0 ? World : Level.Build(Def with { Portals = [.. Def.Portals.Where(portal => !without.Contains(portal.RoomA) && !without.Contains(portal.RoomB))] });
-        RoutePlanner planner = new(world, new BodyShape(Figures.BodyRadius, GuardTuning.Default.Height, GuardTuning.Default.StepUp));
+        RoutePlanner planner = new(world, new BodyShape(Figures.BodyRadius, GuardTuning.Default.Height, GuardTuning.Default.StepUp) { KeepsOff = true });
         return planner.Plan(from, world.FindRoom(from + Vector3.UnitY * 0.3f), to, world.FindRoom(to + Vector3.UnitY * 0.3f), new RoutePath());
     }
 
@@ -117,6 +120,201 @@ public sealed class FactoryTests
         {
             Assert.True(lorry.Min.X - jet.HalfWide > -jet.SteersMetres || lorry.Max.X + jet.HalfWide < jet.SteersMetres, lorry.Id);
             Assert.InRange(lorry.Min.Z, Factory.JetZ + 60f, Factory.JetZ + Factory.RunMetres);
+        }
+    }
+
+    /// <summary>The jet went through a block of concrete three metres after it set off.</summary>
+    [Fact]
+    public void NothingStandsWhereTheJetGoes_ButWhatIsSteeredRound()
+    {
+        float half = Def.Mission!.Jet!.HalfWide;
+        PropDef hull = Def.Props.Single(prop => prop.Id == Factory.JetHull);
+        Assert.DoesNotContain(Def.Props, prop => !prop.Scenery && !prop.Ghost && prop.Texture != "clear" && prop.Id != Factory.JetHull && !prop.Id.StartsWith(Factory.OnTheStrip, StringComparison.Ordinal)
+            && prop.Max.Z > hull.Max.Z && prop.Min.X < half && prop.Max.X > -half);
+    }
+
+    /// <summary>Each way into a room that the player may come by: the doorway, and a step inside it.</summary>
+    private static readonly (string Into, float X, float Z, float InX, float InZ)[] WaysIn =
+    [
+        (Factory.Lockers, -20.15f, -14f, -1f, 0f), (Factory.Lockers, -20.15f, -25f, -1f, 0f), (Factory.Canteen, -29f, -28.15f, 0f, -1f), (Factory.Canteen, -20.15f, -43f, -1f, 0f), (Factory.Tools, -29f, -44.15f, 0f, -1f), (Factory.Tools, -20.15f, -50f, -1f, 0f),
+        (Factory.Dispatch, -4f, -12.6f, 1f, 0f), (Factory.Dispatch, -4f, -2.6f, 1f, 0f), (Factory.Machining, -12f, -16.15f, 0f, -1f), (Factory.Machining, 10f, -16.15f, 0f, -1f), (Factory.Machining, -20.15f, -25f, 1f, 0f), (Factory.Machining, -20.15f, -43f, 1f, 0f),
+        (Factory.Inspection, 20.15f, -13.4f, 1f, 0f), (Factory.Inspection, 20.15f, -27.4f, 1f, 0f), (Factory.Inspection, 29f, -40.15f, 0f, 1f), (Factory.Plant, 20.15f, -52f, 1f, 0f), (Factory.Plant, 29f, -40.15f, 0f, -1f),
+        (Factory.Spine, -3f, -60.15f, 0f, -1f), (Factory.Stores, -26f, -60.15f, 0f, -1f), (Factory.Clean, 0.15f, -66f, 1f, 0f), (Factory.Clean, 14f, -75.85f, 0f, 1f),
+        (Factory.Assembly, -3f, -75.85f, 0f, -1f), (Factory.Assembly, -20f, -75.85f, 0f, -1f), (Factory.Drawing, -24.15f, -88f, -1f, 0f), (Factory.Laboratory, 24.15f, -102f, 1f, 0f),
+    ];
+
+    /// <summary>As in CARRIER, where "some guards are facing doors from the get go".</summary>
+    [Fact]
+    public void NobodyStartsOutFacingAWayIn()
+    {
+        const float within = 18f, leastDegrees = 60f;
+        LevelState state = new(World);
+        List<string> wrong = [];
+        foreach ((string into, float x, float z, float inX, float inZ) in WaysIn)
+        {
+            Vector3 eye = new(x + inX * 0.6f, 1.2f, z + inZ * 0.6f);
+            int room = World.FindRoom(eye);
+            Assert.Equal(into, World.Rooms[room].Def.Id);
+            foreach (FigureDef one in Def.Figures.Where(figure => figure.Guard is { Hidden: false } && !Factory.Meridian.Contains(figure.Id)))
+            {
+                Vector3 head = one.Position + Vector3.UnitY * 1.55f, to = eye - head;
+                float yaw = one.YawDegrees * MathF.PI / 180f;
+                float off = MathF.Acos(Math.Clamp(Vector2.Dot(Vector2.Normalize(new Vector2(to.X, to.Z)), new Vector2(-MathF.Sin(yaw), -MathF.Cos(yaw))), -1f, 1f)) * 180f / MathF.PI;
+                if (to.Length() < within && off < leastDegrees && World.HasLineOfSight(state, eye, head, room))
+                {
+                    wrong.Add($"{one.Id} faces the way into {into} at {x:0.0},{z:0.0}: {to.Length():0.0} m off, {off:0} degrees");
+                }
+            }
+        }
+
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
+    /// <summary>People keep off belts, and the tunnel is all belt: the shortest way between the halls, and no way for them.</summary>
+    [Fact]
+    public void NobodyIsSentThroughTheTunnel()
+    {
+        RoutePlanner planner = new(World, new BodyShape(Figures.BodyRadius, GuardTuning.Default.Height, GuardTuning.Default.StepUp) { KeepsOff = true });
+        RoutePath path = new();
+        Vector3 from = At(-16f, -84f), to = At(-10f, -50f);
+        Assert.True(planner.Plan(from, World.FindRoom(from + Vector3.UnitY * 0.3f), to, World.FindRoom(to + Vector3.UnitY * 0.3f), path));
+        int tunnel = World.FindRoom(new Vector3(-12f, 1f, -68f));
+        for (int i = 0; i < path.Count; i++)
+        {
+            Vector3 point = path.Point(i);
+            Assert.True(point.X < -13.1f || point.X > -10.9f || point.Z > -60f || point.Z < -76f, $"{point}");
+            Assert.NotEqual(tunnel, World.FindRoom(point + Vector3.UnitY * 0.5f));
+        }
+    }
+
+    /// <summary>Crouched on the belt at the right moment, somebody gets to the other hall without meeting anything; at the wrong one they don't.</summary>
+    [Fact]
+    public void TheLineCanBeRidden_ByWhoeverPicksTheirMoment()
+    {
+        int through = 0, met = 0;
+        for (int moment = 0; moment < 24; moment++)
+        {
+            GameSim sim = Bays.NewSim(World, Factory.Bay, Difficulty.Find("agent"), seed: 1u);
+            sim.Guards.Frozen = true;
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+            sim.Player.Place(sim.Level, new Vector3(-12f, 0.4f, -52f - moment * 0.25f), 0f);
+            for (int i = 0; i < 60 * 24 && sim.MachinesMet == 0 && sim.Player.Position.Z > -79f; i++)
+            {
+                sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Crouch }, 1f / 60f);
+            }
+
+            met += sim.MachinesMet > 0 ? 1 : 0;
+            through += sim.MachinesMet == 0 && sim.Player.Position.Z <= -79f ? 1 : 0;
+        }
+
+        Assert.Equal(24, through + met);
+        Assert.InRange(through, 2, 16);
+    }
+
+    private static GameSim Playing(string clearance = "agent")
+    {
+        GameSim sim = Bays.NewSim(World, Factory.Bay, Difficulty.Find(clearance), seed: 1u);
+
+        // With nobody moving at the first step there is no crate to ride in.
+        sim.Guards.Frozen = true;
+        sim.Step(PlayerCommand.Idle, 1f / 60f);
+        sim.Guards.Frozen = false;
+        return sim;
+    }
+
+    /// <summary>Somebody put to sleep by the line and sent along it lay inside the tray at the end.</summary>
+    [Fact]
+    public void ABodyOffTheEndOfTheLine_LiesOnWhatIsThere()
+    {
+        GameSim sim = Playing();
+        sim.Guards.Frozen = true;
+        int figure = Enumerable.Range(0, World.Figures.Count).First(i => World.Figures[i].Def.Id == "crew.stores.1");
+        sim.Figures.KnockOut(figure, sim.Seconds, null);
+        for (int i = 0; i < 400; i++)
+        {
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+        }
+
+        sim.Figures.Place(figure, new Vector3(-12f, 0.4f, -80.5f), 0f, World.FindRoom(new Vector3(-12f, 1f, -80.5f)));
+        for (int i = 0; i < 240; i++)
+        {
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+        }
+
+        Vector3 at = sim.Figures.States[figure].Position;
+        Assert.DoesNotContain(Def.Props, prop => !prop.Scenery && !prop.Ghost && at.X > prop.Min.X && at.X < prop.Max.X && at.Z > prop.Min.Z && at.Z < prop.Max.Z && at.Y > prop.Min.Y - 0.01f && at.Y < prop.Max.Y - 0.02f);
+        Assert.True(at.Z < -80.5f, $"{at}");
+    }
+
+    /// <summary>A jam inside the tunnel promised somebody who could not get there: they come to the end of it and look in.</summary>
+    [Theory]
+    [InlineData(-61.5f, -59f)]
+    [InlineData(-72.15f, -77f)]
+    public void AJamInTheTunnel_BringsSomebodyToTheNearerEndOfIt(float z, float lookZ)
+    {
+        // Under the bar, or where the arm swings, until they have been met.
+        GameSim sim = Playing();
+        for (int i = 0; i < 60 * 12 && sim.MachinesMet == 0; i++)
+        {
+            if (i % 120 == 0 || z < -70f)
+            {
+                sim.Player.Place(World, new Vector3(-12f, 0.4f, z), 0f);
+                sim.Player.Land(0.4f);
+            }
+
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+        }
+
+        Assert.True(sim.MachinesMet == 1, $"{sim.MachinesMet} met, at {sim.Player.Position}, {sim.Stow}, dead {sim.PlayerDead}, {sim.Mission.Outcome}, line {sim.LineRuns}");
+
+        float nearest = float.MaxValue;
+        for (int i = 0; i < 60 * 40; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Crouch }, 1f / 60f);
+            nearest = MathF.Min(nearest, sim.Guards.All.Where(guard => guard.Mind != GuardMind.Reserve).Min(guard => Vector2.Distance(new Vector2(-10.2f, lookZ), new Vector2(sim.Figures.States[guard.Figure].Position.X, sim.Figures.States[guard.Figure].Position.Z))));
+        }
+
+        // Near enough to look in: nobody was within a dozen metres before.
+        Assert.InRange(nearest, 0f, 5f);
+    }
+
+    /// <summary>"N of M got out" counted the guards who stood and fought among those who had run.</summary>
+    [Fact]
+    public void OnlyThoseWhoRun_AreCountedAsRunning()
+    {
+        GameSim sim = Playing("covert");
+        sim.BeginTruceForPicture();
+        Assert.InRange(sim.TruceRan, 10, 40);
+        Assert.Equal(sim.Guards.All.Count(guard => guard.LeavesFor is not null), sim.TruceRan);
+    }
+
+    /// <summary>The hum of the line went on after it had stopped for good.</summary>
+    [Fact]
+    public void WhenTheWorksIsClosed_TheLineIsHeardToStop()
+    {
+        GameSim sim = Playing();
+        foreach (string done in (string[])[Factory.FirstTalk, Factory.Part, Factory.Loud])
+        {
+            sim.Mission.FinishForPicture(done);
+        }
+
+        bool stopped = false;
+        for (int i = 0; i < 60; i++)
+        {
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+            stopped |= sim.Events.Any(happened => happened.Kind == SimEventKind.LineStopped);
+        }
+
+        Assert.True(stopped);
+        Assert.False(sim.LineRuns);
+    }
+
+    [Fact]
+    public void ThereIsAlwaysARifleToBeHad_OnTheWayOut()
+    {
+        foreach (string room in (string[])[Factory.Dispatch, Factory.Apron])
+        {
+            Assert.Contains(Def.Items, item => item.Room == room && item.Weapon == "krieg" && item.BackAfterSeconds > 0f);
         }
     }
 

@@ -1,6 +1,6 @@
 # R67: FACTORY
 
-*Briefed 1 Jan 2027 · Act Three, mission 2 · Unattended · Status: Building · After [R66](R66_CARRIER.md), CARRIER*
+*Briefed 1 Jan 2027 · Act Three, mission 2 · Unattended · Status: Built and reviewed 2 Jan 2027, waiting for Gavin to play it · After [R66](R66_CARRIER.md), CARRIER*
 
 **◆** is Gavin's. **◇** is a default he can overrule.
 
@@ -75,8 +75,8 @@ COMMAND (R68) opens on the same exchange from Eagle's side ◇.
 | P2 | Favours: stop the line, jammed alarms and what people do about it | Tested | Done |
 | P3 | The works, quiet half: crate, floor, side rooms, both talks, prototype | Code can cross it unseen | Done |
 | P4 | The loud half: the Meridian, workers running, helicopter, strip, take-off | It plays from end to end at each clearance | Done |
-| P5 | Looks: a clean works, the desert, mountains, day; theme, voices, story page | Stills of every room looked at | Under way |
-| P6 | Hostile review, and what it finds mended | Every finding is fixed or written down | |
+| P5 | Looks: a clean works, the desert, mountains, day; theme, voices, story page | Stills of every room looked at | Done |
+| P6 | Hostile review, and what it finds mended | Every finding is fixed or written down | Done |
 
 ## Progress log
 
@@ -110,7 +110,7 @@ Written and tested in small rooms (`WorksRulesTests`) before the level was; ever
 
 To try it: `.\dev.ps1 run -- --bay factory`; the stages are `factory.belt`, `factory.machining`, `factory.assembly`, `factory.dispatch` and `factory.apron`.
 
-- **It can be finished.** `FactoryWholeTests` plays all of it with a scripted player, twelve times at each clearance: **12 on Agent, 12 on Secret Agent, 10 on Covert** (asked for: 6, 6, 5). A run is 7 to 10 minutes for something that knows the way. A person's 15 is a guess.
+- **It can be finished.** `FactoryWholeTests` plays all of it with a scripted player, twelve times at each clearance: **12 on Agent, 12 on Secret Agent, 10 on Covert** (asked for: 6, 6, 5; after the review, see P6). A run is 7 to 10 minutes for something that knows the way. A person's 15 is a guess.
 - **Two ways through each part:** the floor or the belt's tunnel to the clean room; the floor, the canteen or the inspection room round machining; either side of the ring in assembly.
 - **The senses are a little duller than CARRIER's** (22 m, 60 degrees, half as long again to notice): it is daylight all through with no dark to wait in.
 - **Faults the whole runs found, each with a test:** a helicopter shot down before its ropes were out left men on the list who could never come, so the apron never cleared (`GoesDownWithItsMen`); and a Meridian knocked out and not killed never counted as cleared (`DownWillDo`).
@@ -121,9 +121,37 @@ To try it: `.\dev.ps1 run -- --bay factory`; the stages are `factory.belt`, `fac
 - **Voices:** the manager, the engineer and Miss Voss, each their own; 45 clips.
 - **Story page, hidden evidence** (next week's shift rota, every name crossed out) and bench views.
 
+### P6: hostile review (2 Jan 2027)
+
+Two reviewers who had not built it, one for the level and one for the rules, and the pictures looked at again. Every fault below is mended, and those that are bugs have a test.
+
+| Found | What was done |
+|---|---|
+| **The overheard talks ended on a clock, not with their last line.** The works went loud, and Eagle spoke, in the middle of Voss's call | A talk lasts exactly as long as its lines take to say; each waits for the air; nobody on the radio breaks in; and it can't be heard over a ringing alarm. The whole-mission test now checks the order of 22 lines |
+| Half of the talk in the crate was never heard: the crate had left the room it was tied to | The ride is 18 s, and the lines go with the player |
+| The manager could be asleep on the floor and standing in the office at once | The second of him appears only when the first has gone, out of sight. Asleep, he is found and woken; dead, the call can't be heard and the mission fails (D-735) |
+| Guards were sent through the belt's tunnel, which they can't walk in, and stood pushing at it | No route goes where a belt fills the whole opening |
+| A jam in the tunnel promised somebody who could not get there | They come to the nearer end and look in |
+| On Covert Agent, touching a machine with the alarms jammed cost nothing | Somebody still comes to look |
+| The jet went through a block of concrete | Moved off the strip |
+| Six people faced a door at the start, one of them the belt's own beginning | Turned, or screened; CARRIER's test for it now covers FACTORY |
+| Out of rounds on the apron, with everybody near already stripped, there was no way to finish (found by the scripted player) | The rifles by the loading doors and outside them come back after 30 s |
+| "That's the last of them", with the helicopter still fighting | From Secret Agent it waits for the helicopter |
+| A body off the end of the line lay inside the tray | It lies on it |
+| "N of M got out" counted guards who had stood and fought | Only those who ran are counted |
+| People ran to, and the Meridian came from, rooms with no way out | Six fire doors with signs |
+| The line's hum went on after the works was closed | It is heard to stop |
+| Nobody said where the two sheets were | The objectives and Quill do |
+| Quill's hints at what the parts are for were too broad | Cut to what can be seen and weighed |
+| Seen in pictures: a gun in the hand in the crate, Eagle standing inside the player, a helicopter through a window that stayed whole | All three mended |
+
+**How it plays now,** twelve scripted runs at each clearance: **12 on Agent, 12 on Secret Agent, 9 on Covert.** The three that fail die to the first men off the ropes, at the passage.
+
+**Left alone:** somebody put to sleep before it goes loud isn't counted among those who ran.
+
 ## Not seen or heard by Claude
 
-- The theme, the 45 clips, and the press's and belts' sounds in the level.
-
-- The belts' and machines' sounds, and the 25 new voice clips.
+- **Heard:** nothing. That is the theme, the 48 clips in the level and the 25 for jammed alarms, the line, the press and the helicopter.
+- **Seen only as stills:** every room, the apron, the ropes, the crash and the strip. Nothing has been seen moving: the crate's ride, the belts, workers running, the take-off.
+- The manager walking to the laboratory, and away from the window.
 - The machine arm in `--bay belts` at the bottom of its travel.

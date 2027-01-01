@@ -59,6 +59,7 @@ Starting a round picks from here; closing one and play-testing add to it. Delete
 - Nothing drives `GamePresenter.ApplyEvents` or `SoundDirector.ApplyEvents` in a test: both need a device.
 - `FairnessTests` fails in a fresh checkout until `artifacts/` exists.
 - A bot once stood stuck on HAVEN's residence stairs (`home.stair.25`), never explained.
+- **CARRIER's scripted run** (`CarrierWholeRun`) could move on to `SparrowRun`, which was made from it for FACTORY (R67).
 
 ## Later: before a wider release
 

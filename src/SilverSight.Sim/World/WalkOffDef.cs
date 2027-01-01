@@ -13,8 +13,14 @@ public sealed record WalkOffDef(string Who, string After, string Pad)
     /// <summary>Seconds after <see cref="After"/> is done.</summary>
     public float AfterSeconds { get; init; } = 1.5f;
 
-    /// <summary>The id of a hidden figure who is there from then on, so many seconds after they set off: the same person, somewhere else. Null for nobody.</summary>
+    /// <summary>
+    /// The id of a hidden figure who is there from then on: the same person, somewhere else. They have got there once so many seconds have gone by since
+    /// they set off and the player isn't looking at them, or as soon after that as they are out of sight. Null for nobody.
+    /// </summary>
     public string? Becomes { get; init; }
+
+    /// <summary>What the screen says if they were put to sleep on the way, and have been found and woken so that they can be in the other place.</summary>
+    public string Found { get; init; } = "SOMEBODY HAS BEEN FOUND ASLEEP, AND WOKEN";
 
     /// <inheritdoc cref="Becomes"/>
     public float BecomesSeconds { get; init; } = 5f;

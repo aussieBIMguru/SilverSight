@@ -286,6 +286,15 @@ Numbers are first guesses, named at the top of each file. `--bay proving` has ev
 - **A railed edge with a doorway in it is a wall as high as its room,** under the sky too: keep such a room's ceiling down to what stands behind it.
 - **A seated guard is placed on the floor,** not at the height of the seat; one in a bunk is placed at the height of the bunk.
 
+### As built (R67): FACTORY's rules
+
+- **A line of belts** (`BeltsDef`, `GameSim.Belts.cs`, `.BeltBodies.cs`): belts and machines run off one clock, carry the player and bodies, and jam or ring when a machine is met. `LookFrom` names where whoever comes looks from, for a line through a tunnel.
+- **What people keep off** (`PropDef.KeepOff`): everybody but the player walks round it, and no route goes through an opening it fills.
+- **A ride in hiding** (`StowDef`), **somebody who leaves and is met again** (`WalkOffDef`: never in two places, and never gone while looked at), and **a strip with no edge** (`JetDef.OpenGround`).
+- **A talk between people** (`ListenDef.Said`): as long as its lines take to say. It waits for the radio, and the radio waits for it. Anything that follows a talk can rely on its last line having been said.
+- **A hunt** (`TruceDef.Hunted`): those who work there run for the pads in `MissionDef.FleeTo`, are fired on, and are counted.
+- **A radio cue's order is not the order it is written in.** Two that could be said at the same moment need different `NotBefore` times, or `Follows`.
+
 ## 6. HUD
 
 - Drawn on a fixed low-res canvas over the scene, at full frame rate.
