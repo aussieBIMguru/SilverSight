@@ -81,6 +81,9 @@ public sealed partial class LevelView : IDisposable
     /// <summary>Helicopters that fight (R48); null for none.</summary>
     public HelicopterView? Helicopters { get; set; }
 
+    /// <summary>The jet that is flown off the deck (R66); null for none.</summary>
+    public JetView? Jet { get; set; }
+
     /// <summary>Speedboats (R53); null for none.</summary>
     public SpeedboatView? Speedboats { get; set; }
 
@@ -368,6 +371,7 @@ public sealed partial class LevelView : IDisposable
         triangles += Armoury?.Draw(_device, _world, _level, _state, _portals, RoomFog, simSeconds) ?? 0;
         triangles += Helicopters?.Draw(_device, _world, _level, _portals, eyeFog, camera.Eye, simSeconds) ?? 0;
         triangles += Speedboats?.Draw(_device, _world, _portals, eyeFog, camera.Eye, simSeconds) ?? 0;
+        triangles += Jet?.Draw(_device, _world, _portals, eyeFog) ?? 0;
         triangles += Snowmobiles?.Draw(_device, _world, _level, _state, _portals, RoomFog, camera.Eye, simSeconds) ?? 0;
         triangles += Dogs?.Draw(_device, _world, _level, _state, _portals, RoomFog, simSeconds) ?? 0;
         triangles += Trains?.Draw(_device, _world, _level, _state, _portals, RoomFog, camera.Eye) ?? 0;

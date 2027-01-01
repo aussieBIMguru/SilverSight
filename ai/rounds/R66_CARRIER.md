@@ -1,6 +1,6 @@
 # R66: CARRIER
 
-*Briefed 1 Jan 2027 · Act Three, mission 1 · Status: Planned, questions settled · After [R65](R65_ACT_THREE_DESK.md), the dossier*
+*Briefed 1 Jan 2027 · Act Three, mission 1 · P1 unattended · Status: Building, P1 (the jet) done and waiting for Gavin to fly it · After [R65](R65_ACT_THREE_DESK.md), the dossier*
 
 **◆** is Gavin's. **◇** is a default he can overrule.
 
@@ -39,7 +39,7 @@ The first mission of Act Three: Sparrow crosses an aircraft carrier unseen, hold
 
 ## What is new to build
 
-- **Driving the jet** (riskiest, so first): start, throttle, speed gauge, lift off or the sea.
+- **Driving the jet** (riskiest, so first): start, throttle, speed gauge, lift off or the sea. *Built, P1.*
 - Favours: comms interference, an alarm silenced, and a distraction that turns heads without emptying the room.
 - An opening climb up the chain; a flight deck at night fast enough to draw; parked aircraft of our own design.
 - Mockingbird's recharge.
@@ -51,3 +51,39 @@ Already there: darts, lights, cameras, carrying, lockers, helicopters that drop 
 ## Out of scope
 
 Rigged panels (Gavin: "No stealth sabotage yet"). The dossier (R65).
+
+## Phases
+
+| # | Phase | Done when | Status |
+|---|---|---|---|
+| P1 | The jet, in `--bay jet` | It can be flown off a deck, and into the sea | Done; Gavin is to fly it |
+| P2 | Favours: comms, alarm, distraction; Mockingbird's recharge | In `--bay proving`, tested | |
+| P3 | The ship: chain, lower decks, intel, Quill's hack | A bot can cross it unseen | |
+| P4 | The flight deck: parked aircraft, the Meridian, covering Eagle, the jet | It plays from end to end at each clearance | |
+
+## P1: the jet ◇
+
+To try it: `.\dev.ps1 run -- --bay jet`, with `--difficulty agent`, `secret` or `covert`.
+
+1. Walk to the cockpit on the jet's left side. **Use** climbs in; **Use** again starts the engines.
+2. Hold **forward** to accelerate. Left and right steer a little; it can't go over the side.
+3. When the gauge at the top turns green, pull **back**, or press **Jump**. The thin line under the gauge is the deck that is left.
+
+| First guesses | Agent | Secret Agent | Covert Agent |
+|---|---:|---:|---:|
+| It flies from, as the gauge shows it | 109 kt | 122 kt | 130 kt |
+| Seconds of green before the edge, flat out | 2.6 | 1.9 | 1.5 |
+| Seconds past the edge in which pulling up still saves it | 0.8 | 0.5 | 0.3 |
+
+- **Hard to fail,** as Gavin asked. Pulling up too soon says so and costs a little speed, and there is still deck enough to go again at every clearance. Easing off the throttle first doesn't lose the green.
+- **Failing it** is going off the end too slowly, or never pulling up: the jet goes into the sea and the bay begins again, as the mission will.
+- The jet is our own design: a flat black dart for two, side by side. The seat beside the player is empty here, and is Eagle's.
+
+## Progress log
+
+- **Story notes** (`862d551`): Haoran built COMPLEX's data centre, and the long table is in DEPTHS (D-692, D-693).
+- **P1, the jet.** `JetDef`, `GameSim.Jet.cs`, `JetBay`, `JetView`, `HudRenderer.Jet.cs`, `SoundDirector.Jet.cs`. Two things came of testing and looking. Letting go of the throttle to pull back dropped the speed just under the green and was called too soon, so the green now holds for a little below where it began. And the first jet was blue, on a rusty deck, with its dials below the bottom of the view. Judgement calls are D-694 to D-698. 0 warnings; 5,913 tests pass and one is skipped by design.
+
+## Not seen or heard by Claude
+
+Stills were looked at of the jet outside, the climb in, the seat, the run, the green, the edge, the climb away and the fall. Nobody has seen it move: the shake, the lean, the canopy shutting, how long the run feels. Nobody has heard any of its sounds.

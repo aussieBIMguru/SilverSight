@@ -218,7 +218,7 @@ public sealed partial class GameSim
             return;
         }
 
-        if (Jumping || CourseClosing || Riding || RopingIn || Captive || RampSpares || LastWordsBeingSaid)
+        if (Jumping || CourseClosing || Riding || (InJet && JetStage != JetStage.Ditched) || RopingIn || Captive || RampSpares || LastWordsBeingSaid)
         {
             // It is won or lost, and only the last word is still being said (TRIAL, the ride out of ESCAPE, HAVEN's first count), or
             // the player has no hands to do anything about it.

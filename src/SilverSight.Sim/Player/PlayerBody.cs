@@ -118,6 +118,18 @@ public sealed partial class PlayerBody
         return true;
     }
 
+    /// <summary>
+    /// As <see cref="Fly"/>, but nothing stops it: for somebody in a machine that leaves the level behind (<see cref="JetDef"/>). Past
+    /// the last room they still count as in the one they left.
+    /// </summary>
+    public void Ride(Level level, Vector3 offset, float straighten)
+    {
+        if (!Fly(level, offset, straighten: straighten))
+        {
+            Position += offset;
+        }
+    }
+
     /// <summary>Puts the feet on the floor after a <see cref="Fly"/>, stood still.</summary>
     public void Land(float floorY)
     {

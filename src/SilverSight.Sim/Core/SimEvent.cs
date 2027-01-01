@@ -335,6 +335,12 @@ public enum SimEventKind
     CameUp,
     /// <summary>Their air is running out.</summary>
     AirLow,
+    /// <summary>The jet goes on to what it does next (<c>JetDef</c>). Subject is its prop; Position the point under its middle; Amount how fast, in metres a second; Detail the <c>JetStage</c>.</summary>
+    Jet,
+    /// <summary>It is going fast enough to fly. As for <see cref="Jet"/>.</summary>
+    JetReady,
+    /// <summary>It was pulled up before it was, and has dropped back. As for <see cref="Jet"/>.</summary>
+    JetTooSoon,
 }
 
 /// <summary>One event.</summary>

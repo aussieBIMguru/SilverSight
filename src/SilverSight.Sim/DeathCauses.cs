@@ -24,6 +24,9 @@ public static class DeathCauses
     /// <summary>Too long a drop, and the sea.</summary>
     public const string Fall = "FALL", Drowning = "DROWNING";
 
+    /// <summary>A jet that went off the end of the deck and didn't fly (R66).</summary>
+    public const string MissedTakeoff = "MISSED TAKEOFF";
+
     /// <summary>Something heavy coming down, and a gantry over a moving train.</summary>
     public const string Crushed = "CRUSHED", Gantry = "GANTRY";
 

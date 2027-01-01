@@ -381,6 +381,7 @@ public sealed partial class GameSim
         StepSteamAndCouplings(input, stepSeconds);
         deviceTookUse |= StepScreening(usePressed && !deviceTookUse, stepSeconds);
         deviceTookUse |= StepRideOut(usePressed && !deviceTookUse, stepSeconds);
+        deviceTookUse |= StepJet(command, usePressed && !deviceTookUse, stepSeconds);
         StepHunt(input.IsHeld(CommandButtons.Fire), stepSeconds);
         StepListening(input.IsHeld(CommandButtons.Fire), stepSeconds);
         bool ambushTookUse = StepAmbush(usePressed && !deviceTookUse, stepSeconds);

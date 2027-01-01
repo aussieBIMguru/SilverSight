@@ -195,6 +195,11 @@ public sealed partial class HudRenderer
             DrawBreath(canvas, breath);
         }
 
+        if (state.Jet is JetGauge jet && state.Screen == HudScreen.None)
+        {
+            DrawJet(canvas, jet, state.Seconds, state.Calm);
+        }
+
         if (state.Favours is int favours && state.Screen == HudScreen.None)
         {
             DrawFavours(canvas, state, favours);

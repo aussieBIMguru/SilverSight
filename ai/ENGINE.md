@@ -267,6 +267,15 @@ Numbers are first guesses, named at the top of each file. `--bay proving` has ev
 - Guards never step down into a pool with sheer sides, but would walk down a slope into one: keep slopes off their rounds. Thrown things and blasts take no notice of water.
 - A level with a flooded stretch needs a bot that swims it there and back on the air it has.
 
+### As built (R66): the jet
+
+`--bay jet` has a whole flight deck for it. Every number is a first guess, in `JetDef` or at the top of `GameSim.Jet.cs`.
+
+- **One machine of stages** (`JetStage`): parked, climbed into, started, rolling, then away or in the sea. Once the player is in, `StepJet` reads the raw command, and nothing else answers to it. It ends the mission as any `ObjectiveKind.Board` does.
+- **It flies out of the level.** `PlayerBody.Ride` goes on where there is no room, and the player still counts as in the last one; `GamePresenter.PlayerCamera` does the same for the eye, so the fog and sky stay as they were.
+- **The view is the jet's attitude with the player's look on top,** so banking rolls it (`ViewRoll`). `GameSim.JetEye` is where the eyes are, and `JetView`'s model is built round it: move one and a test on the other fails.
+- **The runway must be long enough.** A level with a jet needs the tests in `JetTests`: away at every clearance, and still away after one early pull.
+
 ## 6. HUD
 
 - Drawn on a fixed low-res canvas over the scene, at full frame rate.

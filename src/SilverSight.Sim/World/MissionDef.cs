@@ -639,6 +639,9 @@ public sealed record MissionDef(string Title)
     /// <summary>A machine the player rides out on, from their own eyes, at the end (ESCAPE). Null for none.</summary>
     public RideOutDef? RideOut { get; init; }
 
+    /// <summary>A jet the player flies off a flight deck at the end (CARRIER). Null for none.</summary>
+    public JetDef? Jet { get; init; }
+
     /// <summary>Scenes played from the player's own eyes, with the controls taken from them (RESCUE). Empty for none.</summary>
     public SceneDef[] Scenes { get; init; } = [];
 

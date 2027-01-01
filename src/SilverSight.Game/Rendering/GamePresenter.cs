@@ -63,6 +63,8 @@ public sealed partial class GamePresenter : IDisposable
         _level.Speedboats = _speedboats;
         _snowmobiles = new SnowmobileView(device, sim.Level, textures);
         _level.Snowmobiles = _snowmobiles;
+        _jet = new JetView(device, sim.Level, textures);
+        _level.Jet = _jet;
         _dogs = new DogView(device, sim.Level, textures);
         _level.Dogs = _dogs;
     }
@@ -323,6 +325,7 @@ public sealed partial class GamePresenter : IDisposable
         _weapon.Update(sim, frameSeconds, _turnRate);
         _shake.Jolt(TrainView.ShakeAt(sim, sim.Player.Eye));
         _shake.Jolt(PlaneShake(sim));
+        _shake.Jolt(JetShake(sim));
         LaunchTrail(sim, frameSeconds);
         _shake.Update(frameSeconds);
         _setPieces.Update(sim, _effects, frameSeconds);
@@ -382,6 +385,8 @@ public sealed partial class GamePresenter : IDisposable
         (float joltYaw, float joltPitch) = _shake.Offset;
         return camera with
         {
+            // Flown out past the last room, the eye still counts as in the one it left: its air, and its view of the sky.
+            Room = camera.Room < 0 && sim.InJet ? sim.Player.Room : camera.Room,
             Eye = camera.Eye + sim.LeanOffset + sim.SeatOffset - N.Vector3.UnitY * (DeathDropMetres * fallen),
             Yaw = camera.Yaw + joltYaw,
             Pitch = camera.Pitch + _weapon.CameraKickRadians + DeathTipRadians * fallen + joltPitch,
@@ -421,6 +426,7 @@ public sealed partial class GamePresenter : IDisposable
         _helicopters.Read(sim);
         _speedboats.Read(sim);
         _snowmobiles.Read(sim);
+        _jet.Read(sim);
         _dogs.Read(sim);
         _lights.Headlamps = sim.Headlamps;
         _lights.Off = sim.State.MovingLightOff;
@@ -435,7 +441,7 @@ public sealed partial class GamePresenter : IDisposable
         _level.NightVision = request.FirstPerson ? sim.GogglesDown : 0f;
         DrawFeed(sim, request.Look);
         _level.WithTheEye = (sim.Jumping || sim.Boarded || sim.RopingIn || sim.RampMoving) && request.FirstPerson ? camera.Eye - sim.ViewEye : N.Vector3.Zero;
-        _snowmobiles.WithTheEye = _helicopters.WithTheEye = _level.WithTheEye;
+        _jet.WithTheEye = _snowmobiles.WithTheEye = _helicopters.WithTheEye = _level.WithTheEye;
         _level.Draw(target, camera, request.Look, _lights, sim.Seconds, sim.Figures, _effects, fieldOfView, sim.Guards, sim.Devices, sim.Thrown, sim.Weapons);
         int triangles = _level.TriangleCount;
 
@@ -480,6 +486,7 @@ public sealed partial class GamePresenter : IDisposable
         _helicopters.Dispose();
         _speedboats.Dispose();
         _snowmobiles.Dispose();
+        _jet.Dispose();
         _dogs.Dispose();
         _feed?.Dispose();
     }

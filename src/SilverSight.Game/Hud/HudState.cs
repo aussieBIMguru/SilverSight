@@ -129,6 +129,9 @@ public readonly record struct HudState
     /// <summary>How much of a breath the player has left, 0 to 1, or null with a full one: there is nothing to show until it has begun to go (R64).</summary>
     public float? Breath { get; init; }
 
+    /// <summary>The speed of the jet the player is flying, and what it must be; or null for none (R66).</summary>
+    public JetGauge? Jet { get; init; }
+
     /// <summary>How many favours the player's partner has left to do, or null where there is no partner to ask; and whether one can be asked for now.</summary>
     public int? Favours { get; init; }
 
@@ -530,6 +533,7 @@ public sealed class HudDirector
         UsePrompt prompt = sim.ScenePrompt.Text.Length > 0 ? sim.ScenePrompt : sim.OfferPrompt.Text.Length > 0 ? sim.OfferPrompt : gear.Prompt.Text.Length > 0 ? gear.Prompt
             : sim.TrayPrompt.Text.Length > 0 ? sim.TrayPrompt : sim.ScanPrompt.Text.Length > 0 ? sim.ScanPrompt : sim.People.Prompt.Text.Length > 0 ? sim.People.Prompt
             : sim.AmbushPrompt.Text.Length > 0 ? sim.AmbushPrompt : sim.RidePrompt.Text.Length > 0 ? sim.RidePrompt
+            : sim.JetPrompt.Text.Length > 0 ? sim.JetPrompt
             : sim.TripPrompt.Text.Length > 0 ? sim.TripPrompt : sim.SitPrompt.Text.Length > 0 ? sim.SitPrompt
             : sim.ButtonPrompt.Text.Length > 0 ? sim.ButtonPrompt
             : sim.ListenPrompt.Text.Length > 0 ? sim.ListenPrompt : sim.GrapplePrompt.Text.Length > 0 ? sim.GrapplePrompt : sim.CarryPrompt;
@@ -597,6 +601,7 @@ public sealed class HudDirector
             WaitingChance = sim.Waiting?.Chance,
             Tally = sim.PlayerDead ? null : sim.RoundShown,
             Breath = sim.PlayerDead || sim.BreathSeconds >= GameSim.AirFullSeconds ? null : sim.BreathSeconds / GameSim.AirFullSeconds,
+            Jet = JetGauge.Of(sim),
             Favours = sim.PlayerDead || sim.FavoursLeft < 0 ? null : sim.FavoursLeft,
             FavourReady = sim.FavourWait <= 0f,
             FavourWheel = sim.FavourWheelOpen ? sim.Level.Def.Mission?.Favours?.Kinds : null,
