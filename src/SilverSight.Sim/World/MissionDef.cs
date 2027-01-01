@@ -306,8 +306,8 @@ public sealed record ObjectiveDef(string Id, ObjectiveKind Kind, string Text)
     public bool WherePlayerIs { get; init; }
 
     /// <summary>
-    /// Ids of figures who must be alive for this to be done: someone to speak to, someone to be given
-    /// something by. If one dies before it is done, it has failed.
+    /// Ids of figures who must be alive, and awake, for this to be done: someone to speak to, someone to be given
+    /// something by. If one dies or is knocked out before it is done, it has failed.
     /// </summary>
     public string[] NeedsAlive { get; init; } = [];
 

@@ -511,7 +511,7 @@ public sealed partial class Mission
         int[] needed = _needsAlive[index];
         for (int i = 0; i < needed.Length; i++)
         {
-            if (!sim.Figures.States[needed[i]].IsAlive)
+            if (sim.Figures.States[needed[i]].IsDown)
             {
                 return true;
             }

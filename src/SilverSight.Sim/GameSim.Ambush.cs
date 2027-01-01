@@ -68,9 +68,9 @@ public sealed partial class GameSim
             FigureState target = Figures.States[victim];
             Figures.States[shooter].Absent |= stroll is null;
             Guards.Unsuspecting = true;
-            if (!target.IsAlive)
+            if (!target.IsAlive || (target.KnockedOut && ambush.Word is not null && !_ambushSpoken))
             {
-                // The player has done it themselves. No shot; but a body on the quay brings the police all the same.
+                // The player has done it themselves, or put him past being told anything. No shot; but a body on the quay brings the police all the same.
                 _ambushFired = true;
                 Guards.Unsuspecting = false;
                 return false;
@@ -177,7 +177,13 @@ public sealed partial class GameSim
         Events.Add(new SimEvent(SimEventKind.GuardFired, -1, from, Detail: 1));
         Events.Add(new SimEvent(SimEventKind.Tracer, -1, from, flight.Length(), Vector3.Normalize(flight), Detail: 1));
         Mission.NoteGuardHit(victim, Tick);
-        Figures.Hurt(victim, 1000f, Seconds, Events);
+
+        // Knocked out by the player since he was given the word, he is shot where he lies: left alive, the mission could be neither won nor lost (2 Jan 2027).
+        if (!Figures.FinishOff(victim))
+        {
+            Figures.Hurt(victim, 1000f, Seconds, Events);
+        }
+
         if (ambush.Message.Length > 0)
         {
             Messages.Add(ambush.Message);

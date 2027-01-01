@@ -543,6 +543,19 @@ public sealed partial class Figures
         return true;
     }
 
+    /// <summary>Kills somebody who is lying knocked out: they are down already, so nothing falls and nothing is said. Returns false for anybody else.</summary>
+    public bool FinishOff(int figure)
+    {
+        FigureState state = _states[figure];
+        if (!state.KnockedOut || !state.IsAlive)
+        {
+            return false;
+        }
+
+        state.Health = 0f;
+        return true;
+    }
+
     /// <summary>Knocks a hat off without a bullet: it drops beside its owner.</summary>
     public void DropHat(int figure, Vector3 push)
     {

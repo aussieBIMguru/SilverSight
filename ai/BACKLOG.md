@@ -24,6 +24,7 @@ Starting a round picks from here; closing one and play-testing add to it. Delete
 - Guards don't take cover on their own account, don't look round people, and see through each other. Their bullets stop at glass and wooden doors.
 - JUNGLE: you can be on the far side of the door before the commandos are let in (Gavin); a little more linear, better edges to the stage.
 - Older levels can be bypassed more than the newer ones (Gavin): ask of each what can be.
+- CAVES: with enough armour the fall into a pit may be survived (read in the code, not tried). Is there a way out?
 - COUNTDOWN has no checkpoint before its escape. Its clock replays the mission.
 - SAFEHOUSE's hold is still mostly waiting. VIENNA: hiding is not much of a play.
 - A door whose key lock is destroyed still opens to the key, though the message says it is sealed. Hostages behind a sealed door don't fail the rescue. No reader or lock in the campaign can be destroyed since R61, so only a level made by hand meets this.
@@ -69,7 +70,7 @@ Starting a round picks from here; closing one and play-testing add to it. Delete
 ## Later: ideas
 
 - **Bonus missions.** One for beating everything on Secret Agent and one for Covert Agent (Gavin). BRIDGE is the candidate left: nine years ago, the job in the missing week (`proposals/FINALE_OPTIONS.md`). FLEDGLING's idea, if wanted: Eaglet's first training, a stealth course in the jungle with paint guns.
-- **Achievements** (Gavin, 1 Jan 2027: "shelf an idea for later"): "some serious some not", for example shooting off Corvane's hat. Nothing designed yet.
+- **Achievements** (Gavin, 1 Jan 2027: "shelf an idea for later"): "some serious some not", for example shooting off Corvane's hat. Gavin's list came on 2 Jan 2027: `artifacts/achievements/260102_Achievements SS.xlsx` (not in the repository), 120-odd for any mission and Acts One and Two, Act Three to follow. Checked against the code the same day: nearly all can be told cheaply; what is missing is a note of *what* put somebody down. Rewording is with Gavin. Nothing built.
 - **Missions for gaps in Act One's story:** BORDER, OPERA, LODGINGS (same file).
 - Cheats for beating a time: big heads, paint decals, unlimited ammunition. Replays from the sim's seed. A single-stick preset.
 - Civilians who run, freeze or help. Guards who throw flashbangs.

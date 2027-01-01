@@ -621,6 +621,55 @@ public sealed class ViennaTests(ITestOutputHelper output)
         Assert.Equal(string.Empty, sim.AmbushPrompt.Text);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void KnockingTheContactOut_BeforeTheWordFailsTheMission_AndAfterItDoesNotSaveHim(bool beforeTheWord)
+    {
+        // Fails without the fix: the shot did nothing to a man already down, so the meeting was never done and number 14 never opened.
+        // And he answered in his sleep. Gavin, 2 Jan 2027: "if you cut corners you should fail the mission but can play on anyway".
+        Level level = Build();
+        GameSim sim = Bays.NewSim(level, Vienna.Bay, Difficulty.Agent);
+        WalkerBot bot = new(sim);
+        int contact = Enumerable.Range(0, level.Figures.Count).First(i => level.Figures[i].Def.Id == Vienna.Contact);
+        Assert.True(bot.WalkTo(Vienna.Meeting.X - 0.2f, Vienna.Meeting.Z + 1.5f, seconds: 20f));
+        sim.Devices.HandOver(Vienna.DeadDrop, sim.Player.Position, sim.Events, sim.Messages);
+        sim.Devices.HandOver(Vienna.TheWord, sim.Player.Position, sim.Events, sim.Messages);
+
+        // Time for the man across the water to come out of his door and be walking up and down, as he is by the time anybody is back from the church.
+        ViennaErrands.Wait(sim, 30f);
+        ViennaErrands.Face(sim, Vienna.Meeting.X, Vienna.Meeting.Z);
+        if (beforeTheWord)
+        {
+            Assert.True(sim.Figures.KnockOut(contact, sim.Seconds, sim.Events));
+            sim.Step(PlayerCommand.Idle, Step);
+            Assert.Equal(string.Empty, sim.AmbushPrompt.Text);
+            ViennaErrands.Use(sim);
+            Assert.False(sim.AmbushSpoken);
+            sim.Guards.Frozen = true;
+            ViennaErrands.Wait(sim, 20f);
+
+            Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("word"));
+            Assert.False(sim.Mission.CanBeCompleted);
+            Assert.Equal(MissionOutcome.Playing, sim.Mission.Outcome);
+            Assert.DoesNotContain("A SHOT FROM ACROSS THE WATER", sim.Messages);
+            Assert.True(sim.Figures.States[contact].IsAlive);
+            return;
+        }
+
+        ViennaErrands.Use(sim);
+        Assert.True(sim.AmbushSpoken);
+        Assert.True(sim.Figures.KnockOut(contact, sim.Seconds, sim.Events));
+        Assert.NotEqual(ObjectiveState.Done, sim.Mission.StateOf("meet"));
+        Assert.True(ViennaErrands.UntilTheShot(sim));
+        ViennaErrands.Wait(sim, 0.5f);
+
+        Assert.False(sim.Figures.States[contact].IsAlive);
+        Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("meet"));
+        Assert.True(sim.Mission.CanBeCompleted);
+        Assert.Equal(0, sim.Mission.Stats.Kills);
+    }
+
     [Fact]
     public void TheSeatBesideTheAgent_GivesTheWordOnce_AfterAMomentSat_AndNoOtherPewDoes()
     {
