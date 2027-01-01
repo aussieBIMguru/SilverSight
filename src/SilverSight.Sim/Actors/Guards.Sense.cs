@@ -189,6 +189,7 @@ public sealed partial class Guards
         {
             LookForBodies(index, eye);
             LookForTraces(index, eye);
+            LookForWhatIsWrong(index, eye);
         }
     }
 
@@ -218,7 +219,7 @@ public sealed partial class Guards
         for (int i = 0; i < all.Count; i++)
         {
             FigureState other = all[i];
-            if (!other.IsDown || GuardOf(i) < 0 || guard.BodiesSeen[i])
+            if (!other.IsDown || other.Stowed || GuardOf(i) < 0 || guard.BodiesSeen[i])
             {
                 continue;
             }
@@ -228,13 +229,29 @@ public sealed partial class Guards
             Vector2 flat = new(to.X, to.Z);
             float distance = to.Length();
             bool ahead = flat.LengthSquared() < 0.25f || Vector2.Dot(Vector2.Normalize(flat), forward) >= cone;
-            if (distance < Tuning.BodySightMetres && ahead && _level.HasClearSight(_state, eye, lying, body.Room))
+            if (distance < Tuning.BodySightMetres && ahead && distance < SeenLyingFrom(other, lying) && _level.HasClearSight(_state, eye, lying, body.Room))
             {
                 guard.BodiesSeen[i] = true;
                 guard.FoundBody = i;
                 return;
             }
         }
+    }
+
+    /// <summary>
+    /// How near a guard must come to make out somebody lying down, in metres. Where a man fell, it is the same in any light, as
+    /// Acts One and Two were passed; once the player has dragged him, the dark hides him.
+    /// </summary>
+    private float SeenLyingFrom(FigureState lying, Vector3 at)
+    {
+        if (!lying.Moved || lying.Room < 0)
+        {
+            return Tuning.BodySightMetres;
+        }
+
+        Vector3 light = LightSampler.ForCharacter(_level, _state, at, lying.Room, out _);
+        float lit = Math.Clamp(((light.X + light.Y + light.Z) / 3f - Tuning.DarkBelow) / (Tuning.LitAbove - Tuning.DarkBelow), 0f, 1f);
+        return Tuning.HiddenBodyMetres + (Tuning.BodySightMetres - Tuning.HiddenBodyMetres) * lit;
     }
 
     /// <summary>

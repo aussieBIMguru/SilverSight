@@ -477,6 +477,21 @@ public sealed partial class PlayerWeapons
         return empty && firePressed ? WeaponSignal.DryFire : WeaponSignal.None;
     }
 
+    /// <summary>Puts away what is in hand, for something that takes both. Returns false if nothing was out, or it can't be put down (a grenade with its pin out).</summary>
+    public bool PutAway()
+    {
+        if (Phase is WeaponPhase.Holstered or WeaponPhase.Cooking || _target == HolsterTarget)
+        {
+            return false;
+        }
+
+        _target = HolsterTarget;
+        return true;
+    }
+
+    /// <summary>Takes out again what <see cref="PutAway"/> put away.</summary>
+    public void BringBack() => _target = Phase == WeaponPhase.Holstered ? _lastDrawn : CurrentIndex;
+
     /// <summary>Remembers a request to change gun or holster; it is acted on when the gun can be lowered.</summary>
     private void NoteSwitchRequests(in PlayerCommand command, CommandButtons pressed)
     {

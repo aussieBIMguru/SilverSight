@@ -35,8 +35,8 @@ Swimming (R64). Any mission. Changing how Acts One and Two's guards behave, beyo
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P1 | Dragging and hiding bodies, all acts | Each rule tested; the campaign's tests still pass | |
-| P2 | Open doors, missing colleagues, dead lights | Each tested, and a test that the older acts have none of it | |
+| P1 | Dragging and hiding bodies, all acts | Each rule tested; the campaign's tests still pass | Done |
+| P2 | Open doors, missing colleagues, dead lights | Each tested, and a test that the older acts have none of it | Done |
 | P3 | Favours | The call, the list, the wait, the count and each refusal tested | |
 | P4 | Radio spoofer and distance microphone | Each tested | |
 | P5 | Drone tank | Tested against a pulse, a blast and bullets | |
@@ -51,6 +51,10 @@ Swimming (R64). Any mission. Changing how Acts One and Two's guards behave, beyo
 - [ ] HANDOVER, DECISIONS and BACKLOG are current
 
 ## Progress log
+
+- **1 Jan 2027, P1.** Bodies are dragged and hidden (`GameSim.Drag.cs`): hold Use beside one that is down, and only when Use found nothing else to do, so a door or a reader always comes first. The gun goes away by itself and comes back. Lockers are known by their name or their look, so eleven older levels' serve with nothing added to them. Where a man fell he is seen in any light, as before; the dark hides him only once he has been dragged. The whole suite passed with it.
+- **P2.** `SensesDef.Vigilant`, off unless a level asks (`Guards.Vigilant.cs`): a door the player left open, a posted man missing from his post, a lamp found dark. Each guard goes to look once for each. A test holds every level of the first two acts to having none of it. Only men who stand at a post are missed: one who walks a round is not expected anywhere.
+- **A smoke run takes about 40 s while the suite has every core,** and looks hung. It is not. This may be what the old "smoke runs that hung" were.
 
 ## Feedback
 

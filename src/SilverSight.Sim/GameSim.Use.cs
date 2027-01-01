@@ -87,6 +87,7 @@ public sealed partial class GameSim
         if (Devices.MayOpen(door, Player.Room, new Vector2(Player.Position.X, Player.Position.Z), out string why))
         {
             Doors.Use(door, Events);
+            Guards.NoteDoorUsed(door, Doors.Phase(door));
         }
         else
         {

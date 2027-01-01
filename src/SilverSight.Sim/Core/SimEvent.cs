@@ -307,6 +307,12 @@ public enum SimEventKind
     SwordSwung,
     /// <summary>The player's blade has stopped a guard's. Subject is his figure; Position between the two.</summary>
     SwordsClashed,
+    /// <summary>The player has taken hold of a body to drag it. Subject is the figure.</summary>
+    BodyTaken,
+    /// <summary>They have let go of it. Subject is the figure.</summary>
+    BodyDropped,
+    /// <summary>It has been shut in a locker. Subject is the figure.</summary>
+    BodyStowed,
 }
 
 /// <summary>One event.</summary>

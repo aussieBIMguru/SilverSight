@@ -813,6 +813,12 @@ public sealed record HandoverDef(string Who, string Line)
 public sealed record SensesDef
 {
     /// <summary>
+    /// True for guards who notice what is out of place (Act Three, D-652): a door left open, a friend missing from his post, a
+    /// lamp that is out. They go and look. Acts One and Two's do not, as they were passed without it.
+    /// </summary>
+    public bool Vigilant { get; init; }
+
+    /// <summary>
     /// What their chance to hit is multiplied by on clearances where there is armour to find, for a level with less of it lying
     /// about than it was balanced for (UNDERWORKS). The hardest clearance has none to miss, and is left as it is.
     /// </summary>

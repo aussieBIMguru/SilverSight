@@ -254,6 +254,7 @@ public sealed partial class Guards
     public void OnLampBroken(Vector3 position, int room)
     {
         int nearest = -1;
+        ulong sawIt = 0UL;
         float best = LampNoticedWithin;
         for (int i = 0; i < _guards.Length; i++)
         {
@@ -270,6 +271,7 @@ public sealed partial class Guards
             guard.Interest = new Vector3(position.X, body.Position.Y, position.Z);
             guard.InterestRoom = room;
             guard.Notice = MathF.Max(guard.Notice, Tuning.CuriousAt + LampNoticeMargin);
+            sawIt |= i < 64 ? 1UL << i : 0UL;
             if (distance < best)
             {
                 best = distance;
@@ -281,5 +283,7 @@ public sealed partial class Guards
         {
             _guards[nearest].Notice = MathF.Max(_guards[nearest].Notice, Suspicious);
         }
+
+        LeaveDeadLamp(position, room, sawIt);
     }
 }

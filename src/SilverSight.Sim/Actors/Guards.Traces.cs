@@ -125,7 +125,7 @@ public sealed partial class Guards
             }
 
             _traces[i].Considered = considered | (1UL << index);
-            if (_random.NextFloat() < TraceCheckChance)
+            if (_vigilant || _random.NextFloat() < TraceCheckChance)
             {
                 guard.Interest = new Vector3(position.X, body.Position.Y, position.Z);
                 guard.InterestRoom = room;

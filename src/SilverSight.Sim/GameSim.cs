@@ -82,6 +82,11 @@ public sealed partial class GameSim
         Guards = new Guards(level, State, Doors, Figures, new SimRandom(seed * 7919u + 17u), guardTuning);
         Guards.LeaveOutBelow(Mission.RankOf(Difficulty.Name));
         Guards.SightCapMetres = ClearAirSight;
+        if (level.Def.Mission?.Senses?.Vigilant == true)
+        {
+            Guards.BeVigilant();
+        }
+
         if (level.Def.Mission?.Cabin is CabinDef cabin)
         {
             Guards.SetCover(cabin.Posts, cabin.Holders);
@@ -287,6 +292,7 @@ public sealed partial class GameSim
         StepLean(input, stepSeconds);
         Player.SpeedScale = (1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom) * WadeScale
             * (Weapons.Phase == WeaponPhase.Holstered ? 1f : Weapons.Current?.Definition.CarryScale ?? 1f);
+        acted = WhileDragging(acted);
         if (Jumping)
         {
             StepJump(command.Buttons, stepSeconds);
@@ -473,7 +479,9 @@ public sealed partial class GameSim
         TakeTurnsToSpeak(spokenBefore);
         bool bombTookUse = StepTakeTripBomb(input.IsHeld(CommandButtons.Use), !deviceTookUse && !personTookUse && !ambushTookUse, stepSeconds);
         bool sitTookUse = StepSitting(usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && Devices.Prompt.Text.Length == 0, stepSeconds);
-        if (usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && !sitTookUse && !UseWhatIsAhead() && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
+        bool useLeft = usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && !sitTookUse && !UseWhatIsAhead();
+        bool bodyTookUse = StepDrag(useLeft && Devices.Prompt.Text.Length == 0, input.IsHeld(CommandButtons.Use), stepSeconds);
+        if (useLeft && !bodyTookUse && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
         {
             _reloadNextStep = true;
         }
@@ -492,6 +500,7 @@ public sealed partial class GameSim
         ResolveGuardSwings();
         StepEscort();
         KeepPlayerOffBodies();
+        TrailBody(stepSeconds);
         PickUpGuns();
         Figures.Step(stepSeconds);
 

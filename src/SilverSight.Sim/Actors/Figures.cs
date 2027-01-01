@@ -111,6 +111,12 @@ public sealed class FigureState
     /// </summary>
     public bool Absent { get; internal set; }
 
+    /// <summary>True once the player has dragged it (GameSim.Drag.cs): left in the dark, it is found only from close to.</summary>
+    public bool Moved { get; internal set; }
+
+    /// <summary>True once it is shut in a locker: not drawn, not hit and never found, but down all the same.</summary>
+    public bool Stowed { get; internal set; }
+
     /// <summary>True while it stands in the way of the player and of other figures.</summary>
     public bool Solid => !IsDown && !Absent;
 
@@ -271,6 +277,8 @@ public sealed partial class Figures
         state.DownAtSeconds = 0.0;
         state.DownClip = null;
         state.Settled = false;
+        state.Moved = false;
+        state.Stowed = false;
         state.HatOn = Outfit.Find(_level.Figures[figure].Def.Outfit).Hat is not null;
         state.HatLoose = false;
         state.Marks.Clear();
@@ -334,7 +342,7 @@ public sealed partial class Figures
         for (int i = 0; i < _states.Length; i++)
         {
             // Skip figures the ray passes nowhere near; posing one costs sixteen matrices.
-            if (_states[i].Absent || i == except)
+            if (_states[i].Absent || _states[i].Stowed || i == except)
             {
                 continue;
             }

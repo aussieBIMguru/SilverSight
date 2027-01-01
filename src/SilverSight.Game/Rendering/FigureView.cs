@@ -164,7 +164,7 @@ public sealed class FigureView : IDisposable
         int triangles = 0, shown = 0;
         for (int i = 0; i < level.Figures.Count; i++)
         {
-            shown += !figures.States[i].Absent && inView.IsVisible(figures.States[i].Room) ? 1 : 0;
+            shown += !figures.States[i].Absent && !figures.States[i].Stowed && inView.IsVisible(figures.States[i].Room) ? 1 : 0;
         }
 
         for (int i = 0; i < level.Figures.Count; i++)
@@ -175,7 +175,7 @@ public sealed class FigureView : IDisposable
             // Someone aboard what was uncoupled is out of the level, but is still seen riding away in it
             // until the dark has it: an empty coach falling behind looked wrong.
             bool carried = figureState.CarriedAway && inView.SeesSky && state.LeftBehindMetres < LevelView.LeftBehindSeenMetres;
-            if (carried ? room < 0 : figureState.Absent || !inView.IsVisible(room))
+            if (carried ? room < 0 : figureState.Absent || figureState.Stowed || !inView.IsVisible(room))
             {
                 continue;
             }
@@ -190,7 +190,8 @@ public sealed class FigureView : IDisposable
 
             // A body that has settled on the floor keeps the light it had: it lies there all mission, so it
             // must cost as little as a prop.
-            if (!(figureState.Settled && _lit[i]))
+            // Unless it has been dragged somewhere else, which may be darker.
+            if (!(figureState.Settled && _lit[i]) || figureState.Moved)
             {
                 N.Vector3 chest = figureState.Position + N.Vector3.UnitY * (figureState.IsDown ? LyingHeight : ChestHeight);
                 N.Vector3 light = LightSampler.ForCharacter(level, state, chest, room, out N.Vector3 towards);
