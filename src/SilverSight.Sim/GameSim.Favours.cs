@@ -8,13 +8,17 @@ using SilverSight.Sim.World;
 
 namespace SilverSight.Sim;
 
-// Favours from a partner (FavoursDef; R63, D-652). A tap of the key asks for whatever fits what the player looks at; held, it
-// lists what there is, the wheel or the number keys choose, and letting go asks. One that can't be done says why, and isn't
-// used up. Every number here is a first guess.
+// Favours from a partner (FavoursDef; R63, D-652). The key puts up a wheel of them about whatever the player looks at, and the view
+// holds still while the mouse, or the stick, picks one out. Held, letting go of the key asks for it; tapped, the wheel stays up until
+// the trigger or the key asks, or Aim puts it away. One that can't be done says why, and isn't used up. (It was a list worked by the
+// wheel and the number keys; Gavin, 1 Jan 2027: "numbers dont feel good in the fingers".) Every number here is a first guess.
 public sealed partial class GameSim
 {
-    /// <summary>Held longer than this, the key shows the list, in seconds.</summary>
-    public const float FavourListSeconds = 0.35f;
+    /// <summary>Held longer than this, the key asks when it is let go; let go sooner, it leaves the wheel up. In seconds.</summary>
+    public const float FavourTapSeconds = 0.25f;
+
+    /// <summary>How far the look must move from the middle of the wheel to pick anything out, and the furthest it is counted, in radians.</summary>
+    public const float FavourPointsFrom = 0.03f, FavourPointsTo = 0.09f;
 
     /// <summary>How far off something can be and still be asked about, in metres.</summary>
     public const float FavourReachMetres = 60f;
@@ -40,7 +44,6 @@ public sealed partial class GameSim
     private readonly List<(double At, Action Undo)> _favoursEnd = new(4);
     private (Favour Kind, int Target, Vector3 At, double Due)? _favourComing;
     private float _favourHeld;
-    private bool _favourKeyDown;
     private int _favoursLeft = -1;
     private double _favourFrom;
 
@@ -53,13 +56,16 @@ public sealed partial class GameSim
     /// <summary>Seconds until another can be asked for; 0 when one can.</summary>
     public float FavourWait => (float)Math.Max(0.0, _favourFrom - Seconds);
 
-    /// <summary>Whether the list is up.</summary>
-    public bool FavourListOpen { get; private set; }
+    /// <summary>Whether the wheel is up.</summary>
+    public bool FavourWheelOpen { get; private set; }
 
-    /// <summary>Which of <see cref="FavoursDef.Kinds"/> is picked out in the list.</summary>
-    public int FavourPicked { get; private set; }
+    /// <summary>Which of <see cref="FavoursDef.Kinds"/> is picked out on it, clockwise from the top, or −1 for none.</summary>
+    public int FavourPicked { get; private set; } = -1;
 
-    /// <summary>What a favour is called in the list.</summary>
+    /// <summary>For each of them, why it can't be done for what was looked at when the wheel went up, or null if it can.</summary>
+    public IReadOnlyList<string?> FavourRefusals => _favourWhy;
+
+    /// <summary>What a favour is called on the wheel.</summary>
     public static string NameOf(Favour favour) => favour switch
     {
         Favour.Camera => "BLIND THE CAMERA",
@@ -73,52 +79,90 @@ public sealed partial class GameSim
         _ => "START A FIGHT",
     };
 
-    /// <summary>Reads the key, and keeps from the guns whatever the list is using.</summary>
+    /// <summary>Works the wheel, and keeps from the view and the guns whatever it is using.</summary>
     private PlayerCommand StepFavourKey(in PlayerCommand input, float stepSeconds)
     {
+        // Whatever put the wheel away is not also a shot, or the sights coming up, until it has been let go.
+        _favourHides &= input.Buttons;
         if (FavoursOffered is not FavoursDef def || def.Kinds.Length == 0 || PlayerDead)
         {
-            FavourListOpen = false;
-            return input;
+            FavourWheelOpen = false;
+            return input with { Buttons = input.Buttons & ~_favourHides };
         }
 
-        bool down = input.IsHeld(CommandButtons.Favour), released = _favourKeyDown && !down;
-        _favourKeyDown = down;
-        PlayerCommand rest = input;
-        if (down)
+        const CommandButtons Deciding = CommandButtons.Favour | CommandButtons.Fire | CommandButtons.Aim;
+        CommandButtons pressed = input.Buttons & ~_favourWas & Deciding, released = _favourWas & ~input.Buttons;
+        _favourWas = input.Buttons & Deciding;
+        if (!FavourWheelOpen)
         {
-            _favourHeld += stepSeconds;
-            if (!FavourListOpen && _favourHeld >= FavourListSeconds)
+            if ((pressed & CommandButtons.Favour) == 0)
             {
-                FavourListOpen = true;
-                FavourPicked = Math.Max(0, Array.FindIndex(def.Kinds, kind => Refusal(kind, out _, out _) is null));
+                return input with { Buttons = input.Buttons & ~_favourHides };
             }
 
-            if (FavourListOpen)
+            OpenFavourWheel(def);
+            pressed = CommandButtons.None;
+        }
+
+        _favourHeld += stepSeconds;
+        PointAtFavour(def, input.LookYaw, input.LookPitch);
+        bool letGo = _favourHolding && (released & CommandButtons.Favour) != 0;
+        _favourHolding &= !letGo;
+        bool away = (pressed & CommandButtons.Aim) != 0;
+        if (away || pressed != CommandButtons.None || (letGo && _favourHeld >= FavourTapSeconds))
+        {
+            FavourWheelOpen = false;
+            if (!away && FavourPicked >= 0)
             {
-                const CommandButtons Turning = CommandButtons.NextWeapon | CommandButtons.PreviousWeapon;
-                CommandButtons turned = input.Buttons & ~_favourTurned & Turning;
-                _favourTurned = input.Buttons & Turning;
-                int step = (turned & CommandButtons.NextWeapon) != 0 ? 1 : turned != 0 ? def.Kinds.Length - 1 : 0;
-                FavourPicked = input.SelectWeapon >= 1 && input.SelectWeapon <= def.Kinds.Length ? input.SelectWeapon - 1 : (FavourPicked + step) % def.Kinds.Length;
-                rest = input with { Buttons = input.Buttons & ~Turning, SelectWeapon = 0 };
+                AskFavour(def, FavourPicked);
             }
         }
 
-        if (released)
-        {
-            AskFavour(def, FavourListOpen ? def.Kinds[FavourPicked] : null);
-            FavourListOpen = false;
-        }
-
-        _favourHeld = down ? _favourHeld : 0f;
-        return rest;
+        const CommandButtons Used = CommandButtons.Fire | CommandButtons.Aim | CommandButtons.NextWeapon | CommandButtons.PreviousWeapon;
+        _favourHides = input.Buttons & Used;
+        return input with { Buttons = input.Buttons & ~Used, SelectWeapon = 0, LookYaw = 0f, LookPitch = 0f };
     }
 
-    private CommandButtons _favourTurned;
+    private CommandButtons _favourWas, _favourHides;
+    private bool _favourHolding;
+    private Vector2 _favourPointer;
+    private string?[] _favourWhy = [];
+    private (int Target, Vector3 At)[] _favourFor = [];
 
-    /// <summary>Asks for one, or for whichever fits best if none is named.</summary>
-    private void AskFavour(FavoursDef def, Favour? named)
+    /// <summary>Puts the wheel up, and settles what each favour on it would be done to: a man may walk on while the player chooses, and is still the one meant.</summary>
+    private void OpenFavourWheel(FavoursDef def)
+    {
+        (FavourWheelOpen, FavourPicked, _favourHeld, _favourHolding, _favourPointer) = (true, -1, 0f, true, Vector2.Zero);
+        if (_favourWhy.Length != def.Kinds.Length)
+        {
+            _favourWhy = new string?[def.Kinds.Length];
+            _favourFor = new (int, Vector3)[def.Kinds.Length];
+        }
+
+        for (int i = 0; i < def.Kinds.Length; i++)
+        {
+            _favourWhy[i] = Refusal(def.Kinds[i], out int target, out Vector3 at);
+            _favourFor[i] = (target, at);
+        }
+    }
+
+    /// <summary>The look moves a pointer out from the middle of the wheel: whichever favour lies that way is picked out. Back in the middle, none is.</summary>
+    private void PointAtFavour(FavoursDef def, float lookYaw, float lookPitch)
+    {
+        // Right is less yaw.
+        _favourPointer += new Vector2(-lookYaw, lookPitch);
+        float length = _favourPointer.Length();
+        if (length > FavourPointsTo)
+        {
+            _favourPointer *= FavourPointsTo / length;
+        }
+
+        float share = MathF.Atan2(_favourPointer.X, _favourPointer.Y) / MathF.Tau * def.Kinds.Length;
+        FavourPicked = length < FavourPointsFrom ? -1 : ((int)MathF.Round(share) + def.Kinds.Length) % def.Kinds.Length;
+    }
+
+    /// <summary>Asks for one of them, for what it was settled on when the wheel went up.</summary>
+    private void AskFavour(FavoursDef def, int which)
     {
         if (FavoursLeft == 0)
         {
@@ -132,35 +176,18 @@ public sealed partial class GameSim
             return;
         }
 
-        string? why = "NOTHING I CAN DO THERE.";
-        Favour[] tries = named is Favour one ? [one] : [.. def.Kinds.OrderBy(Precedence)];
-        foreach (Favour kind in tries)
+        if (_favourWhy[which] is string why)
         {
-            string? refused = Refusal(kind, out int target, out Vector3 at);
-            if (refused is null)
-            {
-                _favourComing = (kind, target, at, Seconds + def.LandsSeconds);
-                _favoursLeft = FavoursLeft - 1;
-                Events.Add(new SimEvent(SimEventKind.FavourAsked, target, at, def.LandsSeconds, Detail: (int)kind));
-                return;
-            }
-
-            why = named is null ? why : refused;
+            SayNow(why);
+            Events.Add(new SimEvent(SimEventKind.FavourRefused, -1, Player.Eye));
+            return;
         }
 
-        SayNow(why);
-        Events.Add(new SimEvent(SimEventKind.FavourRefused, -1, Player.Eye));
+        (int target, Vector3 at) = _favourFor[which];
+        _favourComing = (def.Kinds[which], target, at, Seconds + def.LandsSeconds);
+        _favoursLeft = FavoursLeft - 1;
+        Events.Add(new SimEvent(SimEventKind.FavourAsked, target, at, def.LandsSeconds, Detail: (int)def.Kinds[which]));
     }
-
-    /// <summary>A tap asks for what is most particularly about the thing looked at: a man, a machine or a door before a room, and a room before a noise somewhere else.</summary>
-    private static int Precedence(Favour kind) => kind switch
-    {
-        Favour.Shot or Favour.ThreeShots => 0,
-        Favour.DroneGun or Favour.Camera => 1,
-        Favour.Lock or Favour.Telephone => 2,
-        Favour.Lights or Favour.Smoke => 3,
-        _ => 4,
-    };
 
     /// <summary>Why a favour can't be done for what the player looks at now, or null if it can: then what it is for, and where.</summary>
     private string? Refusal(Favour kind, out int target, out Vector3 at)
@@ -311,6 +338,12 @@ public sealed partial class GameSim
                 return true;
 
             case Favour.Lights:
+                // The last lamp may have been broken since the wheel went up.
+                if (!HasLightToLose(target))
+                {
+                    return false;
+                }
+
                 PutOutLights(target);
                 return true;
 

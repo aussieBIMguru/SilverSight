@@ -190,7 +190,7 @@ public sealed class FigureView : IDisposable
 
             // A body that has settled on the floor keeps the light it had: it lies there all mission, so it
             // must cost as little as a prop.
-            // Unless it has been dragged somewhere else, which may be darker.
+            // Unless it has been carried somewhere else, which may be darker.
             if (!(figureState.Settled && _lit[i]) || figureState.Moved)
             {
                 N.Vector3 chest = figureState.Position + N.Vector3.UnitY * (figureState.IsDown ? LyingHeight : ChestHeight);

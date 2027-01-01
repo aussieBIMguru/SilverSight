@@ -205,7 +205,7 @@ public sealed partial record GuardTuning
     /// <summary>How far away he can make out a body on the floor, in metres.</summary>
     public float BodySightMetres { get; init; } = 14f;
 
-    /// <summary>How near he must come to see a body the player has dragged into full darkness, in metres. A first guess.</summary>
+    /// <summary>How near he must come to see a body the player has carried into full darkness, in metres. A first guess.</summary>
     public float HiddenBodyMetres { get; init; } = 2f;
 
     /// <summary>Seconds he kneels over a body before running for the alarm.</summary>

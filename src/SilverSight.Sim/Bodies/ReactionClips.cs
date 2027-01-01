@@ -23,6 +23,8 @@ public enum ReactionKind
     Struck,
     /// <summary>A bullet in the head that didn't kill him: he reels, and does nothing else until it passes.</summary>
     HeadStagger,
+    /// <summary>A dart is in him: he sways, and his knees are going.</summary>
+    Groggy,
 }
 
 /// <summary>
@@ -317,6 +319,18 @@ public static class ReactionClips
     /// <summary>Seconds a bullet in the head that didn't kill leaves him reeling: time for a second shot (Gavin: "a second or so").</summary>
     public const float HeadStaggerSeconds = 1.1f;
 
+    /// <summary>Nearly gone: head on the chest, arms hanging, knees giving.</summary>
+    private static readonly Pose Drooping = new Pose()
+        .Hips(y: -0.2f, x: 0.05f, z: 0.05f)
+        .Turn(BodyPart.Torso, pitch: -32f, roll: 8f).Turn(BodyPart.Head, pitch: -42f, roll: 10f)
+        .Turn(BodyPart.UpperArmLeft, roll: -10f, pitch: 30f).Turn(BodyPart.LowerArmLeft, pitch: 8f)
+        .Turn(BodyPart.UpperArmRight, roll: 12f, pitch: 28f).Turn(BodyPart.LowerArmRight, pitch: 8f)
+        .Turn(BodyPart.UpperLegLeft, pitch: 38f).Turn(BodyPart.LowerLegLeft, pitch: -72f)
+        .Turn(BodyPart.UpperLegRight, pitch: 26f, roll: 6f).Turn(BodyPart.LowerLegRight, pitch: -58f);
+
+    /// <summary>How long a man with a dart in him could sway for, in seconds, if it did not bring him down first.</summary>
+    public const float GroggySeconds = 4f;
+
     /// <summary>Down on the right knee with the gun still in his hands: where a leg hit leaves him for a while.</summary>
     public static Pose OnOneKnee { get; } = new Pose()
         .Hips(y: -0.4f)
@@ -370,6 +384,11 @@ public static class ReactionClips
         [
             new PoseClip("react_head_a", HeadStaggerSeconds, loops: false, (0f, HeadRocked), (0.18f, HeadRocked), (0.45f, Reeling), (HeadStaggerSeconds, Reeling)),
             new PoseClip("react_head_b", HeadStaggerSeconds, loops: false, (0f, HeadRocked.Mirrored()), (0.18f, HeadRocked.Mirrored()), (0.45f, ReelingAway), (HeadStaggerSeconds, ReelingAway)),
+        ],
+        [
+            // Longer than any dart takes, so that he drops out of the last of it and never stands up straight again first.
+            new PoseClip("react_groggy_a", GroggySeconds, loops: false, (0f, Poses.Stand), (0.35f, Reeling), (0.85f, ReelingAway), (1.35f, Drooping), (GroggySeconds, Drooping)),
+            new PoseClip("react_groggy_b", GroggySeconds, loops: false, (0f, Poses.Stand), (0.35f, ReelingAway), (0.85f, Reeling), (1.35f, Drooping), (GroggySeconds, Drooping)),
         ],
     ];
 

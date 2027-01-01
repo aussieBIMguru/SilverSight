@@ -728,19 +728,22 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     public static Outfit SwordGuard { get; } = Shadow with { Name = "sword_guard", Cloth = "cloth_slate", Hat = "helmet_plate", HatCloth = "helmet_shell", Helmet = true };
 
     /// <summary>Yin (ACT3.md): one of the twins who work for Haoran, in black edged with white, her hair in a bob.</summary>
-    public static Outfit Yin { get; } = new("yin", "face_twin", "hair_raven", null, "tunic_yin", "cloth_black", "skin", "boot") { Build = BodyBuild.Woman, Hair = "hair_all_raven" };
+    public static Outfit Yin { get; } = new("yin", "face_twin", "hair_raven", null, "tunic_yin", "cloth_black", "skin_twin", "boot") { Build = BodyBuild.Woman, Hair = "hair_all_raven" };
 
     /// <summary>Yang: the same face, and the same clothes the other way about, with her hair pinned up.</summary>
     public static Outfit Yang { get; } = Yin with { Name = "yang", Chest = "tunic_yang", Cloth = "cloth_white", HairUp = true };
 
     /// <summary>Haoran, the kingpin of DEN: a plum suit, a gold tie and gold-rimmed glasses.</summary>
-    public static Outfit Haoran { get; } = new("haoran", "face_haoran", "hair_raven", null, "suit_plum", "cloth_plum", "skin", "boot");
+    public static Outfit Haoran { get; } = new("haoran", "face_haoran", "hair_raven", null, "suit_plum", "cloth_plum", "skin_haoran", "boot");
 
-    /// <summary>BlitzKrieg: blond, bearded and grinning, in a padded mustard jacket with a sling for each gun. Nothing of any army's.</summary>
-    public static Outfit BlitzKrieg { get; } = new("blitzkrieg", "face_blitz", "hair_blond", null, "jacket_blitz", "cloth_mustard", "skin", "boot") { Legs = "cloth_slate" };
+    /// <summary>
+    /// BlitzKrieg (Gavin, 1 Jan 2027: "an old school, large burly and heavily armored mammoth of a man"): greying blond, a broken nose over a full
+    /// beard, and slabs of scarred plate with mustard straps, arms and legs too. Nothing of any army's.
+    /// </summary>
+    public static Outfit BlitzKrieg { get; } = new("blitzkrieg", "face_blitz", "hair_blond", null, "armour_blitz", "plate_blitz", "skin_blitz", "boot") { Build = BodyBuild.Giant, Legs = "plate_blitz" };
 
     /// <summary>Ice Queen: platinum hair pinned up, a red mouth, and a white fur coat to the knee.</summary>
-    public static Outfit IceQueen { get; } = new("ice_queen", "face_ice", "hair_ice", null, "coat_ice", "fur_ice", "skin", "boot")
+    public static Outfit IceQueen { get; } = new("ice_queen", "face_ice", "hair_ice", null, "coat_ice", "fur_ice", "skin_ice", "boot")
     {
         Build = BodyBuild.Woman, Skirt = SkirtLength.Knee, Legs = "cloth_black", Hair = "hair_all_ice", HairUp = true,
     };

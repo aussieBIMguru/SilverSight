@@ -39,10 +39,19 @@ public class FavourTests
 
     private static Vector3 ChestOf(GameSim sim, int guard) => Body(sim, guard).Position + Vector3.UnitY * 1.2f;
 
-    private static void Ask(GameSim sim)
+    /// <summary>Holds the key, points at a favour on the wheel by its place on it, and lets go.</summary>
+    private static void Ask(GameSim sim, int which = 0)
     {
-        Run(sim, 0.1f, Call);
+        sim.Step(Call, Step);
+        sim.Step(Pointing(sim, which, Call.Buttons), Step);
+        Run(sim, GameSim.FavourTapSeconds + 0.05f, Call);
         Run(sim, Step);
+    }
+
+    private static PlayerCommand Pointing(GameSim sim, int which, CommandButtons buttons)
+    {
+        float angle = which * MathF.Tau / sim.Level.Def.Mission!.Favours!.Kinds.Length;
+        return PlayerCommand.Idle with { Buttons = buttons, LookYaw = -MathF.Sin(angle) * 0.06f, LookPitch = MathF.Cos(angle) * 0.06f };
     }
 
     [Theory]
@@ -127,22 +136,74 @@ public class FavourTests
     }
 
     [Fact]
-    public void HeldDown_ItListsThem_AndLettingGoAsksForTheOneChosen()
+    public void Held_TheWheelIsPointedAt_WithTheViewStill_AndLettingGoAsks()
     {
         GameSim sim = Hall(new FavoursDef(Favour.Shot, Favour.Lights, Favour.Smoke));
         LookAt(sim, ChestOf(sim, 0));
-        Run(sim, GameSim.FavourListSeconds + 0.1f, Call);
-        Assert.True(sim.FavourListOpen);
-        Assert.Equal(0, sim.FavourPicked);
-        int weapon = sim.Weapons.CurrentIndex;
-        sim.Step(Call with { SelectWeapon = 2 }, Step);
-        sim.Step(Call with { Buttons = Call.Buttons | CommandButtons.NextWeapon }, Step);
-        Assert.Equal(2, sim.FavourPicked);
+        (float yaw, float pitch) = (sim.Player.Yaw, sim.Player.Pitch);
+        sim.Step(Call, Step);
+        Assert.True(sim.FavourWheelOpen);
+        Assert.Equal(-1, sim.FavourPicked);
+        for (int which = 0; which < 3; which++)
+        {
+            // Each from wherever the one before left the pointer.
+            sim.Step(Pointing(sim, which, Call.Buttons), Step);
+            sim.Step(Pointing(sim, which, Call.Buttons), Step);
+            sim.Step(Pointing(sim, which, Call.Buttons), Step);
+            Assert.Equal(which, sim.FavourPicked);
+        }
+
+        Run(sim, GameSim.FavourTapSeconds, Call);
         Run(sim, 1.4f);
-        Assert.False(sim.FavourListOpen);
+        Assert.False(sim.FavourWheelOpen);
+        Assert.Equal((yaw, pitch), (sim.Player.Yaw, sim.Player.Pitch));
         Assert.True(sim.State.SmokeHides(0));
         Assert.False(Body(sim, 0).IsDown);
-        Assert.Equal(weapon, sim.Weapons.CurrentIndex);
+    }
+
+    [Theory]
+    [InlineData(CommandButtons.Fire, true)]
+    [InlineData(CommandButtons.Favour, true)]
+    [InlineData(CommandButtons.Aim, false)]
+    public void Tapped_TheWheelStaysUp_UntilTheTriggerOrTheKeyAsks_OrAimPutsItAway(CommandButtons button, bool asks)
+    {
+        GameSim sim = Hall(new FavoursDef(Favour.Shot, Favour.Smoke));
+        TakeInHand(sim, "wren9");
+        Run(sim, 1.5f);
+        LookAt(sim, ChestOf(sim, 0));
+        int rounds = sim.Weapons.Current!.Magazine;
+        sim.Step(Call, Step);
+        Run(sim, 1f);
+        Assert.True(sim.FavourWheelOpen);
+        sim.Step(Pointing(sim, 0, CommandButtons.None), Step);
+        Run(sim, 0.3f, PlayerCommand.Idle with { Buttons = button });
+        Assert.False(sim.FavourWheelOpen);
+        Assert.Equal(rounds, sim.Weapons.Current!.Magazine);
+        Assert.Equal(0f, sim.Aim.Zoom);
+        Assert.Equal(asks, sim.Events.Any(e => e.Kind == SimEventKind.FavourAsked));
+    }
+
+    [Fact]
+    public void LetGoWithNothingPickedOut_NothingIsAsked()
+    {
+        GameSim sim = Hall(new FavoursDef(Favour.Shot));
+        LookAt(sim, ChestOf(sim, 0));
+        Run(sim, 0.6f, Call);
+        Run(sim, 1.5f);
+        Assert.False(sim.FavourWheelOpen);
+        Assert.Equal(3, sim.FavoursLeft);
+        Assert.Empty(sim.Messages);
+    }
+
+    [Fact]
+    public void TheLastLampBrokenWhileItWasOnItsWay_CostsNothing()
+    {
+        GameSim sim = Hall(new FavoursDef(Favour.Lights), b => b.Lamp("only", "hall", new Vector3(20f, 3.9f, 5f), Vector3.One, 8f));
+        LookAt(sim, new Vector3(39f, 1.5f, 2f));
+        Ask(sim);
+        sim.BreakLamp(0);
+        Run(sim, 1.5f);
+        Assert.Equal(3, sim.FavoursLeft);
     }
 
     [Fact]
@@ -225,7 +286,7 @@ public class FavourTests
         Run(sim, 1f, Call);
         Run(sim, 0.5f);
         Assert.Equal(-1, sim.FavoursLeft);
-        Assert.False(sim.FavourListOpen);
+        Assert.False(sim.FavourWheelOpen);
         Assert.Empty(sim.Messages);
     }
 }

@@ -240,7 +240,7 @@ public sealed partial class Guards
 
     /// <summary>
     /// How near a guard must come to make out somebody lying down, in metres. Where a man fell, it is the same in any light, as
-    /// Acts One and Two were passed; once the player has dragged him, the dark hides him.
+    /// Acts One and Two were passed; once the player has moved him, the dark hides him.
     /// </summary>
     private float SeenLyingFrom(FigureState lying, Vector3 at)
     {

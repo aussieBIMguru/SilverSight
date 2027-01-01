@@ -21,6 +21,12 @@ public sealed partial class PlayerWeapons
     /// <summary>True when the strike under way is a sword's heavy cut.</summary>
     public bool StrikeIsHeavy => _heavy && StrikeIsSlash;
 
+    /// <summary>How many different slashes a tap has. They come in turn, and differ only to look at.</summary>
+    public const int SwingKinds = 3;
+
+    /// <summary>Which of them the last slash was: 0 to <see cref="SwingKinds"/> less one.</summary>
+    public int Swing { get; private set; } = SwingKinds - 1;
+
     /// <summary>True while a sword is held up against another: the trigger is free and Aim is held. It stops no bullets.</summary>
     public bool Blocking => _aimHeld && Phase == WeaponPhase.Ready && Current?.Definition.Kind == WeaponKind.Sword;
 
@@ -40,6 +46,7 @@ public sealed partial class PlayerWeapons
         }
 
         _heavy = held;
+        Swing = held ? Swing : (Swing + 1) % SwingKinds;
         _struck = false;
         Enter(WeaponPhase.Striking);
         return WeaponSignal.StrikeStarted;

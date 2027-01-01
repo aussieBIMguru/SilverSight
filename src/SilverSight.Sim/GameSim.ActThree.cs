@@ -65,6 +65,7 @@ public sealed partial class GameSim
         if (HitZones.ZoneOf(hit.Part) != HitZone.Hat && !Figures.HelmetCovers(figure, hit) && !Figures.States[figure].IsDown && !IsDrowsy(figure))
         {
             _drowsy.Add((figure, Seconds + gun.SleepSeconds));
+            Guards.OnDarted(figure, Events);
         }
     }
 

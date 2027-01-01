@@ -61,6 +61,20 @@ Everything in R63 and R64. The assassins' fights, and any mission. The radio spo
 
 ## Feedback
 
+**First play, 1 Jan 2027.** Gavin's words, and what was done.
+
+| Said | Kind | Done |
+|---|---|---|
+| "ice queens nose looks weird" | Bug | Noses and hands were painted in the ordinary skin whatever the face. Ice Queen, the twins, Haoran and BlitzKrieg have skin of their own colour now |
+| "blitzkriegs brief will change a bit: an old school, large burly and heavily armored mammoth of a man, he solves problems with his fists and heavy weaponry, espionage is overrated type etc. If half the building is gone, you know he (was) in your building" | Design | `ACT3.md` §2 rewritten (D-679). In the gallery: a build of his own (`BodyBuild.Giant`), half as broad again, in scarred plate with mustard straps, a greying beard and a hard mouth. No taller yet: every pose shares its joints' heights |
+| "strong attack w sword shows your arms over your face, ideally the main attack has a few different swing types" | Bug, design | The heavy cut raised the hilt, which swung the forearms into the view. It is drawn back low by the right side now. A tap has three strokes, in turn: across, back, and down. Damage and timing unchanged |
+| "shuriken should be held outward as a weapon and tossed forward from there, should have more range and speed, and is a stealth weapon" | Tuning | Held flat ahead of the hand and flicked from there. Speed 30 → 48 m/s, drop 0.5 → 0.12 of a knife's, on somebody unaware 120 → 200, heard when thrown 2 → 0 m, when it lands 6 → 2.5 m (D-680) |
+| "eventually we will also want some enemies that only have swords or swords and shurikens" | New idea | `BACKLOG.md` |
+| "hush dart and harpoon gun [felt great], ideally they do a pose of going groggy when hit by a stun dart before collapsing" | Design | They sway, a hand to the head, then sag, for the 1.5 s the dart takes. They don't fight, call out or run meanwhile (D-681) |
+| "Thresher, pulse disk ... felt about right" | Passed | |
+
+Stills looked at: all three strokes and the heavy cut at three or four moments each, the star held and tossed, the sway, the gallery. Not seen moving.
+
 ## Result
 
 Built 1 Jan 2027. The whole suite: 5,754 passed of 5,756, one skipped by design, in 347 s. The one failure was a list of pictures that the twelve new ones were not on; they are on it now, and that test and the other 2,069 to do with textures pass.

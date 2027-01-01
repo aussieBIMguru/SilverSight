@@ -39,7 +39,7 @@ public sealed partial class GameSim
         }
 
         GrappleDef[] defs = Level.Def.Mission?.Grapples ?? [];
-        if (defs.Length == 0 || PlayerDead || Dragging >= 0 || Player.OnLadder || !Player.Grounded || Boarded || InScene || Captive)
+        if (defs.Length == 0 || PlayerDead || Carrying >= 0 || Player.OnLadder || !Player.Grounded || Boarded || InScene || Captive)
         {
             return false;
         }

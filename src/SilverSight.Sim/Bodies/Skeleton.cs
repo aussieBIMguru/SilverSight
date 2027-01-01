@@ -51,6 +51,8 @@ public enum BodyBuild
     Man,
     /// <summary>A woman: the same joints at the same heights, so every pose fits, but narrower and lighter.</summary>
     Woman,
+    /// <summary>A mammoth of a man, in plate: the same joints at the same heights, and half as broad again (BlitzKrieg).</summary>
+    Giant,
 }
 
 /// <summary>How long a skirt or a coat's skirts hang.</summary>
@@ -155,6 +157,14 @@ public sealed class Skeleton
         float shinHalf = woman ? 0.056f : 0.065f, shinDepth = woman ? 0.064f : 0.075f;
         float footHalf = woman ? 0.05f : 0.06f, footFront = woman ? 0.17f : 0.2f, footBack = woman ? 0.06f : 0.07f;
         float headHalf = woman ? 0.095f : 0.1f, headDepth = woman ? 0.105f : 0.11f, jaw = woman ? 0.68f : 0.74f;
+        if (build == BodyBuild.Giant)
+        {
+            // First guesses, from stills. His head hardly grows, which is what makes the rest of him look the size it is.
+            (shoulders, chestDepth, waist, hips, hipDepth) = (0.32f, 0.215f, 0.88f, 0.255f, 0.18f);
+            (armOut, upperArmHalf, forearmHalf, handHalf, handDepth) = (0.4f, 0.098f, 0.088f, 0.062f, 0.072f);
+            (legOut, thighHalf, thighDepth, shinHalf, shinDepth) = (0.135f, 0.122f, 0.13f, 0.1f, 0.11f);
+            (footHalf, footFront, footBack, headHalf, headDepth, jaw) = (0.085f, 0.24f, 0.1f, 0.11f, 0.12f, 0.88f);
+        }
 
         // Shaping (play-test, R3): parts taper and have their corners cut, so a figure reads as a person
         // rather than a stack of boxes. The blocks themselves are unchanged; hit zones will use them.

@@ -64,6 +64,17 @@ Swimming (R64). Any mission. Changing how Acts One and Two's guards behave, beyo
 
 ## Feedback
 
+**First play, 1 Jan 2027.** Gavin's words, and what was done.
+
+| Said | Kind | Done |
+|---|---|---|
+| "the guards feel insanely perceptive, like they spot me anywhere, i cant even get a listening test in on the radio as he sees me across the room as do the two across the room before him" | Bug, in the bay | The senses are those of Acts One and Two, but the bay gave nowhere to hide: every room was lit evenly above the level at which the player counts as fully lit, two men looked straight down the deck, the man at the post faced the door, and the tank told everybody. Rooms are dim between their lamps now (0.5 → 0.18), a wall screens the first deck, the men by the swords and in the yard look elsewhere, and the man to listen to has a room of his own west of the gallery, with a crate to crouch behind (D-676). Tests listen to him through to the end on every difficulty with nobody the wiser |
+| "favour calling feels quite awkward on the keys, can pressing c bring up the menu, or it brings up a wheel of options you move the mouse to choose from instead graphically, numbers dont feel good in the fingers" | Design | A wheel (D-677). Hold C, move the mouse to one, let go: asked. Or tap C and the wheel stays; click, or C again, asks, and the right button puts it away. No number keys |
+| "carrying a body felt ok, but ideally itd just hide when carrying vs drag about, and then dump when you drop it or put in locker, speed comes back" | Design | Done so (D-678): out of sight and unfindable while carried, laid in front of the player when put down. Speed while carrying is still 0.45 of usual |
+| "grapple and tanks felt about right" | Passed | |
+
+Stills looked at: the new rooms, the wheel, a body before, during and after being carried. Not seen: the wheel with one picked out, a body going into a locker.
+
 ## Result
 
 Built 1 Jan 2027, unattended; Gavin is to play it with R62 and R64, in `--bay proving`. 0 warnings; 5,815 tests pass and one is skipped by design. What nobody has seen move or heard is listed in the handover. Judgement calls are D-661 to D-670.

@@ -34,11 +34,11 @@ public static class ProvingBay
         LevelBuilder b = new("proving-bay");
         string lobby = b.Box("lobby", 0f, 0f, 10f, 8f, 0f, Top, Plain, Lit);
         string gallery = b.Box("gallery", -12.2f, 0f, -0.2f, 8f, 0f, Top, Panelled, Lit);
-        string swords = b.Box("swords", 10.2f, 0f, 26.2f, 12f, 0f, Top, Panelled, Lit);
+        string swords = b.Box("swords", 10.2f, 0f, 26.2f, 12f, 0f, Top, Panelled, Dim);
         string near = b.Box("deck.near", 0f, -8.2f, 10f, -0.2f, 0f, Top, Deck, Railed);
         string gap = b.Box("gap", 0f, -18.2f, 10f, -8.2f, PitY, Top, Deck, Railed);
         string far = b.Box("deck.far", 0f, -26.2f, 10f, -18.2f, 0f, Top, Deck, Railed);
-        string electronics = b.Box("electronics", 10.2f, -26.2f, 20.2f, -0.2f, 0f, Top, Plain, Lit);
+        string electronics = b.Box("electronics", 10.2f, -26.2f, 20.2f, -0.2f, 0f, Top, Plain, Dim);
         b.Doorway(lobby, gallery, new Vector2(-0.1f, 4f), 1.6f, 2.2f, Plain, null);
         b.Doorway(lobby, swords, new Vector2(10.1f, 4f), 1.6f, 2.2f, Plain, Swing);
         b.Doorway(lobby, near, new Vector2(5f, -0.1f), 1.4f, 2.2f, Plain, Swing);
@@ -54,7 +54,7 @@ public static class ProvingBay
             (near, 5f, -4.2f), (far, 5f, -22.2f), (electronics, 15.2f, -5f), (electronics, 15.2f, -13f), (electronics, 15.2f, -21f),
         })
         {
-            b.Lamp($"lamp.{room}.{x:0}.{z:0}", room, new Vector3(x, Top - 0.05f, z), Lamp, 9f);
+            b.Lamp($"lamp.{room}.{x:0}.{z:0}", room, new Vector3(x, Top - 0.05f, z), room == lobby || room == gallery ? Lamp : Lamp * 1.35f, 10f);
         }
 
         // Along the north wall, facing whoever walks past. They are only to be looked at.
@@ -63,13 +63,17 @@ public static class ProvingBay
             b.Figure($"look.{Gallery[i]}", gallery, new Vector3(-1.9f - i * 1.8f, 0f, 1.6f), 180f, "idle", Gallery[i]);
         }
 
-        // Swords: one alone by the door, then two more behind cover with a man in a helmet.
+        // A wall across the near deck, so that the way to the yard and the electronics is out of sight of the men on the far one:
+        // the shooting starts when the player steps round its east end.
+        b.Prop("deck.screen", near, new Vector3(0f, 0f, -5.4f), new Vector3(8f, 2.4f, -5.2f), "concrete_wall");
+
+        // Swords: one alone by the door, then two more behind cover with a man in a helmet. None of them faces the door.
         b.Prop("swords.table", swords, new Vector3(16.6f, 0f, 5f), new Vector3(18.6f, 0.9f, 6.2f), "wood_polished");
         b.Prop("swords.crate", swords, new Vector3(21f, 0f, 2f), new Vector3(22.2f, 1.1f, 3.2f), "crate_wood");
-        Guard(b, "sword.1", swords, new Vector3(16f, 0f, 9.6f), 90f, sword: true);
-        Guard(b, "sword.2", swords, new Vector3(24.4f, 0f, 4.6f), 90f, sword: true);
-        Guard(b, "sword.3", swords, new Vector3(24.4f, 0f, 8f), 90f, sword: true);
-        Guard(b, "helmet.1", swords, new Vector3(25f, 0f, 10.4f), 90f, sword: false);
+        Guard(b, "sword.1", swords, new Vector3(16f, 0f, 9.6f), -90f, sword: true);
+        Guard(b, "sword.2", swords, new Vector3(24.4f, 0f, 4.6f), -135f, sword: true);
+        Guard(b, "sword.3", swords, new Vector3(24.4f, 0f, 8f), -45f, sword: true);
+        Guard(b, "helmet.1", swords, new Vector3(25f, 0f, 10.4f), -45f, sword: false);
 
         // Across the gap: two in helmets, looking this way. One with his back to the door for the quiet things.
         b.Prop("far.crate", far, new Vector3(6.4f, 0f, -20f), new Vector3(7.6f, 1f, -19f), "crate_metal");
@@ -81,6 +85,7 @@ public static class ProvingBay
         b.Device(new DeviceDef { Id = "proving.camera", Room = electronics, Position = new Vector3(20f, 2.7f, -6f), Kind = DeviceKind.Camera, YawDegrees = 90f, SweepDegrees = 50f, RangeMetres = 9f });
         b.Device(new DeviceDef { Id = "proving.mic", Room = electronics, Position = new Vector3(10.4f, 2.6f, -9f), Kind = DeviceKind.Microphone });
         Yard(b, near);
+        Talk(b, gallery);
         Water(b, lobby);
         b.Pad("pad.electronics", electronics, new Vector3(13f, 0f, -12f), 0f);
         b.Pad("pad.far", far, new Vector3(5f, 0f, -24f), 180f);
@@ -95,7 +100,7 @@ public static class ProvingBay
             },
             Listening =
             [
-                new ListenDef("yard.talker", 12f) { Lines = ["SHE WANTS IT MOVED BY FRIDAY.", "NO, NOT BY ROAD.", "THEN TELL HER YOURSELF."] },
+                new ListenDef("talk.talker", 12f) { Lines = ["SHE WANTS IT MOVED BY FRIDAY.", "NO, NOT BY ROAD.", "THEN TELL HER YOURSELF."] },
             ],
             Grapples =
             [
@@ -159,6 +164,22 @@ public static class ProvingBay
         Guard(b, "landing.guard", landing, new Vector3(-58f, 0f, 17.2f), 90f, sword: false);
     }
 
+    /// <summary>
+    /// The room for the distance microphone, west of the gallery with nobody on the way to it: dark where the player comes in, with a crate
+    /// to crouch behind, and lit at the far end where one man walks about talking to another. Neither looks this way until he has cause to.
+    /// </summary>
+    private static void Talk(LevelBuilder b, string gallery)
+    {
+        string talk = b.Box("talk", -32.4f, 0f, -12.4f, 8f, 0f, Top, Plain, Dim);
+        b.Doorway(gallery, talk, new Vector2(-12.3f, 4f), 1.6f, 2.2f, Plain, null);
+        b.Lamp("lamp.talk", talk, new Vector3(-28.5f, Top - 0.05f, 4f), Lamp * 1.25f, 9f);
+        b.Prop("talk.crate", talk, new Vector3(-18f, 0f, 2.8f), new Vector3(-17f, 0.7f, 5.2f), "crate_wood");
+        b.Pad("talk.a", talk, new Vector3(-28f, 0f, 2f), 90f);
+        b.Pad("talk.b", talk, new Vector3(-28f, 0f, 6f), 90f);
+        b.Guard("talk.talker", talk, new Vector3(-28f, 0f, 2f), 90f, new GuardDef(GuardKind.Soldier, ["talk.a", "talk.b"]), "helmet_guard");
+        b.Guard("talk.friend", talk, new Vector3(-26f, 0f, 0.9f), 135f, new GuardDef(GuardKind.Soldier), "helmet_guard");
+    }
+
     private const float LedgeY = 3.2f, TankPivotY = 0.85f;
 
     /// <summary>The drone tank: round the crates in the middle of the yard, for ever.</summary>
@@ -169,18 +190,18 @@ public static class ProvingBay
     };
 
     /// <summary>
-    /// The yard (R63), west of the near deck: a tank going round some crates, a man who walks and talks past another who stands,
+    /// The yard (R63), west of the near deck: a tank going round some crates, a man at a post with his back to the door,
     /// a locker by the door, a telephone, a ledge with no way up but a line, and a store with no light in it.
     /// </summary>
     private static void Yard(LevelBuilder b, string near)
     {
-        string yard = b.Box("yard", -20.2f, -20.2f, -0.2f, -0.2f, 0f, 8f, Plain with { Ceiling = "concrete_wall", Wall = "concrete_wall" }, Lit);
+        string yard = b.Box("yard", -20.2f, -20.2f, -0.2f, -0.2f, 0f, 8f, Plain with { Ceiling = "concrete_wall", Wall = "concrete_wall" }, Dim);
         string store = b.Box("store", -20.2f, -26.4f, -13.2f, -20.4f, 0f, Top, Plain, room => room with { Ambient = new Vector3(0.05f) });
         b.Doorway(near, yard, new Vector2(-0.1f, -4f), 1.4f, 2.2f, Plain, Swing);
         b.Doorway(yard, store, new Vector2(-14.6f, -20.3f), 1.4f, 2.2f, Plain, null);
         foreach ((float x, float z) in new[] { (-5f, -5f), (-15f, -5f), (-5f, -15f), (-15f, -15f) })
         {
-            b.Lamp($"lamp.yard.{-x:0}.{-z:0}", yard, new Vector3(x, 7.95f, z), Lamp, 14f);
+            b.Lamp($"lamp.yard.{-x:0}.{-z:0}", yard, new Vector3(x, 7.95f, z), Lamp * 1.3f, 15f);
         }
 
         b.Prop("yard.crates", yard, new Vector3(-12f, 0f, -12f), new Vector3(-8f, 1.7f, -9.5f), "crate_wood");
@@ -190,10 +211,7 @@ public static class ProvingBay
         b.Prop("yard.desk", yard, new Vector3(-9.8f, 0f, -1.1f), new Vector3(-8.2f, 0.8f, -0.2f), "wood_polished");
         b.Prop("yard.telephone", yard, new Vector3(-9.15f, 0.8f, -0.8f), new Vector3(-8.85f, 0.94f, -0.55f), "gun_black");
         b.Prop("store.locker", store, new Vector3(-20.2f, 0f, -25f), new Vector3(-19.6f, 1.95f, -23.8f), "lockers");
-        b.Pad("yard.a", yard, new Vector3(-3f, 0f, -18.6f), 90f);
-        b.Pad("yard.b", yard, new Vector3(-13f, 0f, -18.6f), 90f);
-        b.Guard("yard.talker", yard, new Vector3(-3f, 0f, -18.6f), 90f, new GuardDef(GuardKind.Soldier, ["yard.a", "yard.b"]), "helmet_guard");
-        b.Guard("yard.post", yard, new Vector3(-18.6f, 0f, -3f), -90f, new GuardDef(GuardKind.Soldier), "helmet_guard");
+        b.Guard("yard.post", yard, new Vector3(-18.6f, 0f, -3f), 45f, new GuardDef(GuardKind.Soldier), "helmet_guard");
     }
 
     private static void Guard(LevelBuilder b, string id, string room, Vector3 at, float yaw, bool sword) =>
@@ -201,5 +219,8 @@ public static class ProvingBay
 
     private static RoomDef Lit(RoomDef room) => room with { Ambient = Grey };
 
-    private static RoomDef Railed(RoomDef room) => room with { Ambient = Grey, RailTexture = "railing", RailHeight = 1.1f };
+    /// <summary>As dim between its lamps as a mission's rooms are, so that the dark hides the player and a broken lamp matters.</summary>
+    private static RoomDef Dim(RoomDef room) => room with { Ambient = new Vector3(0.18f, 0.18f, 0.2f) };
+
+    private static RoomDef Railed(RoomDef room) => Dim(room) with { RailTexture = "railing", RailHeight = 1.1f };
 }

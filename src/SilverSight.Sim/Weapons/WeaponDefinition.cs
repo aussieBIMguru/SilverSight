@@ -208,6 +208,12 @@ public sealed record WeaponDefinition
     /// <inheritdoc cref="ThrownDamage"/>
     public float ThrownUnawareDamage { get; init; }
 
+    /// <summary>For a thrown blade: how much of a thrown thing's weight it feels, or null for as much as the knife.</summary>
+    public float? ThrownGravityShare { get; init; }
+
+    /// <summary>For a thrown blade: how far guards hear it land, in metres, or null for as far as the knife.</summary>
+    public float? ThrownLandMetres { get; init; }
+
     /// <summary>Seconds between shots.</summary>
     public float ShotInterval => 1f / MathF.Max(ShotsPerSecond, 0.01f);
 

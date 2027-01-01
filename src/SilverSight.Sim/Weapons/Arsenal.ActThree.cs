@@ -117,7 +117,10 @@ public static partial class Arsenal
         FlashRadius = 0f,
     };
 
-    /// <summary>Throwing stars: quick, flat and quiet, lighter than the knife, and picked up again.</summary>
+    /// <summary>
+    /// Throwing stars: fast, flat and silent, and picked up again. They go true across any room, drop whoever never saw them coming,
+    /// and only sting whoever did. Was 30 m/s, falling as the knife does (Gavin, 1 Jan 2027: "more range and speed, and is a stealth weapon").
+    /// </summary>
     public static WeaponDefinition ThrowingStar { get; } = new()
     {
         Id = "star",
@@ -129,12 +132,14 @@ public static partial class Arsenal
         ShotsPerSecond = 2.5f,
         Damage = 0f,
         ThrownDamage = 35f,
-        ThrownUnawareDamage = 120f,
-        ThrowSpeed = 30f,
+        ThrownUnawareDamage = 200f,
+        ThrowSpeed = 48f,
+        ThrownGravityShare = 0.12f,
+        ThrownLandMetres = 2.5f,
         ReloadSeconds = 0f,
         ReloadClickSeconds = 0f,
-        NoiseMetres = 2f,
-        MaxNoiseMetres = 2f,
+        NoiseMetres = 0f,
+        MaxNoiseMetres = 0f,
         KickDegrees = 0f,
         FlashRadius = 0f,
     };

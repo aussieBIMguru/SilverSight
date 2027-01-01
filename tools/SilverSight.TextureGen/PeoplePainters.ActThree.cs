@@ -26,7 +26,7 @@ internal static partial class PeoplePainters
     /// <summary>Haoran: a broad face of fifty, black hair, a moustache, and gold-rimmed glasses.</summary>
     public static Canvas FaceHaoran()
     {
-        Canvas face = Face(C(0xCFA27A), RavenHair, moustache: true, stubble: false, wideJaw: true);
+        Canvas face = Face(HaoranSkin, RavenHair, moustache: true, stubble: false, wideJaw: true);
         Rgba gold = C(0xD8B24A);
         foreach (int x in new[] { 7, 18 })
         {
@@ -56,10 +56,24 @@ internal static partial class PeoplePainters
     /// <summary>The cloth of it.</summary>
     public static Canvas ClothPlum() => Cloth(Plum, 6205);
 
-    /// <summary>BlitzKrieg: a wide pink face, a full blond beard, and a grin in the middle of it.</summary>
+    private static readonly Rgba BlitzSkin = C(0xD69C7C), HaoranSkin = C(0xCFA27A);
+
+    /// <summary>The skin of each of them, for hands and a nose the colour of the face: the ordinary skin stood out on all four, and on Ice Queen most.</summary>
+    public static Canvas SkinTwin() => SkinOf(TwinSkin);
+
+    /// <inheritdoc cref="SkinTwin"/>
+    public static Canvas SkinHaoran() => SkinOf(HaoranSkin);
+
+    /// <inheritdoc cref="SkinTwin"/>
+    public static Canvas SkinBlitz() => SkinOf(BlitzSkin);
+
+    /// <inheritdoc cref="SkinTwin"/>
+    public static Canvas SkinIce() => SkinOf(Porcelain);
+
+    /// <summary>BlitzKrieg: a wide weathered face, a full beard going grey, a hard straight mouth, and an old scar through one brow.</summary>
     public static Canvas FaceBlitz()
     {
-        Canvas face = Face(C(0xE0AE90), Blond, moustache: true, stubble: false, wideJaw: true);
+        Canvas face = Face(BlitzSkin, Blond, moustache: true, stubble: false, wideJaw: true);
         for (int y = 22; y < 32; y++)
         {
             int inset = y < 25 ? 2 : 1;
@@ -67,40 +81,63 @@ internal static partial class PeoplePainters
             {
                 if (y > 23 || x is < 8 or > 23)
                 {
-                    face[x, y] = Blond.Scaled(0.78f + 0.36f * Noise.Hash(x, y, 6206));
+                    // Blond still at the edges, and grey down the middle.
+                    Rgba hair = Blond.Mixed(C(0xA8A49C), MathF.Abs(x - 15.5f) < 6f ? 0.7f : 0.25f);
+                    face[x, y] = hair.Scaled(0.78f + 0.36f * Noise.Hash(x, y, 6206));
                 }
             }
         }
 
-        Rgba teeth = C(0xF0ECE0), lip = C(0x7E3A30);
-        Rgba skin = C(0xE0AE90), cheek = C(0xD88A78);
-        face.Rect(10, 24, 12, 1, lip).Rect(11, 25, 10, 2, teeth).Rect(12, 27, 8, 1, lip).Rect(6, 20, 3, 2, cheek).Rect(23, 20, 3, 2, cheek);
-        return face.Quantise(Join(Ramp(skin, 4, 0.6f, 1.12f), Ramp(Blond, 5, 0.76f, 1.16f), [teeth, lip, cheek, C(0xE8E4DC), C(0x1C1A18)]));
+        Rgba lip = C(0x6E342C), scar = C(0xEEC4AC);
+        face.Rect(11, 25, 10, 1, lip).Rect(22, 9, 1, 3, scar).Rect(23, 12, 1, 6, scar);
+        return face.Quantise(Join(Ramp(BlitzSkin, 4, 0.6f, 1.12f), Ramp(Blond, 4, 0.7f, 1.1f), Ramp(C(0xA8A49C), 4, 0.7f, 1.15f), [lip, scar, C(0xE8E4DC), C(0x1C1A18)]));
     }
 
     /// <summary>The sides, back and top of his head.</summary>
-    public static Canvas HairBlond() => HeadSide(C(0xE0AE90), Blond);
+    public static Canvas HairBlond() => HeadSide(BlitzSkin, Blond.Mixed(C(0xA8A49C), 0.35f));
 
-    /// <summary>The front of his jacket: mustard, padded in bands, with a zip and a pale roll-neck above it. Nothing of any army's.</summary>
-    public static Canvas JacketBlitz()
+    private static readonly Rgba BlitzPlate = C(0x585C60);
+
+    /// <summary>His front: three slabs of dull plate bolted one over another, a gorget to the chin, mustard straps over the shoulders, and the dents of a long career. Nothing of any army's.</summary>
+    public static Canvas ArmourBlitz()
     {
         const int size = 64;
-        Rgba fold = Mustard.Scaled(0.6f), lit = Mustard.Scaled(1.25f), wool = C(0xE4DCC6), zip = C(0xB8BCC4), strap = C(0x2A2420);
-        Canvas canvas = new Canvas(size, size).Paint((x, y) => Worn(y % 12 == 11 ? fold : y % 12 < 3 ? lit : Mustard, x, y, size, 8, 6207, 0.08f));
-        canvas.Rect(20, 0, 24, 8, wool).Rect(20, 3, 24, 1, wool.Scaled(0.8f)).Rect(20, 8, 24, 1, fold).Rect(31, 9, 2, size - 9, zip);
-
-        // The straps of two slings, crossed: he carries one for each hand.
-        for (int y = 8; y < size; y++)
+        Rgba edge = BlitzPlate.Scaled(1.5f), gap = BlitzPlate.Scaled(0.35f), bolt = C(0xA8ACB0), strap = Mustard.Scaled(0.85f);
+        Canvas canvas = new Canvas(size, size).Paint((x, y) => Worn(BlitzPlate, x, y, size, 8, 6207, 0.16f));
+        canvas.Rect(18, 0, 28, 9, BlitzPlate.Scaled(0.75f)).Rect(18, 8, 28, 1, edge).Rect(18, 9, 28, 1, gap);
+        foreach (int y in new[] { 30, 46 })
         {
-            int at = 6 + (y - 8) * 46 / (size - 8);
-            canvas.Rect(at, y, 5, 1, strap).Rect(size - 5 - at, y, 5, 1, strap);
+            canvas.Rect(0, y, size, 1, edge).Rect(0, y + 1, size, 2, gap);
         }
 
-        return canvas.Quantise(Join(Ramp(Mustard, 6, 0.55f, 1.3f), Ramp(wool, 2, 0.8f, 1f), [zip, strap]));
+        foreach ((int x, int y) in new[] { (4, 25), (58, 25), (30, 25), (4, 41), (58, 41), (30, 41), (4, 58), (58, 58) })
+        {
+            canvas.Rect(x, y, 2, 2, bolt);
+        }
+
+        canvas.Rect(8, 0, 6, 30, strap).Rect(50, 0, 6, 30, strap).Rect(7, 20, 8, 5, bolt).Rect(49, 20, 8, 5, bolt).Rect(9, 21, 4, 3, gap).Rect(51, 21, 4, 3, gap);
+
+        // Scars: three bright scores, and a pock where something did not get through.
+        for (int i = 0; i < 9; i++)
+        {
+            canvas.Rect(20 + i, 14 + i / 2, 1, 1, edge).Rect(36 + i, 38 - i / 2, 1, 1, edge).Rect(22 + i, 52 + i / 3, 1, 1, edge);
+        }
+
+        canvas.Rect(40, 17, 3, 3, gap).Rect(40, 20, 3, 1, edge);
+        return canvas.Quantise(Join(Ramp(BlitzPlate, 6, 0.6f, 1.5f), [gap, bolt, strap, strap.Scaled(0.7f)]));
     }
 
-    /// <summary>The cloth of it.</summary>
-    public static Canvas ClothMustard() => Cloth(Mustard, 6208);
+    /// <summary>The plate of his sides, arms and legs: lames a hand deep, one over another, each with a bolt. Tiles both ways.</summary>
+    public static Canvas PlateBlitz()
+    {
+        Canvas canvas = new Canvas(64, 64).Paint((x, y) => Worn(BlitzPlate, x, y, 64, 8, 6208, 0.16f).Scaled(y % 16 == 0 ? 1.45f : y % 16 > 13 ? 0.45f : 1f));
+        for (int y = 6; y < 64; y += 16)
+        {
+            canvas.Rect(7, y, 2, 2, C(0xA8ACB0)).Rect(39, y, 2, 2, C(0xA8ACB0));
+        }
+
+        return canvas.Quantise(Join(Ramp(BlitzPlate, 6, 0.4f, 1.5f), [C(0xA8ACB0)]));
+    }
 
     /// <summary>Ice Queen: very pale, platinum hair drawn back, a bright red mouth.</summary>
     public static Canvas FaceIce() => FaceWoman(Porcelain, Platinum.Scaled(0.85f), C(0xC01828), fringe: false);

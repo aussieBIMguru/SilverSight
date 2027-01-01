@@ -246,6 +246,19 @@ public sealed partial class Guards
     }
 
     /// <summary>
+    /// A dart is in somebody: they sway on their feet, a hand to the head, and do nothing else until they drop (Gavin, 1 Jan 2027: "a pose
+    /// of going groggy ... before collapsing"). Nobody lying down or in a seat, and nobody a staged scene holds.
+    /// </summary>
+    internal void OnDarted(int figure, List<SimEvent> events)
+    {
+        int index = GuardOf(figure);
+        if (index >= 0 && !InTheScene(index) && !_guards[index].Posed && !_guards[index].Seated && !NeverPutDown(index))
+        {
+            StartReaction(index, ReactionKind.Groggy, -1, events);
+        }
+    }
+
+    /// <summary>
     /// An explosion has caught a figure. A guard it kills is thrown off his feet, where there is room; one it
     /// doesn't is knocked about as by a heavy round, and knows something is very wrong.
     /// </summary>
@@ -341,7 +354,7 @@ public sealed partial class Guards
         GuardState guard = _guards[index];
         int weight = kind switch
         {
-            ReactionKind.HeadStagger => StaggerWeight,
+            ReactionKind.HeadStagger or ReactionKind.Groggy => StaggerWeight,
             ReactionKind.BigHit => 3,
             ReactionKind.Stomach or ReactionKind.Leg => 2,
             _ => 1,
@@ -379,7 +392,12 @@ public sealed partial class Guards
             _figures.SetArms(guard.Figure, null);
         }
 
-        events.Add(new SimEvent(SimEventKind.FigureFlinched, guard.Figure, _figures.States[guard.Figure].Position, Detail: (int)kind));
+        // A dart hurts nobody, so nobody cries out at one.
+        if (kind != ReactionKind.Groggy)
+        {
+            events.Add(new SimEvent(SimEventKind.FigureFlinched, guard.Figure, _figures.States[guard.Figure].Position, Detail: (int)kind));
+        }
+
         return true;
     }
 

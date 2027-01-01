@@ -6,13 +6,13 @@
 
 - **The game is complete, both acts:** thirty-two missions, two bonus ones (PLATFORM and RESCUE), three difficulties, two endings and two sets of credits. Gavin has played and passed all of it.
 - **Version 2.0.0 is released,** Gavin says (1 Jan 2027; [R61](rounds/R61_RELEASE.md)). The references on this machine don't show it: no `v2.0.0` tag, and `origin/main` still at 1.0.0, which may only mean nothing has been fetched. Act Three's code is on `develop` from here, so if 2.0.0 is ever built again, build it from `e6da446`.
-- **Act Three has begun.** [R62](rounds/R62_ARMOURY_THREE.md) built its armoury and [R63](rounds/R63_STEALTH_THREE.md) its stealth, favours, drone tank and grapples, and [R64](rounds/R64_SWIMMING.md) its swimming, all in `--bay proving`. None of it is in a mission. The only change to Acts One and Two is that bodies can be dragged and hidden. **Next: Gavin plays the bay,** then the missions, each to Gavin's own brief, from CARRIER.
+- **Act Three has begun.** [R62](rounds/R62_ARMOURY_THREE.md) built its armoury and [R63](rounds/R63_STEALTH_THREE.md) its stealth, favours, drone tank and grapples, and [R64](rounds/R64_SWIMMING.md) its swimming, all in `--bay proving`. None of it is in a mission. The only change to Acts One and Two is that bodies can be carried and hidden. Gavin has played the bay once: swimming, darts, harpoon, Thresher, pulse disc, grapples and the tank are passed, and everything else said was done the same day (Feedback in R62 and R63, D-676 to D-681). **Next: Gavin tries those changes,** then the missions, each to Gavin's own brief, from CARRIER.
 - **The licence changed** to PolyForm Noncommercial 1.0.0 (D-610). Version 1.0.0, and whatever was pushed before, stays MIT.
 - **Act Two shows in every copy** (`Cases.ActTwoReady`), once COUNTDOWN is closed.
 - **What was put off** is in [`BACKLOG.md`](BACKLOG.md), all of it on purpose (D-617). 
 - **Act Three's plan** is [`ACT3.md`](ACT3.md), from Gavin's briefs of 31 Dec 2026 and 1 Jan 2027 and the answers to both.
 - **The names were swept** for 2.0.0: no copied words, tunes, people or places were found, and Gavin has settled what was worth a choice (D-619).
-- **State:** 0 warnings, 5,835 tests pass at the end of R64 and one measurement is skipped by design. `.\dev.ps1 test` takes about 6 minutes: three parts at once, in Release, from a copy, so building can go on meanwhile. Work is committed on `develop`; Claude never pushes.
+- **State:** 0 warnings, 5,866 tests pass after the first play of Act Three's bay and one measurement is skipped by design. `.\dev.ps1 test` takes about 7 minutes: three parts at once, in Release, from a copy, so building can go on meanwhile. Work is committed on `develop`; Claude never pushes.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
 
 ## Not seen or heard by Claude
@@ -28,8 +28,8 @@ Claude sees stills and hears nothing. So nobody but Gavin has judged anything th
 - Stroud cut off in the middle of a line and Sparrow's remark on it, a new clip (D-639), and bullet holes that move with what they are in (D-640, D-643: proven by tests, not seen in the game by Claude; HAVEN's plane leaving with its holes above all);
 - what flies off when a round lands, and the splash and sound of one going into water (D-644): stills only, and the numbers are first guesses;
 - the small touches of 1 Jan 2027 (D-645, D-646): the guards' new lines and last words, four more death cries, the armour's zip, the heartbeat, the last rounds' tick, and empty cases;
-- everything in `--bay proving` (R62). Claude has seen stills of the six weapons in the hand, the block, the six looks, the helmets and a swordsman with his blade up. Not seen: the slash and heavy cut moving, stars and harpoons in flight or lying, the pulse's ring. Not heard: any of its sounds;
-- R63's half of the same bay: stills seen of the yard, the tank, both tools, the list of favours and the grapple. Not seen: a body being dragged or put in a locker, the tank moving or firing, any favour arriving but the lights, a guard going to look at an open door. Not heard: the partners' tunes, the tank, the spoofer, the grapple. And bodies dragged in the older missions, whose lockers were counted but not tried one by one;
+- everything in `--bay proving` (R62). Claude has seen stills of the six weapons in the hand, the block, each stroke of the sword, the star's toss, a darted man swaying, the six looks, the helmets and a swordsman with his blade up. Not seen: any of it moving, stars and harpoons in flight or lying, the pulse's ring. Not heard: any of its sounds;
+- R63's half of the same bay: stills seen of the yard, the tank, both tools, the favour wheel, a body carried and put down, and the grapple. Not seen: the wheel with one picked out, a body put in a locker, the tank moving or firing, any favour arriving but the lights, a guard going to look at an open door. Not heard: the partners' tunes, the tank, the spoofer, the grapple. And bodies carried in the older missions, whose lockers were counted but not tried one by one;
 - R64's water, in the same bay: stills seen from above, from below, in the passage and in the pocket. Not seen: any of it moving, the leap out, a harpoon fired under water, the bar gone red. Not heard: the splash, the gasp, the hush below.
 
 ## The missions
@@ -131,7 +131,7 @@ After `dotnet run --project src/SilverSight --`, or `.\dev.ps1 run --`. With non
 - `--bay <name>`: a mission by its word, or a test bay: `all`, `move`, `deck`, `light`, `range`, `hud`, `dummy`, `guards`, `ambush`, `devices`, `armoury`, `proving` (Act Three), `pickups` (every gun and quest item in rows; `--drop` lays the guns down as if dropped).
 - `--difficulty agent|secret|covert`. `--night`. `--freeze-guards`. `--unhurt`. `--guards n`. `--clips a,b,c --clip-at 0.5`.
 - `--at x,y,z,yaw,pitch` (stand the player there), `--view x,y,z,yaw,pitch` (a free camera), `--worked id,id` (devices already done), `--time seconds`.
-- `--weapon n`. `--hold fire,aim`. `--tap fire@1.5` (pressed once, that far into `--time`). `--auto-aim 0..1`, `--auto-aim-always`.
+- `--weapon n`. `--hold fire,aim`. `--tap fire@1.5` (pressed once, that far into `--time`; `fire@1.5x3` three times, 0.7 s apart). `--still` (the smoke picture is of the very end of `--time`, not half a second after). `--auto-aim 0..1`, `--auto-aim-always`.
 - `--hud-demo [terminal|safe|inventory|wrist|results]`. `--paused`. `--options`. `--wrist objectives|briefing|kit|status|menu`. `--debug` (development tools on the pause menu). `--map`. `--doors-open`. `--break id,id`. `--flash`. `--4x3`.
 - `--smoke [file.png]`: 30 frames, save the picture and `<file>_window.png`, exit. The first has no debug text on it; at three times its size it is what the README's pictures are.
 - `--bench [file.txt]`, `--bench-seconds n`. `--dump-sounds [folder]`. `--dump-riffs [folder]`. `--dump-levels [folder]`. `--make-voices <piper.exe>`.

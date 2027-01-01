@@ -251,9 +251,10 @@ Numbers are in `Arsenal.ActTwo.cs` and at the top of the files named; all are fi
 
 Numbers are first guesses, named at the top of each file. `--bay proving` has every one of them.
 
-- **Bodies** (`GameSim.Drag.cs`, all acts): hold Use, once Use has found nothing else to do. Lockers are known by name or look. Darkness hides only a body that was dragged there.
+- **Bodies** (`GameSim.Carry.cs`, all acts): hold Use, once Use has found nothing else to do. One that is carried is `Stowed`, as in a locker, until it is put down. Lockers are known by name or look. Darkness hides only a body that was carried there.
+- **Light is what makes stealth possible:** the player is fully lit from 0.45 (`GuardTuning.LitAbove`) and hidden below 0.2. A room whose ambient alone passes 0.45 has no dark in it, and no lamp worth breaking.
 - **Guards who notice more** (`SensesDef.Vigilant`, `Guards.Vigilant.cs`, Act Three only): open doors, empty posts, dead lamps, once each. Men with no round go back to where they stood.
-- **Favours** (`FavoursDef`, `GameSim.Favours.cs`): a level lists what can be asked, how many by clearance, and who may never be touched.
+- **Favours** (`FavoursDef`, `GameSim.Favours.cs`): a level lists what can be asked, how many by clearance, and who may never be touched. What each would act on is settled when the wheel opens, and the view is held still while it is up.
 - **Radio spoofer** (`Guards.Radio.cs`) and **distance microphone** (`ListenDef`, `GameSim.Listening.cs`, `ObjectiveKind.Listen`).
 - **Drone tank** (`DroneGunDef.Round`, `GameSim.DroneTanks.cs`): a drone gun whose pivot and room move. Everything that asks where a drone gun is must ask `DroneGunPivot` and `DroneGunRoom`, never the definition. Guards don't walk round it.
 - **Grapples** (`GrappleDef`, `GameSim.Grapples.cs`): a hook and a landing place, one way. A level with one needs a test that it strands nobody.

@@ -293,7 +293,7 @@ public sealed partial class GameSim
         StepLean(input, stepSeconds);
         Player.SpeedScale = (1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom) * WadeScale
             * (Weapons.Phase == WeaponPhase.Holstered ? 1f : Weapons.Current?.Definition.CarryScale ?? 1f);
-        acted = HandsInWater(WhileDragging(acted));
+        acted = HandsInWater(WhileCarrying(acted));
         bool wasSwimming = Player.Swimming;
         float falling = -Player.Velocity.Y;
         if (Jumping)
@@ -488,7 +488,7 @@ public sealed partial class GameSim
         bool sitTookUse = StepSitting(usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && Devices.Prompt.Text.Length == 0, stepSeconds);
         bool useLeft = usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && !sitTookUse && !UseWhatIsAhead();
         useLeft &= !StepGrapple(useLeft && Devices.Prompt.Text.Length == 0, stepSeconds);
-        bool bodyTookUse = StepDrag(useLeft && Devices.Prompt.Text.Length == 0, input.IsHeld(CommandButtons.Use), stepSeconds);
+        bool bodyTookUse = StepCarry(useLeft && Devices.Prompt.Text.Length == 0, input.IsHeld(CommandButtons.Use), stepSeconds);
         if (useLeft && !bodyTookUse && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
         {
             _reloadNextStep = true;
@@ -508,7 +508,6 @@ public sealed partial class GameSim
         ResolveGuardSwings();
         StepEscort();
         KeepPlayerOffBodies();
-        TrailBody(stepSeconds);
         PickUpGuns();
         Figures.Step(stepSeconds);
 

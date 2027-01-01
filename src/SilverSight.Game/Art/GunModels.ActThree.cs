@@ -146,19 +146,20 @@ public static partial class GunModels
         return kit.Finish(new Vector3(0f, 0.73f * up, -0.73f * on), new Vector3(0.15f, -0.2f, -0.5f), twoHanded: true);
     }
 
-    /// <summary>A throwing star between finger and thumb: a hub and eight points.</summary>
+    /// <summary>A throwing star held out flat at arm's length, by one point between finger and thumb, the rest of it ahead of the hand: a hub and eight points.</summary>
     private static GunModel ThrowingStar()
     {
         Kit kit = new();
+        const float ahead = -0.12f, high = 0.035f;
         for (int i = 0; i < 4; i++)
         {
-            kit.Box(Bright, 0f, 0.055f, -0.04f, 0.13f, 0.014f, 0.005f, roll: i * 45f);
+            kit.Box(Bright, 0f, high, ahead, 0.15f, 0.005f, 0.016f, yaw: i * 45f);
         }
 
-        kit.Box(Steel, 0f, 0.055f, -0.04f, 0.042f, 0.042f, 0.007f);
-        kit.Box(Black, 0f, 0.055f, -0.04f, 0.014f, 0.014f, 0.009f);
+        kit.Box(Steel, 0f, high, ahead, 0.05f, 0.008f, 0.05f);
+        kit.Box(Black, 0f, high, ahead, 0.016f, 0.01f, 0.016f);
         Palm(kit);
-        return kit.Finish(new Vector3(0f, 0.055f, -0.08f), new Vector3(0.15f, -0.13f, -0.32f), twoHanded: false);
+        return kit.Finish(new Vector3(0f, high, ahead - 0.07f), new Vector3(0.13f, -0.15f, -0.42f), twoHanded: false);
     }
 
     /// <summary>The pulse disc: a flat black puck with a ring of blue light and a switch.</summary>

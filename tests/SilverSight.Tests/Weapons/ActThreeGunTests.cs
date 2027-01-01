@@ -41,6 +41,24 @@ public sealed class ActThreeGunTests
         Assert.Equal(0, sim.Mission.Stats.Kills);
     }
 
+    /// <summary>Gavin, 1 Jan 2027: "ideally they do a pose of going groggy when hit by a stun dart before collapsing".</summary>
+    [Fact]
+    public void WithADartInHim_HeSways_AndDoesNothingElse_UntilHeDrops()
+    {
+        GameSim sim = With(Arsenal.DartPistol, Hall(b => b.Guard("g", "hall", new Vector3(8f, 0f, 5f), -90f, Soldier())));
+        sim.Guards.Frozen = false;
+        sim.Step(Fire, Step);
+        while (!Body(sim, 0).IsDown)
+        {
+            Assert.StartsWith("react_groggy", Body(sim, 0).Clip!.Name);
+            Assert.DoesNotContain(sim.Events, e => e.Kind is SimEventKind.GuardFired or SimEventKind.FigureFlinched);
+            sim.Step(PlayerCommand.Idle, Step);
+            Assert.True(sim.Seconds < 10.0);
+        }
+
+        Assert.StartsWith("ko_", Body(sim, 0).Clip!.Name);
+    }
+
     [Fact]
     public void ABystanderPutToSleepByADart_IsNotHarmed()
     {

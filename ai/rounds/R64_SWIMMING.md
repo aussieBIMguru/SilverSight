@@ -59,6 +59,8 @@ Enemies who swim. Currents, and water that rises (CAVES' tide stays as it is). A
 
 ## Feedback
 
+**First play, 1 Jan 2027.** "swimming felt great as did hush dart and harpoon gun". Passed; nothing to change.
+
 ## Result
 
 Built 1 Jan 2027, unattended; Gavin is to play it with R62 and R63, in `--bay proving`. 0 warnings. The whole suite passed but for one COUNTDOWN test, which called a private method by reflection with its old arguments; mended, and that class run again: 5,835 pass and one is skipped by design. What nobody has seen move or heard is in the handover. Judgement calls are D-671 to D-675.

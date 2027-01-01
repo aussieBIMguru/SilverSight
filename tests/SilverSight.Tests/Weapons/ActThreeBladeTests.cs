@@ -103,6 +103,38 @@ public sealed class ActThreeBladeTests
         Assert.Single(sim.Weapons.Slots);
     }
 
+    /// <summary>Gavin, 1 Jan 2027: "should have more range and speed, and is a stealth weapon".</summary>
+    [Fact]
+    public void AStar_GoesTrueAcrossALongRoom_AndNobodyBesideHimHears()
+    {
+        Level level = Hall(b =>
+        {
+            b.Guard("g", "hall", new Vector3(5f, 0f, 5f), 90f, Soldier());
+            b.Guard("friend", "hall", new Vector3(3f, 0f, 9f), 90f, Soldier());
+        });
+        GameSim sim = With(Arsenal.ThrowingStar, level, x: 33f);
+        sim.Guards.Frozen = false;
+        sim.Step(Fire, Step);
+        Assert.True(RunUntil(sim, () => Body(sim, 0).IsDown, 0.8f) > 0f, $"It came down at {sim.Thrown[0].Position}.");
+        Assert.Equal(0f, sim.Guards.All[1].Notice);
+        Assert.Equal(GuardMind.Post, sim.Guards.All[1].Mind);
+    }
+
+    [Fact]
+    public void ThreeTaps_AreThreeDifferentSlashes()
+    {
+        GameSim sim = With(Arsenal.Katana, Hall(_ => { }));
+        List<int> swings = [];
+        for (int i = 0; i < 4; i++)
+        {
+            sim.Step(Fire, Step);
+            Run(sim, 0.8f);
+            swings.Add(sim.Weapons.Swing);
+        }
+
+        Assert.Equal([0, 1, 2, 0], swings);
+    }
+
     [Fact]
     public void AStar_IsLighterThanAKnife_OnSomebodyWhoKnows()
     {

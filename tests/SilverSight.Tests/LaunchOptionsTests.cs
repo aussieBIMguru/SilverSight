@@ -30,6 +30,12 @@ public sealed class LaunchOptionsTests
         Assert.Equal((SilverSight.Sim.Input.CommandButtons.Fire | SilverSight.Sim.Input.CommandButtons.Aim, 1.5f), (options.Tap, options.TapAt));
         Assert.Empty(options.Warnings);
 
+        LaunchOptions thrice = LaunchOptions.Parse(["--tap", "fire@1x3", "--still"]);
+        Assert.True(thrice.Still && !options.Still);
+        Assert.Empty(thrice.Warnings);
+        Assert.Equal([false, true, false, true, true, false],
+            new[] { 0.9, 1.05, 1.4, 1.75, 2.45, 3.15 }.Select(at => thrice.Tapping(at, 0.1f)));
+
         Assert.Single(LaunchOptions.Parse(["--tap", "fire"]).Warnings);
         Assert.Equal(SilverSight.Sim.Input.CommandButtons.None, LaunchOptions.Parse([]).Tap);
     }

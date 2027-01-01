@@ -232,6 +232,11 @@ public sealed partial class WeaponView : IDisposable
             PlaceSword(weapons, ref place, ref yaw, ref pitch, ref roll);
         }
 
+        else if (definition.ThrownFromHip && weapons.Phase == WeaponPhase.Firing)
+        {
+            Apply(Through(Toss, weapons.PhaseProgress), ref place, ref yaw, ref pitch, ref roll);
+        }
+
         else if (weapons.Phase == WeaponPhase.Striking)
         {
             // A strike: the gun is thrust forward and across, tipped up so the butt leads.

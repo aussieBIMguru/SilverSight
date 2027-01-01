@@ -135,10 +135,13 @@ public readonly record struct HudState
     /// <inheritdoc cref="Favours"/>
     public bool FavourReady { get; init; }
 
-    /// <summary>The favours to choose from while the key is held, or null; and which is picked out.</summary>
-    public IReadOnlyList<SilverSight.Sim.World.Favour>? FavourList { get; init; }
+    /// <summary>The favours on the wheel while it is up, or null; why each can't be done, or null where it can; and which is picked out, or −1.</summary>
+    public IReadOnlyList<SilverSight.Sim.World.Favour>? FavourWheel { get; init; }
 
-    /// <inheritdoc cref="FavourList"/>
+    /// <inheritdoc cref="FavourWheel"/>
+    public IReadOnlyList<string?> FavourRefusals { get; init; }
+
+    /// <inheritdoc cref="FavourWheel"/>
     public int FavourPicked { get; init; }
 
     /// <summary>Whoever the player is covering, in capitals, or null; what they are doing; how far they have got, 0 to 1; and what they have left, 0 to 1, where they can be hurt (HAVEN).</summary>
@@ -529,7 +532,7 @@ public sealed class HudDirector
             : sim.AmbushPrompt.Text.Length > 0 ? sim.AmbushPrompt : sim.RidePrompt.Text.Length > 0 ? sim.RidePrompt
             : sim.TripPrompt.Text.Length > 0 ? sim.TripPrompt : sim.SitPrompt.Text.Length > 0 ? sim.SitPrompt
             : sim.ButtonPrompt.Text.Length > 0 ? sim.ButtonPrompt
-            : sim.ListenPrompt.Text.Length > 0 ? sim.ListenPrompt : sim.GrapplePrompt.Text.Length > 0 ? sim.GrapplePrompt : sim.DragPrompt;
+            : sim.ListenPrompt.Text.Length > 0 ? sim.ListenPrompt : sim.GrapplePrompt.Text.Length > 0 ? sim.GrapplePrompt : sim.CarryPrompt;
         HudScreen screen = sim.PlayerDead ? HudScreen.None
             : gear.Mode == ScreenMode.Terminal ? HudScreen.Terminal
             : gear.Mode == ScreenMode.Safe ? HudScreen.Safe
@@ -596,7 +599,8 @@ public sealed class HudDirector
             Breath = sim.PlayerDead || sim.BreathSeconds >= GameSim.AirFullSeconds ? null : sim.BreathSeconds / GameSim.AirFullSeconds,
             Favours = sim.PlayerDead || sim.FavoursLeft < 0 ? null : sim.FavoursLeft,
             FavourReady = sim.FavourWait <= 0f,
-            FavourList = sim.FavourListOpen ? sim.Level.Def.Mission?.Favours?.Kinds : null,
+            FavourWheel = sim.FavourWheelOpen ? sim.Level.Def.Mission?.Favours?.Kinds : null,
+            FavourRefusals = sim.FavourRefusals,
             FavourPicked = sim.FavourPicked,
             Partner = !sim.PlayerDead && sim.Level.Def.Mission?.Partner is { Name.Length: > 0 } beside ? beside.Name : null,
             PartnerDoes = sim.PartnerDoes,

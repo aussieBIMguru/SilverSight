@@ -45,8 +45,11 @@ internal static partial class PeoplePainters
     public static Canvas ClothGrey() => Cloth(Grey, 41);
 
     /// <summary>Skin for hands and necks.</summary>
-    public static Canvas Skin() =>
-        new Canvas(32, 32).Paint((x, y) => Worn(Tan, x, y, 32, 8, 42, 0.08f)).Quantise(Ramp(Tan, 3, 0.9f, 1.08f));
+    public static Canvas Skin() => SkinOf(Tan);
+
+    /// <summary>Skin of a colour, for a nose and hands that belong to the face.</summary>
+    private static Canvas SkinOf(Rgba skin) =>
+        new Canvas(32, 32).Paint((x, y) => Worn(skin, x, y, 32, 8, 42, 0.08f)).Quantise(Ramp(skin, 3, 0.9f, 1.08f));
 
     /// <summary>Black boot leather with a dull shine and a sole line.</summary>
     public static Canvas Boot()

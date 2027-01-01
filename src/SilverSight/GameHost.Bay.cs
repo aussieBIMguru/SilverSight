@@ -190,7 +190,7 @@ public sealed partial class GameHost
             }
 
             float at = i * stepSeconds;
-            bool tapping = at >= options.TapAt && at < options.TapAt + TapSeconds;
+            bool tapping = options.Tapping(at, TapSeconds);
             PlayerCommand now = at >= options.HoldFrom ? held : held with { Buttons = CommandButtons.None };
             sim.Step(tapping ? now with { Buttons = now.Buttons | options.Tap } : now, stepSeconds);
             if (options.Unhurt)

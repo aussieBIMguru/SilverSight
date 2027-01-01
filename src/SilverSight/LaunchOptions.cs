@@ -110,6 +110,23 @@ public sealed record LaunchOptions
     /// <summary>When <see cref="Tap"/> is pressed, in seconds of <c>--time</c>.</summary>
     public float TapAt { get; init; }
 
+    /// <summary>A smoke run's picture is of the very end of <c>--time</c>, not of half a second after it: for a stroke or a toss.</summary>
+    public bool Still { get; init; }
+
+    /// <summary>How many times it is pressed,<see cref="TapGapSeconds"/> apart (<c>--tap fire@1x3</c>): to picture the third of something.</summary>
+    public int TapTimes { get; init; } = 1;
+
+    /// <summary>Seconds from one of several taps to the next.</summary>
+    public const float TapGapSeconds = 0.7f;
+
+    /// <summary>Whether <see cref="Tap"/> is down at a moment, each press lasting <paramref name="pressSeconds"/>.</summary>
+    public bool Tapping(double at, float pressSeconds)
+    {
+        int press = Math.Clamp((int)((at - TapAt) / TapGapSeconds), 0, TapTimes - 1);
+        double since = at - TapAt - press * TapGapSeconds;
+        return since >= 0.0 && since < pressSeconds;
+    }
+
     /// <summary>Draw the HUD from made-up state instead of the game's, to see every part of it at once.</summary>
     public bool HudDemo { get; init; }
 
@@ -488,12 +505,19 @@ public sealed record LaunchOptions
 
                     break;
 
+                case "--still":
+                    options = options with { Still = true };
+                    break;
+
                 case "--tap":
                     string[] tap = HasValue(args, i) ? args[i + 1].Split('@') : [];
-                    if (tap.Length == 2 && TryParseButtons(tap[0], out SilverSight.Sim.Input.CommandButtons tapped)
-                        && float.TryParse(tap[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float tapAt) && tapAt >= 0f)
+                    string[] when = tap.Length == 2 ? tap[1].Split('x') : [];
+                    int times = 1;
+                    if (when.Length is 1 or 2 && TryParseButtons(tap[0], out SilverSight.Sim.Input.CommandButtons tapped)
+                        && float.TryParse(when[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float tapAt) && tapAt >= 0f
+                        && (when.Length == 1 || (int.TryParse(when[1], NumberStyles.None, CultureInfo.InvariantCulture, out times) && times >= 1)))
                     {
-                        options = options with { Tap = tapped, TapAt = tapAt };
+                        options = options with { Tap = tapped, TapAt = tapAt, TapTimes = times };
                         i++;
                     }
                     else

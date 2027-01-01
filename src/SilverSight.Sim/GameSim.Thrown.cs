@@ -249,7 +249,8 @@ public sealed partial class GameSim
     private ThrownThing Fly(ThrownThing thing, float stepSeconds)
     {
         // A knife is thrown hard and flat; it drops half as fast as a lobbed grenade.
-        float gravity = thing.Kind == WeaponKind.Knife ? ThrownGravity * KnifeGravityShare : ThrownGravity;
+        WeaponDefinition? flies = thing.Kind == WeaponKind.Knife ? Arsenal.Find(thing.WeaponId) ?? Arsenal.Knife : null;
+        float gravity = flies is null ? ThrownGravity : ThrownGravity * (flies.ThrownGravityShare ?? KnifeGravityShare);
         Vector3 velocity = thing.Velocity - Vector3.UnitY * (gravity * stepSeconds);
         Vector3 move = velocity * stepSeconds;
         float length = move.Length();
@@ -291,7 +292,7 @@ public sealed partial class GameSim
         {
             // It sticks, or clatters down: either way it stays where it struck, and makes a small noise.
             Events.Add(new SimEvent(SimEventKind.ThrownLanded, -1, hit.Point, velocity.Length(), hit.Normal, (int)surface));
-            Guards.OnNoise(hit.Point, hit.Room, KnifeLandNoiseMetres, gunshot: false, LandNoiseSeconds);
+            Guards.OnNoise(hit.Point, hit.Room, flies?.ThrownLandMetres ?? KnifeLandNoiseMetres, gunshot: false, LandNoiseSeconds);
             return thing with { Position = hit.Point + hit.Normal * 0.04f, Velocity = Vector3.Zero, Resting = true, Room = hit.Room };
         }
 

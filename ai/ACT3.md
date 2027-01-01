@@ -95,7 +95,7 @@ Agreed as a base ◆ (1 Jan 2027, D-649). Each is still briefed by Gavin, with a
 |---|---|
 | **Yin and Yang** | Twin Chinese assassins, women. They work for Haoran: beaten in HOTEL, they are standing beside Haoran in DEN when the bargain is struck |
 | **Haoran** | The kingpin of DEN. Sold the Meridian parts and launch time, and was never paid; hence the grudge and the shuttle |
-| **BlitzKrieg** | A German contract killer, a man, big and cheerful, who carries two Kriegs. The shared name is the joke. Nothing from the war in his look |
+| **BlitzKrieg** | A German contract killer of the old school: a large, burly, heavily armoured mammoth of a man who solves problems with his fists and heavy weaponry. Espionage is overrated. If half the building is gone, you know he was in your building (D-679). Nothing from the war in his look |
 | **Ice Queen** | A Russian contract killer, a woman; cool, amused, flirtatious in talk. CASINO, then BREAKOUT in the Siberian snow, where the player finishes her or lets her go |
 | **Kurayami** | A Japanese contract killer; the name means darkness. Masked, face never seen, never "he" or "she": Sparrow's mirror image |
 
@@ -155,9 +155,9 @@ The last three were hired by the Meridian after CARRIER, so bullets are allowed 
 | **Radio spoofer** | Sends one guard to look somewhere else; each falls for it once |
 | **Belt-fed gun** | For LAUNCH. Heavy and very loud |
 | **Swimming** | Short stretches: full up-and-down movement, about 40 s of air, air pockets. It replaces "keep DEPTHS dry" in §4 |
-| **Calling a favour** | Look at the target and press one key; hold it for a small list if several fit. One that can't work there says why, and isn't used up |
+| **Calling a favour** | Look at the target and hold C: a wheel, chosen from with the mouse; let go to ask (D-677). One that can't work there says why, and isn't used up |
 | **Guards notice** | Open doors, a missing colleague, dead lights. They look into it, and raise the alarm only if they find something. Act Three only |
-| **Bodies** | Dragged slowly, and hidden in lockers or dark corners. In all three acts |
+| **Bodies** | Carried slowly, out of sight (D-678), and hidden in lockers or dark corners. In all three acts |
 
 **Favours, sorted.** Sparrow's take things away and nobody knows: cameras blind for 10 s, one floor dark for 20 s, a locked door, a telephone that rings, one shot at a marked man. Eagle's add things and everybody knows: three marked men from a nest, a drone gun on our side for 15 s, smoke through a window, a fight at the front, and once in the act Eagle himself through the glass.
 

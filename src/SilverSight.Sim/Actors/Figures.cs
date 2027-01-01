@@ -111,10 +111,10 @@ public sealed class FigureState
     /// </summary>
     public bool Absent { get; internal set; }
 
-    /// <summary>True once the player has dragged it (GameSim.Drag.cs): left in the dark, it is found only from close to.</summary>
+    /// <summary>True once the player has carried it (GameSim.Carry.cs): left in the dark, it is found only from close to.</summary>
     public bool Moved { get; internal set; }
 
-    /// <summary>True once it is shut in a locker: not drawn, not hit and never found, but down all the same.</summary>
+    /// <summary>True once it is shut in a locker, and while the player carries it: not drawn, not hit and never found, but down all the same.</summary>
     public bool Stowed { get; internal set; }
 
     /// <summary>True while it stands in the way of the player and of other figures.</summary>
