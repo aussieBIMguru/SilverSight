@@ -43,7 +43,7 @@ internal sealed class CarrierWholeRun
         // A dart wants nobody's head: anywhere will do.
         _dart = new LairFighter(Sim, one with { HeadShots = false, BurstShots = 0 }, seed)
         {
-            AfterStep = After, SidestepsWhenStuck = true, Gait = CommandButtons.Crouch, EngageMetres = DartMetres, AimsAfreshSeconds = 0.3f, LeavesAlone = Harmless, FightsWhen = WorthADart, AlsoFights = KnockOut,
+            AfterStep = After, SidestepsWhenStuck = true, Gait = CommandButtons.Crouch, EngageMetres = DartMetres, AimsAfreshSeconds = 0.3f, LeavesAlone = NotWorthOne, FightsWhen = WorthADart, AlsoFights = KnockOut,
         };
         _rifle = new LairFighter(Sim, one, seed + 50u, weapon: 3)
         {
@@ -81,7 +81,7 @@ internal sealed class CarrierWholeRun
         {
             FigureState body = Sim.Figures.States[guard.Figure];
             Vector3 chest =body.Position + Vector3.UnitY * 1.15f;
-            if (!body.Absent && !body.IsDown && guard.Mind is not (GuardMind.Down or GuardMind.HandsUp or GuardMind.Reserve) && !Harmless(guard)
+            if (!body.Absent && !body.IsDown && guard.Mind is not (GuardMind.Down or GuardMind.HandsUp or GuardMind.Reserve) && !NotWorthOne(guard)
                 && Vector3.Distance(chest, Sim.ViewEye) <= DartMetres && InTheOpen(chest))
             {
                 return true;
@@ -91,29 +91,54 @@ internal sealed class CarrierWholeRun
         return false;
     }
 
+    /// <summary>With five darts to begin with, nobody spends one on a man who has his back to them and knows nothing: those are crept past.</summary>
+    private bool NotWorthOne(GuardState guard)
+    {
+        const float noticing = 0.2f;
+        return Harmless(guard) || (guard.Mind is GuardMind.Post or GuardMind.Patrol && guard.Notice < noticing && !LooksThisWay(guard));
+    }
+
+    /// <summary>Whom it is trying to reach with the butt of the gun, and since when: not for ever, since somebody may be on the far side of a table.</summary>
+    private int _reachingFor = -1;
+    private double _reachingSince;
+
     /// <summary>With no darts left, it goes up to whoever has seen it and hits them with the gun, as anybody would: a sailor with nothing in his hands stands where he is and would have Quill's lead out every time it was put back.</summary>
     private PlayerCommand? KnockOut()
     {
-        const float unarmedMetres = 7f, armedMetres = 2.5f, strikeMetres = 1.2f;
-        if (_frozen || Sim.Player.OnLadder || Sim.Weapons.Slots[0].Magazine + Sim.Weapons.Slots[0].Reserve > 0)
+        const float unarmedMetres = 7f, armedMetres = 2.5f, behindMetres = 5f, strikeMetres = 1.2f, mostSeconds = 6f;
+        if (_frozen || Sim.Player.OnLadder)
         {
             return null;
         }
+
+        bool hasDarts = Sim.Weapons.Slots[0].Magazine + Sim.Weapons.Slots[0].Reserve > 0;
 
         foreach (GuardState guard in Sim.Guards.All)
         {
             FigureState body = Sim.Figures.States[guard.Figure];
             Vector3 to = body.Position - Sim.Player.Position;
             float metres = new Vector2(to.X, to.Z).Length();
-            if (body.Absent || body.IsDown || guard.Mind is GuardMind.Down or GuardMind.Reserve || !guard.SeesPlayer || Harmless(guard)
-                || metres > (guard.Def.Unarmed ? unarmedMetres : armedMetres) || !InTheOpen(body.Position + Vector3.UnitY * 1.15f))
+
+            // Crept up on from behind, anybody goes down at one blow, and it costs no dart.
+            bool frombehind = NotWorthOne(guard);
+            if (body.Absent || body.IsDown || guard.Mind is GuardMind.Down or GuardMind.Reserve || (!frombehind && (hasDarts || !guard.SeesPlayer)) || Harmless(guard)
+                || metres > (frombehind ? behindMetres : guard.Def.Unarmed ? unarmedMetres : armedMetres) || !InTheOpen(body.Position + Vector3.UnitY * 1.15f))
+            {
+                continue;
+            }
+
+            if (_reachingFor != guard.Figure)
+            {
+                (_reachingFor, _reachingSince) = (guard.Figure, Sim.Seconds);
+            }
+            else if (Sim.Seconds - _reachingSince > mostSeconds)
             {
                 continue;
             }
 
             float turn = MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - Sim.Player.Yaw, MathF.Tau);
             bool strikes = metres < strikeMetres && MathF.Abs(turn) < 0.2f && Sim.Tick % 30 == 0;
-            return PlayerCommand.Idle with { Move = metres > strikeMetres * 0.8f ? Vector2.UnitY : Vector2.Zero, LookYaw = Math.Clamp(turn, -0.2f, 0.2f), Buttons = strikes ? CommandButtons.Melee : CommandButtons.None };
+            return PlayerCommand.Idle with { Move = metres > strikeMetres * 0.8f ? Vector2.UnitY : Vector2.Zero, LookYaw = Math.Clamp(turn, -0.2f, 0.2f), Buttons = (strikes ? CommandButtons.Melee : CommandButtons.None) | (frombehind ? CommandButtons.Crouch : CommandButtons.None) };
         }
 
         return null;
@@ -182,8 +207,17 @@ internal sealed class CarrierWholeRun
         .Where(one => !one.Body.IsDown && !one.Body.Absent && Vector3.Distance(one.Body.Position, Sim.Player.Position) < 25f)
         .Select(one => $"{one.Guard.Id} {one.Guard.Mind} at {one.Body.Position.X:0.0},{one.Body.Position.Z:0.0}"));
 
-    /// <summary>Those it walks past: asleep, or sitting with their dinner, and anybody on the floor below or above.</summary>
-    private bool Harmless(GuardState guard) => _stage == "the boat" || guard.Id == "crew.lookout" || (guard.Mind == GuardMind.Post && guard.Def.Unarmed && (guard.Def.Asleep || guard.Def.Seated)) || MathF.Abs(Sim.Figures.States[guard.Figure].Position.Y - Sim.Player.Position.Y) > 2f;
+    /// <summary>Whether somebody is turned towards the player, more or less.</summary>
+    private bool LooksThisWay(GuardState guard)
+    {
+        const float sideways = 0.1f;
+        FigureState body = Sim.Figures.States[guard.Figure];
+        Vector2 to = new(Sim.Player.Position.X - body.Position.X, Sim.Player.Position.Z - body.Position.Z);
+        return to.Length() < 0.1f || Vector2.Dot(Vector2.Normalize(to), new Vector2(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw))) > sideways;
+    }
+
+    /// <summary>Those it walks past: asleep, or sitting at a table with their back to it, and anybody on the floor below or above.</summary>
+    private bool Harmless(GuardState guard) => _stage == "the boat" || guard.Id == "crew.lookout" || (guard.Mind == GuardMind.Post && guard.Def.Unarmed && (guard.Def.Asleep || (guard.Def.Seated && !LooksThisWay(guard)))) || MathF.Abs(Sim.Figures.States[guard.Figure].Position.Y - Sim.Player.Position.Y) > 2f;
 
     /// <summary>Whether one of the ship's own stands near the line it is aiming along.</summary>
     private bool CrewInTheWay()
@@ -355,7 +389,7 @@ internal sealed class CarrierWholeRun
         }
 
         Next("the engines");
-        if (_rank >= 1 && !(Go(_dart, Carrier.EngineY, (12.3f, -229f), (11.4f, -221f), (12f, -218.4f), (14.5f, -218.4f), (14.6f, -222f), (16.4f, -224.5f), (17.6f, -224.6f)) && Take("list", Carrier.ShippingList)
+        if (_rank >= 1 && !(Go(_dart, Carrier.EngineY, (12.3f, -229f), (11.4f, -221f), (12f, -218.4f), (14.5f, -218.4f), (14.6f, -222f), (15.8f, -224.7f), (16.4f, -224.5f), (17.6f, -224.6f)) && Take("list", Carrier.ShippingList)
             && Go(_dart, Carrier.EngineY, (14.6f, -222f), (14.6f, -218.4f), (12f, -218.4f), (12.3f, -208f)) && Go(_dart, Carrier.LowY, (0f, -206.5f))))
         {
             return false;
@@ -426,8 +460,20 @@ internal sealed class CarrierWholeRun
     /// <summary>The papers in the flag office, past the camera while it looks the other way, and up to Eagle.</summary>
     private bool TheWayUp()
     {
+        const int enough = 4;
         Next("the way up");
-        return Go(_dart, Carrier.LowY, (-2.8f, -136f)) && Go(_dart, Carrier.LowY, (0f, -134f), (0f, -129.4f), (3f, -129.4f), (6.8f, -131.6f)) && Take("papers", Carrier.JetPapers)
+        if (!Go(_dart, Carrier.LowY, (-2.8f, -136f)) || !Go(_dart, Carrier.LowY, (0f, -134f), (0f, -129.4f)))
+        {
+            return false;
+        }
+
+        // The pilots' room is across the passage, and there are darts on its table.
+        if (!_frozen && Sim.Weapons.Slots[0].Magazine + Sim.Weapons.Slots[0].Reserve < enough)
+        {
+            _ = Go(_dart, Carrier.LowY, (-7.4f, -127.4f)) && Go(_dart, Carrier.LowY, (0f, -129.4f));
+        }
+
+        return Go(_dart, Carrier.LowY, (3f, -129.4f), (6.8f, -131.6f)) && Take("papers", Carrier.JetPapers)
             && Go(_dart, Carrier.LowY, (3f, -129.4f), (0f, -129.4f), (0f, -121f), (0f, -118.7f), (12f, -118.7f)) && Go(_dart, 0f, (21.5f, -118.7f), (19f, -114f)) && _dart.Hold(20f, () => Done("deck") && Sim.Weapons.SlotOf("krieg") >= 0);
     }
 

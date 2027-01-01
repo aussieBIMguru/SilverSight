@@ -25,8 +25,8 @@ public static partial class Carrier
     /// <summary>Seconds before an alarm nobody has shut off gives up. A first guess.</summary>
     public const float AlarmRings = 50f;
 
-    /// <summary>How many darts lie with each spare pistol. A first guess.</summary>
-    public const int SpareDarts = 6;
+    /// <summary>How many darts are carried aboard besides the one in the pistol, and how many lie with each spare pistol: few enough to be chosen with care, and looked for (Gavin, 1 Jan 2027).</summary>
+    public const int DartsCarried = 4, SpareDarts = 3;
 
     private static RadioCueDef EagleSays(string line) => new(line) { Voice = EagleRadio, Caption = "EAGLE" };
 
@@ -44,9 +44,11 @@ public static partial class Carrier
 
         b.Item(Receipt, Laundry, new Vector3(-4.7f, LowY + 0.88f, -161.5f), ItemKind.Quest);
 
-        // More darts where there is somebody asleep to be careful of, and one vest, half-way, before the only fight there is.
-        // The pistol holds one, so each is left with a handful: picked up by itself it was one dart.
-        foreach ((string id, string room, Vector3 at) in ((string, string, Vector3)[])[("darts.berths", Washroom, new Vector3(-5f, LowY + 0.05f, -182.6f)), ("darts.ready", ReadyRoom, new Vector3(-7.4f, LowY + 0.82f, -128.3f))])
+        // More darts, a few at a time: among the engine room's stores, in a shower, in the galley, and where the pilots wait. One is on the
+        // quiet way through; the others are for whoever looks.
+        foreach ((string id, string room, Vector3 at) in ((string, string, Vector3)[])
+            [("darts.stores", Stores, new Vector3(15.5f, EngineY + 0.62f, -225.4f)), ("darts.berths", Washroom, new Vector3(-5f, LowY + 0.05f, -182.6f)),
+             ("darts.galley", Galley, new Vector3(4.9f, LowY + 0.97f, -174.9f)), ("darts.ready", ReadyRoom, new Vector3(-7.4f, LowY + 0.82f, -128.3f))])
         {
             b.Add(new ItemDef(id, room, at, ItemKind.Weapon, Weapon: "lullaby") { Count = SpareDarts });
         }
@@ -131,7 +133,7 @@ public static partial class Carrier
         TargetSeconds = 900f,
         AlarmSeconds = AlarmRings,
         PartiesPressFrom = FirstLot,
-        Loadout = [new LoadoutItem("lullaby"), new LoadoutItem("mockingbird")],
+        Loadout = [new LoadoutItem("lullaby") { Spare = DartsCarried }, new LoadoutItem("mockingbird")],
         RadioVoice = Raid.QuillVoice,
         RadioTakesTurns = true,
         Senses = new SensesDef { Vigilant = true, DarkBelow = Dark, LitAbove = Lit, AimScale = AimScale, HardestAimScale = HardAimScale },

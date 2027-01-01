@@ -787,6 +787,20 @@ public static class TextureCatalog
         new("navy_skin", Tiling.Both, CarrierPainters.NavySkin),
         new("radar_glow", Tiling.None, CarrierPainters.Radar),
         new("deck_plan", Tiling.None, CarrierPainters.DeckPlan),
+        new("ship_sign_ears", Tiling.None, () => CarrierPainters.Plate(0x24507C, "NOISE", "WEAR EAR", "DEFENDERS")),
+        new("ship_sign_head", Tiling.None, () => CarrierPainters.Plate(0x24507C, "HEADS", "LOW PIPES", "AHEAD")),
+        new("ship_sign_quiet", Tiling.None, () => CarrierPainters.Plate(0x24507C, "QUIET", "CREW ASLEEP", "AT ALL HOURS")),
+        new("ship_sign_water", Tiling.None, () => CarrierPainters.Plate(0x24507C, "WATER", "TWO MINUTES", "THEN OUT")),
+        new("ship_sign_pockets", Tiling.None, () => CarrierPainters.Plate(0x24507C, "STOP", "HAVE YOU", "EMPTIED YOUR", "POCKETS")),
+        new("ship_sign_hands", Tiling.None, () => CarrierPainters.Plate(0x24507C, "HANDS", "WASH THEM", "BEFORE FOOD")),
+        new("ship_sign_drinks", Tiling.None, () => CarrierPainters.Plate(0x9C2C24, "NO", "FOOD OR DRINK", "NEAR THE", "MACHINES")),
+        new("ship_sign_crew", Tiling.None, () => CarrierPainters.Plate(0x9C2C24, "HALT", "COMMAND CREW", "ONLY PAST", "THIS POINT")),
+        new("ship_sign_deck", Tiling.None, () => CarrierPainters.Plate(0x9C2C24, "DECK", "HELMET ON", "LOOK UP")),
+        new("ship_sign_mess", Tiling.None, () => CarrierPainters.Plate(0x2C6446, "MESS", "HATS OFF", "TRAYS BACK")),
+        new("aircraft_chart", Tiling.None, CarrierPainters.AircraftChart),
+        new("poster_ship", Tiling.None, CarrierPainters.PosterShip),
+        new("plain_plate", Tiling.None, CarrierPainters.PlainPlate),
+        new("plate_edges", Tiling.Both, CarrierPainters.PlateEdges),
     ];
 }
 

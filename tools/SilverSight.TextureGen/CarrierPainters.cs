@@ -214,4 +214,90 @@ internal static class CarrierPainters
             return off == half || y is 8 or 54 || off == 2 || (off > 2 && y % 9 == 2) ? ink : off < 2 ? paper : fill;
         }).Rect(37, 30, 4, 4, red).Quantise([paper, ink, fill, red, frame]);
     }
+
+    /// <summary>One of the ship's own signs: an enamel plate screwed to the steel, with a word in white on a band of colour and what it has to say under it.</summary>
+    /// <param name="band">The colour of the band: blue for what must be done, red for what mustn't, green for where you are.</param>
+    /// <param name="head">The word on the band, in capitals; no more than 7 letters, since it is twice the size of the rest.</param>
+    /// <param name="lines">What it says, in capitals, 14 letters to a line at the most.</param>
+    public static Canvas Plate(int band, string head, params string[] lines)
+    {
+        Rgba enamel = C(0xC6C8C0), colour = C(band), ink = C(0x1E2830), edge = C(0x4A5258), screw = C(0x8A8F92), white = C(0xECECE4);
+        Canvas canvas = new Canvas(S, S).Paint((x, y) => Worn(enamel, x, y, S, 16, 6620, 0.05f));
+        canvas.Rect(2, 2, S - 4, 20, colour);
+        RaidPainters.Word(canvas, head, (S - head.Length * 8 + 2) / 2, 7, 2, white);
+        for (int i = 0; i < lines.Length; i++)
+        {
+            RaidPainters.Word(canvas, lines[i], (S - lines[i].Length * 4 + 1) / 2, 43 - lines.Length * 5 + i * 10, 1, ink);
+        }
+
+        canvas.Rect(0, 0, S, 2, edge).Rect(0, 62, S, 2, edge).Rect(0, 0, 2, S, edge).Rect(62, 0, 2, S, edge);
+        foreach ((int x, int y) in (ReadOnlySpan<(int, int)>)[(4, 25), (58, 25), (4, 58), (58, 58)])
+        {
+            canvas.Rect(x, y, 2, 2, screw);
+        }
+
+        return canvas.Quantise(Join(Ramp(enamel, 3, 0.94f, 1.04f), [colour, ink, edge, screw, white]));
+    }
+
+    /// <summary>A chart for telling one aircraft from another in a hurry: three of them in black, from underneath, each with a line of print. None is anybody's in particular.</summary>
+    public static Canvas AircraftChart()
+    {
+        Rgba paper = C(0xC8C4AC), ink = C(0x20262A), head = C(0x2E4A5E), print = C(0x7A786A);
+        Canvas canvas = new(S, S, paper);
+        canvas.Rect(0, 0, S, 11, head);
+        RaidPainters.Word(canvas, "KNOW THEM", 14, 3, 1, paper);
+
+        // Swept wings, straight wings with two engines, and one that is all rotor.
+        canvas.Rect(15, 15, 2, 20, ink);
+        for (int i = 0; i < 9; i++)
+        {
+            canvas.Rect(16 - i, 20 + i, 1, 4, ink).Rect(15 + i, 20 + i, 1, 4, ink);
+        }
+
+        canvas.Rect(12, 33, 8, 2, ink);
+        canvas.Rect(46, 15, 3, 20, ink).Rect(35, 21, 25, 3, ink).Rect(39, 18, 2, 7, ink).Rect(54, 18, 2, 7, ink).Rect(42, 32, 11, 2, ink);
+        canvas.Rect(29, 42, 6, 9, ink).Rect(31, 50, 2, 9, ink).Rect(29, 57, 6, 1, ink);
+        for (int i = -9; i <= 9; i++)
+        {
+            canvas.Rect(32 + i, 46 + i / 2, 1, 1, ink).Rect(32 + i, 46 - i / 2, 1, 1, ink);
+        }
+
+        canvas.Rect(7, 38, 18, 1, print).Rect(38, 38, 18, 1, print).Rect(5, 47, 14, 1, print).Rect(5, 50, 10, 1, print).Rect(46, 47, 13, 1, print).Rect(46, 50, 9, 1, print);
+        return canvas.Rect(0, 62, S, 2, head).Rect(0, 0, 1, S, head).Rect(63, 0, 1, S, head).Quantise([paper, ink, head, print]);
+    }
+
+    /// <summary>A poster of the ship herself, bow on, with the sun coming up behind her.</summary>
+    public static Canvas PosterShip()
+    {
+        Rgba sky = C(0xC88A54), sun = C(0xE8C478), sea = C(0x2C4A5C), hull = C(0x59636C), dark = C(0x2A3238), strip = C(0xD0C6A6), frame = C(0x30363A);
+        Canvas canvas = new Canvas(S, S).Paint((x, y) => y < 38 ? sky.Scaled(0.86f + y / 38f * 0.22f) : sea.Scaled(y % 4 == 0 ? 1.15f : 1f));
+        canvas.Disc(21f, 29f, 10f, sun).Rect(0, 38, S, 1, sea.Scaled(1.3f));
+
+        // A flat deck wider than what is under it, a bow that narrows to the water, and a tower to one side.
+        canvas.Rect(9, 24, 46, 3, dark).Rect(41, 13, 8, 11, hull).Rect(44, 7, 2, 6, dark).Rect(42, 16, 6, 2, dark);
+        for (int y = 0; y < 17; y++)
+        {
+            int half = 15 - y * 13 / 17;
+            canvas.Rect(32 - half, 27 + y, half, 1, hull).Rect(32, 27 + y, half, 1, dark.Mixed(hull, 0.5f));
+        }
+
+        canvas.Rect(27, 43, 11, 2, C(0xB8C4C4)).Rect(0, 52, S, 10, strip);
+        RaidPainters.Word(canvas, "FIVE MORE WEEKS", 2, 55, 1, dark);
+        canvas.Rect(0, 0, S, 2, frame).Rect(0, 62, S, 2, frame).Rect(0, 0, 2, S, frame).Rect(62, 0, 2, S, frame);
+        return canvas.Quantise(Join(Ramp(sky, 4, 0.86f, 1.08f), [sun, sea, sea.Scaled(1.15f), sea.Scaled(1.3f), hull, dark, dark.Mixed(hull, 0.5f), strip, frame, C(0xB8C4C4)]));
+    }
+
+    /// <summary>A canteen plate from above: thick white china with a blue line inside the rim, and nobody's mark on it. Clear outside the rim.</summary>
+    public static Canvas PlainPlate()
+    {
+        Rgba china = C(0xE6E6DE), edge = C(0xA4A8A6), line = C(0x3C5A82), well = C(0xD4D6CE);
+        return new Canvas(32, 32, Rgba.Clear).Disc(16f, 16f, 15.4f, edge).Disc(16f, 16f, 14.4f, china).Disc(16f, 16f, 12.6f, line).Disc(16f, 16f, 11.8f, china).Disc(16f, 16f, 9f, well).Disc(16f, 16f, 8f, china);
+    }
+
+    /// <summary>The same plates from the side, in a pile: eight to a texture, each a pale rim with its own shadow under it.</summary>
+    public static Canvas PlateEdges()
+    {
+        Rgba rim = C(0xE6E6DE), under = C(0xB4B8B4), gap = C(0x5C6468);
+        return new Canvas(32, 32).Paint((x, y) => (y % 4) switch { 0 or 1 => rim, 2 => under, _ => gap });
+    }
 }

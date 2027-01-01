@@ -750,7 +750,7 @@ public sealed record MissionDef(string Title)
 
 /// <summary>One weapon of a starting loadout.</summary>
 /// <param name="Weapon">The weapon's id, such as <c>halden_s</c>.</param>
-/// <param name="Count">For a knife or grenades, how many; 0 for the weapon's usual number. Ignored for a gun.</param>
+/// <param name="Count">For a knife or grenades, how many; 0 for the weapon's usual number. Ignored for a gun, which has <see cref="Spare"/>.</param>
 public sealed record LoadoutItem(string Weapon, int Count = 0)
 {
     /// <summary>
@@ -767,6 +767,9 @@ public sealed record LoadoutItem(string Weapon, int Count = 0)
 
     /// <summary>True to issue it without the means to change its form: a pistol whose silencer is not issued yet (R40).</summary>
     public bool FormLocked { get; init; }
+
+    /// <summary>For a gun, how many rounds are carried besides those in it; null for the gun's usual number (R66).</summary>
+    public int? Spare { get; init; }
 
     /// <summary>Whether this is issued at a clearance.</summary>
     public bool IssuedAt(Core.Difficulty difficulty)

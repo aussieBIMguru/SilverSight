@@ -63,7 +63,7 @@ public static partial class Retreat
         LevelBuilder b = s.Builder;
         // Where you live: a table with the breakfast things, a stove, books, a chair, somebody's picture of the sea.
         b.Prop("living.table", Living, new Vector3(66f, y, 39.4f), new Vector3(68f, y + 0.75f, 40.8f), "wood_polished");
-        b.Scenery("living.plate", Living, new Vector3(66.4f, y + 0.75f, 39.8f), new Vector3(66.8f, y + 0.78f, 40.2f), "dinner_plate", 0.4f);
+        b.Scenery("living.plate", Living, new Vector3(66.4f, y + 0.75f, 39.8f), new Vector3(66.8f, y + 0.78f, 40.2f), "plain_plate", 0.4f);
         b.Scenery("living.postcard", Living, new Vector3(67.3f, y + 0.75f, 39.9f), new Vector3(67.6f, y + 0.765f, 40.1f), "postcard_vienna", 0.3f);
         b.Prop("living.stool", Living, new Vector3(66.7f, y, 41.1f), new Vector3(67.2f, y + 0.45f, 41.6f), "wood_dark");
         b.Prop("living.stove", Living, new Vector3(70.4f, y, 38.05f), new Vector3(71.6f, y + 0.95f, 38.9f), "boiler_grey", 1.2f);

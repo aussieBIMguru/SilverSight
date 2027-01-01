@@ -1,6 +1,6 @@
 # R66: CARRIER
 
-*Briefed 1 Jan 2027 · Act Three, mission 1 · Unattended · Status: Built, reviewed and played once; waiting for Gavin to play it again · After [R65](R65_ACT_THREE_DESK.md), the dossier*
+*Briefed 1 Jan 2027 · Act Three, mission 1 · Unattended · Status: Built, reviewed and played twice ("pretty perfect") · After [R65](R65_ACT_THREE_DESK.md), the dossier*
 
 **◆** is Gavin's. **◇** is a default he can overrule.
 
@@ -175,6 +175,21 @@ Played by code after it: 12 of 12 on Agent, 9 of 12 on Secret Agent, 7 of 12 on 
 - A sailor who had seen the player coming could be beaten to death with the pistol, which breaks "spare the crew". One blow puts out anybody unarmed, and the last blow a guard can take puts him out and doesn't kill, in every mission (D-722).
 
 Played by code after it, 12 lives each: 12 finished on Agent, 9 on Secret Agent, 10 on Covert Agent, in 7 to 9½ minutes. First guesses all: the counts, where each lot starts, and how far down the deck each comes.
+
+### Second play (1 Jan 2027)
+
+"amazing work cluade, pretty perfect. very small nitpicks:"
+
+| In Gavin's words | Kind | What was done |
+|---|---|---|
+| "Maybe less darts to begin with, forced to usde them somewhat tactically and find spares at least, begin with 1 in chamber 9 spare maybe? or maybe less... 1 in chamber, 4 spare? Packs give you 3 more each?" | Tuning | 1 and 4, from 1 and 17. Packs hold 3, from 6, and there are four, from two: the engine room's stores, the first shower, the galley and the pilots' room (D-723). `LoadoutItem.Spare` sets it for this mission alone |
+| "the plates have meridian logos on them, lol" | Bug | They were the dinner plates from the Meridian's own table. A plain one with a blue line, here and in two other places that aren't theirs: AIRPORT's canteen and RETREAT's cabin |
+| "the stacked plates at dishwasher are weird, looks like plates on a box texture" | Bug | They were a box. Round piles now, with each plate's edge, in the galley, on the mess counter, and in a rack in place of a cupboard that had plates (the Meridian's again) printed on its front. The mess tables were printed with plates a metre wide; they have real ones, with knives and forks |
+| "there are signs from quills lab around the ship, and one to come see the zoo, lol" | Bug | They came from TRIAL and SUBWAY. Ten signs of the ship's own, an aircraft chart and a poster. A test keeps the others off |
+
+**Found on the way:** the crates that dressed the stores left no way past the end of the shelves. Moved, with a test.
+
+Played by code, 12 lives each: 11 on Agent, 7 on Secret Agent, 8 on Covert Agent, in 6½ to 9 minutes. At first it finished 1 to 4 on the harder two, because it shot whoever it saw. It was taught to leave alone anybody with their back turned, hit them from behind, and fetch the packs. The guards were not changed.
 
 ## Not seen or heard by Claude
 

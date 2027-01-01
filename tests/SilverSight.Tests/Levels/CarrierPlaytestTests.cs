@@ -6,6 +6,7 @@ using SilverSight.Sim.Core;
 using SilverSight.Sim.Input;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.Missions;
+using SilverSight.Sim.Weapons;
 using SilverSight.Sim.World;
 
 namespace SilverSight.Tests.Levels;
@@ -95,6 +96,59 @@ public sealed class CarrierPlaytestTests
         Assert.True(came, "never there");
         Assert.True(handed, $"never came over: at {body.Position}");
         Assert.Equal(Carrier.Island, level.Rooms[body.Room].Def.Id);
+    }
+
+    /// <summary>"Maybe less darts to begin with ... 1 in chamber, 4 spare? Packs give you 3 more each?"</summary>
+    [Fact]
+    public void DartsAreFew_AndThereAreMoreToFind()
+    {
+        GameSim sim = Bays.NewSim(World, Carrier.Bay, Difficulty.Find("agent"), seed: 3u);
+        WeaponSlot pistol = sim.Weapons.Slots[sim.Weapons.SlotOf("lullaby")];
+        Assert.Equal((1, 4), (pistol.Magazine, pistol.Reserve));
+
+        ItemDef[] packs = [.. Def.Items.Where(item => item.Weapon == "lullaby")];
+        Assert.Equal(4, packs.Length);
+        Assert.All(packs, pack => Assert.Equal(3, pack.Count));
+        foreach (ItemDef pack in packs)
+        {
+            int had = pistol.Reserve;
+            sim.Guards.Frozen = true;
+            sim.Player.Place(World, pack.Position with { Y = Def.Rooms.Single(room => room.Id == pack.Room).FloorY } + new Vector3(0f, 0f, pack.Id == "darts.berths" ? 0.3f : 0.9f), 0f);
+            for (int i = 0; i < 30 && pistol.Reserve == had; i++)
+            {
+                sim.Step(PlayerCommand.Idle with { Move = Vector2.UnitY }, 1f / 60f);
+            }
+
+            Assert.True(pistol.Reserve == had + 3, $"{pack.Id}: {had} and then {pistol.Reserve}, at {sim.Player.Position}");
+        }
+    }
+
+    /// <summary>"The plates have meridian logos on them" and "there are signs from quills lab around the ship, and one to come see the zoo": what hangs on a ship is a ship's. The first belonged wherever the Meridian do not eat.</summary>
+    [Fact]
+    public void WhatIsAboard_IsTheShipsOwn()
+    {
+        string[] quills = [.. Def.Props.Where(prop => prop.Texture != "notice_board" && prop.Texture.StartsWith("notice_", StringComparison.Ordinal)).Select(prop => $"{prop.Id}: {prop.Texture}")];
+        Assert.Empty(quills);
+
+        string[] elsewhere = ["dinner_plate", "china_cupboard","symbol_meridian", "poster_zoo", "poster_band", "poster_umbrella", "poster_haven", "photo_rescue", "postcard_vienna", "sign_canteen", "sign_staff_only"];
+        Assert.DoesNotContain(Def.Props, prop => elsewhere.Contains(prop.Texture));
+        Assert.DoesNotContain(Airport.Build().Props, prop => prop.Texture == "dinner_plate");
+        Assert.DoesNotContain(Retreat.Build().Props, prop => prop.Texture == "dinner_plate");
+    }
+
+    /// <summary>The crates put in the stores to dress them left no way between them and the end of the shelves: down that aisle and round to the desk.</summary>
+    [Fact]
+    public void TheStores_CanBeWalkedByEitherEndOfTheShelves()
+    {
+        GameSim sim = Bays.NewSim(World, Carrier.Bay, Difficulty.Find("agent"), seed: 3u);
+        sim.Guards.Frozen = true;
+        sim.Player.Place(World, new Vector3(14.8f, Carrier.EngineY, -222f), 0f);
+        for (int step = 0; step < 60; step++)
+        {
+            sim.Step(PlayerCommand.Idle with { Move = Vector2.UnitY }, 1f / 60f);
+        }
+
+        Assert.True(sim.Player.Position.Z < -224.2f, $"stopped at {sim.Player.Position}");
     }
 
     /// <summary>A curtain stops a body, and they were drawn nearly across: the darts left in the first shower could hardly be got at.</summary>

@@ -180,6 +180,11 @@ public static class Bays
             if (Arsenal.Find(item.Weapon) is WeaponDefinition weapon)
             {
                 WeaponDefinition given = Arsenal.Issued(weapon, item.Count);
+                if (item.Spare is int spare)
+                {
+                    given = given with { StartingReserve = spare };
+                }
+
                 loadout.Add(item.FormLocked ? given with { FormLocked = true } : given);
             }
         }

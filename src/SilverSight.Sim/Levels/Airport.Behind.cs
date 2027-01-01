@@ -28,7 +28,7 @@ public static partial class Airport
         // The canteen: breakfast, left where it was. Somebody who doesn't work here has scratched a ring on the wall.
         new Fitter(b, Canteen).Solid(105.4f, 58.8f, 110.9f, 59.5f, 1.05f, "metal_panel", 1.4f).Show(105.6f, 58.9f, 107f, 59.4f, 1.05f, 1.3f, "produce", 0.8f).Hang(Wall.South, 108.6f, 3.6f, 1.2f, 2.4f, "shelf_bar", 1.2f, 0.25f)
             .Table(105f, 53.2f, 0.5f, "maple_pale").Chair(104.1f, 53.2f).Chair(105.9f, 53.2f).Table(105f, 56.2f, 0.5f, "maple_pale").Chair(104.1f, 56.2f).Chair(105.9f, 56.2f).Table(101f, 57.4f, 0.5f, "maple_pale").Chair(101f, 58.3f)
-            .Show(104.8f, 53f, 105.2f, 53.4f, 0.74f, 0.77f, "dinner_plate", 0.4f).Show(104.8f, 56f, 105.2f, 56.4f, 0.74f, 0.77f, "dinner_plate", 0.4f)
+            .Show(104.8f, 53f, 105.2f, 53.4f, 0.74f, 0.77f, "plain_plate", 0.4f).Show(104.8f, 56f, 105.2f, 56.4f, 0.74f, 0.77f, "plain_plate", 0.4f)
             .Hang(Wall.West, 54f, 1.6f, 1f, 2.6f, "poster_tea").Hang(Wall.West, 58.6f, 0.7f, 1.3f, 2f, "symbol_scratched").Hang(Wall.East, 52.6f, 1.7f, 0f, 1.9f, "ticket_machine", 1.9f, 0.6f).Hang(Wall.North, 107f, 0.7f, 1.8f, 2.5f, "wall_clock");
 
         // Everything anybody ever left here, and one thing nobody did.

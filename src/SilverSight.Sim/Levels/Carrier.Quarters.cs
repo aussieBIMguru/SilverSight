@@ -36,7 +36,7 @@ public static partial class Carrier
             }
         }
 
-        alley.Show(-1.5f, -203f, -1.2f, -160f, 2.2f, 2.46f, "pipes", 0.9f).Hang(West, -179.4f, 0.9f, 1.1f, 1.8f, "fire_point", 1f).Hang(West, -186.2f, 1.1f, 1.2f, 1.9f, "notice_board", 1.1f).Hang(East, -193f, 0.5f, 1.3f, 1.8f, "notice_no_entry", 0.6f).Beacon(0f, 2.4f, -181.5f);
+        alley.Show(-1.5f, -203f, -1.2f, -160f, 2.2f, 2.46f, "pipes", 0.9f).Hang(West, -179.4f, 0.9f, 1.1f, 1.8f, "fire_point", 1f).Hang(West, -186.2f, 1.1f, 1.2f, 1.9f, "notice_board", 1.1f).Hang(East, -193f, 0.6f, 1.25f, 1.85f, "ship_sign_quiet", 0.6f).Beacon(0f, 2.4f, -181.5f);
         Locker(b, Cross, 8.2f, -159.7f, 10f, -159f);
         new RoomFitter(b, Cross).Solid(-8.4f, -159.7f, -7f, -158.9f, 1.15f, "crate_stencil", 1.2f).Lamp(RedLamp, 6f, (5f, -158.3f), (-5f, -158.3f)).Hang(North, 4f, 1f, 1.2f, 1.9f, "deck_plan", 1f).Beacon(2f, 2.4f, -158.2f);
         b.Button("alarm.cross", Cross, new Vector3(9.97f, LowY + 1.3f, -158f), ButtonAction.Alarm, "button_hurt");
@@ -113,11 +113,11 @@ public static partial class Carrier
         RoomFitter mess = new(b, Mess);
         foreach (float z in (float[])[-193.2f, -188f, -182.9f])
         {
-            mess.Table(7f, z - 0.45f, 14f, z + 0.45f, "place_setting", "metal_panel").Solid(7.2f, z - 1.15f, 13.8f, z - 0.8f, 0.45f, "maple_pale", 1f).Solid(7.2f, z + 0.8f, 13.8f, z + 1.15f, 0.45f, "maple_pale", 1f);
+            mess.Solid(7f, z - 0.45f, 14f, z + 0.45f, 0.78f, "metal_panel", 1.2f).Solid(7.2f, z - 1.15f, 13.8f, z - 0.8f, 0.45f, "maple_pale", 1f).Solid(7.2f, z + 0.8f, 13.8f, z + 1.15f, 0.45f, "maple_pale", 1f);
         }
 
-        mess.Solid(16.9f, -192f, 18f, -184f, 1.1f, "galley_front", 1.6f).Hang(North, 10f, 2.4f, 1.1f, 2.4f, "poster_zoo", 2f).Hang(North, 13.4f, 1f, 1.2f, 1.9f, "poster_tea", 1f).Hang(West, -184f, 1.2f, 1.2f, 2f, "duty_board", 1.2f)
-            .Hang(South, 14f, 1.5f, 1.2f, 1.9f, "sign_canteen", 1.5f).Lamp(WarmLamp, 9f, (10.5f, -191f), (10.5f, -184f)).Beacon(4.4f, 2.8f, -195.4f);
+        mess.Solid(16.9f, -192f, 18f, -184f, 1.1f, "galley_front", 1.6f).Hang(North, 10f, 1.3f, 1.1f, 2.4f, "poster_ship", 1.3f).Hang(North, 13.4f, 0.8f, 1.2f, 2f, "poster_tea", 0.8f).Hang(West, -184f, 1.2f, 1.2f, 2f, "duty_board", 1.2f)
+            .Hang(South, 14f, 0.8f, 1.2f, 2f, "ship_sign_mess", 0.8f).Lamp(WarmLamp, 9f, (10.5f, -191f), (10.5f, -184f)).Beacon(4.4f, 2.8f, -195.4f);
         Locker(b, Mess, 1.8f, -196f, 2.6f, -193.6f);
         Locker(b, Cabin, 1.8f, -170.7f, 2.6f, -169.1f);
         b.Button("alarm.mess", Mess, new Vector3(3.6f, LowY + 1.3f, -180.03f), ButtonAction.Alarm, "button_hurt");

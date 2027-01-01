@@ -74,6 +74,27 @@ public static partial class Carrier
     private static void Valve(RoomFitter room, float x, float up, float z, float towards) =>
         room.Show(MathF.Min(x, x + towards * 0.2f), z - 0.04f, MathF.Max(x, x + towards * 0.2f), z + 0.04f, up - 0.04f, up + 0.04f, "gun_steel", 0.4f).Show(MathF.Min(x + towards * 0.2f, x + towards * 0.25f), z - 0.24f, MathF.Max(x + towards * 0.2f, x + towards * 0.25f), z + 0.24f, up - 0.24f, up + 0.24f, "wheel_hub", 0.48f);
 
+    /// <summary>Plates in a pile, one put down a little off the rest: round, as near as boxes go (three, crossed), with the edge of every plate to be seen and the top one's face.</summary>
+    /// <param name="room">The room.</param>
+    /// <param name="x">The pile's middle.</param>
+    /// <param name="z">The pile's middle.</param>
+    /// <param name="up">How high over the floor it stands.</param>
+    /// <param name="plates">How many there are; an even number.</param>
+    private static void PlatePile(RoomFitter room, float x, float z, float up, int plates)
+    {
+        const float half = 0.13f, thick = 0.02f, askew = 0.012f;
+        float middle = up + plates / 2 * thick, top = up + plates * thick;
+        foreach ((float from, float to, float off) in ((float, float, float)[])[(up, middle, 0f), (middle, top, askew)])
+        {
+            foreach ((float wide, float deep) in ((float, float)[])[(half, half * 0.42f), (half * 0.74f, half * 0.74f), (half * 0.42f, half)])
+            {
+                room.Show(x + off - wide, z + off - deep, x + off + wide, z + off + deep, from, to, "plate_edges", thick * 8f);
+            }
+        }
+
+        room.Show(x + askew - half, z + askew - half, x + askew + half, z + askew + half, top, top + 0.006f, "plain_plate", half * 2f);
+    }
+
     private static void DressChainRoom(LevelBuilder b)
     {
         RoomFitter room = new(b, ChainRoom, More);
@@ -158,14 +179,14 @@ public static partial class Carrier
         RoomFitter fore = new(b, EnginesFore, More), aft = new(b, EnginesAft, More), walk = new(b, Catwalk, More);
         // Between the door from the chain room and the catwalk, as high as a man: to look out from behind, wherever the watchman on it is.
         fore.Solid(-4.6f, -233.7f, -4.2f, -229.2f, 2.1f, "relay_front", 2.1f);
-        fore.Hang(North, -7f, 5f, 2.3f, 2.9f, "pipes", 0.9f, 0.3f).Hang(North, -5f, 1f, 1.1f, 1.8f, "notice_eyes", 1f).Hang(West, -229f, 1f, 1.1f, 2f, "junction_box", 1f, 0.16f).Solid(2.9f, -233.6f, 3.9f, -232.9f, 0.9f, "drum", 0.9f);
-        aft.Hang(South, -1.8f, 1.1f, 1.1f, 1.9f, "deck_plan", 1.1f).Hang(South, 1.9f, 1.8f, 0.9f, 1.9f, "relay_front", 1.8f, 0.14f).Hang(West, -206.2f, 2.4f, 2.2f, 2.8f, "pipes", 0.9f, 0.3f).Hang(West, -206.2f, 0.9f, 1.1f, 1.8f, "fire_point", 0.9f).Hang(South, -5.9f, 1f, 1.2f, 1.9f, "notice_heads", 1f);
+        fore.Hang(North, -7f, 5f, 2.3f, 2.9f, "pipes", 0.9f, 0.3f).Hang(North, -5f, 0.7f, 1.2f, 1.9f, "ship_sign_ears", 0.7f).Hang(West, -229f, 1f, 1.1f, 2f, "junction_box", 1f, 0.16f).Solid(2.9f, -233.6f, 3.9f, -232.9f, 0.9f, "drum", 0.9f);
+        aft.Hang(South, -1.8f, 1.1f, 1.1f, 1.9f, "deck_plan", 1.1f).Hang(South, 1.9f, 1.8f, 0.9f, 1.9f, "relay_front", 1.8f, 0.14f).Hang(West, -206.2f, 2.4f, 2.2f, 2.8f, "pipes", 0.9f, 0.3f).Hang(West, -206.2f, 0.9f, 1.1f, 1.8f, "fire_point", 0.9f).Hang(South, -5.9f, 0.7f, 1.2f, 1.9f, "ship_sign_head", 0.7f);
         walk.Hang(West, -223.6f, 7f, 2.3f, 2.9f, "pipes", 0.9f, 0.3f).Hang(West, -213.4f, 7f, 2.3f, 2.9f, "pipes", 0.9f, 0.3f).Hang(West, -215.4f, 1f, 1.1f, 1.8f, "pump_gauges", 1f, 0.1f);
         Valve(walk, -12f, 1.2f, -224.8f, 1f);
         Valve(walk, -12f, 1.2f, -212f, 1f);
 
         RoomFitter stores = new(b, Stores, More);
-        stores.Solid(13.9f, -226f, 14.9f, -224.9f, 1f, "crate_wood", 1f).Solid(13.9f, -224.8f, 14.7f, -224f, 0.7f, "cargo_case", 0.8f).Solid(15f, -225.9f, 15.9f, -225.2f, 0.6f, "crate_metal", 0.8f).Show(14f, -225.8f, 14.7f, -225.1f, 1f, 1.6f, "crate_stencil", 0.7f)
+        stores.Solid(13.9f, -226f, 14.9f, -224.9f, 1f, "crate_wood", 1f).Solid(13.8f, -224.9f, 14.4f, -224.2f, 0.7f, "cargo_case", 0.7f).Solid(15f, -225.9f, 15.9f, -225.2f, 0.6f, "crate_metal", 0.8f).Show(14f, -225.8f, 14.7f, -225.1f, 1f, 1.6f, "crate_stencil", 0.7f)
             .Hang(North, 16.2f, 1.4f, 1.1f, 2f, "duty_board", 1.4f).Hang(South, 15.6f, 2.2f, 0.9f, 2.3f, "shelf_stores", 2f, 0.3f).Solid(18.1f, -221.2f, 18.95f, -219.8f, 1.3f, "filing_cabinet", 1.2f).Show(13.8f, -226f, 19f, -225.8f, 2.5f, 2.75f, "pipes", 0.8f).Show(15.3f, -223.85f, 16.1f, -223.3f, 2.1f, 2.5f, "cargo_case", 0.8f).Show(16.5f, -221.3f, 17.4f, -220.8f, 2.1f, 2.55f, "crate_wood", 0.9f);
     }
 
@@ -174,8 +195,8 @@ public static partial class Carrier
     {
         RoomFitter alley = new(b, Alley, More), cross = new(b, Cross, More);
         alley.Hang(West, -200.6f, 0.9f, 1f, 1.9f, "junction_box", 0.9f, 0.12f).Hang(East, -200.4f, 0.8f, 1.1f, 1.7f, "duty_board", 0.8f).Hang(West, -193.6f, 1.1f, 1f, 1.9f, "deck_plan", 1f).Hang(East, -184.4f, 0.8f, 1f, 1.9f, "fire_point", 0.9f).Hang(West, -172.6f, 0.9f, 1f, 1.9f, "junction_box", 0.9f, 0.12f)
-            .Hang(East, -171f, 1f, 1.1f, 1.9f, "poster_band", 1f).Hang(West, -166.6f, 0.9f, 1.1f, 1.8f, "lifebelt", 0.8f, 0.1f).Hang(East, -179f, 0.9f, 1.2f, 1.8f, "sign_canteen", 0.9f).Show(1.24f, -203f, 1.5f, -160f, 2.28f, 2.44f, "gun_steel", 0.8f).Show(-1.1f, -203f, -0.95f, -160f, 2.48f, 2.58f, "gun_steel", 0.8f);
-        cross.Hang(South, -5f, 1.4f, 1f, 1.9f, "notice_board", 1.1f).Hang(North, -3.4f, 0.9f, 1f, 1.9f, "junction_box", 0.9f, 0.12f).Hang(South, 4.2f, 0.8f, 1.1f, 1.8f, "fire_point", 0.8f).Hang(South, 7f, 1f, 1.1f, 1.9f, "lifebelt", 0.8f, 0.1f).Hang(West, -158.3f, 1f, 1.1f, 1.9f, "poster_umbrella", 1f)
+            .Hang(East, -171f, 0.8f, 1.1f, 1.9f, "aircraft_chart", 0.8f).Hang(West, -166.6f, 0.9f, 1.1f, 1.8f, "lifebelt", 0.8f, 0.1f).Hang(East, -179f, 0.7f, 1.15f, 1.85f, "ship_sign_mess", 0.7f).Show(1.24f, -203f, 1.5f, -160f, 2.28f, 2.44f, "gun_steel", 0.8f).Show(-1.1f, -203f, -0.95f, -160f, 2.48f, 2.58f, "gun_steel", 0.8f);
+        cross.Hang(South, -5f, 1.4f, 1f, 1.9f, "notice_board", 1.1f).Hang(North, -3.4f, 0.9f, 1f, 1.9f, "junction_box", 0.9f, 0.12f).Hang(South, 4.2f, 0.8f, 1.1f, 1.8f, "fire_point", 0.8f).Hang(South, 7f, 1f, 1.1f, 1.9f, "lifebelt", 0.8f, 0.1f).Hang(West, -158.3f, 0.8f, 1.1f, 1.9f, "poster_ship", 0.8f)
             .Show(-14f, -157.25f, 10f, -157f, 2.2f, 2.46f, "pipes", 0.9f);
     }
 
@@ -205,13 +226,13 @@ public static partial class Carrier
             }
         }
 
-        string[] pictures = ["poster_seaside", "poster_band", "postcard_vienna", "poster_tea", "photo_rescue"];
+        string[] pictures = ["poster_seaside", "painting_landscape", "aircraft_chart", "picture", "poster_ship"];
         for (int i = 0; i < 5; i++)
         {
             room.Hang(i % 2 == 0 ? West : East, -199.4f + i * 2.7f, 0.5f, 1.55f, 2.1f, pictures[i], 0.55f, 0.02f);
         }
 
-        room.Show(-16f, -203f, -15.7f, -184f, 2.7f, 2.95f, "pipes", 0.9f).Show(-12.9f, -203f, -12.5f, -184f, 2.85f, 3.1f, "vent_grille", 0.8f).Solid(-5.4f, -202.9f, -4.1f, -202.2f, 2f, "lockers", 2f).Hang(North, -10.6f, 1.2f, 1.1f, 1.9f, "duty_board", 1.2f).Hang(South, -10.6f, 0.9f, 1.1f, 1.8f, "notice_wires", 0.9f)
+        room.Show(-16f, -203f, -15.7f, -184f, 2.7f, 2.95f, "pipes", 0.9f).Show(-12.9f, -203f, -12.5f, -184f, 2.85f, 3.1f, "vent_grille", 0.8f).Solid(-5.4f, -202.9f, -4.1f, -202.2f, 2f, "lockers", 2f).Hang(North, -10.6f, 1.2f, 1.1f, 1.9f, "duty_board", 1.2f).Hang(South, -10.6f, 0.7f, 1.1f, 1.8f, "ship_sign_quiet", 0.7f)
             .Show(-13.3f, -200.8f, -12.1f, -187f, 0f, 0.014f, "cloth_slate", 1.2f);
     }
 
@@ -228,7 +249,7 @@ public static partial class Carrier
 
         room.Glow(-15.2f, 1.9f, -179f, WhiteLamp * 0.35f, 2.6f).Show(-16f, -183f, -15.84f, -175f, 0.45f, 0.58f, "pipes", 0.5f).Show(-4.24f, -183f, -4f, -175f, 2.3f, 2.48f, "pipes", 0.6f)
             .Solid(-10.5f, -180.2f, -10.1f, -176.9f, 0.45f, "maple_pale", 1f).Show(-10.45f, -179.6f, -10.15f, -179.1f, 0.45f, 0.58f, "cloth_white", 0.4f).Show(-10.4f, -178f, -10.15f, -177.6f, 0f, 0.26f, "ship_boot", 0.4f)
-            .Solid(-9.6f, -174.7f, -8.9f, -174.05f, 0.8f, "drum", 0.8f).Show(-8f, -179.4f, -6.8f, -178f, 0f, 0.012f, "puddle", 1.3f).Show(-14.6f, -180.9f, -13.4f, -179.9f, 0f, 0.012f, "puddle", 1.2f).Hang(South, -13.4f, 0.9f, 1.2f, 1.9f, "notice_shelf", 0.9f).Show(-16f, -183.7f, -4f, -183.45f, 2.7f, 2.95f, "pipes", 0.9f);
+            .Solid(-9.6f, -174.7f, -8.9f, -174.05f, 0.8f, "drum", 0.8f).Show(-8f, -179.4f, -6.8f, -178f, 0f, 0.012f, "puddle", 1.3f).Show(-14.6f, -180.9f, -13.4f, -179.9f, 0f, 0.012f, "puddle", 1.2f).Hang(South, -13.4f, 0.7f, 1.2f, 1.9f, "ship_sign_water", 0.7f).Show(-16f, -183.7f, -4f, -183.45f, 2.7f, 2.95f, "pipes", 0.9f);
     }
 
     private static void DressLaundry(LevelBuilder b)
@@ -247,7 +268,7 @@ public static partial class Carrier
         LaundryBin(room, -4.9f, -169.2f, "cloth_sky");
         room.Solid(-15.9f, -164.2f, -15.2f, -161.4f, 2.1f, "metal_panel", 1f).Show(-15.22f, -164.1f, -15.16f, -161.5f, 0.3f, 1f, "cloth_white", 0.7f).Show(-15.22f, -164.1f, -15.16f, -161.5f, 1.15f, 1.9f, "cloth_sky", 0.8f)
             .Solid(-10.2f, -161f, -8.4f, -160.2f, 0.9f, "metal_panel", 1f).Show(-10.1f, -160.95f, -8.5f, -160.25f, 0.9f, 0.98f, "cloth_white", 1f).Show(-10.1f, -160.4f, -8.5f, -160.2f, 0.98f, 1.5f, "gun_steel", 0.8f)
-            .Hang(East, -166f, 1f, 1.1f, 1.9f, "notice_lost", 1f).Hang(North, -10f, 1.1f, 1.1f, 1.9f, "notice_tray", 1.1f).Hang(East, -171.6f, 2.4f, 0.9f, 2.1f, "cloth_ink", 1f, 0.12f).Hang(East, -171.6f, 2.6f, 2.1f, 2.16f, "gun_steel", 1f, 0.16f).Show(-10.6f, -173.7f, -10.1f, -160f, 2.9f, 3.2f, "vent_grille", 1f);
+            .Hang(East, -166f, 0.9f, 1.1f, 2f, "duty_board", 0.9f).Hang(North, -10f, 0.8f, 1.1f, 1.9f, "ship_sign_pockets", 0.8f).Hang(East, -171.6f, 2.4f, 0.9f, 2.1f, "cloth_ink", 1f, 0.12f).Hang(East, -171.6f, 2.6f, 2.1f, 2.16f, "gun_steel", 1f, 0.16f).Show(-10.6f, -173.7f, -10.1f, -160f, 2.9f, 3.2f, "vent_grille", 1f);
     }
 
     private static void DressMess(LevelBuilder b)
@@ -257,7 +278,12 @@ public static partial class Carrier
         {
             // Legs and a rim, and on every table a jug, a sauce bottle, and somebody's tray.
             mess.Show(6.95f, z - 0.5f, 14.05f, z + 0.5f, 0.74f, 0.79f, "maple_pale", 1f).Show(8f, z - 0.08f, 8.16f, z + 0.08f, 0.79f, 1.02f, "gun_steel", 0.3f).Show(8.3f, z - 0.04f, 8.38f, z + 0.04f, 0.79f, 0.98f, "cloth_red", 0.2f).Show(12.4f, z - 0.08f, 12.56f, z + 0.08f, 0.79f, 1.02f, "gun_steel", 0.3f)
-                .Show(9.5f, z - 0.38f, 10f, z - 0.06f, 0.79f, 0.82f, "dinner_plate", 0.5f).Show(11f, z + 0.08f, 11.5f, z + 0.4f, 0.79f, 0.82f, "dinner_plate", 0.5f).Show(13f, z - 0.36f, 13.5f, z - 0.04f, 0.79f, 0.82f, "dinner_plate", 0.5f);
+                .Show(12.9f, z + 0.1f, 13.35f, z + 0.42f, 0.79f, 0.81f, "gun_steel", 0.6f);
+            foreach ((float x, float off) in ((float, float)[])[(7.5f, -0.24f), (9f, -0.22f), (9.7f, 0.25f), (10.8f, 0.22f), (11.6f, -0.24f), (12f, 0.24f), (13.12f, 0.26f)])
+            {
+                // A plate, and a fork and a knife to either side of it.
+                mess.Show(x - 0.13f, z + off - 0.13f, x + 0.13f, z + off + 0.13f, 0.81f, 0.822f, "plain_plate", 0.26f).Show(x - 0.18f, z + off - 0.09f, x - 0.16f, z + off + 0.09f, 0.79f, 0.8f, "gun_steel", 0.3f).Show(x + 0.16f, z + off - 0.09f, x + 0.18f, z + off + 0.09f, 0.79f, 0.8f, "gun_steel", 0.3f);
+            }
         }
 
         // Two of her frames come down through the room, each enough to stand behind.
@@ -266,13 +292,31 @@ public static partial class Carrier
             mess.Solid(5f, z - 0.24f, 5.48f, z + 0.24f, 3.2f, "haze_grey", 1f).Show(4.94f, z - 0.3f, 5.54f, z + 0.3f, 0f, 0.3f, "gun_steel", 0.8f).Show(4.98f, z - 0.26f, 5.5f, z + 0.26f, 1.15f, 1.3f, "hazard_stripes", 0.4f);
         }
 
-        mess.Show(4.9f, -196f, 5.6f, -180f, 2.9f, 3.2f, "haze_grey", 1f).Show(16.95f, -191.6f, 17.6f, -190.6f, 1.1f, 1.7f, "gun_steel", 0.6f).Show(17f, -189.6f, 17.7f, -186.6f, 1.1f, 1.24f, "produce", 1f).Show(17f, -185.8f, 17.6f, -184.8f, 1.1f, 1.42f, "dinner_plate", 0.5f).Hang(East, -188f, 7f, 1.9f, 2.5f, "shelf_goods", 1.6f, 0.4f)
-            .Show(16.9f, -192f, 17f, -184f, 1.1f, 1.16f, "gun_steel", 1f).Solid(2f, -182.4f, 2.7f, -181.6f, 0.85f, "drum", 0.85f).Hang(North, 5.6f, 1f, 1.3f, 2f, "wall_clock", 0.7f).Hang(South, 6.6f, 3f, 1.3f, 2.2f, "notice_board", 1.5f).Hang(West, -192.4f, 0.9f, 1.2f, 1.9f, "poster_umbrella", 0.9f).Show(1.8f, -180.4f, 18f, -180f, 2.7f, 3f, "pipes", 1f)
-            .Solid(16f, -195.9f, 17.9f, -195.1f, 1.9f, "china_cupboard", 1.9f);
+        mess.Show(4.9f, -196f, 5.6f, -180f, 2.9f, 3.2f, "haze_grey", 1f).Show(16.95f, -191.6f, 17.6f, -190.6f, 1.1f, 1.7f, "gun_steel", 0.6f).Show(17f, -189.6f, 17.7f, -186.6f, 1.1f, 1.24f, "produce", 1f).Hang(East, -188f, 7f, 1.9f, 2.5f, "shelf_goods", 1.6f, 0.4f)
+            .Show(16.9f, -192f, 17f, -184f, 1.1f, 1.16f, "gun_steel", 1f).Solid(2f, -182.4f, 2.7f, -181.6f, 0.85f, "drum", 0.85f).Hang(North, 5.6f, 1f, 1.3f, 2f, "wall_clock", 0.7f).Hang(South, 6.6f, 3f, 1.3f, 2.2f, "notice_board", 1.5f).Hang(West, -192.4f, 0.8f, 1.2f, 2f, "aircraft_chart", 0.8f).Show(1.8f, -180.4f, 18f, -180f, 2.7f, 3f, "pipes", 1f)
+            .Solid(16f, -196f, 17.9f, -195.3f, 0.9f, "metal_panel", 1f).Show(16f, -196f, 17.9f, -195.94f, 0.9f, 1.95f, "metal_panel", 1f).Show(16f, -196f, 17.9f, -195.45f, 1.38f, 1.42f, "gun_steel", 0.8f).Show(16f, -196f, 17.9f, -195.45f, 1.9f, 1.95f, "gun_steel", 0.8f)
+            .Show(16f, -196f, 16.05f, -195.45f, 0.9f, 1.95f, "gun_steel", 0.8f).Show(17.85f, -196f, 17.9f, -195.45f, 0.9f, 1.95f, "gun_steel", 0.8f);
+        foreach ((float x, float up, int plates) in ((float, float, int)[])[(16.3f, 0.9f, 16), (16.7f, 0.9f, 20), (17.1f, 0.9f, 12), (17.6f, 0.9f, 18), (16.4f, 1.42f, 14), (17f, 1.42f, 18), (17.4f, 1.42f, 8)])
+        {
+            // The rack they are kept in: the same plates again, on two shelves.
+            PlatePile(mess, x, -195.66f, up, plates);
+        }
 
         galley.Show(4.8f, -175.64f, 8.4f, -175.6f, 2.16f, 2.2f, "gun_steel", 0.6f).Hang(North, 5f, 2.6f, 0f, 1.9f, "shelf_goods", 1.9f, 0.4f).Hang(East, -175.4f, 3f, 1.4f, 2.3f, "shelf_stores", 1.6f, 0.3f).Solid(4.6f, -172f, 6.2f, -171f, 0.95f, "metal_panel", 1f).Show(4.7f, -171.9f, 5.3f, -171.3f, 0.95f, 1.3f, "gun_steel", 0.5f)
             .Solid(8.2f, -172f, 10.4f, -171.05f, 1.05f, "metal_panel", 1f).Show(8.3f, -172.04f, 9.2f, -172f, 0.25f, 0.8f, "gun_black", 0.8f).Show(8.45f, -172.06f, 9.05f, -172.03f, 0.38f, 0.66f, "flame_glow", 0.6f).Show(8.3f, -171.9f, 8.9f, -171.2f, 1.05f, 1.45f, "gun_steel", 0.5f).Show(9.4f, -171.8f, 10f, -171.2f, 1.05f, 1.3f, "gun_steel", 0.5f).Glow(8.8f, 0.7f, -172.6f, new Vector3(1f, 0.42f, 0.12f) * 0.5f, 2f)
-            .Solid(2f, -179.6f, 3.4f, -178.9f, 0.6f, "sandbags", 0.7f).Hang(South, 7.2f, 0.9f, 1.3f, 2f, "notice_kettle", 0.8f).Hang(West, -177f, 1f, 1.1f, 1.9f, "fire_point", 0.9f).Show(5.8f, -176.3f, 6.8f, -175.2f, 0.95f, 1.0f, "dinner_plate", 0.5f);
+            .Solid(2f, -179.6f, 3.4f, -178.9f, 0.6f, "sandbags", 0.7f).Hang(South, 7.2f, 0.7f, 1.3f, 2f, "ship_sign_hands", 0.7f).Hang(West, -177f, 1f, 1.1f, 1.9f, "fire_point", 0.9f);
+
+        // Clean plates: by the trays on the counter, and waiting on the galley's middle bench.
+        foreach ((float z, int plates) in ((float, int)[])[(-185.6f, 14), (-185.28f, 10), (-184.96f, 16)])
+        {
+            PlatePile(mess, 17.3f, z, 1.1f, plates);
+        }
+
+        foreach ((float x, float z, int plates) in ((float, float, int)[])[(6.02f, -176.25f, 12), (6.34f, -176.25f, 8), (6.02f, -175.93f, 6), (6.68f, -176.22f, 14)])
+        {
+            PlatePile(galley, x, z, 0.95f, plates);
+        }
+
         for (int i = 0; i < 5; i++)
         {
             // Pans on hooks over the middle bench.
@@ -290,7 +334,7 @@ public static partial class Carrier
     private static void DressCommand(LevelBuilder b)
     {
         RoomFitter passage = new(b, Passage, More);
-        passage.Hang(East, -153.6f, 0.9f, 1f, 1.9f, "junction_box", 0.9f, 0.12f).Hang(West, -148.6f, 0.9f, 1f, 1.8f, "fire_point", 0.9f).Hang(East, -140.6f, 1f, 1.1f, 1.9f, "duty_board", 1f).Hang(West, -129.8f, 0.9f, 1f, 1.9f, "junction_box", 0.9f, 0.12f).Hang(East, -125.4f, 0.9f, 1.1f, 1.8f, "lifebelt", 0.8f, 0.1f).Hang(West, -122.2f, 1f, 1.1f, 1.9f, "notice_staff", 1f).Show(-1.5f, -156.7f, -1.3f, -120f, 2.3f, 2.44f, "gun_steel", 0.8f);
+        passage.Hang(East, -153.6f, 0.9f, 1f, 1.9f, "junction_box", 0.9f, 0.12f).Hang(West, -148.6f, 0.9f, 1f, 1.8f, "fire_point", 0.9f).Hang(East, -140.6f, 1f, 1.1f, 1.9f, "duty_board", 1f).Hang(West, -129.8f, 0.9f, 1f, 1.9f, "junction_box", 0.9f, 0.12f).Hang(East, -125.4f, 0.9f, 1.1f, 1.8f, "lifebelt", 0.8f, 0.1f).Hang(West, -122.2f, 0.8f, 1.1f, 1.9f, "ship_sign_crew", 0.8f).Show(-1.5f, -156.7f, -1.3f, -120f, 2.3f, 2.44f, "gun_steel", 0.8f);
 
         RoomFitter operations = new(b, Operations, More);
         for (int i = 0; i < 4; i++)
@@ -318,16 +362,16 @@ public static partial class Carrier
             }
         }
 
-        computers.Show(-17.9f, -147.4f, -2f, -146.9f, 2.7f, 3.1f, "vent_grille", 1f).Show(-17.9f, -138.9f, -2f, -138.4f, 2.7f, 3.1f, "vent_grille", 1f).Hang(South, -6.6f, 2f, 0f, 2f, "vent_grille", 1.2f, 0.4f).Hang(South, -14.4f, 1.2f, 1.1f, 1.9f, "notice_wires", 1.2f).Hang(East, -141.4f, 2.4f, 0.5f, 2.2f, "relay_front", 1.7f, 0.25f).Hang(North, -16f, 1.6f, 1f, 2f, "blueprint", 1.4f)
+        computers.Show(-17.9f, -147.4f, -2f, -146.9f, 2.7f, 3.1f, "vent_grille", 1f).Show(-17.9f, -138.9f, -2f, -138.4f, 2.7f, 3.1f, "vent_grille", 1f).Hang(South, -6.6f, 2f, 0f, 2f, "vent_grille", 1.2f, 0.4f).Hang(South, -14.4f, 0.8f, 1.1f, 1.9f, "ship_sign_drinks", 0.8f).Hang(East, -141.4f, 2.4f, 0.5f, 2.2f, "relay_front", 1.7f, 0.25f).Hang(North, -16f, 1.6f, 1f, 2f, "blueprint", 1.4f)
             .Solid(-3.2f, -149.9f, -2f, -148.9f, 0.76f, "desk_green", 1f).Show(-2.9f, -149.7f, -2.3f, -149.3f, 0.76f, 1.2f, "terminal_night_glow", 0.6f).Show(-13.3f, -149.8f, -13.1f, -132.4f, 0f, 0.05f, "rubber_tyre", 0.5f).Show(-9.7f, -132.5f, -9.5f, -149.6f, 0f, 0.012f, "hazard_stripes", 0.5f);
 
-        new RoomFitter(b, ReadyRoom, More).Hang(South, -6.4f, 5f, 0.9f, 1.9f, "vest_orange", 0.8f, 0.16f).Hang(South, -6.4f, 5.2f, 1.9f, 1.97f, "gun_steel", 1f, 0.18f).Hang(South, -10.6f, 1.4f, 0.8f, 1.9f, "greatcoat", 1.1f, 0.14f).Hang(West, -125f, 1.2f, 1.1f, 2f, "plans_map", 1.2f).Hang(North, -10f, 1.2f, 1.1f, 1.9f, "deck_plan", 1.2f).Hang(North, -3.2f, 1f, 1.1f, 1.9f, "poster_haven", 1f)
+        new RoomFitter(b, ReadyRoom, More).Hang(South, -6.4f, 5f, 0.9f, 1.9f, "vest_orange", 0.8f, 0.16f).Hang(South, -6.4f, 5.2f, 1.9f, 1.97f, "gun_steel", 1f, 0.18f).Hang(South, -10.6f, 1.4f, 0.8f, 1.9f, "greatcoat", 1.1f, 0.14f).Hang(West, -125f, 1.2f, 1.1f, 2f, "plans_map", 1.2f).Hang(North, -10f, 1.2f, 1.1f, 1.9f, "deck_plan", 1.2f).Hang(North, -3.2f, 1f, 1.1f, 2.1f, "aircraft_chart", 1f)
             .Show(-8.3f, -128.8f, -7.9f, -128.4f, 0.78f, 0.98f, "helmet_steel", 0.4f).Show(-6.4f, -128.6f, -5.9f, -128.1f, 0.78f, 0.8f, "papers_loose", 0.5f).Show(-6.9f, -128.9f, -6.78f, -128.78f, 0.78f, 0.9f, "cloth_white", 0.2f).Solid(-8.2f, -130.1f, -5.8f, -129.7f, 0.45f, "cloth_slate", 0.8f).Solid(-3f, -125f, -1.9f, -124.1f, 0.95f, "crate_metal", 1f).Show(-12f, -131.7f, -1.8f, -131.45f, 2.75f, 3f, "pipes", 0.9f);
 
         new RoomFitter(b, Trunk, More).Hang(South, 1.5f, 1f, 1f, 1.9f, "junction_box", 1f, 0.14f).Hang(North, 5f, 1f, 1.1f, 1.8f, "fire_point", 0.9f).Hang(South, 7f, 1.2f, 1.1f, 1.9f, "deck_plan", 1.2f).Hang(North, 9.4f, 0.9f, 1.1f, 1.8f, "sign_stair_up", 0.8f).Show(-1.5f, -117.9f, 14f, -117.7f, 2.25f, 2.4f, "gun_steel", 0.8f);
 
         // The foot of the tower: what a deck party puts on, and where its chief stands.
         new RoomFitter(b, Island, More).Hang(North, 15.2f, 3.6f, 0.9f, 1.9f, "vest_yellow", 0.8f, 0.16f).Hang(North, 15.2f, 3.8f, 1.9f, 1.97f, "gun_steel", 1f, 0.18f).Solid(13f, -117.1f, 17f, -116.7f, 0.45f, "maple_pale", 1f).Show(13.3f, -117.05f, 13.6f, -116.75f, 0.45f, 0.71f, "ship_boot", 0.35f).Show(15.6f, -117.05f, 15.95f, -116.75f, 0.45f, 0.68f, "helmet_steel", 0.35f)
-            .Show(12.3f, -117.7f, 23.7f, -117.45f, 2.2f, 2.45f, "pipes", 0.8f).Hang(West, -111.9f, 0.7f, 1f, 1.9f, "junction_box", 0.8f, 0.12f).Show(22.8f, -114.5f, 23.1f, -114.1f, 0.95f, 1.18f, "wireless", 0.3f).Show(22.8f, -113.2f, 23.3f, -112.5f, 0.95f, 0.97f, "papers_loose", 0.5f).Show(12.4f, -113.55f, 13.3f, -112.45f, 0f, 0.012f, "hazard_stripes", 0.6f).Hang(South, 18.9f, 0.5f, 1.35f, 1.85f, "sign_staff_only", 0.5f);
+            .Show(12.3f, -117.7f, 23.7f, -117.45f, 2.2f, 2.45f, "pipes", 0.8f).Hang(West, -111.9f, 0.7f, 1f, 1.9f, "junction_box", 0.8f, 0.12f).Show(22.8f, -114.5f, 23.1f, -114.1f, 0.95f, 1.18f, "wireless", 0.3f).Show(22.8f, -113.2f, 23.3f, -112.5f, 0.95f, 0.97f, "papers_loose", 0.5f).Show(12.4f, -113.55f, 13.3f, -112.45f, 0f, 0.012f, "hazard_stripes", 0.6f).Hang(South, 18.9f, 0.5f, 1.35f, 1.85f, "ship_sign_deck", 0.5f);
     }
 }
