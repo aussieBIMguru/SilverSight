@@ -29,7 +29,7 @@ public sealed class ProvingBayTests
         Assert.Empty(problems);
         GameSim sim = Bays.NewSim(level, ProvingBay.Bay, Difficulty.SecretAgent);
         Assert.Equal([.. Arsenal.ActThree.Select(weapon => weapon.Id), "wren9", "longacre"], sim.Weapons.Slots.Select(slot => slot.Definition.Id));
-        Assert.Equal(9, sim.Guards.All.Count);
+        Assert.Equal(10, sim.Guards.All.Count);
         Assert.Equal(3, level.Figures.Count(one => one.Def.Guard?.Sword == true));
         Assert.Equal(2, sim.DroneGuns.Count);
         Assert.Equal(Enum.GetValues<Favour>().Order(), level.Def.Mission!.Favours!.Kinds.Order());
@@ -82,10 +82,82 @@ public sealed class ProvingBayTests
         }
     }
 
+    /// <summary>In from the dock, through both flooded passages by way of the air between them, out on the landing, and all the way back.</summary>
+    [Fact]
+    public void TheWater_IsSwumThereAndBack_OnABreathAStretch()
+    {
+        GameSim sim = Bays.NewSim(Build(out _), ProvingBay.Bay, Difficulty.SecretAgent);
+        sim.Guards.Frozen = true;
+        const float step = 1f / 60f;
+        sim.Player.Place(sim.Level, new System.Numerics.Vector3(5f, 0f, 11f), MathF.PI);
+        float least = GameSim.AirFullSeconds;
+
+        void Swim(float x, float z, float eyeY, float metres = 0.5f)
+        {
+            System.Numerics.Vector3 to = new(x, eyeY, z);
+            for (int i = 0; i < 60 * 25; i++)
+            {
+                System.Numerics.Vector3 way = to - sim.Player.Eye;
+                if (new System.Numerics.Vector2(way.X, way.Z).Length() < metres)
+                {
+                    return;
+                }
+
+                way = System.Numerics.Vector3.Normalize(way);
+                sim.Step(PlayerCommand.Idle with
+                {
+                    Move = System.Numerics.Vector2.UnitY,
+                    LookYaw = MathF.IEEERemainder(MathF.Atan2(-way.X, -way.Z) - sim.Player.Yaw, MathF.Tau), LookPitch = MathF.Asin(way.Y) - sim.Player.Pitch,
+                }, step);
+                least = MathF.Min(least, sim.BreathSeconds);
+            }
+
+            Assert.Fail($"Never came to ({x}, {z}): stopped at {sim.Player.Position} in {sim.Level.Rooms[sim.Player.Room].Def.Id}.");
+        }
+
+        void Breathe()
+        {
+            for (int i = 0; i < 60 * 5; i++)
+            {
+                sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Jump }, step);
+            }
+
+            Assert.Equal(GameSim.AirFullSeconds, sim.BreathSeconds);
+        }
+
+        void LeapOut(float x, float z)
+        {
+            sim.Step(PlayerCommand.Idle, step);
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Jump, Move = System.Numerics.Vector2.UnitY }, step);
+            Swim(x, z, 1.6f);
+            Assert.True(sim.Player.Grounded && !sim.Player.Swimming, $"Still in the water at {sim.Player.Position}.");
+        }
+
+        const float deep = ProvingBay.PoolY + 1.2f;
+        Swim(5f, 17.2f, deep);
+        Swim(-20.9f, 17.2f, deep);
+        Breathe();
+        Swim(-48.8f, 17.2f, deep);
+        Breathe();
+        Swim(-51.3f, 17.2f, ProvingBay.WaterY, 0.4f);
+        LeapOut(-54f, 17.2f);
+
+        Swim(-48.8f, 17.2f, deep);
+        Swim(-20.9f, 17.2f, deep);
+        Breathe();
+        Swim(5f, 17.2f, deep);
+        Breathe();
+        Swim(5f, 24f, ProvingBay.WaterY);
+        Assert.True(sim.Player.Grounded);
+        Assert.InRange(least, 20f, 32f);
+        Assert.Equal(100f, sim.Vitals.Health);
+    }
+
     [Fact]
     public void WhatActThreeDoes_IsHeard()
     {
-        foreach (string sound in new[] { Sounds.BodyDragged, Sounds.LockerShut, Sounds.SparrowComing, Sounds.EagleComing, Sounds.FavourRefused, Sounds.RadioVoice, Sounds.GrappleShot, Sounds.GrappleEnds })
+        Assert.Contains(Sounds.FortressLoops, loop => loop.Name == Sounds.UnderWater);
+        foreach (string sound in new[] { Sounds.BigSplash, Sounds.GoesUnder, Sounds.Gasp, Sounds.AirLow, Sounds.BodyDragged, Sounds.LockerShut, Sounds.SparrowComing, Sounds.EagleComing, Sounds.FavourRefused, Sounds.RadioVoice, Sounds.GrappleShot, Sounds.GrappleEnds })
         {
             Assert.Contains(Sounds.All, preset => preset.Name == sound);
         }

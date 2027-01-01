@@ -126,6 +126,9 @@ public readonly record struct HudState
     /// <summary>A count kept at the top of the view, in capitals (TRIAL's targets), or null.</summary>
     public string? Tally { get; init; }
 
+    /// <summary>How much of a breath the player has left, 0 to 1, or null with a full one: there is nothing to show until it has begun to go (R64).</summary>
+    public float? Breath { get; init; }
+
     /// <summary>How many favours the player's partner has left to do, or null where there is no partner to ask; and whether one can be asked for now.</summary>
     public int? Favours { get; init; }
 
@@ -590,6 +593,7 @@ public sealed class HudDirector
             WaitingSeconds = sim.Waiting?.Seconds ?? 0f,
             WaitingChance = sim.Waiting?.Chance,
             Tally = sim.PlayerDead ? null : sim.RoundShown,
+            Breath = sim.PlayerDead || sim.BreathSeconds >= GameSim.AirFullSeconds ? null : sim.BreathSeconds / GameSim.AirFullSeconds,
             Favours = sim.PlayerDead || sim.FavoursLeft < 0 ? null : sim.FavoursLeft,
             FavourReady = sim.FavourWait <= 0f,
             FavourList = sim.FavourListOpen ? sim.Level.Def.Mission?.Favours?.Kinds : null,

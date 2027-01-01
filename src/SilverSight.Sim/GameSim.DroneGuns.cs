@@ -336,7 +336,7 @@ public sealed partial class GameSim
         {
             Vector3 chest = Player.Position + Vector3.UnitY * (Player.Height * 0.62f);
             at = !PlayerDead && DroneGunSees(index, def, pivot, chest) ? chest : ViewEye;
-            return !PlayerDead && (at == chest || DroneGunSees(index, def, pivot, at));
+            return !PlayerDead && !Submerged && (at == chest || DroneGunSees(index, def, pivot, at));
         }
 
         // One at a time: whoever it has it keeps, until he is down or out of sight.

@@ -54,6 +54,12 @@ public sealed record RoomDef
     /// </summary>
     public bool SceneryInside { get; init; }
 
+    /// <summary>
+    /// The height of the water standing in the room, or null if it is dry (R64). Deep enough, it is swum in. Above the ceiling, the room is
+    /// flooded to the top; lower than the next room's, it holds a pocket of air. Not a tide (<see cref="TideDef"/>), which is only waded.
+    /// </summary>
+    public float? WaterY { get; init; }
+
     /// <summary>No ceiling: the sky shows, and nothing stops a jump.</summary>
     public bool OpenSky { get; init; }
 

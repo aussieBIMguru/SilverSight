@@ -202,6 +202,7 @@ public sealed partial class LevelView : IDisposable
         Projection = projection.ToXna();
 
         _portals.Flood(_level, _state, camera.Eye, camera.Room, view * projection);
+        _eyeUnderWater = camera.Room >= 0 && _level.Rooms[camera.Room].Def.WaterY is float surface && camera.Eye.Y < surface;
 
         Fog eyeFog = camera.Room >= 0
             ? Murky(_level.Rooms[camera.Room].Def.Fog.ToFog(), camera.Room)
@@ -456,7 +457,15 @@ public sealed partial class LevelView : IDisposable
 
     /// <summary>A room's fog with any steam in it, and any smoke in it or on the way to it.</summary>
     private Fog Murky(Fog own, int room) =>
-        Smoked(Filled(Filled(own, SteamColour, SteamEnd, _state.Steam[room]), GasColour, GasEnd, _state.Gas[room] * SteamClearSeconds), MathF.Max(_state.Smoke[room], _portals.VeilOver(room)));
+        _eyeUnderWater ? UnderWater : Smoked(Filled(Filled(own, SteamColour, SteamEnd, _state.Steam[room]), GasColour, GasEnd, _state.Gas[room] * SteamClearSeconds), MathF.Max(_state.Smoke[room], _portals.VeilOver(room)));
+
+    /// <summary>
+    /// What everything is seen through with the eye under water (R64): whatever room it is in, and whatever else hangs there. Near enough
+    /// to close in, and far enough to find the way on. First guesses.
+    /// </summary>
+    public static readonly Fog UnderWater = new(new Color(10, 46, 56), 0.5f, 15f);
+
+    private bool _eyeUnderWater;
 
     /// <summary>What comes out of a broken tank (FORTRESS): green, and close. First guesses.</summary>
     private static readonly Color GasColour = new(70, 168, 62);

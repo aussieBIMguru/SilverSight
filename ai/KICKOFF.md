@@ -83,7 +83,7 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R61](rounds/R61_RELEASE.md)** | Release 2.0.0: last fixes, a new licence, the README and the installer | Opus | Closed 31 Dec 2026, unattended. Pushing and publishing are Gavin's |
 | **[R62](rounds/R62_ARMOURY_THREE.md)** | Act Three's armoury: six weapons, helmets that stop a round, guards with swords, six new looks, in `--bay proving` | Opus | Built 1 Jan 2027, unattended; Gavin is to play it |
 | **[R63](rounds/R63_STEALTH_THREE.md)** | Stealth and favours: what guards newly notice, dragging bodies (all three acts), favours called in, the drone tank, grapples, the radio spoofer and the distance microphone | Opus | Built 1 Jan 2027, unattended; Gavin is to play it |
-| R64 | Swimming, last of the three | Opus | Next, unattended |
+| **[R64](rounds/R64_SWIMMING.md)** | Swimming, last of the three | Opus | Built 1 Jan 2027, unattended; Gavin is to play it |
 | R65 on | Act Three's missions, each to Gavin's own brief: [`ACT3.md`](ACT3.md) | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.

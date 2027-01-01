@@ -327,6 +327,14 @@ public enum SimEventKind
     GrappleFired,
     /// <summary>It has brought the player to where it goes.</summary>
     GrappleLanded,
+    /// <summary>The player has gone into deep water with a splash. Position is where, on its surface; Amount is how fast, in metres a second.</summary>
+    WentIn,
+    /// <summary>The water has closed over the player's eyes. Amount is the seconds of air they have.</summary>
+    WentUnder,
+    /// <summary>Their eyes are out of it again. Amount is the seconds of air they had left.</summary>
+    CameUp,
+    /// <summary>Their air is running out.</summary>
+    AirLow,
 }
 
 /// <summary>One event.</summary>

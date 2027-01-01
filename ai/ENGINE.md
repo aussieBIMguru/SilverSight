@@ -258,6 +258,14 @@ Numbers are first guesses, named at the top of each file. `--bay proving` has ev
 - **Drone tank** (`DroneGunDef.Round`, `GameSim.DroneTanks.cs`): a drone gun whose pivot and room move. Everything that asks where a drone gun is must ask `DroneGunPivot` and `DroneGunRoom`, never the definition. Guards don't walk round it.
 - **Grapples** (`GrappleDef`, `GameSim.Grapples.cs`): a hook and a landing place, one way. A level with one needs a test that it strands nobody.
 
+### As built (R64): swimming
+
+- **Water is a room's** (`RoomDef.WaterY`). Above the ceiling, the room is flooded; lower than the next room's, it holds a pocket of air. `LevelBuilder.Doorway` floods the way between two such rooms. Not the tide (`TideDef`).
+- **The body** (`PlayerBody.Swim.cs`) swims where the water over the ground is deeper than `SwimDepth`, and is as tall as somebody crouched. **Breath, hands, splashes and hiding** are `GameSim.Water.cs`.
+- **Drawn** by `WaterView` (both sides of the surface) and `LevelView.UnderWater` (one fog for everything, with the eye below).
+- Guards never step down into a pool with sheer sides, but would walk down a slope into one: keep slopes off their rounds. Thrown things and blasts take no notice of water.
+- A level with a flooded stretch needs a bot that swims it there and back on the air it has.
+
 ## 6. HUD
 
 - Drawn on a fixed low-res canvas over the scene, at full frame rate.

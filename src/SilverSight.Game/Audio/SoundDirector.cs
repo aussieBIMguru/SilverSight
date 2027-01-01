@@ -424,6 +424,7 @@ public sealed partial class SoundDirector : IDisposable
         HushRetreat();
         HushEscape();
         HushFortress();
+        HushWater();
         HushSurface();
         HushHaven();
         HushSpeech();
@@ -897,6 +898,7 @@ public sealed partial class SoundDirector : IDisposable
         HushRetreat();
         HushEscape();
         HushFortress();
+        HushWater();
         HushSurface();
         HushHaven();
 
@@ -925,6 +927,7 @@ public sealed partial class SoundDirector : IDisposable
         UpdateRetreat(sim, frameSeconds);
         UpdateEscape(sim, frameSeconds);
         UpdateFortress(sim, frameSeconds);
+        UpdateWater(sim, frameSeconds);
         UpdateSurface(sim, frameSeconds);
         UpdateHaven(sim, frameSeconds);
         UpdateMusicAndGear(sim, frameSeconds);

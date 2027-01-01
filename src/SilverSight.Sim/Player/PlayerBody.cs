@@ -9,7 +9,7 @@ namespace SilverSight.Sim.Player;
 /// The player's body: an upright cylinder that runs, crouches, makes a small jump, slides along walls, takes
 /// steps and ramps in its stride, climbs ladders and stands on props. Axes: +Y up; yaw 0 faces −Z.
 /// </summary>
-public sealed class PlayerBody
+public sealed partial class PlayerBody
 {
     /// <summary>Longest plan move made in one go, as a part of the radius; faster moves are split up.</summary>
     private const float SubstepFraction = 0.5f;
@@ -57,6 +57,7 @@ public sealed class PlayerBody
         Pitch = 0f;
         Velocity = Vector3.Zero;
         OnLadder = false;
+        Swimming = false;
         Height = PreviousHeight = _tuning.StandHeight;
         Room = level.FindRoom(position + Vector3.UnitY * 0.1f);
         if (Room >= 0)
@@ -104,6 +105,7 @@ public sealed class PlayerBody
         _previousStepOffset = _stepOffset;
         Grounded = false;
         OnLadder = false;
+        Swimming = false;
         Velocity = Vector3.Zero;
         int room = level.FindRoom(Position + offset + Vector3.UnitY * 0.1f, Room, belowFloor);
         if (room < 0)
@@ -273,7 +275,14 @@ public sealed class PlayerBody
 
             planVelocity = wish * _tuning.WalkSpeed;
         }
-        else
+
+        Swimming = !OnLadder && InDeepWater(level, plan, feet, rise);
+        if (Swimming)
+        {
+            Grounded = false;
+            Stroke(command, wish, level.Rooms[Room].Def.WaterY!.Value, feet, jumpPressed, stepSeconds, ref planVelocity, ref rise);
+        }
+        else if (!OnLadder)
         {
             float speed = Crouched ? _tuning.CrouchSpeed : command.IsHeld(CommandButtons.Walk) ? _tuning.WalkSpeed : _tuning.RunSpeed;
             speed *= SpeedScale;
@@ -339,13 +348,26 @@ public sealed class PlayerBody
 
         if (!Grounded)
         {
-            if (!OnLadder)
+            if (!OnLadder && !Swimming)
             {
                 rise = MathF.Max(rise - _tuning.Gravity * stepSeconds, -_tuning.TerminalSpeed);
             }
 
             feet += rise * stepSeconds;
-            if (feet <= support)
+            if (Swimming && level.Rooms[Room].Def.WaterY is float surface && feet > surface - _tuning.FloatDepth)
+            {
+                // No higher than afloat: it takes a leap, a ladder or the shallows to get out.
+                feet = surface - _tuning.FloatDepth;
+                rise = MathF.Min(rise, 0f);
+            }
+
+            if (Swimming && feet <= support)
+            {
+                // Along the bottom, still swimming.
+                feet = support;
+                rise = MathF.Max(rise, 0f);
+            }
+            else if (feet <= support)
             {
                 if (rise < -1f)
                 {
@@ -398,7 +420,8 @@ public sealed class PlayerBody
     /// <summary>Crouches while the button is held; stands again only where there is room.</summary>
     private void UpdateStance(Level level, in PlayerCommand command, Vector2 plan, float feet, float stepSeconds)
     {
-        float target = command.IsHeld(CommandButtons.Crouch) ? _tuning.CrouchHeight : _tuning.StandHeight;
+        // Swimming, the legs trail behind: no taller than somebody crouched.
+        float target = Swimming || command.IsHeld(CommandButtons.Crouch) ?_tuning.CrouchHeight : _tuning.StandHeight;
         if (target > Height)
         {
             float headroom = _collider.Headroom(level, plan, feet, Shape, Room) - feet;

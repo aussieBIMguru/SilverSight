@@ -113,7 +113,7 @@ public sealed class CountdownFuelTests(ITestOutputHelper output)
         MethodInfo explode = typeof(GameSim).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic).Single(method => method.Name == "Explode" && method.GetParameters()[0].ParameterType == typeof(Blast).MakeByRefType());
         for (int i = 0; i < 20; i++)
         {
-            strike.Invoke(sim, [hit, true]);
+            strike.Invoke(sim, [hit, true, null]);
         }
 
         Blast blast = new(middle + Vector3.UnitY * 0.8f, sim.Player.Room, 4f, 1f);

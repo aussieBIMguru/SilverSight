@@ -217,6 +217,9 @@ public sealed partial class LevelBuilder
                     Fog = a.Def.Fog,
                     LightCell = a.Def.LightCell,
                     TextureMetres = a.Def.TextureMetres,
+
+                    // Between two flooded rooms the way through is flooded too, as high as the higher of them.
+                    WaterY = a.Def.WaterY is float waterA && b.Def.WaterY is float waterB ? MathF.Max(waterA, waterB) : null,
                 };
 
                 if (door is null)

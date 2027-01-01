@@ -1,6 +1,6 @@
 # SilverSight: Act Three, the plan
 
-*Version 0.2 · 1 Jan 2027 · Owner: Gavin Nicholls · Sixteen missions and a bonus one. **Spoilers for the whole game.** The new rules are being built in a test bay (R62 to R64); no mission is.*
+*Version 0.2 · 1 Jan 2027 · Owner: Gavin Nicholls · Sixteen missions and a bonus one. **Spoilers for the whole game.** The new rules are built, in a test bay (`--bay proving`, R62 to R64); no mission is.*
 
 **◆** is Gavin's. **◇** is Claude's suggestion, which he can overrule. The epilogue this follows from is in [`ACT2_STORY.md`](ACT2_STORY.md) §5.
 

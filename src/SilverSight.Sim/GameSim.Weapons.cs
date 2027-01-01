@@ -278,7 +278,7 @@ public sealed partial class GameSim
                 Guards.OnRoundPassed(origin, worldHit.Point, struck: -1);
             }
 
-            StrikeWorld(worldHit);
+            StrikeWorld(worldHit, from: origin);
             if (worldHit.Kind == RayHitKind.Prop && IsTank(worldHit.Index))
             {
                 BreakTank(worldHit.Index);

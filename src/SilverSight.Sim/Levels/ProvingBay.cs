@@ -6,11 +6,12 @@ namespace SilverSight.Sim.Levels;
 /// <summary>
 /// The test bay for Act Three (R62; ai/ACT3.md): a lobby, a gallery where the new people stand to be looked
 /// at, a hall of guards with swords and helmets, two decks with a gap between them to shoot across, and a
-/// room of electronics for the pulse disc. R63 and R64 add to it.
+/// room of electronics for the pulse disc. R63 adds the yard, and R64 the water.
 /// </summary>
 /// <remarks>
 /// X runs east, Z south. The gallery is west of the lobby and the swords east of it; the decks run north, and
 /// the electronics room lies along the east of them, so that it is the way round to the far deck.
+/// The water is south of the lobby, and runs west from its pool.
 /// </remarks>
 public static class ProvingBay
 {
@@ -80,6 +81,7 @@ public static class ProvingBay
         b.Device(new DeviceDef { Id = "proving.camera", Room = electronics, Position = new Vector3(20f, 2.7f, -6f), Kind = DeviceKind.Camera, YawDegrees = 90f, SweepDegrees = 50f, RangeMetres = 9f });
         b.Device(new DeviceDef { Id = "proving.mic", Room = electronics, Position = new Vector3(10.4f, 2.6f, -9f), Kind = DeviceKind.Microphone });
         Yard(b, near);
+        Water(b, lobby);
         b.Pad("pad.electronics", electronics, new Vector3(13f, 0f, -12f), 0f);
         b.Pad("pad.far", far, new Vector3(5f, 0f, -24f), 180f);
         b.Mission = new MissionDef("PROVING")
@@ -110,6 +112,51 @@ public static class ProvingBay
 
         problems = b.Problems;
         return b.Build();
+    }
+
+    /// <summary>The bottom of the bay's water, the height of its surface, and of the surface in the pocket of air half way.</summary>
+    public const float PoolY = -4f, WaterY = -0.3f, PocketWaterY = -2f;
+
+    private static readonly Vector3 UnderLamp = new(0.45f, 0.75f, 0.85f);
+
+    /// <summary>
+    /// The water (R64), south of the lobby: a dock, a pool with a ladder and a shelf to wade out on, a flooded passage west with a pocket
+    /// of air half way, and a landing at the end that there is no other way to, with a man on it who doesn't expect anybody.
+    /// </summary>
+    private static void Water(LevelBuilder b, string lobby)
+    {
+        RoomLook tiled = new("concrete_wall", "floor_tiles", "concrete_wall");
+        RoomDef Wet(RoomDef room) => room with { Ambient = Grey * 0.7f, WaterY = WaterY };
+        RoomDef Flooded(RoomDef room) => room with { Ambient = Grey * 0.55f, WaterY = WaterY };
+        string dock = b.Box("dock", 0f, 8.2f, 10f, 12.2f, 0f, Top, tiled, Lit);
+        string pool = b.Box("pool", 0f, 12.2f, 10f, 22.2f, PoolY, Top, tiled, Wet);
+        string shelf = b.Box("shelf", 0f, 22.2f, 10f, 25.2f, -1.1f, Top, tiled, Wet);
+        string passage = b.Box("passage.1", -18.2f, 15.7f, -0.2f, 18.7f, PoolY, -1.6f, tiled, Flooded);
+        string pocket = b.Box("pocket", -23.4f, 15.2f, -18.4f, 19.2f, PoolY, -0.5f, tiled, room => room with { Ambient = Grey * 0.7f, WaterY = PocketWaterY });
+        string further = b.Box("passage.2", -45.6f, 15.7f, -23.6f, 18.7f, PoolY, -1.6f, tiled, Flooded);
+        string basin = b.Box("basin", -51.8f, 14.2f, -45.8f, 20.2f, PoolY, Top, tiled, Wet);
+        string landing = b.Box("landing", -61.8f, 14.2f, -51.8f, 20.2f, 0f, Top, tiled, Lit);
+        b.Doorway(lobby, dock, new Vector2(2f, 8.1f), 1.4f, 2.2f, Plain, Swing);
+        b.Link(dock, pool);
+        b.Link(pool, shelf);
+        b.Doorway(pool, passage, new Vector2(-0.1f, 17.2f), 1.8f, 2f, tiled);
+        b.Doorway(passage, pocket, new Vector2(-18.3f, 17.2f), 1.8f, 2f, tiled);
+        b.Doorway(pocket, further, new Vector2(-23.5f, 17.2f), 1.8f, 2f, tiled);
+        b.Doorway(further, basin, new Vector2(-45.7f, 17.2f), 1.8f, 2f, tiled);
+        b.Link(basin, landing);
+        b.Ladder("pool.ladder", pool, new Vector2(6.6f, 12.2f), new Vector2(7.4f, 12.2f), PoolY, 0f, "ladder");
+
+        foreach ((string room, float x, float z) in new[] { (dock, 5f, 10.2f), (pool, 5f, 17.2f), (shelf, 5f, 23.7f), (basin, -48.8f, 17.2f), (landing, -56.8f, 17.2f) })
+        {
+            b.Lamp($"lamp.{room}", room, new Vector3(x, Top - 0.05f, z), Lamp, 10f);
+        }
+
+        foreach ((string room, float x, float y) in new[] { (passage, -5f, -1.65f), (passage, -13f, -1.65f), (pocket, -20.9f, -0.55f), (further, -29f, -1.65f), (further, -39f, -1.65f) })
+        {
+            b.Lamp($"lamp.{room}.{-x:0}", room, new Vector3(x, y, 17.2f), UnderLamp, 7f, breakable: false);
+        }
+
+        Guard(b, "landing.guard", landing, new Vector3(-58f, 0f, 17.2f), 90f, sword: false);
     }
 
     private const float LedgeY = 3.2f, TankPivotY = 0.85f;

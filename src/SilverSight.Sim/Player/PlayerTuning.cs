@@ -82,6 +82,27 @@ public sealed record PlayerTuning
     /// <summary>Seconds after jumping off before a ladder can be caught again.</summary>
     public float LadderRegrabSeconds { get; init; } = 0.4f;
 
+    /// <summary>Swimming speed in metres per second, any way at all, and how fast it changes (R64). Walk held halves it.</summary>
+    public float SwimSpeed { get; init; } = 2.6f;
+
+    /// <inheritdoc cref="SwimSpeed"/>
+    public float SwimAcceleration { get; init; } = 9f;
+
+    /// <summary>Water deeper than this over the ground is swum in, in metres; somebody swimming stands up again once it is no deeper than <see cref="StandDepth"/>.</summary>
+    public float SwimDepth { get; init; } = 1.3f;
+
+    /// <inheritdoc cref="SwimDepth"/>
+    public float StandDepth { get; init; } = 0.9f;
+
+    /// <summary>How far under the surface the feet are, drawn up, when the eyes are just out of it, in metres.</summary>
+    public float FloatDepth { get; init; } = 0.7f;
+
+    /// <summary>How far down somebody afloat must look for going forward to be a dive, in radians.</summary>
+    public float DivePitch { get; init; } = 0.45f;
+
+    /// <summary>How high a leap out of the water lifts the feet, in metres: enough for an edge a little above it.</summary>
+    public float LeapHeight { get; init; } = 1.3f;
+
     /// <summary>How quickly the eye catches up after a step, per second. Higher is snappier.</summary>
     public float StepSmoothing { get; init; } = 16f;
 

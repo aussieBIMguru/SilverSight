@@ -8,7 +8,8 @@ Starting a round picks from here; closing one and play-testing add to it. Delete
 
 - **BlitzKrieg holds nothing** in the gallery of `--bay proving`, and is no taller or broader than anybody. Two Kriegs and a bigger build go with the mission he arrives in.
 - **A remark from Quill** the first time a round rings off a helmet (R62): needs a mission with Quill in it, and a clip.
-- **For the release that has Act Three in it:** the README's controls need dragging a body, the favour key and the block (R62, R63).
+- **For the release that has Act Three in it:** the README's controls need dragging a body, the favour key, the block and swimming (R62 to R64).
+- **Under water** (R64), before DEPTHS: other sounds are not muffled, there are no bubbles, and grenades, stars and blasts act as if it were air. Nobody else can swim.
 - **Favours that can't come are refused in words only** (R63): no voice clips, and none for the lines the distance microphone hears. It makes no sound of its own either.
 - **Guards don't walk round a drone tank** (R63). A mission should keep their rounds off its tracks, or this be mended first.
 - **Guards in crowded rooms.** They look for a way round the first 48 things in a room, scenery included, and walk into the rest. `LevelDef.WaysRoundSolidFirst` mends it and only SURFACE has it, since it makes UNDERWORKS, AIRPORT and QUARRY harder than they were passed at (D-524).

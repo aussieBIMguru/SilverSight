@@ -59,8 +59,43 @@ public sealed partial class SoundDirector
                 case SimEventKind.GrappleLanded:
                     _player.Play(Sounds.GrappleEnds, 1f);
                     break;
+
+                case SimEventKind.WentIn:
+                    _player.Play(Sounds.BigSplash, 1f);
+                    break;
+
+                case SimEventKind.WentUnder:
+                    _player.Play(Sounds.GoesUnder, 0.8f);
+                    break;
+
+                case SimEventKind.CameUp:
+                    // A gasp only from somebody who needed one.
+                    _player.Play(simEvent.Amount <GameSim.AirFullSeconds * GaspBelow ? Sounds.Gasp : Sounds.GoesUnder, 0.8f);
+                    break;
+
+                case SimEventKind.AirLow:
+                    _player.Play(Sounds.AirLow, 1f);
+                    break;
             }
         }
+    }
+
+    /// <summary>The share of a breath left below which coming up is a gasp, and how loud the hush under the water is. First guesses.</summary>
+    public const float GaspBelow = 0.75f, UnderWaterVolume = 0.6f;
+
+    private float _underWater;
+
+    /// <summary>The hush that is all there is to hear under water, come and gone as the head goes in and out of it.</summary>
+    private void UpdateWater(GameSim sim, float frameSeconds)
+    {
+        _underWater += ((sim.Submerged ? 1f : 0f) - _underWater) * (1f - MathF.Exp(-LoopEase * 3f * frameSeconds));
+        _player.SetLoop(Sounds.UnderWater, _underWater * UnderWaterVolume * _duck);
+    }
+
+    private void HushWater()
+    {
+        _underWater = 0f;
+        _player.SetLoop(Sounds.UnderWater, 0f);
     }
 
     /// <summary>How loud a partner's tune is. A first guess.</summary>

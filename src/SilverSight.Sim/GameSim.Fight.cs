@@ -112,7 +112,7 @@ public sealed partial class GameSim
 
             if (hitWorld)
             {
-                StrikeWorld(worldHit, byGuard: true);
+                StrikeWorld(worldHit, byGuard: true, shot.Origin);
             }
         }
 
@@ -122,7 +122,8 @@ public sealed partial class GameSim
     /// <summary>A bullet lands on the world: a mark and a sound, and a lamp or an alarm button it hits is broken.</summary>
     /// <param name="hit">What it struck.</param>
     /// <param name="byGuard">True when it was not the player's round: whatever that sets off is not the player's doing either (a tank, FORTRESS).</param>
-    private void StrikeWorld(in RayHit hit, bool byGuard = false)
+    /// <param name="from">Where it was fired from, if known: a round into a pool splashes where it went in, not over what it would have struck below.</param>
+    private void StrikeWorld(in RayHit hit, bool byGuard = false, Vector3? from = null)
     {
         string texture = Level.TextureAt(hit);
         SurfaceKind surface = Surfaces.IsWater(texture) ? SurfaceKind.Water : Surfaces.FromTexture(texture);
@@ -131,6 +132,12 @@ public sealed partial class GameSim
         {
             // The ground is under the tide: what is seen and heard is the round going into the water over it.
             (struck.Y, texture, surface) = (TideY, Surfaces.TideTexture, SurfaceKind.Water);
+        }
+
+        if (from is Vector3 origin && hit.Room >= 0 && Level.Rooms[hit.Room].Def.WaterY is float over && struck.Y < over && origin.Y > over)
+        {
+            struck = Vector3.Lerp(origin, struck, (origin.Y - over) / (origin.Y - struck.Y));
+            (texture, surface) = (Surfaces.TideTexture, SurfaceKind.Water);
         }
 
         int door = hit.Kind == RayHitKind.Door ? hit.Index : -1;
@@ -251,6 +258,12 @@ public sealed partial class GameSim
     private bool RayHitsPlayer(Vector3 origin, Vector3 direction, float within, out float at)
     {
         at = float.MaxValue;
+        if (Submerged)
+        {
+            // A round goes no distance in water (R64).
+            return false;
+        }
+
         float radius = Player.Tuning.Radius * HitShareOfRadius;
         float bottom = Player.Position.Y, top = Player.Position.Y + Player.Height;
 

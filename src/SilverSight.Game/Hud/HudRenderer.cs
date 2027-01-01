@@ -190,6 +190,11 @@ public sealed partial class HudRenderer
             canvas.Text(_text, x, Margin, Ink);
         }
 
+        if (state.Breath is float breath && state.Screen == HudScreen.None)
+        {
+            DrawBreath(canvas, breath);
+        }
+
         if (state.Favours is int favours && state.Screen == HudScreen.None)
         {
             DrawFavours(canvas, state, favours);

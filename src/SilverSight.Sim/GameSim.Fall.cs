@@ -25,6 +25,13 @@ public sealed partial class GameSim
             _placedBefore = Player.TimesPlaced;
         }
 
+        if (Player.Swimming)
+        {
+            // Water breaks a fall, however far (R64).
+            _fallFromY = y;
+            return;
+        }
+
         if (!Player.Grounded && !Player.OnLadder)
         {
             _fallFromY = MathF.Max(_fallFromY, y);

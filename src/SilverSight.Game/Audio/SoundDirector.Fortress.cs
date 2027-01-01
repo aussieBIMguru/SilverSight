@@ -20,6 +20,7 @@ public static partial class Sounds
     [
         new LoopPreset(DroneWhine, 2f) { Tones = [(415f, 0.3f), (622f, 0.22f), (831f, 0.14f), (104f, 0.3f)], Noise = 0.35f, NoiseLowpass = 1800f, Swells = 36, SwellDepth = 0.35f, Volume = 0.6f },
         new LoopPreset(TankHum, 2f) { Tones = [(58f, 0.5f), (116f, 0.3f), (174f, 0.12f)], Noise = 0.3f, NoiseLowpass = 700f, Swells = 14, SwellDepth = 0.4f, Volume = 0.7f },
+        new LoopPreset(UnderWater, 4f) { Tones = [(47f, 0.4f), (71f, 0.25f)], Noise = 0.5f, NoiseLowpass = 380f, Swells = 2, SwellDepth = 0.35f, Volume = 0.7f },
     ];
 
     /// <summary>A drone tank's motors and tracks (R63). A loop.</summary>

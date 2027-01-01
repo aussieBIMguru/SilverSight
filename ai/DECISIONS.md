@@ -676,3 +676,8 @@ Judgement calls, newest at the bottom. To change one, add a new row and mark the
 | D-668 | 1 Jan 2027 | R63 | What is the drone tank? | HAVEN's drone gun on tracks, with a plate that stops bullets; blasts hurt it, a pulse stops it for 10 s, and it tells the guards near it | One machine to understand, in two kinds | Claude ◇ |
 | D-669 | 1 Jan 2027 | R63 | What do grapples need? | No tool: a marked point, Use, one way | They are part of the level, like a ladder | Claude ◇ |
 | D-670 | 1 Jan 2027 | R63 | How many favours has the test level? | Nine, one of each kind, whatever the clearance | So that each can be tried in one go; missions keep 4, 3 and 2 | Claude ◇ |
+| D-671 | 1 Jan 2027 | R64 | How is water to swim in described? | It belongs to a room (`RoomDef.WaterY`), with its own surface height. CAVES' tide stays as it is, waded and never swum | Flooded corridors and air pockets are then just rooms | Claude ◇ |
+| D-672 | 1 Jan 2027 | R64 | How do you swim? | Look and push forward; Jump rises, Crouch sinks; a fresh Jump at the surface leaps out | No new key | Claude ◇ |
+| D-673 | 1 Jan 2027 | R64 | What is in your hands in the water? | The harpoon gun, by itself, if you carry one; otherwise nothing. What you held comes back on getting out | Nobody is caught under there with a gun that won't fire | Claude ◇ |
+| D-674 | 1 Jan 2027 | R64 | What do guards know of a swimmer? | Nothing while the head is under, and no round reaches them. Going in is heard by how hard it is done; a ladder is silent | Water is a hiding place that costs breath | Claude ◇ |
+| D-675 | 1 Jan 2027 | R64 | What happens when the air runs out? | 12 health a second until you breathe; a full breath comes back in 2 s | Long enough to reach air if you were nearly there | Claude ◇ |

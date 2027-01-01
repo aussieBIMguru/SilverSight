@@ -293,7 +293,9 @@ public sealed partial class GameSim
         StepLean(input, stepSeconds);
         Player.SpeedScale = (1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom) * WadeScale
             * (Weapons.Phase == WeaponPhase.Holstered ? 1f : Weapons.Current?.Definition.CarryScale ?? 1f);
-        acted = WhileDragging(acted);
+        acted = HandsInWater(WhileDragging(acted));
+        bool wasSwimming = Player.Swimming;
+        float falling = -Player.Velocity.Y;
         if (Jumping)
         {
             StepJump(command.Buttons, stepSeconds);
@@ -312,6 +314,8 @@ public sealed partial class GameSim
             WatchTheEdge(command.Buttons);
             StepFall();
         }
+
+        StepWater(stepSeconds, wasSwimming, falling);
 
         // After the player has moved, and in place of their moving once they are aboard.
         StepBoarding(stepSeconds);
@@ -564,7 +568,7 @@ public sealed partial class GameSim
         bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing or WeaponPhase.Changing && Weapons.Current?.Definition.Kind != WeaponKind.Tool;
         return new PlayerSeen(
             Player.Position, ViewEye, Player.Height, Player.Room, new Vector2(velocity.X, velocity.Z).Length(),
-            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown && !Jumping && !Boarded && !RopingIn && !Captive && !InScene && RampStage is not (RampStage.Running or RampStage.Landed or RampStage.Over), MathF.Abs(Lean) > 0.3f, Weapons.OpeningAGun);
+            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown && !Submerged && !Jumping && !Boarded && !RopingIn && !Captive && !InScene && RampStage is not (RampStage.Running or RampStage.Landed or RampStage.Over), MathF.Abs(Lean) > 0.3f, Weapons.OpeningAGun);
     }
 
     /// <summary>
