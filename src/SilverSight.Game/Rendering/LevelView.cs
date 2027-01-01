@@ -109,7 +109,8 @@ public sealed partial class LevelView : IDisposable
         _textures = textures;
         _level = level;
         _state = state;
-        _sky = new SkyView(device, level.Def.Sky, textures)
+        _lightChanges = new LightChanges(level, state);
+        _sky =new SkyView(device, level.Def.Sky, textures)
         {
             WhiteoutColour = new Color((level.Def.Blizzard?.White ?? N.Vector3.One).ToXna()),
             Blast = level.Def.Mission?.Ramp is SilverSight.Sim.World.RampDef ramp ? new BlastView(device) { Lands = ramp.Lands.ToXna(), WaveSpeed = ramp.WaveSpeed } : null,

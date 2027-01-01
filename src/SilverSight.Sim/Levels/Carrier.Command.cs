@@ -72,6 +72,7 @@ public static partial class Carrier
 
         BuildOperations(b, trouble);
         BuildIsland(b, trouble);
+        DressCommand(b);
     }
 
     private static void BuildOperations(LevelBuilder b, List<string> trouble)
@@ -96,7 +97,7 @@ public static partial class Carrier
         // By the officer's cabinets, and not by the scopes: from the nearest of those it was under three metres.
         b.Button("alarm.operations", Operations, new Vector3(3f, LowY + 1.3f, -137.03f), ButtonAction.Alarm, "button_hurt");
 
-        new RoomFitter(b, FlagOffice).Solid(7.4f, -132.8f, 9.6f, -131.4f, 0.8f, "wood_polished", 1.2f).Chair(10.3f, -132.1f, East, "cloth_blue").Solid(11.3f, -136.4f, 12f, -133.8f, 2f, "bookshelf", 1.8f).Solid(1.8f, -136.7f, 3f, -135.9f, 1.3f, "filing_cabinet", 1.2f).Sofa(3f, -128.1f, 6f, -127.1f, false, "cloth_blue")
+        new RoomFitter(b, FlagOffice).Solid(7.4f, -132.8f, 9.6f, -131.4f, 0.8f, "wood_polished", 1.2f).Chair(8.5f, -133.5f, North, "cloth_blue").Solid(11.3f, -136.4f, 12f, -133.8f, 2f, "bookshelf", 1.8f).Solid(1.8f, -136.7f, 3f, -135.9f, 1.3f, "filing_cabinet", 1.2f).Sofa(3f, -128.1f, 6f, -127.1f, false, "cloth_blue")
             .Rug(5.6f, -134.6f, 11f, -129.6f, "carpet_red").Hang(South, 9f, 1.5f, 1.1f, 2f, "painting_landscape", 1.5f).Hang(West, -133.6f, 1.2f, 1.1f, 1.9f, "ship_chart", 1.2f).Glow(7.8f, 1.2f, -132.5f, WarmLamp, 4.4f).Show(7.7f, -132.6f, 7.9f, -132.4f, 0.8f, 1.14f, "lamp_glow", 0.3f);
     }
 
@@ -106,7 +107,11 @@ public static partial class Carrier
         b.Box(Trunk, -1.5f, -119.7f, 14f, -117.7f, LowY, PassageTop, PassageLook, Below(0.12f));
         IReadOnlyList<string> up = b.Steps("trunk.stair", new Vector2(14f, -119.7f), Vector2.UnitX, Vector2.UnitY, 2f, 19, 0.3f, LowY, 0.2f, IslandTop, GratingLook, Below(0.14f));
         b.Box(IslandHead, 19.7f, -119.7f, 23.7f, -117.7f, 0f, IslandTop, PassageLook, Below(0.16f));
-        b.Box(Island, 12.3f, -117.7f, 23.7f, -108.3f, 0f, IslandTop, PassageLook, Below(0.2f));
+        b.Box(Island, 12.3f, -117.7f, 23.7f, -111.2f, 0f, IslandTop, PassageLook, Below(0.2f));
+
+        // Where the deck is talked to from, and where the codes were: Eagle comes out of it as the player comes in, and isn't simply there.
+        b.Box(Signals, 12.3f, -110.9f, 23.7f, -108.3f, 0f, IslandTop, DimLook, Below(0.14f, 0.4f));
+        Cut(b, trouble, Island, Signals, 17.8f, -111.05f, door: SteelDoor);
         b.Link(Trunk, up[0]);
         b.Link(up[^1], IslandHead);
         b.Link(IslandHead, Island);
@@ -117,7 +122,9 @@ public static partial class Carrier
 
         Cut(b, trouble, Passage, Trunk, TrunkDoor.X, TrunkDoor.Y, door: HeldDoor);
         new RoomFitter(b, Trunk).Lamp(RedLamp, 6f, (3f, -118.7f), (11f, -118.7f)).Show(-1.5f, -119.7f, 14f, -119.45f, 2.1f, 2.4f, "pipes", 0.9f);
-        new RoomFitter(b, Island).Solid(12.3f, -109.3f, 14.6f, -108.3f, 2f, "lockers", 2f).Solid(22.7f, -113.4f, 23.7f, -109.4f, 0.95f, "console", 1.4f).Hang(East, -111.4f, 3.4f, 1.1f, 1.9f, "monitors_dark", 1.2f, 0.12f).Solid(17.4f, -109f, 19.4f, -108.3f, 1.1f, "crate_stencil", 1.1f)
-            .Hang(South, 21.4f, 1.1f, 1.1f, 1.8f, "deck_plan", 1.1f).Hang(West, -115.6f, 0.9f, 1.1f, 1.8f, "fire_point", 1f).Lamp(RedLamp, 7f, (16f, -113f)).Lamp(WhiteLamp * 0.6f, 6f, (21f, -111f));
+        new RoomFitter(b, Island).Solid(22.7f, -114.8f, 23.7f, -111.6f, 0.95f, "console", 1.4f).Hang(East, -113.2f, 3f, 1.1f, 1.9f, "monitors_dark", 1.2f, 0.12f).Solid(14.2f, -111.9f, 16.2f, -111.2f, 1.1f, "crate_stencil", 1.1f)
+            .Hang(South, 20.6f, 1.1f, 1.1f, 1.8f, "deck_plan", 1.1f).Hang(West, -115.6f, 0.9f, 1.1f, 1.8f, "fire_point", 1f).Lamp(RedLamp, 7f, (16f, -114f)).Lamp(WhiteLamp * 0.6f, 6f, (21f, -113.4f));
+        new RoomFitter(b, Signals).Solid(19.6f, -109f, 23.6f, -108.3f, 1f, "console", 1.2f).Hang(South, 21.6f, 3.6f, 1.15f, 2.05f, "monitors", 1.2f, 0.12f).Glow(21.4f, 1.5f, -109.5f, ScopeGlow, 4f).Solid(12.3f, -109.1f, 15.2f, -108.3f, 2f, "relay_front", 2f)
+            .Show(20.2f, -108.9f, 20.6f, -108.5f, 1f, 1.3f, "wireless", 0.5f).Hang(North, 21f, 1.2f, 1.1f, 1.9f, "ship_chart", 1.2f).Chair(21.6f, -109.6f, North, "cloth_slate").Lamp(WhiteLamp * 0.5f, 4.5f, (17.8f, -109.6f));
     }
 }

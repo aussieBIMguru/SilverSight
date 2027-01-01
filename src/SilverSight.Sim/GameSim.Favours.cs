@@ -301,7 +301,7 @@ public sealed partial class GameSim
         return outside ? "NOT OUT OF DOORS." : kind == Favour.Lights && !HasLightToLose(target) ? "IT'S DARK ALREADY." : null;
     }
 
-    private bool Spared(string id) => Array.IndexOf(FavoursOffered!.Never, id) >= 0;
+    private bool Spared(string id) => FavoursOffered is { } offered && Array.IndexOf(offered.Never, id) >= 0;
 
     private bool HasLightToLose(int room) => State.AmbientShare[room] >= 1f
         && Enumerable.Range(0, Level.Lamps.Count).Any(lamp => Level.Lamps[lamp].Room == room && State.LampLit[lamp] && !Spared(Level.Lamps[lamp].Def.Id));
@@ -477,9 +477,14 @@ public sealed partial class GameSim
         return true;
     }
 
-    /// <summary>A room's lamps and most of its own light go, and come back. A lamp broken meanwhile stays broken.</summary>
-    private void PutOutLights(int room)
+    /// <summary>A room's lamps and most of its own light go, and come back. A lamp broken meanwhile stays broken. Nothing happens in a room with none to lose.</summary>
+    public void PutOutLights(int room)
     {
+        if (room < 0 || !HasLightToLose(room))
+        {
+            return;
+        }
+
         List<int> went = [];
         for (int lamp = 0; lamp < Level.Lamps.Count; lamp++)
         {

@@ -27,7 +27,10 @@ public sealed partial class GameHost
     /// <summary>Starts the measured run the command line asked for, with the free camera at its first view.</summary>
     private void StartBench()
     {
-        _bench = new BenchRun(BenchRun.ViewsOf(_options.Bay), _options.BenchSeconds);
+        // Lights are out for twenty seconds, so they are measured from the first two views and no more.
+        IReadOnlyList<BenchView> views = BenchRun.ViewsOf(_options.Bay);
+        // With lights, the room that matters comes second: whatever the game is still busy with just after it starts lands on the first.
+        _bench = new BenchRun(_options.BenchLights ? [.. views.Take(2).Reverse()] : views, _options.BenchSeconds);
         if (!_toggles.FlyCamera)
         {
             _toggles.ToggleFlyCamera();
@@ -50,6 +53,19 @@ public sealed partial class GameHost
             BenchView view = bench.View;
             _spectator = new Spectator(view.Eye, Microsoft.Xna.Framework.MathHelper.ToRadians(view.YawDegrees), Microsoft.Xna.Framework.MathHelper.ToRadians(view.PitchDegrees));
             _spectatorRoom = -1;
+            _benchLightsDue = _options.BenchLights;
+        }
+    }
+
+    private bool _benchLightsDue;
+
+    /// <summary>Once a view has warmed up, puts its room's lights out if the command line asked for that: what it costs is then among the frames measured.</summary>
+    private void SwitchBenchLights(BenchRun bench)
+    {
+        if (_benchLightsDue && !bench.Finished && bench.FramesMeasured > 0)
+        {
+            _benchLightsDue = false;
+            _sim.PutOutLights(_sim.Level.FindRoom(bench.View.Eye));
         }
     }
 
@@ -76,6 +92,8 @@ public sealed partial class GameHost
         {
             PlaceBenchCamera();
         }
+
+        SwitchBenchLights(bench);
 
         if (!bench.Finished)
         {

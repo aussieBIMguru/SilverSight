@@ -162,6 +162,12 @@ public sealed record LaunchOptions
     public float BenchSeconds { get; init; } = 3f;
 
     /// <summary>
+    /// During a bench, have the lights of the room each view is in go out at its start, as the favour does it (<c>--bench-lights</c>).
+    /// They come back after <see cref="SilverSight.Sim.GameSim.LightsOutSeconds"/>, so give each view longer than that to measure both.
+    /// </summary>
+    public bool BenchLights { get; init; }
+
+    /// <summary>
     /// With <see cref="Paused"/>: how many pages on from its first the wrist computer opens
     /// (<c>--wrist objectives|briefing|kit|status|menu</c>, which also pauses).
     /// </summary>
@@ -272,6 +278,10 @@ public sealed record LaunchOptions
 
                 case "--bench":
                     options = options with { BenchPath = HasValue(args, i) ? args[++i] : "bench.txt" };
+                    break;
+
+                case "--bench-lights":
+                    options = options with { BenchLights = true };
                     break;
 
                 case "--bench-seconds":

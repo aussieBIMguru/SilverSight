@@ -189,8 +189,8 @@ public sealed partial class Guards
     }
 
     /// <summary>
-    /// A blow has landed on a figure. Someone unaware, or with his hands up, is knocked out: down for good,
-    /// alive. A guard who has noticed the striker is only hurt and staggered (D-81). Returns true if it
+    /// A blow has landed on a figure. Someone unaware, unarmed or with his hands up is knocked out: down for good,
+    /// alive. A guard who has noticed the striker is only hurt and staggered (D-81), until one is the last he can take, and that knocks him out too (D-722). Returns true if it
     /// knocked him out.
     /// </summary>
     /// <param name="figure">The figure struck.</param>
@@ -217,7 +217,9 @@ public sealed partial class Guards
         push = push.LengthSquared() > 1e-6f ? Vector2.Normalize(push) : Vector2.Zero;
         Vector2 forward = new(-MathF.Sin(body.Yaw), -MathF.Cos(body.Yaw));
 
-        if (certain || !guard.HasSpotted || guard.Blind || guard.Lost || guard.Mind == GuardMind.HandsUp)
+        // Somebody with nothing in his hands can't fend it off; and the blow that would have finished anybody else puts him out, and doesn't kill:
+        // sailors in CARRIER were beaten to death by a player who had run out of darts and only wanted them quiet.
+        if (certain || !guard.HasSpotted || guard.Blind || guard.Lost || guard.Mind == GuardMind.HandsUp || guard.Def.Unarmed || body.Health <= Tuning.StrikeDamage)
         {
             _figures.KnockOut(figure, seconds, events);
 

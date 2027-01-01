@@ -334,7 +334,7 @@ public sealed partial class GameSim
 
     /// <summary>
     /// The moment a strike connects. With a gun: someone on their feet within reach and ahead, with nothing
-    /// between, is knocked out if he didn't see it coming, and only hurt if he did (D-81). With the knife: he
+    /// between, is knocked out if he didn't see it coming or has no gun, and only hurt if he did (D-81, D-722). With the knife: he
     /// is killed if he didn't see it coming, and cut if he did. Otherwise the blow lands on whatever is in
     /// front, or swings through air.
     /// </summary>

@@ -34,6 +34,8 @@ public static partial class Carrier
 
     private static RadioCueDef SparrowSays(string line) => new(line) { Voice = Underworks.SparrowRadio, Caption = "SPARROW" };
 
+    private static RadioCueDef ShipSays(string line) => new(line) { Voice = "x", Loudspeaker = true };
+
     private static void BuildThings(LevelBuilder b)
     {
         b.Item(ShippingList, Stores, new Vector3(18f, EngineY + 0.81f, -225.5f), ItemKind.Quest);
@@ -52,7 +54,10 @@ public static partial class Carrier
         // Rounds for Eagle's rifle, by something to stand behind: half-way down the deck, and where the doors are held from.
         b.Weapon("deck.krieg", DeckAt(-62f), new Vector3(-9.4f, 0.05f, -62f), "krieg");
         b.Weapon("doors.krieg", DeckAt(-11.4f), new Vector3(6.7f, 0.05f, -11.4f), "krieg");
-        b.Item("island.vest", Island, new Vector3(18.4f, 1.12f, -108.65f), ItemKind.Armour);
+        b.Item("island.vest", Island, new Vector3(15.2f, 1.12f, -111.55f), ItemKind.Armour);
+
+        // A second, where the last stand is made: there are three lots of them there.
+        b.Item("doors.vest", DeckAt(-10f), new Vector3(13.8f, 1.22f, -10.3f), ItemKind.Armour);
 
         b.Pad(StartPad, Boat, new Vector3(0f, BoatY, -252.5f), FaceSouth);
         b.Pad("bay." + StageBays[0], EnginesFore, new Vector3(-6f, LowY, -230.6f), FaceSouth);
@@ -90,6 +95,11 @@ public static partial class Carrier
         // What the dossier will say was found, for whoever walked past it.
         new RadioCueDef("There's a contract in this computer, too. On both of you! Three names. I thought you would want to know.") { WhenDone = Hack, AfterSeconds = 16f, UnlessTaken = Contract },
         new RadioCueDef("And mirrors. Somebody has sent hundreds of them to a factory. I can't think why.") { WhenDone = Hack, AfterSeconds = 24f, UnlessTaken = ShippingList },
+
+        // The ship has found out. Over her own loudspeakers, and then again.
+        ShipSays("General quarters. Boarders on the flight deck. This is not a drill.") with { WhenDone = Deck, AfterSeconds = 11f },
+        ShipSays("All hands. Armed party to the flight deck. Everybody else, get down.") with { WhenDone = Deck, AfterSeconds = 42f },
+        ShipSays("Boarders at the hangar doors. Hold them off.") with { WhenDone = Aft, AfterSeconds = 9f },
 
         // From the deck on the two of them are side by side, and not on the radio.
         EagleBeside("That's a lot of rope. Stay behind something, and work your way aft.") with { WhenDone = Deck, AfterSeconds = 16f },
@@ -144,13 +154,18 @@ public static partial class Carrier
                 new PartnerJobDef(Doors, "eagle.panel")
                 {
                     After = Aft, Seconds = [30f, 38f, 44f], Call = "Cover me. It's a long code.", Stopped = ["They're shooting at me! Do something!", "I've lost count. Seven? Seven.", "Get them off me!"],
-                    Waves = [new PartnerWaveDef(0.08f, FirstRush), new PartnerWaveDef(0.55f, SecondRush)],
+                    Waves = [new PartnerWaveDef(0f, FirstRush) { Flown = true }, new PartnerWaveDef(0.36f, SecondRush), new PartnerWaveDef(0.7f, ThirdRush)],
                 },
             ],
         },
         Jet = new JetDef(JetHull, JetZ - BowZ) { SteersMetres = JetSteers },
         Drops = Drops,
-        Parties = [new PartyDef(ThirdLot) { Box = [-HalfWide, ThirdFrom, HalfWide, HangarZ], Heights = [-0.5f, 2f], Call = "MORE, BEHIND THE DECK HOUSES" }],
+        Parties =
+        [
+            new PartyDef(SideLot) { Box = [-HalfWide, SidesFrom, HalfWide, HangarZ], Heights = [-0.5f, 2f], Call = "MORE, UP BOTH SIDES" },
+            new PartyDef(ThirdLot) { Box = [-HalfWide, ThirdFrom, HalfWide, HangarZ], Heights = [-0.5f, 2f], Call = "MORE, BEHIND THE DECK HOUSES" },
+        ],
+        FullMusicFrom = Deck,
         Unlocks = [new UnlockDef(Hack, TrunkDoor, LowY) { Message = "THE WAY UP IS OPEN" }, new UnlockDef(Deck, DeckDoor, 0f) { AfterSeconds = 6f }],
         Changes =
         [

@@ -1,6 +1,6 @@
 # R66: CARRIER
 
-*Briefed 1 Jan 2027 · Act Three, mission 1 · Unattended · Status: Built and reviewed; waiting for Gavin to play it · After [R65](R65_ACT_THREE_DESK.md), the dossier*
+*Briefed 1 Jan 2027 · Act Three, mission 1 · Unattended · Status: Built, reviewed and played once; waiting for Gavin to play it again · After [R65](R65_ACT_THREE_DESK.md), the dossier*
 
 **◆** is Gavin's. **◇** is a default he can overrule.
 
@@ -153,9 +153,32 @@ Two reviewers read the level and its rules: one as a player, one as a programmer
 
 Played by code after it: 12 of 12 on Agent, 9 of 12 on Secret Agent, 7 of 12 on Covert Agent, where the last rush at the doors is the hardest part. Aim on Covert Agent was eased to get there (0.45 of the usual, from 0.5).
 
+## Feedback (1 Jan 2027, Gavin's first play of the level)
+
+"OK genreally decent. Main comments:"
+
+| In Gavin's words | Kind | What was done |
+|---|---|---|
+| "Feel like shoudl be mixture of awake/asleep people in crew quarters to sneak by" | Design change | Five asleep (seven from Secret Agent); one at a lamp-lit card table with their back to the way through, and a second facing it on Covert Agent; one who can't sleep walks between locker and bunk (D-715) |
+| "Some guards are facing doors from the get go makimng it hard to look into roooms safely in some cases, whivch makes gong alarmless quite hard" | Bug | A test looks from nineteen doorways at whoever is awake within 18 m. It named four: the watchman in the cross passage, the cook, the operations officer and the admiral's officer. All face away now, and the rounds in the engine room and on the catwalk no longer begin by the way in (D-716) |
+| "When i disabled lights in some rooms we got big slowdown, e.g.in the server room, slowdown when they went off and on" | Bug | Any change of lights had all 148 of the ship's rooms lit afresh. Only those the light reaches are now, and that work gives way to the game's (D-721). Measured with the lights put out and back on: 8 and 11 late frames before, the worst 46 ms. Now 3 and 5 in the server room, the worst 27 to 31 ms, and only one or two of those as the lights come back; the others fall at odd times and are not the lights'. Power cuts in the older missions gain from it too |
+| "The deck felt a bit quiet" | Tuning | Three calls over the ship's loudspeakers, the full music from the moment the deck is reached, and four more of the crew out there (D-720) |
+| "Eagle just appears out of thin air in the front room vs coming into the room" | Bug | Eagle waits in a new signals room behind, and comes in by its door as the player comes in. A test sees that they are never in sight when they appear (D-717) |
+| "Meridian felt quite weak, two choppers and not many guards up the sides" | Tuning | Three helicopters, from two. A new lot comes up both sides at once. 22, 29 and 36 men in all by clearance, from 13, 17 and 21 (D-718) |
+| "The hangar defence they were spawned a long way away so it wasnt very difficult" | Tuning | They came from about seventy metres off. Now the third helicopter drops its men in front of the doors, and two more lots come round blast screens to either side: 12 to 40 m from Eagle, by test. A second vest lies there (D-718, D-719) |
+| "some of the rooms feel ever so slightly plain as well, cna we have another review of the rooms to see, e.g. engine roomand bunk areas, laundry room with floating sheets etc." | Design change | Every room below and the two in the tower dressed again (`Carrier.Dressing.cs`). Sheets hang on a line from hooks overhead, pegged, in threes. Bunks have steel frames, rungs, pillows, kit boxes, clothes and pictures. The engine hall has boilers with fire in them, gauges, valves, steam pipes, ducts, switchboards and a workbench |
+
+**Found on the way,** by playing it with code:
+
+- Whoever stepped off the ladder on to the engine room floor was seen nearly every time by the watchman's round. It stays between the turbines now, and a switchboard by the door from the chain room gives something to look out from behind.
+- The shower curtains were solid and nearly shut, so the spare darts in the first stall could hardly be got at. Drawn back.
+- A sailor who had seen the player coming could be beaten to death with the pistol, which breaks "spare the crew". One blow puts out anybody unarmed, and the last blow a guard can take puts him out and doesn't kill, in every mission (D-722).
+
+Played by code after it, 12 lives each: 12 finished on Agent, 9 on Secret Agent, 10 on Covert Agent, in 7 to 9½ minutes. First guesses all: the counts, where each lot starts, and how far down the deck each comes.
+
 ## Not seen or heard by Claude
 
-Of CARRIER, stills were looked at of every room, the deck, the tower, the aircraft, the hangar, the climb, the plug's bar and the clothes. Not seen: Eagle beside the player in the jet, the hangar with its doors run back, the helicopters coming in, anybody moving. Not heard: Eagle's voice, the music, anything.
+Of CARRIER, stills were looked at of every room, the deck, the tower, the aircraft, the hangar, the climb, the plug's bar and the clothes. Not seen: Eagle beside the player in the jet, the hangar with its doors run back, the helicopters coming in, anybody moving. Not heard: Eagle's voice, the music, anything. Since Gavin's play, stills of every room again, the signals room, the card table, the deck houses and the screens. Not seen: Eagle walking in, the third helicopter. Not heard: the loudspeaker's three new lines.
 
 Of the favours, a still of the wheel was seen with all twelve signs on it. Not seen: the countdown while one runs, or a head turning. Not heard: any of their sounds.
 

@@ -13,6 +13,7 @@ public sealed partial class LevelView
     /// <summary>A room's meshes with their light in them, not yet on the graphics card.</summary>
     private sealed record BakedRoom(List<(string Texture, MeshBuilder Mesh)> Room, List<(string Texture, MeshBuilder Mesh)> Scenery);
 
+    private readonly LightChanges _lightChanges;
     private BakeQueue<BakedRoom>? _bakes;
 
     private BakeQueue<BakedRoom> Bakes => _bakes ??= new BakeQueue<BakedRoom>(_level.Rooms.Count, Bake, Take);
@@ -105,6 +106,7 @@ public sealed partial class LevelView
             _stale = new bool[_level.Rooms.Count];
         }
 
+        _lightChanges.Seen(lampIndex);
         for (int i = 0; i < _level.Rooms.Count; i++)
         {
             if (_level.Rooms[i].LightSources.Contains(lampIndex))
@@ -118,6 +120,7 @@ public sealed partial class LevelView
     /// <summary>Notes that a lamp has come on by itself, a fire catching say: the rooms it reaches are baked behind the picture.</summary>
     public void NoteLampLit(int lampIndex)
     {
+        _lightChanges.Seen(lampIndex);
         for (int i = 0; i < _level.Rooms.Count; i++)
         {
             if (_level.Rooms[i].LightSources.Contains(lampIndex))
@@ -128,16 +131,10 @@ public sealed partial class LevelView
     }
 
     /// <summary>
-    /// A whole building's power has gone or come back: every room's light is out of date. They are baked behind the picture, those in
-    /// view first and all together, so that forty rooms at a blow don't hold it up.
+    /// Lights have been switched, in one room or a whole building: every room they reach is out of date, and no other. They are baked
+    /// behind the picture, those in view first and all together, so that forty rooms at a blow don't hold it up.
     /// </summary>
-    public void NotePowerSwitched()
-    {
-        for (int i = 0; i < _level.Rooms.Count; i++)
-        {
-            Bakes.Note(i);
-        }
-    }
+    public void NotePowerSwitched() => _lightChanges.Find(Bakes.Note);
 
     /// <summary>
     /// Re-bakes each room noted by <see cref="NoteLampBroken"/> once, takes whatever has been baked behind the picture, and relights the

@@ -15,8 +15,11 @@ public static partial class Carrier
     /// <summary>Behind the two deck houses, out of sight from the whole of the deck aft of them: where men come from who come on their feet.</summary>
     private static readonly (float X, float Z)[] BehindTheHouses = [(20.6f, -73.4f), (-20.6f, -73.4f), (19.3f, -73.4f), (-19.3f, -73.4f)];
 
-    /// <summary>The waves: the watchmen who turn out for an alarm, the patrol that comes through while Quill works, the men on each helicopter's ropes, those behind the deck houses, and the two lots who come for Eagle.</summary>
-    public const int TurnoutWave = 1, PatrolWave = 3, FirstLot = 4, SecondLot = 5, ThirdLot = 6, FirstRush = 7, SecondRush = 8;
+    /// <summary>Aft of the same two houses, out of sight from forward of them; and behind the two screens by the hangar, out of sight from its doors and not thirty metres from them.</summary>
+    private static readonly (float X, float Z)[] BesideTheHouses = [(21.2f, -64.9f), (-21.2f, -64.9f), (22.6f, -64.9f), (-22.6f, -64.9f)], BehindTheScreens = [(21.3f, -21.6f), (-21.3f, -21.6f), (22.8f, -21.6f), (-22.8f, -21.6f)];
+
+    /// <summary>The waves: the watchmen who turn out for an alarm, the patrol that comes through while Quill works, the men on each of the first two helicopters' ropes, those who come round behind, the three lots who come for Eagle (the first by helicopter), and those who come up the sides.</summary>
+    public const int TurnoutWave = 1, PatrolWave = 3, FirstLot = 4, SecondLot = 5, ThirdLot = 6, FirstRush = 7, SecondRush = 8, ThirdRush = 9, SideLot = 10;
 
     private const string SailorClothes = "sailor", WatchClothes = "navy_watch", OfficerClothes = "navy_officer", CookClothes = "waiter", WorksClothes = "lair_worker", DeckClothes = "ground_agent", MeridianClothes = "shadow", HeavyClothes = "shadow_elite";
 
@@ -26,11 +29,13 @@ public static partial class Carrier
     /// <summary>The Meridian: each lot's wave, where they come from, and how many there are at each clearance, easiest first.</summary>
     private static readonly (int Wave, string Id, (float X, float Z)[] From, int[] Counts)[] Lots =
     [
-        (FirstLot, "first", [(FirstHover.X - 1.5f, FirstHover.Y), (FirstHover.X + 1.5f, FirstHover.Y)], [3, 4, 5]),
-        (SecondLot, "second", [(SecondHover.X - 1.5f, SecondHover.Y), (SecondHover.X + 1.5f, SecondHover.Y)], [3, 4, 5]),
+        (FirstLot, "first", [(FirstHover.X - 1.5f, FirstHover.Y), (FirstHover.X + 1.5f, FirstHover.Y)], [4, 5, 6]),
+        (SideLot, "side", BesideTheHouses, [3, 4, 5]),
+        (SecondLot, "second", [(SecondHover.X - 1.5f, SecondHover.Y), (SecondHover.X + 1.5f, SecondHover.Y)], [4, 5, 6]),
         (ThirdLot, "third", BehindTheHouses, [2, 3, 4]),
-        (FirstRush, "rush", BehindTheHouses, [2, 3, 4]),
-        (SecondRush, "last", BehindTheHouses, [2, 3, 4]),
+        (FirstRush, "rush", [(ThirdHover.X - 1.5f, ThirdHover.Y), (ThirdHover.X + 1.5f, ThirdHover.Y)], [3, 4, 5]),
+        (SecondRush, "last", BehindTheScreens, [3, 4, 5]),
+        (ThirdRush, "end", BehindTheScreens, [3, 4, 5]),
     ];
 
     /// <summary>The ids of everybody in the Meridian's pay, whose deaths nobody is asked about.</summary>
@@ -40,16 +45,19 @@ public static partial class Carrier
     {
         static GuardDef From(GuardDef guard, string clearance) => guard with { From = clearance };
 
+        // Nobody starts out looking at a door the player comes in by: a room can always be looked into once, from its doorway.
+
         // The lookout has no gun: whoever is halfway up a chain can't do anything about one.
         // He looks along the bow all the time, and sees what his light is on and nothing else: so the light is the one thing to wait for.
         Crew(b, "lookout", Lookout, 6.5f, -251.4f, FaceWest, Sailor with { RunsForAlarmAfter = 4f, Dazzled = true }, WatchClothes);
         Crew(b, "chain.hand", ChainRoom, 6.2f, -238.4f, FaceEast, Sailor, WorksClothes);
-        Crew(b, "chain.watch", ChainRoom, -6.8f, -238.4f, FaceSouth, From(Watchman, FromCovert), WatchClothes, (1.6f, -238.2f, FaceNorth));
+        Crew(b, "chain.watch", ChainRoom, -6.8f, -238.4f, FaceSouth, From(Watchman, FromCovert), WatchClothes, (1.6f, -238.2f, FaceEast));
 
-        Crew(b, "engines.watch", Engines, 7.8f, -225.6f, FaceWest, Watchman, WatchClothes, (-0.6f, -226.2f, FaceSouth), (0.4f, -211f, FaceSouth), (9.4f, -211f, FaceNorth));
+        // His round stays between the turbines and just aft of them: when it came to the fore end or to the stores, whoever stepped off the ladder or opened that door was seen nearly every time.
+        Crew(b, "engines.watch", Engines, 0.4f, -221f, FaceSouth, Watchman, WatchClothes, (0.4f, -211f, FaceSouth), (4.6f, -210.6f, FaceSouth));
         Crew(b, "engines.hand", Engines, 11.9f, -213.6f, FaceEast, Sailor, WorksClothes);
         Crew(b, "engines.fitter", Engines, -8.3f, -212.8f, FaceWest, From(Sailor, FromSecret), WorksClothes);
-        Crew(b, "catwalk.watch", Catwalk, -10.9f, -226.6f, FaceSouth, Watchman with { Torch = true }, WatchClothes, (-10.6f, -210.4f, FaceNorth));
+        Crew(b, "catwalk.watch", Catwalk, -11.5f, -211f, FaceSouth, Watchman with { Torch = true }, WatchClothes, (-11.5f, -221f, FaceWest));
         Crew(b, "landing.watch", EnginesAft, -1f, -206.6f, FaceWest, From(Watchman, FromCovert), WatchClothes, (-9.6f, -206.6f, FaceEast));
         Crew(b, "storeman", Stores, 16.4f, -222.3f, FaceNorth, Sailor, SailorClothes);
 
@@ -58,10 +66,16 @@ public static partial class Carrier
         Crew(b, "mess.1", Mess, 9f, -188.97f, FaceSouth, Sitting, SailorClothes);
         Crew(b, "mess.2", Mess, 10.8f, -187.03f, FaceNorth, Sitting, SailorClothes);
         Crew(b, "mess.3", Mess, 12f, -183.87f, FaceSouth, From(Sitting, FromSecret), "sailor_woman");
-        Crew(b, "cook", Galley, 6.6f, -173.9f, FaceNorth, Sailor, CookClothes);
+        Crew(b, "cook", Galley, 8.8f, -172.9f, FaceSouth, Sailor, CookClothes);
         Crew(b, "cabin.officer", Cabin, 7.9f, -170.1f, FaceEast, Sleeping, OfficerClothes, high: 0.55f);
+
+        // In the berths some are asleep and some aren't: one at cards with his back to the way through, another across the table who looks
+        // over it, and one who can't sleep and goes to and fro between his bunk and his locker.
+        Crew(b, "cards.1", Berths, CardsX - 0.95f, CardsZ, FaceEast, Sitting, SailorClothes);
+        Crew(b, "cards.2", Berths, CardsX + 0.95f, CardsZ, FaceWest, From(Sitting, FromCovert), "sailor_woman");
+        Crew(b, "restless", Berths, -14.9f, -185.5f, FaceSouth, Sailor, SailorClothes, (-14.3f, -193.4f, FaceWest));
         int sleeper = 0;
-        foreach (int bunk in (int[])[0, 1, 3, 4, 6, 7, 9])
+        foreach (int bunk in (int[])[0, 1, 2, 4, 6, 7, 9])
         {
             (float x, float z) = Bunks[bunk];
             GuardDef one = ++sleeper > 5 ? From(Sleeping, FromSecret) : Sleeping;
@@ -70,14 +84,14 @@ public static partial class Carrier
 
         Crew(b, "washing", Washroom, -15f, -180f, FaceWest, Sailor, SailorClothes);
         Crew(b, "laundry.hand", Laundry, -14.6f, -169f, FaceWest, From(Sailor, FromSecret), SailorClothes, (-6.3f, -162.2f, FaceEast));
-        Crew(b, "cross.watch", Cross, 6.8f, -158.3f, FaceWest, From(Watchman, FromSecret), WatchClothes, (-9.4f, -158f, FaceEast));
+        Crew(b, "cross.watch", Cross, 6.8f, -158.3f, FaceEast, From(Watchman, FromSecret), WatchClothes, (-9.4f, -158f, FaceSouth));
 
         Crew(b, "passage.watch", Passage, 0.3f, -152f, FaceSouth, Watchman, WatchClothes, (0.3f, -122f, FaceNorth));
         Crew(b, "scope.1", Operations, 15.4f, -150.4f, FaceEast, Sailor, SailorClothes);
         Crew(b, "scope.2", Operations, 15.4f, -143.6f, FaceEast, Sailor, "sailor_woman");
         Crew(b, "scope.3", Operations, 15.4f, -140.2f, FaceEast, From(Sailor, FromCovert), SailorClothes);
-        Crew(b, "operations.officer", Operations, 8.7f, -142.6f, FaceNorth, Watchman with { Kind = GuardKind.Officer }, OfficerClothes, (11.6f, -145.4f, FaceWest), (8.7f, -148.4f, FaceSouth));
-        Crew(b, "flag.officer", FlagOffice, 10.3f, -132.1f, FaceWest, From(Watchman, FromSecret) with { Kind = GuardKind.Officer, Seated = true }, OfficerClothes);
+        Crew(b, "operations.officer", Operations, 8.7f, -148.4f, FaceSouth, Watchman with { Kind = GuardKind.Officer }, OfficerClothes, (11.6f, -145.4f, FaceEast), (8.7f, -142.6f, FaceEast));
+        Crew(b, "flag.officer", FlagOffice, 8.5f, -133.5f, -160f, From(Watchman, FromSecret) with { Kind = GuardKind.Officer, Seated = true }, OfficerClothes);
         Crew(b, "computer.hand", Computers, -9.6f, -149f, FaceSouth, Sailor, SailorClothes, (-9.6f, -133f, FaceNorth));
 
         // Nobody knows anything is wrong: they come through the computers because they always do.
@@ -91,7 +105,7 @@ public static partial class Carrier
         }
 
         BuildDeckCrew(b);
-        b.Ally(Eagle, Island, new Vector3(18.6f, 0f, -112.2f), 50f, "eaglet");
+        b.Ally(Eagle, Signals, new Vector3(20.2f, 0f, -109.9f), 90f, "eaglet");
     }
 
     private static void BuildDeckCrew(LevelBuilder b)
@@ -99,7 +113,11 @@ public static partial class Carrier
         Crew(b, "deck.watch.1", Decks[4], -11.6f, -96f, FaceSouth, Watchman, WatchClothes);
         Crew(b, "deck.watch.2", Decks[5], 11.8f, -45f, FaceNorth, Watchman, WatchClothes);
         Crew(b, "deck.hand.1", Decks[5], -11.6f, -57f, FaceEast, Sailor, DeckClothes);
+        Crew(b, "deck.watch.3", Decks[4], 11.9f, -90f, FaceSouth, Watchman, WatchClothes);
+        Crew(b, "deck.watch.4", Decks[6], -11.8f, -34f, FaceNorth, Watchman, WatchClothes);
         Crew(b, "deck.hand.2", Decks[6], 11.6f, -24f, FaceWest, Sailor, DeckClothes);
+        Crew(b, "deck.hand.3", Decks[4], 9.6f, -99.4f, FaceSouth, Sailor, DeckClothes);
+        Crew(b, "deck.hand.4", Decks[5], -12.2f, -72f, FaceEast, Sailor, DeckClothes);
 
         string[] clearances = ["agent", FromSecret, FromCovert];
         foreach ((int wave, string id, (float X, float Z)[] from, int[] counts) in Lots)

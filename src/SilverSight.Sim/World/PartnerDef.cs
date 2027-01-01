@@ -90,6 +90,9 @@ public sealed record PartnerWaveDef(float Share, int Wave)
 {
     /// <summary>The ropes they come down; empty for men who come in on their feet from where the level put them.</summary>
     public DropLine[] Ropes { get; init; } = [];
+
+    /// <summary>True for men a helicopter brings (<see cref="DropDef.Helicopter"/>): nobody is sent for, but those who come are after the partner as the rest are.</summary>
+    public bool Flown { get; init; }
 }
 
 /// <summary>Somebody a <see cref="PartnerDef"/> shoots if the player will not.</summary>

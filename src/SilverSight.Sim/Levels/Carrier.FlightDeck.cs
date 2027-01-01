@@ -7,7 +7,7 @@ namespace SilverSight.Sim.Levels;
 public static partial class Carrier
 {
     /// <summary>The helicopters, in the order they come.</summary>
-    public const string FirstHeli = "heli.1", SecondHeli = "heli.2";
+    public const string FirstHeli = "heli.1", SecondHeli = "heli.2", ThirdHeli = "heli.3";
 
     /// <summary>The box the jet is drawn in place of, and what bars the hangar until its doors are open.</summary>
     public const string JetHull = "jet.hull", HangarBar = "hangar.bar";
@@ -24,8 +24,8 @@ public static partial class Carrier
     /// <summary>Where each stretch ends and the next begins. The last is short: to be on it is to have reached the hangar, and Eagle sets to work then.</summary>
     private static readonly float[] DeckLines = [BowZ, -195f, -150f, -120f, -108f, -75f, -40f, -20f, HangarZ];
 
-    /// <summary>Where each hangs: short of the hangar, one forward and one aft.</summary>
-    private static readonly Vector2 FirstHover = new(-4f, -84f), SecondHover = new(4f, -52f);
+    /// <summary>Where each hangs: one forward, one half-way, and the last in front of the hangar doors.</summary>
+    private static readonly Vector2 FirstHover = new(-4f, -84f), SecondHover = new(4f, -52f), ThirdHover = new(-1f, -29f);
 
     private static void BuildFlightDeck(LevelBuilder b, List<string> trouble)
     {
@@ -34,7 +34,6 @@ public static partial class Carrier
         {
             // Beside the island the deck is narrower. Nothing is solid but the island and the hangar: round the rest there are nets.
             bool beside = i == 3;
-
 
             // An edge with a doorway in it is a wall as high as the room, sky or no sky. So beside the island they are as high as its foot, and the rest as high as the hangar:
             // at 40 m both were blank slabs that hid the tower.
@@ -54,6 +53,7 @@ public static partial class Carrier
         ParkedAircraft(b);
         HelicopterAt(b, FirstHeli, Decks[4], FirstHover);
         HelicopterAt(b, SecondHeli, Decks[5], SecondHover);
+        HelicopterAt(b, ThirdHeli, Decks[6], ThirdHover);
     }
 
     /// <summary>The stretch of deck a place is on.</summary>
@@ -288,9 +288,22 @@ public static partial class Carrier
             b.Prop($"cover.{z:0}", DeckAt(z), new Vector3(x - 1.5f, 0f, z - 0.8f), new Vector3(x + 1.5f, 1.2f, z + 0.8f), what, 1.4f);
         }
 
-        // Two deck houses near the sides, which the third group comes round from behind.
-        b.Prop("house.e", Decks[5], new Vector3(18f, 0f, -72f), new Vector3(21.6f, 2.6f, -66f), "haze_grey", 2.6f);
-        b.Prop("house.w", Decks[5], new Vector3(-21.6f, 0f, -72f), new Vector3(-18f, 2.6f, -66f), "haze_grey", 2.6f);
+        // Two deck houses near the sides, which one group comes round from ahead of the player and another from behind them; and by the
+        // hangar a screen to each side, against the heat of engines, which the last two come round from.
+        foreach (float side in (float[])[-1f, 1f])
+        {
+            void Put(string id, float x0, float z0, float x1, float z1, float high, string texture, float metres) =>
+                b.Prop($"{id}.{(side > 0f ? 'e' : 'w')}", DeckAt(z1), new Vector3(MathF.Min(side * x0, side * x1), 0f, z0), new Vector3(MathF.Max(side * x0, side * x1), high, z1), texture, metres);
+
+            Put("house", 18f, -72f, 23.4f, -66f, 2.6f, "haze_grey", 2.6f);
+            Put("screen", 19.8f, -20.5f, 23.9f, -20.1f, 2.4f, "haze_grey", 2.4f);
+            // Just long enough to hide whoever is to come: any longer, and they stood at the end of it with no more than an arm to be shot at.
+            Put("screen.end", 19.8f, -22.4f, 20.2f, -20.5f, 2.4f, "haze_grey", 2.4f);
+            b.Scenery($"screen.stripe.{side:0}", Decks[6], new Vector3(MathF.Min(side * 19.78f, side * 23.9f), 1.9f, -20.12f), new Vector3(MathF.Max(side * 19.78f, side * 23.9f), 2.2f, -20.06f), "hazard_stripes", 1f);
+            b.Scenery($"house.door.{side:0}", Decks[5], new Vector3(MathF.Min(side * 17.94f, side * 18f), 0f, -69.6f), new Vector3(MathF.Max(side * 17.94f, side * 18f), 2.05f, -68.6f), "door_metal", 2.05f);
+            b.Scenery($"house.lamp.{side:0}", Decks[5], new Vector3(MathF.Min(side * 17.86f, side * 18f), 2.2f, -69.3f), new Vector3(MathF.Max(side * 17.86f, side * 18f), 2.4f, -68.9f), "lamp_red_glow", 0.4f);
+            b.Scenery($"house.fans.{side:0}", Decks[5], new Vector3(MathF.Min(side * 19f, side * 22f), 2.6f, -71f), new Vector3(MathF.Max(side * 19f, side * 22f), 3.3f, -68f), "vent_grille", 1.4f);
+        }
     }
 
     /// <summary>A helicopter where it hovers: one box, which is what its ropes hang from. What it looks like is the game's own model.</summary>
@@ -317,14 +330,21 @@ public static partial class Carrier
         {
             After = Deck, Follows = FirstHeli, Boxes = [[-HalfWide, SecondFrom, HalfWide, HangarZ]], From = new Vector3(110f, 24f, 30f), Away = new Vector3(90f, 34f, 90f), FlySeconds = 6f, HoverYaw = 180f, Message = "ANOTHER ONE, FROM THE EAST",
         },
+
+        // As Eagle sets to work: in plain sight, twenty-odd metres from the doors, and not at the far end of the deck.
+        new(ThirdHeli, ThirdHeli + ".", ThirdHeli + ".body")
+        {
+            After = Aft, AfterSeconds = 2f, Follows = SecondHeli, From = new Vector3(-110f, 26f, -30f), Away = new Vector3(-90f, 34f, -90f), FlySeconds = 6f, Message = "A THIRD, RIGHT IN FRONT OF THE DOORS",
+        },
     ];
 
-    /// <summary>How far down the deck the player has come before the second helicopter does, and before the men behind the deck houses do.</summary>
-    private const float SecondFrom = -94f, ThirdFrom = -62f;
+    /// <summary>How far down the deck the player has come before the men who come up the sides, before the second helicopter, and before those who come round behind: one lot and then the next, with something to get behind at each. First guesses.</summary>
+    public const float SidesFrom = -90f, SecondFrom = -74f, ThirdFrom = -50f;
 
     private static DropDef[] Drops =>
     [
         new DropDef(FirstLot, RopesOf(FirstHeli)) { Helicopter = FirstHeli, WarnSeconds = 1.2f },
         new DropDef(SecondLot, RopesOf(SecondHeli)) { Helicopter = SecondHeli, WarnSeconds = 1.2f },
+        new DropDef(FirstRush, RopesOf(ThirdHeli)) { Helicopter = ThirdHeli, WarnSeconds = 1.2f },
     ];
 }

@@ -44,7 +44,7 @@ public static partial class Carrier
     public const string Boat = "sea.boat", Water = "sea.water", Lookout = "sea.lookout", Hawse = "hawse", ChainRoom = "chain", EnginesFore = "engines.fore", EnginesForeFoot = "engines.fore.foot",
         Engines = "engines", Catwalk = "engines.catwalk", Stores = "engines.stores", EnginesAftFoot = "engines.aft.foot", EnginesAft = "engines.aft",
         Alley = "alley", Berths = "berths", Washroom = "washroom", Laundry = "laundry", Mess = "mess", Galley = "galley", Cabin = "cabin", Cross = "cross",
-        Passage = "passage", Duct = "duct", Computers = "computers", ReadyRoom = "ready", Operations = "operations", FlagOffice = "flag", Trunk = "trunk", IslandHead = "island.head", Island = "island", Hangar = "hangar";
+        Passage = "passage", Duct = "duct", Computers = "computers", ReadyRoom = "ready", Operations = "operations", FlagOffice = "flag", Trunk = "trunk", IslandHead = "island.head", Island = "island", Signals = "island.signals", Hangar = "hangar";
 
     /// <summary>The stretches of the flight deck, from the bow aft.</summary>
     public static IReadOnlyList<string> Decks { get; } = ["deck.1", "deck.2", "deck.3", "deck.4", "deck.5", "deck.6", "deck.7", "deck.8"];

@@ -32,6 +32,9 @@ public sealed class BenchRun
     /// <summary>The frame rate the engine is built to hold.</summary>
     public const double TargetFramesPerSecond = 60.0;
 
+    /// <summary>How far over the budget a frame must be to be called late, as a share of it: one that waits for the screen is always a little either side.</summary>
+    private const double LateShare = 1.25;
+
     /// <summary>The budget for things with a silhouette, and for flat world surfaces, in triangles a frame (ENGINE §4).</summary>
     public const int ShapeBudget = 5000;
 
@@ -282,9 +285,19 @@ public sealed class BenchRun
         new("the snow, from the last window", new N.Vector3(-25.2f, 14.65f, 63f), 90f, -12f),
     ];
 
+    /// <summary>CARRIER (R66): the computers, whose lights are the likeliest to be put out, the quarters, the engine hall, and the deck both ways. Measure the lights with <c>--bench-lights --bench-seconds 25</c>.</summary>
+    public static IReadOnlyList<BenchView> CarrierViews { get; } =
+    [
+        new("computers, between the racks", new N.Vector3(-9.6f, -2.3f, -149f), 180f, 0f),
+        new("mess, from its door", new N.Vector3(2.6f, -2.3f, -188f), -90f, 0f),
+        new("engine hall, from the landing", new N.Vector3(0f, -2.3f, -229f), 180f, -15f),
+        new("deck, from the tower aft", new N.Vector3(9f, 1.7f, -112f), 170f, 0f),
+        new("deck, from the doors forward", new N.Vector3(0f, 1.7f, -6f), 0f, 0f),
+    ];
+
     /// <summary>The views to measure in a bay.</summary>
     public static IReadOnlyList<BenchView> ViewsOf(string? bay) =>
-        bay == SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : bay == SilverSight.Sim.Levels.Raid.Bay ? RaidViews : bay == SilverSight.Sim.Levels.BlackoutBay.Bay ? BlackoutViews : bay == SilverSight.Sim.Levels.Chambers.Bay ? ChambersViews : bay == SilverSight.Sim.Levels.Subway.Bay ? SubwayViews : bay == SilverSight.Sim.Levels.Trial.Bay ? TrialViews : bay == SilverSight.Sim.Levels.Quarry.Bay ? QuarryViews : bay == SilverSight.Sim.Levels.Mansion.Bay ? MansionViews : bay == SilverSight.Sim.Levels.Underworks.Bay ? UnderworksViews : bay == SilverSight.Sim.Levels.Airport.Bay ? AirportViews : bay == SilverSight.Sim.Levels.Plane.Bay ? PlaneViews : bay == SilverSight.Sim.Levels.Retreat.Bay ? RetreatViews : bay == SilverSight.Sim.Levels.Escape.Bay ? EscapeViews : bay == SilverSight.Sim.Levels.Fortress.Bay ? FortressViews : bay == SilverSight.Sim.Levels.Surface.Bay ? SurfaceViews : bay == SilverSight.Sim.Levels.Haven.Bay ? HavenViews : bay == SilverSight.Sim.Levels.Rescue.Bay ? RescueViews : RigViews;
+        bay == SilverSight.Sim.Levels.Carrier.Bay ? CarrierViews : bay ==SilverSight.Sim.Levels.Streets.Bay ? StreetsViews : bay == SilverSight.Sim.Levels.Raid.Bay ? RaidViews : bay == SilverSight.Sim.Levels.BlackoutBay.Bay ? BlackoutViews : bay == SilverSight.Sim.Levels.Chambers.Bay ? ChambersViews : bay == SilverSight.Sim.Levels.Subway.Bay ? SubwayViews : bay == SilverSight.Sim.Levels.Trial.Bay ? TrialViews : bay == SilverSight.Sim.Levels.Quarry.Bay ? QuarryViews : bay == SilverSight.Sim.Levels.Mansion.Bay ? MansionViews : bay == SilverSight.Sim.Levels.Underworks.Bay ? UnderworksViews : bay == SilverSight.Sim.Levels.Airport.Bay ? AirportViews : bay == SilverSight.Sim.Levels.Plane.Bay ? PlaneViews : bay == SilverSight.Sim.Levels.Retreat.Bay ? RetreatViews : bay == SilverSight.Sim.Levels.Escape.Bay ? EscapeViews : bay == SilverSight.Sim.Levels.Fortress.Bay ? FortressViews : bay == SilverSight.Sim.Levels.Surface.Bay ? SurfaceViews : bay == SilverSight.Sim.Levels.Haven.Bay ? HavenViews : bay == SilverSight.Sim.Levels.Rescue.Bay ? RescueViews : RigViews;
 
     private readonly IReadOnlyList<BenchView> _views;
     private readonly List<BenchFrame>[] _frames;
@@ -311,6 +324,9 @@ public sealed class BenchRun
 
     /// <summary>The view the camera should be at now.</summary>
     public BenchView View => _views[Math.Min(ViewIndex, _views.Count - 1)];
+
+    /// <summary>Frames measured so far at the view the camera is at.</summary>
+    public int FramesMeasured => Finished ? 0 : _frames[ViewIndex].Count;
 
     /// <summary>True once every view has had its time.</summary>
     public bool Finished => ViewIndex >= _views.Count;
@@ -351,6 +367,24 @@ public sealed class BenchRun
         return sorted[below] + (sorted[above] - sorted[below]) * (at - below);
     }
 
+    /// <summary>How many frames were late, and how long after the view was come to the first few were: what they were late for can be told from that.</summary>
+    private static string LateIn(List<BenchFrame> frames)
+    {
+        const int shown = 12;
+        List<string> when = [];
+        double at = 0;
+        foreach (BenchFrame frame in frames)
+        {
+            at += frame.FrameMilliseconds / 1000.0;
+            if (frame.FrameMilliseconds > LateShare * 1000.0 / TargetFramesPerSecond)
+            {
+                when.Add(at.ToString("0.0", CultureInfo.InvariantCulture));
+            }
+        }
+
+        return when.Count == 0 ? "   0" : $"{when.Count,4}, at {string.Join(" ", when.Take(shown))} s";
+    }
+
     /// <summary>
     /// The report: a line of numbers for each view, and whether the whole run held its frame rate and kept
     /// to the triangle budgets.
@@ -363,9 +397,9 @@ public sealed class BenchRun
         text.AppendLine("SilverSight bench");
         text.AppendLine(machine);
         text.AppendLine(plain, $"Budget: {1000.0 / TargetFramesPerSecond:0.0} ms a frame ({TargetFramesPerSecond:0} a second); {ShapeBudget} shape and {FlatBudget} flat triangles.");
-        text.AppendLine("Frame times are with nothing limiting the rate. p99 is the frame that all but one in a hundred beat.");
+        text.AppendLine("Frame times are with nothing limiting the rate. p99 is the frame that all but one in a hundred beat; late is how many were over the budget by a quarter or more.");
         text.AppendLine();
-        text.AppendLine("view                              frames   mean    p50    p95    p99  worst    fps | update   draw | shapes   flat  draws | bytes/frame");
+        text.AppendLine("view                              frames   mean    p50    p95    p99  worst    fps | update   draw | shapes   flat  draws | bytes/frame | late");
 
         bool held = true, inBudget = true;
         for (int i = 0; i < _views.Count; i++)
@@ -389,7 +423,7 @@ public sealed class BenchRun
                 plain,
                 $"{_views[i].Name,-32} {frames.Count,7} {mean,6:0.00} {Percentile(times, 0.5),6:0.00} {Percentile(times, 0.95),6:0.00} {p99,6:0.00} {times[^1],6:0.00} {1000.0 / mean,6:0} | "
                 + $"{frames.Average(frame => frame.UpdateMilliseconds),6:0.00} {frames.Average(frame => frame.DrawMilliseconds),6:0.00} | "
-                + $"{shapes,6} {flat,6} {frames.Max(frame => frame.DrawCalls),6} | {frames.Average(frame => (double)frame.Bytes),8:0}");
+                + $"{shapes,6} {flat,6} {frames.Max(frame => frame.DrawCalls),6} | {frames.Average(frame => (double)frame.Bytes),8:0}    | {LateIn(frames)}");
         }
 
         text.AppendLine();

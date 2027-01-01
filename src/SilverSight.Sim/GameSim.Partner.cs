@@ -337,6 +337,11 @@ public sealed partial class GameSim
         while (_partnerWaves < job.Waves.Length && PartnerProgress >= job.Waves[_partnerWaves].Share)
         {
             PartnerWaveDef wave = job.Waves[_partnerWaves++];
+            if (wave.Flown)
+            {
+                continue;
+            }
+
             if (wave.Ropes.Length > 0)
             {
                 Drop(new DropDef(wave.Wave, wave.Ropes));

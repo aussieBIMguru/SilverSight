@@ -145,5 +145,7 @@ public static partial class Carrier
         Cut(b, trouble, Engines, Stores, 13.65f, -218.4f, door: SteelDoor);
         new RoomFitter(b, Stores).Solid(15.2f, -221.4f, 17.6f, -220.7f, 2.1f, "shelf_stores", 2f).Solid(15.2f, -223.9f, 17.6f, -223.2f, 2.1f, "shelf_stores", 2f).Solid(18.1f, -218.6f, 19f, -215.2f, 2f, "shelf_goods", 2f)
             .Table(17.2f, -226f, 18.9f, -225.1f, "papers_loose", "desk_green").Hang(East, -222f, 1.6f, 1.2f, 2f, "shipping_board", 1.6f).Lamp(WhiteLamp * 0.8f, 7f, (16.4f, -217f)).Lamp(WarmLamp * 0.7f, 4.5f, (17.6f, -224.8f));
+        DressChainRoom(b);
+        DressEngines(b);
     }
 }

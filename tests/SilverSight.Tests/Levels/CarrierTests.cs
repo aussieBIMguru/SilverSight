@@ -112,7 +112,7 @@ public sealed class CarrierTests
     [Fact]
     public void TheLaterLots_AppearWhereNobodyAtTheHangarCanSee()
     {
-        FigureDef[] later = [.. Def.Figures.Where(figure => figure.Guard is { Wave: Carrier.ThirdLot or Carrier.FirstRush or Carrier.SecondRush })];
+        FigureDef[] later = [.. Def.Figures.Where(figure => figure.Guard is { Wave: Carrier.ThirdLot or Carrier.SecondRush or Carrier.ThirdRush })];
         Assert.NotEmpty(later);
         LevelState state = new(World);
         foreach (Vector3 eye in (Vector3[])[new(6.7f, 1.7f, -11.4f), new(-6.6f, 1.7f, -12f), new(0f, 1.7f, -18f), new(14f, 1.7f, -9f), new(-13f, 1.7f, -9f)])

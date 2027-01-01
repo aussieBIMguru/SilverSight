@@ -9,12 +9,13 @@ namespace SilverSight.Sim.Levels;
 /// </summary>
 /// <param name="b">The level being built.</param>
 /// <param name="room">The id of the room, which is there already.</param>
-internal sealed class RoomFitter(LevelBuilder b, string room)
+/// <param name="list">Tells a second list for the same room from the first; empty for the first.</param>
+internal sealed class RoomFitter(LevelBuilder b, string room, string list = "")
 {
     private readonly RoomDef _room = b.RoomOf(room) ?? throw new InvalidOperationException($"no room '{room}' to furnish");
     private int _count;
 
-    private string Next() => $"{room}.fit.{++_count}";
+    private string Next() => $"{room}.{list}fit.{++_count}";
 
     /// <summary>Something to walk round, and to get behind.</summary>
     public RoomFitter Solid(float x0, float z0, float x1, float z1, float high, string texture, float metres = 1f, float from = 0f)
@@ -54,7 +55,7 @@ internal sealed class RoomFitter(LevelBuilder b, string room)
     {
         foreach ((float x, float z) in at)
         {
-            b.Lamp($"{room}.lamp.{++_count}", room, new Vector3(x, _room.CeilingY - 0.15f, z), colour, reach);
+            b.Lamp($"{room}.{list}lamp.{++_count}", room, new Vector3(x, _room.CeilingY - 0.15f, z), colour, reach);
         }
 
         return this;
@@ -63,7 +64,7 @@ internal sealed class RoomFitter(LevelBuilder b, string room)
     /// <summary>A light with nothing drawn for it: what it shines from is put there by hand.</summary>
     public RoomFitter Glow(float x, float up, float z, Vector3 colour, float reach)
     {
-        b.BareLamp($"{room}.glow.{++_count}", room, new Vector3(x, _room.FloorY + up, z), colour, reach);
+        b.BareLamp($"{room}.{list}glow.{++_count}", room, new Vector3(x, _room.FloorY + up, z), colour, reach);
         return this;
     }
 

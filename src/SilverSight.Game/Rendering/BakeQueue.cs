@@ -99,6 +99,8 @@ public sealed class BakeQueue<T>(int rooms, Func<int, T> bake, Action<int, T> ta
         int taken = -1;
         void Work()
         {
+            // It is a thread made for this and gone after it: the game's own goes first.
+            Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
             for (int i = Interlocked.Increment(ref taken); i < batch.Length; i = Interlocked.Increment(ref taken))
             {
                 baked[i] = (batch[i].Room, batch[i].Version, bake(batch[i].Room));

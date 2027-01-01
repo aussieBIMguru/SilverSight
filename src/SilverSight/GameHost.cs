@@ -141,7 +141,8 @@ public sealed partial class GameHost : Microsoft.Xna.Framework.Game
 
             // A measured run lets frames come as fast as they can: held to the screen's rate, every frame
             // would take a sixtieth of a second whatever it cost.
-            SynchronizeWithVerticalRetrace = options.BenchPath is null,
+            // What the lights cost is spread a batch to a frame, so it is measured at the rate that is played at.
+            SynchronizeWithVerticalRetrace = options.BenchPath is null || options.BenchLights,
         };
 
         // FixedTimestep is the only clock, so MonoGame's own fixed step stays off.

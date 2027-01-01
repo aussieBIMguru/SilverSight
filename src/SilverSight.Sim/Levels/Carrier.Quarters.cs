@@ -13,6 +13,9 @@ public static partial class Carrier
     /// <summary>Half a bunk's width and length, and how high its two mattresses are.</summary>
     private const float BunkHalf = 0.45f, BunkLong = 1f, BunkLow = 0.5f, BunkHigh = 1.45f;
 
+    /// <summary>The middle of the card table in the berths.</summary>
+    private const float CardsX = -7.2f, CardsZ = -191f;
+
     private static void BuildQuarters(LevelBuilder b, List<string> trouble)
     {
         Func<RoomDef, RoomDef> passage = Below(0.13f), lit = Below(0.24f);
@@ -40,11 +43,16 @@ public static partial class Carrier
 
         BuildBerths(b, trouble);
         BuildMess(b, trouble, lit);
+        DressPassages(b);
+        DressBerths(b);
+        DressLaundry(b);
+        DressMess(b);
+        DressCabin(b);
     }
 
     private static void BuildBerths(LevelBuilder b, List<string> trouble)
     {
-        b.Box(Berths, -16f, -203f, -4f, -184f, LowY, LowTop, RoomsLook, Below(0.1f));
+        b.Box(Berths, -16f, -203f, -4f, -184f, LowY, LowTop, RoomsLook, Below(0.14f));
         b.Box(Washroom, -16f, -183.7f, -4f, -174f, LowY, LowTop, TiledLook, Below(0.22f));
         b.Box(Laundry, -16f, -173.7f, -4f, -160f, LowY, LowTop, RoomsLook, Below(0.15f, 0.6f));
         Cut(b, trouble, EnginesAft, Berths, -8f, -203.15f, door: SteelDoor);
@@ -57,12 +65,7 @@ public static partial class Carrier
         {
             berths.Solid(x - BunkHalf, z - BunkLong, x + BunkHalf, z + BunkLong, BunkLow, "blanket", 1f);
             berths.Solid(x - BunkHalf, z - BunkLong, x + BunkHalf, z + BunkLong, BunkHigh, "blanket", 1f, BunkHigh - 0.14f);
-            foreach (float end in (float[])[-1f, 1f])
-            {
-                berths.Show(x - BunkHalf, z + end * BunkLong - 0.03f, x + BunkHalf, z + end * BunkLong + 0.03f, 0f, 1.9f, "railing", 1.9f);
-            }
-
-            berths.Show(x - 0.3f, z - BunkLong + 0.06f, x + 0.3f, z - BunkLong + 0.4f, BunkHigh, BunkHigh + 0.09f, "cloth_white", 0.6f);
+            Bunk(berths, x, z);
         }
 
         Locker(b, Berths, -16f, -184.9f, -14.2f, -184f);
@@ -76,9 +79,10 @@ public static partial class Carrier
         {
             float z = -181.8f + i * 1.8f;
             wash.Solid(-16f, z - 0.3f, -15.4f, z + 0.3f, 0.85f, "metal_panel", 0.8f).Hang(West, z, 0.6f, 1.2f, 1.8f, "crystal", 1f);
-            wash.Solid(-5.7f, z - 0.95f, -5.6f, z - 0.85f, 2f, "metal_panel", 1f).Show(-5.66f, z - 0.85f, -5.62f, z + 0.5f, 0.35f, 1.95f, "cloth_white", 1f);
+            wash.Solid(-5.7f, z - 0.95f, -5.6f, z - 0.85f, 2f, "metal_panel", 1f).Show(-5.66f, z - 0.85f, -5.62f, z - 0.3f, 0.35f, 1.95f, "cloth_white", 1f);
         }
 
+        DressWashroom(b);
         wash.Solid(-11f, -180.6f, -10.7f, -176.4f, 1.95f, "wall_tiles", 2f).Hang(North, -8f, 0.7f, 1.3f, 1.8f, "sign_wash", 0.7f).Lamp(WhiteLamp * 0.75f, 7f, (-13.4f, -179f)).Lamp(WhiteLamp * 0.3f, 4f, (-8f, -176f));
 
         // Washing machines, and sheets hung in rows right across: what is behind one is not seen from the next.
@@ -89,8 +93,10 @@ public static partial class Carrier
             laundry.Solid(-16f, z - 0.55f, -15.1f, z + 0.55f, 1.2f, "metal_panel", 1.1f).Show(-15.12f, z - 0.3f, -15.06f, z + 0.3f, 0.35f, 0.95f, "ship_port", 0.6f);
         }
 
-        laundry.Solid(-12.6f, -170.6f, -6.8f, -170.5f, 2f, "cloth_white", 2f, 0.3f).Solid(-10.6f, -167f, -4.6f, -166.9f, 2f, "cloth_sky", 2f, 0.3f).Solid(-13.4f, -163.6f, -7.4f, -163.5f, 2f, "cloth_white", 2f, 0.3f)
-            .Solid(-5.6f, -163.4f, -4f, -161f, 0.85f, "maple_pale", 1f).Show(-5.4f, -163f, -4.3f, -162f, 0.85f, 1.15f, "cloth_white", 0.8f).Lamp(WarmLamp * 0.75f, 7f, (-14f, -168.6f)).Lamp(RedLamp * 0.7f, 5f, (-8f, -161.6f));
+        Washing(laundry, -170.55f, -12.6f, -6.8f, "cloth_white");
+        Washing(laundry, -166.95f, -10.6f, -4.6f, "cloth_sky");
+        Washing(laundry, -163.55f, -13.4f, -7.4f, "cloth_white");
+        laundry.Solid(-5.6f, -163.4f, -4f, -161f, 0.85f, "maple_pale", 1f).Show(-5.4f, -163f, -4.3f, -162f, 0.85f, 1.15f, "cloth_white", 0.8f).Lamp(WarmLamp * 0.75f, 7f, (-14f, -168.6f)).Lamp(RedLamp * 0.7f, 5f, (-8f, -161.6f));
     }
 
     private static void BuildMess(LevelBuilder b, List<string> trouble, Func<RoomDef, RoomDef> lit)
