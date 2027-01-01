@@ -188,6 +188,9 @@ public sealed record LaunchOptions
     /// <summary>Show Act Two's tab and its credits line in a copy built for release, which says nothing of it (<c>--act-two</c>).</summary>
     public bool ActTwo { get; init; }
 
+    /// <summary>Show Act Three's tab in a copy built for release, which says nothing of it until it is finished (<c>--act-three</c>).</summary>
+    public bool ActThree { get; init; }
+
     /// <summary>Play a level from a file instead of the rig (<c>--level name</c>): one from <c>assets/levels/custom</c>.</summary>
     public string? LevelName { get; init; }
 
@@ -394,6 +397,10 @@ public sealed record LaunchOptions
 
                 case "--act-two":
                     options = options with { ActTwo = true };
+                    break;
+
+                case "--act-three":
+                    options = options with { ActThree = true };
                     break;
 
                 case "--no-intro":

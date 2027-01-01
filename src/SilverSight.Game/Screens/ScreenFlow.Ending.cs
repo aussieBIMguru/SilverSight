@@ -38,12 +38,12 @@ public sealed partial class ScreenFlow
         get
         {
             List<int> acts = [];
-            if (_actTwoPretend || EndingPretend is not null || AnyCardFinished(1))
+            if (_pretendAct > 1 || EndingPretend is not null || AnyCardFinished(1))
             {
                 acts.Add(1);
             }
 
-            if (_actTwoPretend || (ShowsActTwo && AnyCardFinished(2)))
+            if (_pretendAct > 1 || (ShowsActTwo && AnyCardFinished(2)))
             {
                 acts.Add(2);
             }
@@ -133,8 +133,8 @@ public sealed partial class ScreenFlow
     /// </summary>
     public EndingFacts? EndingPretend { get; set; }
 
-    /// <summary>True once the open file has closed the last case of the act on the desk at any clearance: that act's ending can be seen again.</summary>
-    public bool EndingEarned => Cases.Finished(File, Act);
+    /// <summary>True once the open file has closed the last case of the act on the desk at any clearance: that act's ending, where it has one yet, can be seen again.</summary>
+    public bool EndingEarned => Ending.ScenesOf(Act).Count > 0 && Cases.Finished(File, Act);
 
     /// <summary>The act that ends when a case is closed; 0 for a case that ends none.</summary>
     private static int ActEndedBy(CaseEntry? entry) => entry is null ? 0 : entry.Id == LastCaseId ? 1 : entry.Id == Cases.ActTwo[^1].Id ? 2 : 0;
@@ -254,12 +254,12 @@ public sealed partial class ScreenFlow
 
         string part = screen.Length > 7 ? screen[7..] : string.Empty;
         int found = Array.FindIndex(Enum.GetValues<EndingScene>(), one => Ending.NameOf(one) == screen);
-        if (found < 0 && part is not ("" or "credits" or "skip"))
+        if (found < 0 && (part is not ("" or "credits" or "skip") || Ending.ScenesOf(Act).Count == 0))
         {
             return false;
         }
 
-        EndingScene scene = found >= 0 ? (EndingScene)found : Ending.ScenesOf(_actTwoPretend ? 2 : 1)[0];
+        EndingScene scene = found >= 0 ? (EndingScene)found : Ending.ScenesOf(Act)[0];
         int act = Ending.ActOf(scene);
         Slot = 0;
         File = _cabinet.Load(0, out _) ?? new PersonnelFile();

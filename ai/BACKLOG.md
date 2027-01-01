@@ -9,6 +9,8 @@ Starting a round picks from here; closing one and play-testing add to it. Delete
 - **Enemies with only swords, or swords and throwing stars** (Gavin, 1 Jan 2027: "eventually"). Swordsmen exist (`GuardDef.Sword`); a guard who throws does not.
 - **BlitzKrieg holds nothing** in the gallery of `--bay proving`, and is broader than anybody but no taller: a taller figure needs poses that scale. His fists, his heavy weapon and walls that come down go with the mission he arrives in.
 - **A remark from Quill** the first time a round rings off a helmet (R62): needs a mission with Quill in it, and a clip.
+- **For the release that has Act Three in it:** `Cases.ActThreeReady` becomes true in every build; an ending and credits for it (`Ending.ScenesOf(3)` is empty); and Act Two's last credits line, "THE REGISTRY WILL RETURN IN ACT 3", changes as Act One's did (R65).
+- **For each Act Three mission:** its `Level` in `Cases.ActThree`, a line in `Cases.Levels`, its words in `StoryBook.WrittenThree` and its evidence in `EvidenceItem`, a site photograph, and its place on the map (`Fix`) where the plan hadn't one. CARRIER's `Cases.Drafts` line then goes (R65).
 - **For the release that has Act Three in it:** the README's controls need carrying a body, the favour wheel, the block and swimming (R62 to R64).
 - **Under water** (R64), before DEPTHS: other sounds are not muffled, there are no bubbles, and grenades, stars and blasts act as if it were air. Nobody else can swim.
 - **Favours that can't come are refused in words only** (R63): no voice clips, and none for the lines the distance microphone hears. It makes no sound of its own either.

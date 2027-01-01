@@ -411,6 +411,12 @@ public sealed record MissionDef(string Title)
     /// <summary>True where the only orders are a sheet somebody pulled out of a fire (SIEGE): its foot is burnt away, and the words stop above it.</summary>
     public bool Burnt { get; init; }
 
+    /// <summary>
+    /// Who wrote the order by hand, where it is a note from one agent to the other (Act Three): "eagle" or "sparrow", as a
+    /// <see cref="DossierNote.From"/> names them. Null for an order typed in the office.
+    /// </summary>
+    public string? OrdersFrom { get; init; }
+
     /// <summary>True where there is no paper at all, only what the player scratched on a wall (ESCAPE): the first page of the dossier is that wall.</summary>
     public bool Scratched { get; init; }
 

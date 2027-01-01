@@ -118,7 +118,7 @@ The last three were hired by the Meridian after CARRIER, so bullets are allowed 
 - **The prisoner in BREAKOUT designed Helios** ◆, and is there because he would not finish it. So the bargain also gets us the way to switch it off, and 14 leads to 16 and not only to 15.
 - **COMPLEX is what sends him to the station** ◇. Until then he runs Helios from a podium, as a man the world trusts. Exposed, he has nowhere left on Earth. (But he has to be up there already when he appears on the screen: he left as the worm went in, or had gone the day before and spoke to the world from there.)
 - **A canyon gives the weapon a face.** The player should have run from the light once, small, before a city is under it.
-- **The jet is the hub.** Between missions the dossier is its cockpit, with a map and a fuel gauge.
+- **The jet is the hub** ◆. Between missions the dossier is its cockpit, with a map and a fuel gauge; before CARRIER it is loose papers. Orders are notes between the two of them. Built in [R65](rounds/R65_ACT_THREE_DESK.md).
 - **Kingpin:** a Chinese syndicate's head in Tokyo needs a line saying why he is there. In exile, and the prisoner is how he goes home.
 
 ### To watch

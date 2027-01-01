@@ -52,7 +52,7 @@ public static partial class Ending
 
     /// <summary>An act's scenes, in the order they are shown.</summary>
     /// <param name="act">The act, from 1.</param>
-    public static IReadOnlyList<EndingScene> ScenesOf(int act) => act == 2 ? ActTwoScenes : ActOneScenes;
+    public static IReadOnlyList<EndingScene> ScenesOf(int act) => act switch { 1 => ActOneScenes, 2 => ActTwoScenes, _ => [] };
 
     /// <summary>The act a scene ends.</summary>
     public static int ActOf(EndingScene scene) => scene >= EndingScene.News ? 2 : 1;

@@ -48,19 +48,19 @@ public static partial class Cases
 
     /// <summary>An act's cases, in order, without its bonus or its story.</summary>
     /// <param name="act">The act, from 1.</param>
-    public static IReadOnlyList<CaseEntry> CasesOf(int act) => act == 2 ? ActTwo : Campaign;
+    public static IReadOnlyList<CaseEntry> CasesOf(int act) => act switch { 2 => ActTwo, 3 => ActThree, _ => Campaign };
 
     /// <summary>An act's story folder.</summary>
     /// <param name="act">The act, from 1.</param>
-    public static CaseEntry StoryOf(int act) => act == 2 ? StoryTwo : Story;
+    public static CaseEntry StoryOf(int act) => act switch { 2 => StoryTwo, 3 => StoryThree, _ => Story };
 
     /// <summary>True once a file has closed an act's last case at any clearance.</summary>
     public static bool Finished(PersonnelFile file, int act) => file.BestOf(CasesOf(act)[^1].Id) != CaseLadder.Never;
 
-    /// <summary>The case, of either act, that is played in a level; null for a level that is no case's.</summary>
+    /// <summary>The case, of any act, that is played in a level; null for a level that is no case's.</summary>
     /// <param name="bay">The level's one-word name.</param>
     public static CaseEntry? WithLevel(string? bay) =>
-        bay is null ? null : Campaign.FirstOrDefault(entry => entry.Level == bay) ?? ActTwo.Append(Rescue).FirstOrDefault(entry => entry.Level == bay);
+        bay is null ? null : Campaign.Concat(ActTwo).Append(Rescue).Concat(ActThree).Append(Errand).FirstOrDefault(entry => entry.Level == bay);
 
     private static CaseEntry Second(int number, string title, string place) =>
         new("act2." + title.ToLowerInvariant(), CaseSource.Campaign, number, title, place) { Act = 2 };

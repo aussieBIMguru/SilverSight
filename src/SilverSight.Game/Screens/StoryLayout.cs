@@ -71,6 +71,9 @@ public sealed class StoryLayout
     /// <inheritdoc cref="ParagraphGap"/>
     public const int SheetGap = 3;
 
+    /// <summary>A wanted page's picture, across the middle of the page, and how far down it starts: WANTED is printed over it.</summary>
+    public const int WantedWidth = 48, WantedHeight = 50, WantedTop = DossierLayout.HeadedTop + 18;
+
     private readonly List<StorySide> _sides = [];
     private readonly List<StorySpread> _spreads = [];
 
@@ -128,6 +131,7 @@ public sealed class StoryLayout
         bool small = page.Kind == StoryPageKind.Sparrow;
         Rectangle portraitAt = small
             ? new Rectangle(PageWidth - DossierLayout.TextLeft - SmallPortraitWidth, DossierLayout.Top, SmallPortraitWidth, SmallPortraitHeight)
+            : page.Kind == StoryPageKind.Wanted ? new Rectangle((PageWidth - WantedWidth) / 2, WantedTop, WantedWidth, WantedHeight)
             : new Rectangle(DossierLayout.TextLeft + 4, DossierLayout.HeadedTop, PortraitWidth, PortraitHeight);
         StorySide side = new(page.Kind, page.Heading) { Portrait = page.Portrait, PortraitAt = portraitAt, PortraitShown = page.PortraitShown, Stamp = page.Stamp };
         _sides.Add(side);

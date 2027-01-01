@@ -84,7 +84,9 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R62](rounds/R62_ARMOURY_THREE.md)** | Act Three's armoury: six weapons, helmets that stop a round, guards with swords, six new looks, in `--bay proving` | Opus | Built 1 Jan 2027, unattended; Gavin is to play it |
 | **[R63](rounds/R63_STEALTH_THREE.md)** | Stealth and favours: what guards newly notice, dragging bodies (all three acts), favours called in, the drone tank, grapples, the radio spoofer and the distance microphone | Opus | Built 1 Jan 2027, unattended; Gavin is to play it |
 | **[R64](rounds/R64_SWIMMING.md)** | Swimming, last of the three | Opus | Built 1 Jan 2027, unattended; Gavin is to play it |
-| R65 on | Act Three's missions, each to Gavin's own brief: [`ACT3.md`](ACT3.md) | | |
+| **[R65](rounds/R65_ACT_THREE_DESK.md)** | Act Three's dossier: the third tab, loose papers and then the cockpit, orders as notes between the two, its story folder and wanted pages | Opus | Built 1 Jan 2027; Gavin is to look at it |
+| **[R66](rounds/R66_CARRIER.md)** | CARRIER, Act Three's first mission | Opus | Briefed and settled; next |
+| R67 on | Act Three's other missions, each to Gavin's own brief: [`ACT3.md`](ACT3.md) | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 

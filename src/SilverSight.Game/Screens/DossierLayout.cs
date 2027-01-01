@@ -20,6 +20,10 @@ public enum DossierInk
     Hand,
     /// <summary>A small heading over a section of the briefing: SITUATION, or who the section is from (R35).</summary>
     Heading,
+    /// <summary>Eagle's hand: blue ballpoint, in a hurry (R65).</summary>
+    Eagle,
+    /// <summary>Sparrow's hand: black ink, upright, no waste (R65).</summary>
+    Sparrow,
 }
 
 /// <summary>What a page of the dossier is for.</summary>
@@ -93,6 +97,9 @@ public sealed class DossierSide(DossierSideKind kind, string heading)
 
     /// <summary>True for a page that is a stone wall with the words scratched in it.</summary>
     public bool Stone { get; init; }
+
+    /// <summary>True for a page torn out of a notebook: ruled, with a margin.</summary>
+    public bool Ruled { get; init; }
 
     /// <summary>The top of the section chief's signature, or −1 where she has not signed.</summary>
     public int SignatureY { get; set; } = -1;
@@ -213,13 +220,18 @@ public sealed class DossierLayout
     private void Orders(MissionDef? mission, List<DossierSide> sides)
     {
         int at = 0, y = HeadedTop;
+
+        // In Act Three it is a note from whichever of the two isn't going in, in their own hand (R65).
+        string? by = mission?.OrdersFrom;
         int StartOf(int side) => side % 2 == 0 ? HeadedTop : side == 1 ? UnderPhoto : Top;
         DossierSide Side(int side)
         {
             while (sides.Count <= side)
             {
                 int index = sides.Count;
-                sides.Add(new DossierSide(DossierSideKind.Orders, index % 2 == 1 ? string.Empty : index == 0 ? (mission?.Scratched == true ? ScratchedHeading : mission?.NoOrder == true ? NoOrderHeading : "FIELD ORDER") : "FIELD ORDER, continued") { Photo = index == 1, Burnt = index == 0 && mission?.Burnt == true, Stone = index == 0 && mission?.Scratched == true });
+                string first = mission?.Scratched == true ? ScratchedHeading : mission?.NoOrder == true ? NoOrderHeading : by is null ? "FIELD ORDER" : $"TO {mission!.Agent}, FROM {by.ToUpperInvariant()}";
+                string heading = index % 2 == 1 ? string.Empty : index == 0 ? first : by is null ? "FIELD ORDER, continued" : "OVERLEAF";
+                sides.Add(new DossierSide(DossierSideKind.Orders, heading) { Photo = index == 1, Burnt = index == 0 && mission?.Burnt == true, Stone = index == 0 && mission?.Scratched == true, Ruled = index == 0 && by is not null });
             }
 
             return sides[side];
@@ -264,7 +276,7 @@ public sealed class DossierLayout
 
         Side(1);
         bool any = false;
-        if ((mission?.Briefing.Length ?? 0) > 0 && mission?.Scratched != true)
+        if ((mission?.Briefing.Length ?? 0) > 0 && mission?.Scratched != true && by is null)
         {
             // Where things stand, before anyone has their say (Gavin, 25 Dec 2026: "an overview of where
             // the mission is at currently, then sections from each guide from there").
@@ -275,7 +287,7 @@ public sealed class DossierLayout
         {
             foreach (string line in Paper.Wrap(paragraph, Letters))
             {
-                Line(line, DossierInk.Typed);
+                Line(line, by is null ? DossierInk.Typed : HandOf(by));
                 any = true;
             }
 
@@ -305,9 +317,9 @@ public sealed class DossierLayout
         foreach (DossierNote note in mission?.Notes ?? [])
         {
             // Hask's pencil; or the Chief's own hand in ink. Each under a small heading that says whose
-            // it is. Marsh's and Quill's are stuck to the equipment pages.
-            bool chief = string.Equals(note.From, "ellery", StringComparison.OrdinalIgnoreCase);
-            if (!chief && !string.Equals(note.From, "hask", StringComparison.OrdinalIgnoreCase))
+            // it is; and in Act Three whichever agent is answering the other. Marsh's and Quill's are stuck to
+            // the equipment pages.
+            if (HandOf(note.From) is not (DossierInk.Hand or DossierInk.Pencil or DossierInk.Eagle or DossierInk.Sparrow))
             {
                 continue;
             }
@@ -332,7 +344,7 @@ public sealed class DossierLayout
                     Turn();
                 }
 
-                Side(at).Lines.Add(new DossierLine(line, TextLeft, y, chief ? DossierInk.Hand : DossierInk.Pencil));
+                Side(at).Lines.Add(new DossierLine(line, TextLeft, y, HandOf(note.From)));
                 y += Paper.LinePitch;
             }
 
@@ -508,6 +520,16 @@ public sealed class DossierLayout
         sides.Add(new DossierSide(DossierSideKind.Stamp, string.Empty));
     }
 
+    /// <summary>What somebody writes in on the orders' own pages, by name; typed for anyone whose words are stuck on elsewhere.</summary>
+    public static DossierInk HandOf(string from) => from.ToLowerInvariant() switch
+    {
+        "ellery" => DossierInk.Hand,
+        "hask" => DossierInk.Pencil,
+        "eagle" => DossierInk.Eagle,
+        "sparrow" => DossierInk.Sparrow,
+        _ => DossierInk.Typed,
+    };
+
     /// <summary>What heads the first part of every briefing: where things stand now, and what the job is for.</summary>
     public const string SituationHeading = "SITUATION";
 
@@ -521,6 +543,8 @@ public sealed class DossierLayout
         "hask" => "HASK, CONTROL",
         "quill" => "QUILL, EQUIPMENT",
         "marsh" => "MARSH",
+        "sparrow" => "SPARROW, UNDERNEATH",
+        "eagle" => "EAGLE, UNDERNEATH",
         _ => from.ToUpperInvariant(),
     };
 

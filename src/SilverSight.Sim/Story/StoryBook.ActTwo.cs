@@ -178,12 +178,12 @@ public static partial class StoryBook
 
     /// <summary>Every sheet of an act's folder, in the order they are filed.</summary>
     /// <param name="act">The act, from 1.</param>
-    public static IReadOnlyList<StorySheet> SheetsOf(int act) => act == 2 ? AllSheetsTwo.Value : AllSheets.Value;
+    public static IReadOnlyList<StorySheet> SheetsOf(int act) => act switch { 2 => AllSheetsTwo.Value, 3 => AllSheetsThree.Value, _ => AllSheets.Value };
 
     /// <summary>As <see cref="EvidenceItem(int)"/>, for a mission of any act.</summary>
     /// <param name="act">The act, from 1.</param>
     /// <param name="mission">The mission, from 1.</param>
-    public static string? EvidenceItem(int act, int mission) => act == 1 ? EvidenceItem(mission) : mission switch
+    public static string? EvidenceItem(int act, int mission) => act == 1 ? EvidenceItem(mission) : act > 2 ? null : mission switch
     {
         1 => Levels.Siege.Plan,
         2 => Levels.Streets.Logbook,

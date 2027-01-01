@@ -17,7 +17,11 @@ public static partial class PaperScreens
     /// <param name="Hat">True for a brimmed hat.</param>
     /// <param name="Glasses">True for spectacles.</param>
     /// <param name="Moustache">True for a moustache.</param>
-    private readonly record struct Likeness(Color Hair, Color Coat, Color Shirt, bool Long = false, bool Hat = false, bool Glasses = false, bool Moustache = false);
+    /// <param name="Broad">True for somebody half as broad again as anybody else, outline and all.</param>
+    /// <param name="Masked">True for a face that is a mask: a shape with two slits.</param>
+    /// <param name="Lips">A painted mouth; transparent for none.</param>
+    private readonly record struct Likeness(
+        Color Hair, Color Coat, Color Shirt, bool Long = false, bool Hat = false, bool Glasses = false, bool Moustache = false, bool Broad = false, bool Masked = false, Color Lips = default);
 
     /// <summary>
     /// The six faces. Marsh's is LOOKS.md's (red hair, her own colour of blouse); the rest are first
@@ -33,6 +37,12 @@ public static partial class PaperScreens
         // Nobody has settled how Eaglet looks but that the eyes are barred out: a first guess, for Gavin to check.
         ["eaglet"] = new(new Color(92, 66, 44), new Color(52, 60, 72), new Color(206, 206, 200)),
         ["varrick"] = new(new Color(26, 24, 26), new Color(34, 34, 40), new Color(150, 36, 34)),
+
+        // Act Three's (R65). Eagle is Eaglet, bar and all; the killers are as their bodies in the level are (R62).
+        ["eagle"] = new(new Color(92, 66, 44), new Color(70, 56, 42), new Color(206, 206, 200)),
+        ["blitzkrieg"] = new(new Color(176, 164, 128), new Color(74, 78, 74), new Color(52, 56, 54), Broad: true),
+        ["ice_queen"] = new(new Color(232, 228, 210), new Color(236, 236, 240), new Color(200, 204, 214), Lips: new Color(178, 30, 38)),
+        ["kurayami"] = new(new Color(18, 20, 30), new Color(28, 34, 56), new Color(22, 26, 42), Masked: true),
     };
 
     private static readonly Color Skin = new(214, 178, 150);
@@ -53,14 +63,14 @@ public static partial class PaperScreens
         Paper.Type(canvas, "Evidence on file", x, y + 66 + Paper.LinePitch + 2, Paper.Faded);
         Paper.Type(canvas, $"{progress.Evidence.Count}", x + 102, y + 66 + Paper.LinePitch + 2);
 
-        Paper.Stamp(canvas, "NOT TO LEAVE THE BUILDING", new Vector2(at.Center.X, at.Y + 128), -0.07f, Paper.StampRed * 0.8f);
+        Paper.Stamp(canvas, flow.Act == 3 ? "HAS LEFT THE BUILDING" : "NOT TO LEAVE THE BUILDING", new Vector2(at.Center.X, at.Y + 128), -0.07f, Paper.StampRed * 0.8f);
         Paper.Pencil(canvas, "Enter: read it", x, at.Bottom - 20);
     }
 
     /// <summary>The story dossier open: two pages a spread, laid out by <see cref="StoryLayout"/>.</summary>
     private static void DrawStory(HudCanvas canvas, ScreenFlow flow)
     {
-        Paper.Desk(canvas);
+        Under(canvas, flow);
         int pageWidth = DossierLayout.PageWidthFor(canvas.Width), middle = canvas.Width / 2;
         Rectangle leftPage = new(middle - pageWidth - 2, 14, pageWidth, DossierLayout.PageHeight), rightPage = new(middle + 2, 14, pageWidth, DossierLayout.PageHeight);
         const string name = "The Story";
@@ -121,6 +131,11 @@ public static partial class PaperScreens
                 Paper.Clip(canvas, at.X + 10, at.Y - 2);
                 Paper.Type(canvas, side.PortraitShown ? "On file" : "No photograph", at.Right + 8, at.Y + 6, Paper.Faded);
             }
+            else if (side.Kind == StoryPageKind.Wanted)
+            {
+                const string wanted = "WANTED";
+                Paper.Type(canvas, wanted, page.Center.X - HudCanvas.TextWidth(wanted.Length, 2) / 2, page.Y + DossierLayout.HeadedTop, Paper.StampRed, scale: 2);
+            }
         }
 
         foreach (DossierLine line in side.Lines)
@@ -173,14 +188,28 @@ public static partial class PaperScreens
         Likeness look = shown && Likenesses.TryGetValue(who, out Likeness known) ? known : new Likeness(new Color(40, 42, 46), new Color(40, 42, 46), new Color(40, 42, 46));
         Color skin = shown ? Skin : new Color(40, 42, 46);
         int cx = picture.Center.X, headTop = picture.Y + picture.Height / 5, headWidth = picture.Width * 2 / 5, headHeight = picture.Height * 2 / 5;
-        int shoulders = picture.Bottom - picture.Height / 4;
+        int shoulders = picture.Bottom - picture.Height / (look.Broad ? 3 : 4), beside = look.Broad ? 0 : 3;
+        if (look.Masked)
+        {
+            skin = new Color(12, 12, 16);
+        }
 
         // Shoulders, the collar, the neck, the head.
-        canvas.Rect(picture.X + 3, shoulders, picture.Width - 6, picture.Bottom - shoulders, look.Coat);
-        canvas.Rect(picture.X + 6, shoulders - 2, picture.Width - 12, 2, look.Coat);
+        canvas.Rect(picture.X + beside, shoulders, picture.Width - 2 * beside, picture.Bottom - shoulders, look.Coat);
+        canvas.Rect(picture.X + 2 * beside, shoulders - 2, picture.Width - 4 * beside, 2, look.Coat);
+
         canvas.Rect(cx - 3, shoulders - 1, 6, 5, look.Shirt);
-        canvas.Rect(cx - 2, headTop + headHeight - 1, 4, shoulders - headTop - headHeight + 1, skin);
+        int neck = Math.Max(4, headWidth / 3);
+        canvas.Rect(cx - neck / 2, headTop + headHeight - 1, neck, shoulders - headTop - headHeight + 1, skin);
         canvas.Rect(cx - headWidth / 2, headTop, headWidth, headHeight, skin);
+        if (look.Broad)
+        {
+            // Plate: a collar up to the chin, no neck to be seen, and the edge of it caught by the light.
+            int collar = headTop + headHeight - 2;
+            canvas.Rect(cx - headWidth / 2 - 4, collar, headWidth + 8, shoulders - collar, look.Coat);
+            canvas.Rect(cx - headWidth / 2 - 4, collar, headWidth + 8, 1, Color.White * 0.35f);
+            canvas.Rect(picture.X, shoulders, picture.Width, 1, Color.White * 0.25f);
+        }
 
         // Hair, long or short; a hat over it.
         canvas.Rect(cx - headWidth / 2 - 1, headTop - 2, headWidth + 2, 5, look.Hair);
@@ -204,6 +233,20 @@ public static partial class PaperScreens
         // Two eyes, and what goes round or under them.
         Color dark = new(30, 28, 28);
         int eyes = headTop + headHeight * 2 / 5;
+        if (look.Masked)
+        {
+            // Lacquer: two slits, and one edge of it shining.
+            canvas.Rect(cx - 7, eyes, 5, 1, new Color(176, 182, 196));
+            canvas.Rect(cx + 2, eyes, 5, 1, new Color(176, 182, 196));
+            canvas.Rect(cx - headWidth / 2 + 1, headTop + 5, 1, headHeight - 8, Color.White * 0.3f);
+            return;
+        }
+
+        if (look.Lips.A > 0)
+        {
+            canvas.Rect(cx - 3, headTop + headHeight * 4 / 5, 6, 2, look.Lips);
+        }
+
         canvas.Rect(cx - 4, eyes, 2, 2, dark);
         canvas.Rect(cx + 2, eyes, 2, 2, dark);
         if (look.Glasses)
@@ -219,7 +262,7 @@ public static partial class PaperScreens
             canvas.Rect(cx - 3, eyes + 6, 6, 2, look.Hair);
         }
 
-        if (who == "eaglet")
+        if (who is "eaglet" or "eagle")
         {
             // The bar over the eyes, as the Registry prints a man it will not name.
             canvas.Rect(cx - headWidth / 2 - 2, eyes - 1, headWidth + 4, 4, new Color(14, 13, 13));

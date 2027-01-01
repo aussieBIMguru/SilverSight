@@ -32,10 +32,19 @@ public sealed record CaseEntry(string Id, CaseSource Source, int Number, string 
     public int Act { get; init; } = 1;
 
     /// <summary>True for an act's bonus file, sealed until the act's last case is closed.</summary>
-    public bool Bonus => Id is Cases.RigId or Cases.RescueId;
+    public bool Bonus => Id is Cases.RigId or Cases.RescueId or Cases.ErrandId;
 
     /// <summary>True if there is a level to play.</summary>
     public bool Built => Source != CaseSource.Campaign || Level is not null;
+
+    /// <summary>Who goes in, in Act Three, where it is now one of them and now the other; null where the desk needn't say.</summary>
+    public string? Agent { get; init; }
+
+    /// <summary>Who is on hand with favours, in Act Three; null where nobody is.</summary>
+    public string? Partner { get; init; }
+
+    /// <summary>Where it is on the jet's map; null where that isn't known.</summary>
+    public MapFix? Fix { get; init; }
 }
 
 /// <summary>
@@ -105,9 +114,9 @@ public static partial class Cases
     /// <param name="act">The act, from 1. The player's own levels lie with the first.</param>
     public static List<CaseEntry> All(LevelFiles? custom, int act = 1)
     {
-        if (act == 2)
+        if (act > 1)
         {
-            return [.. ActTwo, Rescue, StoryTwo];
+            return act == 2 ? [.. ActTwo, Rescue, StoryTwo] : [.. ActThree, Errand, StoryThree];
         }
 
         List<CaseEntry> all = [.. Campaign, Rig, Story];
@@ -165,8 +174,11 @@ public static partial class Cases
         return new StoryProgress { Best = CampaignBest(file, act), Evidence = found, Placed = placed };
     }
 
-    /// <summary>A case's briefing and objectives, if it has a level: a built-in one's from its builder, the player's own from its file.</summary>
-    public static MissionDef? MissionOf(CaseEntry entry, LevelFiles? custom) => LevelOf(entry, custom)?.Mission;
+    /// <summary>
+    /// A case's briefing and objectives: from its level if it has one, a built-in one's from its builder and the player's own from
+    /// its file; else the folder written ahead of its level, where there is one.
+    /// </summary>
+    public static MissionDef? MissionOf(CaseEntry entry, LevelFiles? custom) => LevelOf(entry, custom)?.Mission ?? (entry.Built ? null : Drafts.GetValueOrDefault(entry.Id));
 
     /// <summary>A case's level, for the plan of the site in its dossier: a built-in one's from its builder, the player's own from its file.</summary>
     public static LevelDef? LevelOf(CaseEntry entry, LevelFiles? custom) => entry.Source switch

@@ -157,6 +157,7 @@ public sealed class StoryBookTests
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
+    [InlineData(3)]
     public void EveryBar_CanBeLifted_ByAFileThatHasDoneEverything(int act)
     {
         List<StoryPage> pages = StoryBook.Pages(StoryProgress.Through(StoryProgress.Missions, evidence: true, clearance: 2), act);

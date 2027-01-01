@@ -1,0 +1,144 @@
+namespace SilverSight.Sim.Story;
+
+// Act Three's story folder (ACT3.md; R65): what the two of them have with them. It opens knowing only what they
+// know on the day they leave: the world has been told a lie about the Registry, and by whom it was told it.
+//
+// Rules for every word here. Nothing that a mission has still to find out is hinted at before it: not what is
+// being built, nor who the grey-haired man is, nor who is going to be lost. Neither agent is ever "he" or "she"
+// (Gavin may write it; the game doesn't), and nor is Kurayami. A mission's own words go in with its round.
+public static partial class StoryBook
+{
+    /// <summary>The missions that bring something in to this folder: the one whose papers hold the contract, and those the three contract killers are first met in.</summary>
+    private const int ContractFound = 1, BlitzKriegMet = 5, IceQueenMet = 6, KurayamiMet = 10;
+
+    /// <summary>What Act Three's missions say, in order; null for one not written yet, whose tab stays locked until it is closed.</summary>
+    private static readonly CaseWords?[] WrittenThree = new CaseWords?[StoryProgress.Missions];
+
+    private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsThree = new(() =>
+        [CoverThree, OpeningThree, SparrowHome, EaglePage, .. CaseSheets(WrittenThree, "act3."), .. WantedSheets(), .. PeopleSheetsThree()]);
+
+    private static StorySheet CoverThree => new("act3.cover", StoryPageKind.Cover)
+    {
+        Headings = [Typed("THE STORY SO FAR")],
+        Texts =
+        [
+            Faded("Registry file. Not to leave the building."),
+            Marsh("It has left the building. So have you two. Keep it dry. O."),
+        ],
+    };
+
+    private static StorySheet OpeningThree => new("act3.opening", StoryPageKind.Unknown)
+    {
+        Headings = [Typed("HOW THINGS ARE")],
+        Texts =
+        [
+            Typed("Haven is gone. The Meridian are not."),
+            Typed("A councillor told the whole world that it was us: plague, missiles and all. He had film."),
+            Typed("So the police of everywhere want us both."),
+            Typed("One goes in. The other is on the radio, and can be asked for favours."),
+            Hask("Officially I have no idea where you are. Kindly keep it that way. H.", new StoryGate(Until: ContractFound)),
+            Typed("We have a jet. Nobody can follow it.", After(ContractFound)),
+        ],
+    };
+
+    private static StorySheet SparrowHome => new("act3.sparrow", StoryPageKind.Sparrow)
+    {
+        Headings = [Typed("PERSONNEL: SPARROW")],
+        Portrait = "sparrow",
+        PortraitGate = Never,
+        Stamps = [Typed("WANTED")],
+        Texts =
+        [
+            Typed("Codename: SPARROW"),
+            Typed("Status: at large"),
+            Typed("Three years at their table. Knows how they think, and wishes otherwise."),
+            Typed("Quiet. Leaves a room as it was, less one or two people."),
+            Typed("As a partner: lights go out, doors open, nobody knows why."),
+        ],
+    };
+
+    private static StorySheet EaglePage => new("act3.eagle", StoryPageKind.Sparrow)
+    {
+        Headings = [Typed("PERSONNEL: EAGLE")],
+        Portrait = "eagle",
+        Stamps = [Typed("WANTED")],
+        Texts =
+        [
+            Typed("Codename: EAGLE"),
+            Typed("Formerly: EAGLET"),
+            Typed("Status: at large"),
+            Typed("Quick. Keen. Still argues."),
+            Typed("As a partner: everybody knows why."),
+        ],
+    };
+
+    /// <summary>
+    /// The contract killers, a page to each (Gavin, 1 Jan 2027: blank outlines at first). Nobody knows that there are
+    /// any until the contract is found; then there are three outlines, and each is filled in by the mission that meets them.
+    /// </summary>
+    private static IEnumerable<StorySheet> WantedSheets()
+    {
+        yield return Wanted("blitzkrieg", "ONE", BlitzKriegMet, "BLITZKRIEG",
+            "German. Vast. Armoured. Thinks espionage is overrated.",
+            "If half the building is gone, you know he was in your building. O.");
+        yield return Wanted("ice_queen", "TWO", IceQueenMet, "ICE QUEEN",
+            "Russian. White fur, red lips. Charming, to begin with.",
+            "I have owned that coat. It is not as warm as it looks. O.");
+        yield return Wanted("kurayami", "THREE", KurayamiMet, "KURAYAMI",
+            "Japanese. The name is darkness. Never seen unmasked.",
+            "We have one photograph. It is of an empty corridor. O.");
+    }
+
+    // One page each, so the words are few: the picture takes the top half and Marsh the foot.
+    private static StorySheet Wanted(string id, string number, int met, string name, string who, string marsh) => new("act3.wanted." + id, StoryPageKind.Wanted)
+    {
+        Gate = After(ContractFound),
+        LockedHeading = "SUBJECT " + number,
+        Headings = [Typed("CONTRACT, " + number), Typed(name, After(met))],
+        Portrait = id,
+        PortraitGate = After(met),
+        Texts =
+        [
+            Typed("Hired to find the two of us. Paid half in advance.", new StoryGate(Until: met)),
+            Bar(who, After(met)),
+            Marsh(marsh, After(met)),
+        ],
+    };
+
+    /// <summary>Who is on our side: fewer than there were.</summary>
+    private static IEnumerable<StorySheet> PeopleSheetsThree()
+    {
+        yield return new StorySheet("act3.hask", StoryPageKind.Person)
+        {
+            Headings = [Typed("E. HASK")],
+            Portrait = "hask",
+            Texts =
+            [
+                Typed("Chief of the Registry, for as long as there is one."),
+                Typed("Still at his desk, telling people in good suits that he can't tell them."),
+            ],
+        };
+
+        yield return new StorySheet("act3.marsh", StoryPageKind.Person)
+        {
+            Headings = [Typed("O. MARSH")],
+            Portrait = "marsh",
+            Texts =
+            [
+                Typed("Secretary to the Chief. Typed this, and packed it."),
+                Marsh("There are sandwiches under the map. O."),
+            ],
+        };
+
+        yield return new StorySheet("act3.quill", StoryPageKind.Person)
+        {
+            Headings = [Typed("B. QUILL")],
+            Portrait = "quill",
+            Texts =
+            [
+                Typed("Equipment. Will do a favour too, if it has a wire in it."),
+                Typed("Mr Pemberton has a new arm and has said three words. Quill has written them down."),
+            ],
+        };
+    }
+}

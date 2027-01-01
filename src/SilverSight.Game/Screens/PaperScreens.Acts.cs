@@ -8,32 +8,36 @@ namespace SilverSight.Game.Screens;
 // the cards, and SIEGE's orders, which somebody pulled out of a fire.
 public static partial class PaperScreens
 {
-    /// <summary>An act's tab over the list: how wide, how far from one to the next, and how tall. Three fit beside the picked folder's own tab.</summary>
-    private const int ActTabWidth = 50, ActTabPitch = 53, ActTabHeight = 10;
+    /// <summary>An act's tab over the list: what it has round its name, the gap from one to the next, and how tall it is.</summary>
+    private const int ActTabMargin = 7, ActTabGap = 3, ActTabHeight = 10;
 
     private static readonly string[] ActNames = ["ACT ONE", "ACT TWO", "ACT THREE"];
 
     /// <summary>The acts' tabs, the one on the desk lit and standing on the list. Nothing while there is only one act to know of.</summary>
     private static void DrawActTabs(HudCanvas canvas, ScreenFlow flow, int left)
     {
+        int x = left + 4;
         for (int act = 1; act <= flow.Acts && flow.Acts > 1; act++)
         {
+            // As wide as its name: the third is a longer word than the others.
             bool here = act == flow.Act;
-            int x = left + 4 + (act - 1) * ActTabPitch, y = here ? 1 : 2;
-            canvas.Rect(x + 1, y + 1, ActTabWidth, ActTabHeight, Color.Black * 0.35f);
-            canvas.Rect(x, y, ActTabWidth, ActTabHeight, here ? Paper.ManilaLit : Paper.ManilaDark);
-            canvas.Rect(x, y, ActTabWidth, 1, Color.White * 0.2f);
+            int y = here ? 1 : 2, width = HudCanvas.TextWidth(ActNames[act - 1].Length) + ActTabMargin;
+            canvas.Rect(x + 1, y + 1, width, ActTabHeight, Color.Black * 0.35f);
+            canvas.Rect(x, y, width, ActTabHeight, here ? Paper.ManilaLit : Paper.ManilaDark);
+            canvas.Rect(x, y, width, 1, Color.White * 0.2f);
             Paper.Type(canvas, ActNames[act - 1], x + 4, y + 2, here ? Paper.Ink : Paper.Faded);
+            x += width + ActTabGap;
         }
     }
 
-    /// <summary>How many cases a file has closed: one act's, or both once there are two.</summary>
+    /// <summary>How many cases a file has closed: one act's, or each act's once there are more. A card has no room for three with their totals.</summary>
     private static void ClosedCounts(HudCanvas canvas, ScreenFlow flow, PersonnelFile file, int clearance, int x, int y)
     {
-        string Count(int act, string between) => $"{CaseLadder.ClosedAt(Cases.CampaignBest(file, act), clearance)}{between}{Cases.CasesOf(act).Count}";
-        bool two = flow.PretendsActTwo || (flow.ShowsActTwo && Cases.CampaignFinished(file));
-        Paper.Type(canvas, two ? "Closed, by act" : "Cases closed", x, y, Paper.Faded);
-        Paper.Type(canvas, two ? $"{Count(1, "/")}, {Count(2, "/")}" : Count(1, " of "), x, y + Paper.LinePitch);
+        int acts = flow.ActsOf(file);
+        int Closed(int act) => CaseLadder.ClosedAt(Cases.CampaignBest(file, act), clearance);
+        string Count(int act, string between) => $"{Closed(act)}{between}{Cases.CasesOf(act).Count}";
+        Paper.Type(canvas, acts > 1 ? "Closed, by act" : "Cases closed", x, y, Paper.Faded);
+        Paper.Type(canvas, acts switch { 1 => Count(1, " of "), 2 => $"{Count(1, "/")}, {Count(2, "/")}", _ => $"{Closed(1)}, {Closed(2)}, {Closed(3)}" }, x, y + Paper.LinePitch);
     }
 
     /// <summary>

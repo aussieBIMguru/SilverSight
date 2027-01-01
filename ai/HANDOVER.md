@@ -6,13 +6,14 @@
 
 - **The game is complete, both acts:** thirty-two missions, two bonus ones (PLATFORM and RESCUE), three difficulties, two endings and two sets of credits. Gavin has played and passed all of it.
 - **Version 2.0.0 is released,** Gavin says (1 Jan 2027; [R61](rounds/R61_RELEASE.md)). The references on this machine don't show it: no `v2.0.0` tag, and `origin/main` still at 1.0.0, which may only mean nothing has been fetched. Act Three's code is on `develop` from here, so if 2.0.0 is ever built again, build it from `e6da446`.
-- **Act Three has begun.** [R62](rounds/R62_ARMOURY_THREE.md) built its armoury and [R63](rounds/R63_STEALTH_THREE.md) its stealth, favours, drone tank and grapples, and [R64](rounds/R64_SWIMMING.md) its swimming, all in `--bay proving`. None of it is in a mission. The only change to Acts One and Two is that bodies can be carried and hidden. Gavin has played the bay once: swimming, darts, harpoon, Thresher, pulse disc, grapples and the tank are passed, and everything else said was done the same day (Feedback in R62 and R63, D-676 to D-681). **Next: Gavin tries those changes,** then the missions, each to Gavin's own brief, from CARRIER.
+- **Act Three has begun.** [R62](rounds/R62_ARMOURY_THREE.md) built its armoury and [R63](rounds/R63_STEALTH_THREE.md) its stealth, favours, drone tank and grapples, and [R64](rounds/R64_SWIMMING.md) its swimming, all in `--bay proving`. None of it is in a mission. The only change to Acts One and Two is that bodies can be carried and hidden. Gavin has played the bay once: swimming, darts, harpoon, Thresher, pulse disc, grapples and the tank are passed, and everything else said was done the same day (Feedback in R62 and R63, D-676 to D-681). Gavin has tried those changes: "this all works well".
+- **Act Three's dossier is built** ([R65](rounds/R65_ACT_THREE_DESK.md)): a third tab once HAVEN is closed, with none of its missions playable yet and CARRIER's folder there to read. It shows in a development build, or with `--act-three`, and never in a released copy (`Cases.ActThreeReady`). **Next: [R66](rounds/R66_CARRIER.md), CARRIER,** briefed and settled, starting with the jet's takeoff in a test level.
 - **The licence changed** to PolyForm Noncommercial 1.0.0 (D-610). Version 1.0.0, and whatever was pushed before, stays MIT.
 - **Act Two shows in every copy** (`Cases.ActTwoReady`), once COUNTDOWN is closed.
 - **What was put off** is in [`BACKLOG.md`](BACKLOG.md), all of it on purpose (D-617). 
 - **Act Three's plan** is [`ACT3.md`](ACT3.md), from Gavin's briefs of 31 Dec 2026 and 1 Jan 2027 and the answers to both.
 - **The names were swept** for 2.0.0: no copied words, tunes, people or places were found, and Gavin has settled what was worth a choice (D-619).
-- **State:** 0 warnings, 5,866 tests pass after the first play of Act Three's bay and one measurement is skipped by design. `.\dev.ps1 test` takes about 7 minutes: three parts at once, in Release, from a copy, so building can go on meanwhile. Work is committed on `develop`; Claude never pushes.
+- **State:** 0 warnings, 5,884 tests pass with Act Three's dossier in, and one measurement is skipped by design. `.\dev.ps1 test` takes about 7 minutes: three parts at once, in Release, from a copy, so building can go on meanwhile. Work is committed on `develop`; Claude never pushes.
 - **The repository takes no pull requests;** ideas and bugs come in as issues (`CONTRIBUTING.md`).
 
 ## Not seen or heard by Claude
@@ -30,7 +31,8 @@ Claude sees stills and hears nothing. So nobody but Gavin has judged anything th
 - the small touches of 1 Jan 2027 (D-645, D-646): the guards' new lines and last words, four more death cries, the armour's zip, the heartbeat, the last rounds' tick, and empty cases;
 - everything in `--bay proving` (R62). Claude has seen stills of the six weapons in the hand, the block, each stroke of the sword, the star's toss, a darted man swaying, the six looks, the helmets and a swordsman with his blade up. Not seen: any of it moving, stars and harpoons in flight or lying, the pulse's ring. Not heard: any of its sounds;
 - R63's half of the same bay: stills seen of the yard, the tank, both tools, the favour wheel, a body carried and put down, and the grapple. Not seen: the wheel with one picked out, a body put in a locker, the tank moving or firing, any favour arriving but the lights, a guard going to look at an open door. Not heard: the partners' tunes, the tank, the spoofer, the grapple. And bodies carried in the older missions, whose lockers were counted but not tried one by one;
-- R64's water, in the same bay: stills seen from above, from below, in the passage and in the pocket. Not seen: any of it moving, the leap out, a harpoon fired under water, the bar gone red. Not heard: the splash, the gasp, the hush below.
+- R64's water, in the same bay: stills seen from above, from below, in the passage and in the pocket. Not seen: any of it moving, the leap out, a harpoon fired under water, the bar gone red. Not heard: the splash, the gasp, the hush below;
+- Act Three's dossier (R65): stills seen of every kind of page, at both widths. Not seen: the ring beating on the map, pages turning on the new backgrounds, and a card with three acts closed on it.
 
 ## The missions
 
@@ -135,7 +137,8 @@ After `dotnet run --project src/SilverSight --`, or `.\dev.ps1 run --`. With non
 - `--hud-demo [terminal|safe|inventory|wrist|results]`. `--paused`. `--options`. `--wrist objectives|briefing|kit|status|menu`. `--debug` (development tools on the pause menu). `--map`. `--doors-open`. `--break id,id`. `--flash`. `--4x3`.
 - `--smoke [file.png]`: 30 frames, save the picture and `<file>_window.png`, exit. The first has no debug text on it; at three times its size it is what the README's pictures are.
 - `--bench [file.txt]`, `--bench-seconds n`. `--dump-sounds [folder]`. `--dump-riffs [folder]`. `--dump-levels [folder]`. `--make-voices <piper.exe>`.
-- `--no-intro` starts at the title. `--screen credits|spy|title|files|clearance|cases|dossier|death|report|ending.credits|ending.skip`; Act Two's with `act2.` in front; `story2@16e` is the story folder's second spread with sixteen missions closed and all the evidence. `--ending ellery,corvane,evidence` or `--ending none` plays the ending.
+- `--no-intro` starts at the title. `--screen credits|spy|title|files|clearance|cases|dossier|death|report|ending.credits|ending.skip`; a later act's with `act2.` or `act3.` in front; `act3.cases@6` is the desk with six cases closed; `story2@16e` is the story folder's second spread with sixteen missions closed and all the evidence. `--ending ellery,corvane,evidence` or `--ending none` plays the ending.
+- `--act-three` shows Act Three's tab in a copy built for release, once HAVEN is closed.
 - `--level name`: play a level from `assets/levels/custom/<name>.json`.
 
 ## Debug keys

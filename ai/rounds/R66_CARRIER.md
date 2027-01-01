@@ -1,6 +1,6 @@
 # R66: CARRIER
 
-*Briefed 1 Jan 2027 · Act Three, mission 1 · Status: Planned, questions with Gavin · R65 is kept for Act Three's dossier*
+*Briefed 1 Jan 2027 · Act Three, mission 1 · Status: Planned, questions settled · After [R65](R65_ACT_THREE_DESK.md), the dossier*
 
 **◆** is Gavin's. **◇** is a default he can overrule.
 
@@ -24,14 +24,14 @@ The first mission of Act Three: Sparrow crosses an aircraft carrier unseen, hold
 >
 > Our goal is a mobile base of operations Meridian can't track.
 
-## Open questions
+## Settled questions ◆ (1 Jan 2027)
 
-| # | Question | Default ◇ |
+| # | Question | Answer |
 |---|---|---|
 | 1 | What does Sparrow shoot the Meridian with on deck? | Darts until then; Eagle hands over a rifle when they meet. Bullets for the Meridian, darts for the crew |
 | 2 | What do the crew do in the deck fight? | Fight the Meridian or take cover, and leave the two alone. Killing one still counts |
 | 3 | What is an alarm on Secret and Covert? | A raised one fails the mission. Being seen doesn't: there are seconds to stop whoever is running for it or calling it in |
-| 4 | After a failed takeoff | Start again in the cockpit, not at the anchor chain |
+| 4 | After a failed takeoff | The whole mission again, so the takeoff must be hard to fail: "dont make it easy to fail its just for fun mainly" |
 | 5 | Whose jet is it, and why do the Meridian come? | Theirs, hidden among the Navy's. Quill's hack finds and kills the tracker in it, which is why it can't be followed, and what brings them |
 | 6 | What is the intel? | Three: the jet's papers (who paid), a shipping list for mirrors (to FACTORY), a contract on both agents (the three killers) |
 | 7 | Favours | Lights, comms, distraction, alarm, camera. 5 on Agent, 4 on Secret Agent, 3 on Covert Agent, 20 s apart. The wheel closes once Eagle is beside you |
@@ -45,6 +45,8 @@ The first mission of Act Three: Sparrow crosses an aircraft carrier unseen, hold
 - Mockingbird's recharge.
 
 Already there: darts, lights, cameras, carrying, lockers, helicopters that drop men, covering a partner at a door, the crew who mustn't die.
+
+**Its folder is written already** as a draft (R65, `Levels/Carrier.cs`): Eagle's note, Sparrow's answer, and objectives with no targets. The level takes it over, and `Cases.Drafts` loses its line.
 
 ## Out of scope
 

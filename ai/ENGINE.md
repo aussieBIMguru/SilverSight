@@ -469,6 +469,10 @@ There was a level designer here, from R11 to R60. It is gone (D-603); git has it
 - **`LevelCheck` (`Sim/Design/`)** says everything wrong with a `LevelDef` in plain words, pinned to the thing at fault: rooms that overlap on one storey, things outside their rooms, devices that name what isn't there, patrols that can't be walked, keys behind their own doors, props across doorways, missions that can't be finished; `MachineCheck` does the machines. It never throws and never changes the level. The game doesn't call it. **The missions' tests do**, and a new level should be held to it.
 - **`LevelFiles` (`Game/Design/`)** reads `assets/levels/custom/<name>.json`, and writes nothing. Version 1.0.0 went out with the designer in it, so somebody may have a level of their own: one with a mission is a folder on Act One's desk marked "Local", and any can be played with `--level name`. Names are letters, digits, hyphens and underscores. The installer puts nothing in that folder and never writes over it. **So `LevelJson`'s format is still a promise:** a change that old files can't be read with raises `Format`.
 
+### The desk's acts (R45, R65)
+
+Each act is a list in `Cases` (`CasesOf`), a story entry and a bonus; `ScreenFlow.ActsOf` says how many a file has a tab for, each one coming with the last case of the one before. Act Three's desk follows the same rules and is drawn by `PaperScreens.ActThree.cs`: loose papers until its first case is closed (`ScreenFlow.InTheCockpit`), then displays with a map and a fuel gauge, whose sums are `FlightPlan`'s. A case may have its folder before its level (`Cases.Drafts`): it can be read and not started. `MissionDef.OrdersFrom` makes the order a note in one agent's hand, and the other's `DossierNote` the answer to it. `ActThreeDeskTests` holds all of it, and that the story folder gives nothing away.
+
 ## 11. Missions and people (R12)
 
 ### A mission is data in the level

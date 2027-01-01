@@ -19,6 +19,12 @@ public static partial class PaperScreens
     /// </summary>
     private static void DrawCases(HudCanvas canvas, ScreenFlow flow, Texture2D? scene)
     {
+        if (flow.Act == 3)
+        {
+            DrawThirdDesk(canvas, flow, scene);
+            return;
+        }
+
         // A case just closed: its stamp lands, and a beat later the next one's seal breaks.
         int justClosed = flow.JustClosed is string closedId && flow.Clock < ClosingSeconds ? IndexOfCase(flow.Desk, closedId) : -1;
         Paper.Desk(canvas);
@@ -217,7 +223,7 @@ public static partial class PaperScreens
     /// </summary>
     private static void DrawDossier(HudCanvas canvas, ScreenFlow flow, Texture2D? scene)
     {
-        Paper.Desk(canvas);
+        Under(canvas, flow);
         CaseEntry entry = flow.Case!;
         MissionDef? mission = flow.Mission;
         int pageWidth = Math.Min(172, (Math.Min(canvas.Width, 364) - 12) / 2), middle = canvas.Width / 2;
@@ -272,6 +278,11 @@ public static partial class PaperScreens
             BurntFoot(canvas, page);
         }
 
+        if (side.Ruled)
+        {
+            NotebookRules(canvas, page);
+        }
+
         if (side.Photo)
         {
             Rectangle photo = Paper.PhotoFrame(canvas, new Rectangle(page.X + DossierLayout.TextLeft + 6, page.Y + DossierLayout.Top + 4, page.Width - 30, DossierLayout.PhotoHeight));
@@ -293,6 +304,12 @@ public static partial class PaperScreens
                     break;
                 case DossierInk.Redacted:
                     Paper.Bar(canvas, x, y, line.Text.Length);
+                    break;
+                case DossierInk.Eagle:
+                    canvas.Typed(line.Text, x, y, EagleBlue, slanted: true);
+                    break;
+                case DossierInk.Sparrow:
+                    canvas.Typed(line.Text, x, y, SparrowBlack);
                     break;
                 case DossierInk.Heading:
                     // A section's heading: small capitals in faded type, with a short rule under them.

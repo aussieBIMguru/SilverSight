@@ -559,11 +559,10 @@ public sealed partial class ScreenFlow
     /// <param name="bay">A built campaign level's one-word name, to open its case instead of the stand-in's; null for the stand-in.</param>
     public bool JumpTo(string screen, string? bay = null)
     {
-        // "act2.cases", "act2.story@1e", "act2.dossier": the same screens in Act Two, whatever the file has closed.
-        _actTwoPretend = screen.StartsWith(ActTwoPrefix, StringComparison.OrdinalIgnoreCase);
-        screen = _actTwoPretend ? screen[ActTwoPrefix.Length..] : screen;
-        Act = _actTwoPretend ? 2 : 1;
-        CaseEntry opened = Cases.WithLevel(bay) ?? (_actTwoPretend ? Cases.ActTwo[0] : Cases.Rig);
+        // "act2.cases", "act3.story@1e", "act2.dossier": the same screens in a later act, whatever the file has closed;
+        // "act3.cases@4" is its desk with four cases closed.
+        screen = PretendFrom(screen);
+        CaseEntry opened = Cases.WithLevel(bay) ?? (Act == 1 ? Cases.Rig : Cases.CasesOf(Act)[screen.StartsWith("cases", StringComparison.OrdinalIgnoreCase) ? Math.Min(_storyPretend?.ClosedCount ?? 0, StoryProgress.Missions - 1) : 0]);
 
         // "dossier2" and "dossier3" are the dossier's second and third spreads, and so on up to nine.
         int spread = 0;
@@ -603,7 +602,13 @@ public sealed partial class ScreenFlow
             return true;
         }
 
-        if (!Enum.TryParse(screen, ignoreCase: true, out FlowScreen wanted) && screen.ToLowerInvariant() is not ("death" or "failed"))
+        // An act with no ending yet has no such screen: it must not open an empty one.
+        if (string.Equals(screen, "ending", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        if (!Enum.TryParse(screen, ignoreCase: true, out FlowScreen wanted) &&screen.ToLowerInvariant() is not ("death" or "failed"))
         {
             return false;
         }
@@ -787,14 +792,15 @@ public sealed partial class ScreenFlow
             return default;
         }
 
-        if (!picked.Built)
+        MissionDef? mission = Cases.MissionOf(picked, _custom);
+        if (!picked.Built && (mission is null || key == FlowKey.Start))
         {
-            _note = "OPEN, BUT THIS MISSION ISN'T BUILT YET.";
+            _note = NotBuiltNote;
             return default;
         }
 
         Case = picked;
-        _mission = Cases.MissionOf(picked, _custom);
+        _mission = mission;
         Site = Cases.LevelOf(picked, _custom);
         _withdrawn = null;
         if (key == FlowKey.Start)
@@ -908,6 +914,11 @@ public sealed partial class ScreenFlow
 
     private FlowRequest StartMission()
     {
+        if (Case is { Built: false })
+        {
+            return NotBuiltYet();
+        }
+
         Go(FlowScreen.Mission);
         return new FlowRequest(FlowAction.StartMission, Case, ClearanceIds[Clearance]);
     }
@@ -946,7 +957,7 @@ public sealed partial class ScreenFlow
         {
             // A picture's pretended progress does not outlive a visit to the drawer.
             _storyPretend = null;
-            _actTwoPretend = false;
+            _pretendAct = 0;
             ReadTheCards();
         }
     }

@@ -30,6 +30,8 @@ public enum StoryPageKind
     Person,
     /// <summary>Whoever is behind it all.</summary>
     Unknown,
+    /// <summary>One contract killer's wanted page: a large picture, an outline until they are met.</summary>
+    Wanted,
 }
 
 /// <summary>One piece of the story, with the condition for showing it.</summary>
