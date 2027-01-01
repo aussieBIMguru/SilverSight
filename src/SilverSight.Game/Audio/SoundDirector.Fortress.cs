@@ -19,7 +19,11 @@ public static partial class Sounds
     public static IReadOnlyList<LoopPreset> FortressLoops { get; } =
     [
         new LoopPreset(DroneWhine, 2f) { Tones = [(415f, 0.3f), (622f, 0.22f), (831f, 0.14f), (104f, 0.3f)], Noise = 0.35f, NoiseLowpass = 1800f, Swells = 36, SwellDepth = 0.35f, Volume = 0.6f },
+        new LoopPreset(TankHum, 2f) { Tones = [(58f, 0.5f), (116f, 0.3f), (174f, 0.12f)], Noise = 0.3f, NoiseLowpass = 700f, Swells = 14, SwellDepth = 0.4f, Volume = 0.7f },
     ];
+
+    /// <summary>A drone tank's motors and tracks (R63). A loop.</summary>
+    public const string TankHum = "loop_tank_hum";
 
     /// <summary>Everything else.</summary>
     public static IReadOnlyList<SfxPreset> FortressSounds { get; } =
@@ -117,10 +121,35 @@ public sealed partial class SoundDirector
     {
         _droneWhine += (DroneWhineNear(sim) - _droneWhine) * (1f - MathF.Exp(-LoopEase * frameSeconds));
         _player.SetLoop(Sounds.DroneWhine, _droneWhine * DroneWhineVolume * _duck);
+        _tankHum += (TankHumNear(sim) - _tankHum) * (1f - MathF.Exp(-LoopEase * frameSeconds));
+        _player.SetLoop(Sounds.TankHum, _tankHum * TankHumVolume * _duck);
+    }
+
+    /// <summary>How far off a tank is heard coming, in metres, how loud it is close to, and the share of that it makes standing still. First guesses.</summary>
+    public const float TankHeardMetres = 22f, TankHumVolume = 0.55f, TankIdles = 0.45f;
+
+    private float _tankHum;
+
+    /// <summary>How loud the nearest tank that is working is to the player, 0 to 1. One that is broken or stopped by a pulse is silent. Pure.</summary>
+    public static float TankHumNear(GameSim sim)
+    {
+        float most = 0f;
+        for (int i = 0; i < sim.DroneGuns.Count; i++)
+        {
+            DroneGunState gun = sim.DroneGuns[i];
+            if (sim.Level.Def.Mission!.DroneGuns[i].IsTank && gun.PulsedLeft <= 0f && gun.Stage is not (DroneGunStage.Hidden or DroneGunStage.Broken))
+            {
+                most = MathF.Max(most, (gun.Rolling ? 1f : TankIdles) * Nearness(N.Vector3.Distance(sim.DroneGunAt(i), sim.Player.Position), TankHeardMetres));
+            }
+        }
+
+        return most;
     }
 
     private void HushFortress()
     {
+        _tankHum = 0f;
+        _player.SetLoop(Sounds.TankHum, 0f);
         _droneWhine = 0f;
         _player.SetLoop(Sounds.DroneWhine, 0f);
     }

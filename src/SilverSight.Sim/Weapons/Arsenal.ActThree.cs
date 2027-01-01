@@ -153,10 +153,21 @@ public static partial class Arsenal
         Damage = 0f,
     };
 
+    private static WeaponDefinition? _spoofer, _longEar;
+
+    /// <summary>
+    /// The Mockingbird: a handset that speaks in somebody's own sergeant's voice. The trigger sends whoever is looked at to some
+    /// other part of the place. Each falls for it once (R63).
+    /// </summary>
+    public static WeaponDefinition Spoofer => _spoofer ??= Blinker with { Id = "mockingbird", Name = "MOCKINGBIRD", RechargeSeconds = 20f };
+
+    /// <summary>The Long Ear: a distance microphone. Held on somebody with the trigger down, it hears what they say, through glass and all (R63).</summary>
+    public static WeaponDefinition LongEar => _longEar ??= Camera with { Id = "long_ear", Name = "LONG EAR", Inert = true, MagazineSize = 1, StartingMagazine = 1, NoiseMetres = 0f, MaxNoiseMetres = 0f };
+
     private static IReadOnlyList<WeaponDefinition>? _actThree;
 
     /// <summary>What Act Three adds, in the order the proving bay gives it.</summary>
-    public static IReadOnlyList<WeaponDefinition> ActThree => _actThree ??= [DartPistol, HarpoonGun, BeltGun, Katana, ThrowingStar, PulseDisc];
+    public static IReadOnlyList<WeaponDefinition> ActThree => _actThree ??= [DartPistol, HarpoonGun, BeltGun, Katana, ThrowingStar, PulseDisc, Spoofer, LongEar];
 
     private static WeaponDefinition? FindActThree(string id)
     {

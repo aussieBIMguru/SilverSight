@@ -189,6 +189,17 @@ public sealed partial class Mission
             case ObjectiveKind.Tag:
                 return All(sim, index, targets, latch: true, static (sim, target) => sim.IsTagged(target.Name));
 
+            case ObjectiveKind.Listen:
+                for (int i = 0; i < targets.Length; i++)
+                {
+                    if (!sim.HasHeard(targets[i].Name) && sim.Figures.States[targets[i].Index].IsDown)
+                    {
+                        return ObjectiveState.Failed;
+                    }
+                }
+
+                return All(sim, index, targets, latch: true, static (sim, target) => sim.HasHeard(target.Name));
+
             case ObjectiveKind.Board:
                 return sim.BoardingOver || sim.RideOver || sim.RampOver ? ObjectiveState.Done : ObjectiveState.Open;
 
@@ -326,6 +337,7 @@ public sealed partial class Mission
                     ?? In(level.Props, id, prop => prop.Def.Id, TargetType.Prop),
                 ObjectiveKind.Avoid => null,
                 ObjectiveKind.Tag => In(level.Figures, id, figure => figure.Def.Id, TargetType.Figure) ?? In(level.Props, id, prop => prop.Def.Id, TargetType.Prop),
+                ObjectiveKind.Listen => (def.Mission?.Listening ?? []).Any(listen => listen.Who == id) ? In(level.Figures, id, figure => figure.Def.Id, TargetType.Figure) : null,
                 ObjectiveKind.Station => (def.Mission?.Course?.Stations ?? []).Any(station => station.Id == id) ? new Target(TargetType.Carried, -1, id) : null,
                 _ => In(level.Figures, id, figure => figure.Def.Id, TargetType.Figure),
             };

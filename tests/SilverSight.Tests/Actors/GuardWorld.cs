@@ -68,6 +68,16 @@ internal static class GuardWorld
         return sim;
     }
 
+    /// <summary>Gives the player a weapon or a tool, and waits until it is up.</summary>
+    public static void TakeInHand(GameSim sim, string id)
+    {
+        sim.TakeWeapon(SilverSight.Sim.Weapons.Arsenal.Find(id)!);
+        sim.Step(PlayerCommand.Idle with { SelectWeapon = sim.Weapons.SlotOf(id) + 1 }, Step);
+        Run(sim, 1.2f);
+        Assert.Equal(id, sim.Weapons.Current!.Definition.Id);
+        Clear(sim);
+    }
+
     public static void Clear(GameSim sim)
     {
         sim.Events.Clear();

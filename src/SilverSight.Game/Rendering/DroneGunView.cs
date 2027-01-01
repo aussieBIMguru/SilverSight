@@ -30,7 +30,7 @@ public sealed class DroneGunView : IDisposable
     private struct Reading
     {
         public bool Out, Broken;
-        public float Yaw, Pitch, Turned, Spin;
+        public float Yaw, Pitch, Hull, Turned, Spin;
         public N.Vector3 At;
         public Vector3 Lamp;
     }
@@ -57,9 +57,11 @@ public sealed class DroneGunView : IDisposable
             now.Broken = gun.Stage == DroneGunStage.Broken;
             now.At = sim.DroneGunAt(i);
             now.Yaw = gun.Yaw;
+            now.Hull = gun.Heading;
+            _rooms[i] = sim.DroneGunRoom(i);
             now.Pitch = now.Broken ? Droop : gun.Pitch;
             now.Spin = gun.Spin;
-            now.Lamp = now.Broken ? Vector3.Zero : gun.Friend ? Friendly : gun.Stage == DroneGunStage.Reloading ? Spent : Hostile;
+            now.Lamp = now.Broken || gun.PulsedLeft > 0f ? Vector3.Zero : gun.Friend ? Friendly : gun.Stage == DroneGunStage.Reloading ? Spent : Hostile;
         }
     }
 
@@ -100,6 +102,11 @@ public sealed class DroneGunView : IDisposable
         Vector3 thick = new(MathF.Max(0.12f, MathF.Abs(back.X)), MathF.Max(0.12f, MathF.Abs(back.Y)), MathF.Max(0.12f, MathF.Abs(back.Z)));
         int triangles = back.LengthSquared() > 0.001f ? Draw(device, world, _dark, Matrix.CreateScale(thick) * Matrix.CreateTranslation(middle), light * 0.8f) : 0;
 
+        if (gun.IsTank)
+        {
+            triangles += DrawHull(device, world, gun.Pivot.Y, now, light);
+        }
+
         Matrix turned = Matrix.CreateRotationX(now.Pitch) * Matrix.CreateRotationY(now.Yaw) * Matrix.CreateTranslation(at);
         triangles += Draw(device, world, _pale, Matrix.CreateScale(0.36f, 0.3f, 0.46f) * turned, light * 1.25f);
         triangles += Draw(device, world, _dark, Matrix.CreateScale(0.44f, 0.12f, 0.3f) * turned, light * 0.8f);
@@ -110,6 +117,23 @@ public sealed class DroneGunView : IDisposable
             Matrix barrel = Matrix.CreateScale(0.05f, 0.05f, gun.BarrelMetres - 0.2f)
                 * Matrix.CreateTranslation(MathF.Cos(round) * BarrelsApart, MathF.Sin(round) * BarrelsApart - 0.03f, -(gun.BarrelMetres + 0.2f) / 2f);
             triangles += Draw(device, world, _dark, barrel * turned, light);
+        }
+
+        return triangles;
+    }
+
+    /// <summary>What a tank stands on, down to the floor: two tracks with a plate sloping up in front of them, a deck, a post, and a lamp at the back that says it is not looking.</summary>
+    private int DrawHull(GraphicsDevice device, WorldEffect world, float high, in Reading now, Vector3 light)
+    {
+        Matrix hull = Matrix.CreateRotationY(now.Hull) * Matrix.CreateTranslation(now.At.ToXna() - Vector3.Up * high);
+        int triangles = Draw(device, world, _pale, Matrix.CreateScale(0.56f, 0.24f, 0.92f) * Matrix.CreateTranslation(0f, 0.34f, 0f) * hull, light * 1.1f);
+        triangles += Draw(device, world, _pale, Matrix.CreateScale(0.56f, 0.05f, 0.34f) * Matrix.CreateRotationX(0.85f) * Matrix.CreateTranslation(0f, 0.3f, -0.55f) * hull, light * 1.3f);
+        triangles += Draw(device, world, _dark, Matrix.CreateScale(0.14f, MathF.Max(0.1f, high - 0.4f), 0.14f) * Matrix.CreateTranslation(0f, 0.4f + (high - 0.4f) / 2f, 0f) * hull, light * 0.8f);
+        triangles += Draw(device, world, _dark, Matrix.CreateScale(0.2f, 0.05f, 0.03f) * Matrix.CreateTranslation(0f, 0.38f, 0.47f) * hull, now.Lamp * 0.35f);
+        foreach (float side in (ReadOnlySpan<float>)[-0.37f, 0.37f])
+        {
+            triangles += Draw(device, world, _dark, Matrix.CreateScale(0.19f, 0.32f, 0.86f) * Matrix.CreateTranslation(side, 0.18f, 0f) * hull, light * 0.7f);
+            triangles += Draw(device, world, _dark, Matrix.CreateScale(0.185f, 0.2f, 1.1f) * Matrix.CreateTranslation(side, 0.2f, 0f) * hull, light * 0.6f);
         }
 
         return triangles;

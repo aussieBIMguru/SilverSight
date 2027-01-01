@@ -39,6 +39,10 @@ public sealed partial class GameSim
         {
             LayTripBomb();
         }
+        else if (Weapons.Current?.Definition.Id == Arsenal.Spoofer.Id)
+        {
+            UseSpoofer();
+        }
         else
         {
             UseKettle();

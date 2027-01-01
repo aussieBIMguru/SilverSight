@@ -20,8 +20,79 @@ public static partial class Sounds
     /// <summary>One blade stopped by another.</summary>
     public const string SwordsClash = "swords_clash";
 
+    /// <summary>A body taken hold of or let go of, and one shut in a locker (R63).</summary>
+    public const string BodyDragged = "body_dragged", LockerShut = "locker_shut";
+
+    /// <summary>The opening of Sparrow's riff and of Eagle's: whose favour is on its way.</summary>
+    public const string SparrowComing = "favour_sparrow", EagleComing = "favour_eagle";
+
+    /// <summary>A favour that can't be done: two low notes, on the radio.</summary>
+    public const string FavourRefused = "favour_refused";
+
+    /// <summary>A false voice on a guard's radio: a squelch, and somebody talking too far off to make out.</summary>
+    public const string RadioVoice = "radio_voice";
+
+    /// <summary>A line going out and biting, and boots landing at the end of it.</summary>
+    public const string GrappleShot = "grapple_shot", GrappleEnds = "grapple_ends";
+
+    /// <summary>The first three notes of a riff, a quarter of a second to the beat, on a plucked string.</summary>
+    private static SfxPreset Tune(string name, IReadOnlyList<(int Note, float At, float For)> riff, Waveform wave) =>
+        new(name, [.. riff.Take(3).Select(note => new SynthVoice
+        {
+            Wave = wave, Frequency = 440f * MathF.Pow(2f, (note.Note - 69) / 12f), Volume = 0.5f, Delay = (note.At - riff[0].At) * 0.25f,
+            Attack = 0.004f, Decay = 0.3f, Sustain = 0.15f, Hold = MathF.Min(0.25f, note.For * 0.1f), Release = 0.15f, Lowpass = 2600f,
+        })])
+        { Volume = 0.9f, TailSeconds = 0.3f, TailAmount = 0.25f };
+
     private static readonly SfxPreset[] ActThree =
     [
+        new SfxPreset(BodyDragged,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1500f, Sweep = 0.7f, Volume = 0.6f, Attack = 0.03f, Decay = 0.2f, Sustain = 0.1f, Hold = 0.05f, Release = 0.1f, Lowpass = 900f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 95f, Sweep = 0.6f, Volume = 0.5f, Attack = 0.002f, Decay = 0.1f, Sustain = 0f, Hold = 0f, Release = 0.04f },
+        ])
+        { Volume = 0.8f },
+
+        new SfxPreset(LockerShut,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2600f, Volume = 0.6f, Attack = 0.001f, Decay = 0.09f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 1800f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 210f, Sweep = 0.8f, Duty = 0.3f, Volume = 0.4f, Attack = 0.001f, Decay = 0.2f, Sustain = 0f, Hold = 0f, Release = 0.08f, Lowpass = 1300f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 1900f, Duty = 0.2f, Volume = 0.2f, Delay = 0.11f, Attack = 0.0005f, Decay = 0.015f, Sustain = 0f, Hold = 0f, Release = 0.006f },
+        ])
+        { Volume = 0.8f, TailSeconds = 0.25f, TailAmount = 0.2f },
+
+        Tune(SparrowComing, Music.Motif, Waveform.Triangle),
+        Tune(EagleComing, Music.EagletMotif, Waveform.Saw),
+
+        new SfxPreset(FavourRefused,
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 330f, Duty = 0.4f, Volume = 0.35f, Attack = 0.002f, Decay = 0.09f, Sustain = 0.2f, Hold = 0.02f, Release = 0.04f, Lowpass = 1500f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 247f, Duty = 0.4f, Volume = 0.35f, Delay = 0.15f, Attack = 0.002f, Decay = 0.14f, Sustain = 0.2f, Hold = 0.03f, Release = 0.06f, Lowpass = 1500f },
+        ])
+        { Volume = 0.7f },
+
+        new SfxPreset(RadioVoice,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 5200f, Volume = 0.4f, Attack = 0.001f, Decay = 0.05f, Sustain = 0.15f, Hold = 0.7f, Release = 0.05f, Lowpass = 3000f, Highpass = 700f },
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 150f, Volume = 0.5f, Delay = 0.1f, Attack = 0.02f, Decay = 0.1f, Sustain = 0.7f, Hold = 0.45f, Release = 0.06f, Lowpass = 1500f, Highpass = 500f, VibratoRate = 7f, VibratoDepth = 0.18f },
+        ])
+        { Volume = 0.8f },
+
+        new SfxPreset(GrappleShot,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 4200f, Volume = 0.8f, Attack = 0.001f, Decay = 0.06f, Sustain = 0.1f, Hold = 0.02f, Release = 0.05f, Lowpass = 2600f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 6000f, Sweep = 1.5f, Volume = 0.25f, Delay = 0.05f, Attack = 0.03f, Decay = 0.2f, Sustain = 0.3f, Hold = 0.15f, Release = 0.1f, Highpass = 1800f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 1250f, Sweep = 0.95f, Duty = 0.3f, Volume = 0.3f, Delay = 0.24f, Attack = 0.0005f, Decay = 0.12f, Sustain = 0f, Hold = 0f, Release = 0.05f },
+        ])
+        { Volume = 0.9f },
+
+        new SfxPreset(GrappleEnds,
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 110f, Sweep = 0.6f, Volume = 0.8f, Attack = 0.001f, Decay = 0.1f, Sustain = 0f, Hold = 0f, Release = 0.04f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2200f, Volume = 0.4f, Attack = 0.001f, Decay = 0.07f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 1600f },
+        ])
+        { Volume = 0.8f },
+
         // The dart pistol: a puff of gas, and the click of the breech.
         new SfxPreset(GunShot("lullaby"),
         [

@@ -247,6 +247,17 @@ Numbers are in `Arsenal.ActTwo.cs` and at the top of the files named; all are fi
 - **Smoke in the picture:** `PortalView.VeilOver(room)` is the smoke looked *through* to see a room, carried along by the same flood that finds what is drawn: the thinnest way in, the thickest smoke along it. `LevelView` fogs the room and everybody in it by the greater of that and its own.
 - **The window ambush** (`BreachDef`, `GameSim.Breach.cs`, `Guards.Breach.cs`): §11.
 
+### As built (R63): stealth, favours and the drone tank
+
+Numbers are first guesses, named at the top of each file. `--bay proving` has every one of them.
+
+- **Bodies** (`GameSim.Drag.cs`, all acts): hold Use, once Use has found nothing else to do. Lockers are known by name or look. Darkness hides only a body that was dragged there.
+- **Guards who notice more** (`SensesDef.Vigilant`, `Guards.Vigilant.cs`, Act Three only): open doors, empty posts, dead lamps, once each. Men with no round go back to where they stood.
+- **Favours** (`FavoursDef`, `GameSim.Favours.cs`): a level lists what can be asked, how many by clearance, and who may never be touched.
+- **Radio spoofer** (`Guards.Radio.cs`) and **distance microphone** (`ListenDef`, `GameSim.Listening.cs`, `ObjectiveKind.Listen`).
+- **Drone tank** (`DroneGunDef.Round`, `GameSim.DroneTanks.cs`): a drone gun whose pivot and room move. Everything that asks where a drone gun is must ask `DroneGunPivot` and `DroneGunRoom`, never the definition. Guards don't walk round it.
+- **Grapples** (`GrappleDef`, `GameSim.Grapples.cs`): a hook and a landing place, one way. A level with one needs a test that it strands nobody.
+
 ## 6. HUD
 
 - Drawn on a fixed low-res canvas over the scene, at full frame rate.

@@ -33,6 +33,10 @@ public sealed partial class Guards
         _leftOpen = new bool[_level.Doors.Count];
         _doorConsidered = new ulong[_level.Doors.Count];
         _postConsidered = new ulong[_guards.Length];
+        for (int i = 0; i < _guards.Length; i++)
+        {
+            KeepsHisPost(i);
+        }
     }
 
     /// <summary>The player has worked a door by hand. Left standing open, it is out of place until it is shut.</summary>

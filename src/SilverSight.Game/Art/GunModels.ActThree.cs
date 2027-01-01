@@ -13,8 +13,43 @@ public static partial class GunModels
         "katana" => Katana(),
         "star" => ThrowingStar(),
         "pulse_disc" => PulseDisc(),
+        "mockingbird" => Mockingbird(),
+        "long_ear" => LongEar(),
         _ => null,
     };
+
+    /// <summary>The radio spoofer: a guard's own handset, with a second speaker strapped to it and a lit dial.</summary>
+    private static GunModel Mockingbird()
+    {
+        Kit kit = new();
+        kit.Box("paint_olive", 0f, 0.07f, -0.05f, 0.07f, 0.17f, 0.04f);
+        kit.Box(Black, 0f, 0.1f, -0.073f, 0.05f, 0.05f, 0.006f);
+        kit.Box("tank_cyan_glow", 0f, 0.045f, -0.073f, 0.036f, 0.016f, 0.006f);
+        kit.Box(Black, 0.024f, 0.22f, -0.045f, 0.012f, 0.14f, 0.012f);
+        kit.Box(Steel, -0.02f, 0.16f, -0.045f, 0.016f, 0.014f, 0.016f);
+        kit.Box(Steel, -0.046f, 0.08f, -0.05f, 0.022f, 0.08f, 0.046f);
+        Palm(kit);
+        return kit.Finish(new Vector3(0f, 0.1f, -0.09f), new Vector3(0.16f, -0.17f, -0.4f), twoHanded: false);
+    }
+
+    /// <summary>The distance microphone: a shallow dish with its pick-up held out in front of it on a stalk, over a pistol grip.</summary>
+    private static GunModel LongEar()
+    {
+        Kit kit = new();
+        for (int i = 0; i < 4; i++)
+        {
+            kit.Box(Steel, 0f, 0.06f, -0.13f, 0.2f, 0.085f, 0.008f, roll: i * 45f);
+            kit.Box(Black, 0f, 0.06f, -0.121f, 0.11f, 0.05f, 0.014f, roll: i * 45f);
+        }
+
+        kit.Box(Bright, 0f, 0.06f, -0.2f, 0.008f, 0.008f, 0.14f);
+        kit.Box(Black, 0f, 0.06f, -0.28f, 0.026f, 0.026f, 0.034f);
+        kit.Box(Black, 0f, 0.05f, -0.03f, 0.036f, 0.05f, 0.16f);
+        kit.Box("button_red", 0f, 0.079f, 0.01f, 0.012f, 0.008f, 0.012f);
+        kit.Box(Black, 0f, -0.02f, 0.02f, 0.028f, 0.1f, 0.036f, pitch: -16f);
+        kit.GripHand();
+        return kit.Finish(new Vector3(0f, 0.06f, -0.3f), new Vector3(0.17f, -0.17f, -0.3f), twoHanded: false);
+    }
 
     /// <summary>The dart pistol: a long thin barrel over a gas bottle, a dart's red tail showing at the breech, and a slim grip.</summary>
     private static GunModel DartPistol()

@@ -255,7 +255,7 @@ public sealed partial class GameSim
         // Nor while they are held at gunpoint, or run to a plane (GameSim.Capture.cs, GameSim.Ramp.cs).
         // Nor in a scene played from their own eyes (GameSim.Scenes.cs).
         BeginScenes();
-        PlayerCommand input = PlayerDead || FinaleHolds || Jumping || Boarded || RopingIn || InScene || RampStage == RampStage.Running ? PlayerCommand.Idle
+        PlayerCommand input = PlayerDead || FinaleHolds || Jumping || Boarded || RopingIn || Grappling || InScene || RampStage == RampStage.Running ? PlayerCommand.Idle
             : Captive ? WalkedTo(Level.Def.Mission!.Capture!.Stand) : TakenBegun ? WalkedIn() : command;
         DeadSeconds = PlayerDead ? DeadSeconds + stepSeconds : 0f;
         ShowInventory = input.IsHeld(CommandButtons.Inventory);
@@ -298,7 +298,7 @@ public sealed partial class GameSim
         {
             StepJump(command.Buttons, stepSeconds);
         }
-        else if (RopingIn)
+        else if (RopingIn || Grappling)
         {
             Player.Look(command.LookYaw, command.LookPitch);
         }
@@ -378,6 +378,7 @@ public sealed partial class GameSim
         deviceTookUse |= StepScreening(usePressed && !deviceTookUse, stepSeconds);
         deviceTookUse |= StepRideOut(usePressed && !deviceTookUse, stepSeconds);
         StepHunt(input.IsHeld(CommandButtons.Fire), stepSeconds);
+        StepListening(input.IsHeld(CommandButtons.Fire), stepSeconds);
         bool ambushTookUse = StepAmbush(usePressed && !deviceTookUse, stepSeconds);
         StepSiege(stepSeconds);
         StepLure(stepSeconds);
@@ -482,6 +483,7 @@ public sealed partial class GameSim
         bool bombTookUse = StepTakeTripBomb(input.IsHeld(CommandButtons.Use), !deviceTookUse && !personTookUse && !ambushTookUse, stepSeconds);
         bool sitTookUse = StepSitting(usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && Devices.Prompt.Text.Length == 0, stepSeconds);
         bool useLeft = usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && !sitTookUse && !UseWhatIsAhead();
+        useLeft &= !StepGrapple(useLeft && Devices.Prompt.Text.Length == 0, stepSeconds);
         bool bodyTookUse = StepDrag(useLeft && Devices.Prompt.Text.Length == 0, input.IsHeld(CommandButtons.Use), stepSeconds);
         if (useLeft && !bodyTookUse && UseAlsoReloads && Devices.Prompt.Text.Length == 0)
         {

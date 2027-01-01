@@ -66,6 +66,25 @@ public sealed record DroneGunDef(string Id, string Room, Vector3 Pivot)
     /// <summary>How big it is to a bullet, in metres from its middle.</summary>
     public float RadiusMetres { get; init; } = 0.34f;
 
+    /// <summary>
+    /// The points its pivot goes round, over and over: with any, it is on tracks, a drone tank (R63; ACT3 §6). It is out from the
+    /// start, sees only <see cref="ArcDegrees"/> either side of the way its hull faces, and stops and turns to whoever it sees.
+    /// Nothing keeps it out of the furniture: a level gives it a clear round on a level floor.
+    /// </summary>
+    public Vector3[] Round { get; init; } = [];
+
+    /// <summary>Whether it is on tracks.</summary>
+    public bool IsTank => Round.Length > 0;
+
+    /// <summary>How fast its tracks take it, in metres a second, and turn it: slowly enough that somebody close can keep behind it.</summary>
+    public float MetresPerSecond { get; init; } = 1.1f;
+
+    /// <inheritdoc cref="MetresPerSecond"/>
+    public float HullDegreesPerSecond { get; init; } = 45f;
+
+    /// <summary>Anything that does less than this at one blow does nothing to it. 0 for no plate at all.</summary>
+    public float PlateDamage { get; init; }
+
     /// <summary>How far its barrels reach from <see cref="Pivot"/>, in metres.</summary>
     public float BarrelMetres { get; init; } = 0.62f;
 

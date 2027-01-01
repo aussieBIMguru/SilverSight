@@ -8,13 +8,16 @@ Starting a round picks from here; closing one and play-testing add to it. Delete
 
 - **BlitzKrieg holds nothing** in the gallery of `--bay proving`, and is no taller or broader than anybody. Two Kriegs and a bigger build go with the mission he arrives in.
 - **A remark from Quill** the first time a round rings off a helmet (R62): needs a mission with Quill in it, and a clip.
+- **For the release that has Act Three in it:** the README's controls need dragging a body, the favour key and the block (R62, R63).
+- **Favours that can't come are refused in words only** (R63): no voice clips, and none for the lines the distance microphone hears. It makes no sound of its own either.
+- **Guards don't walk round a drone tank** (R63). A mission should keep their rounds off its tracks, or this be mended first.
 - **Guards in crowded rooms.** They look for a way round the first 48 things in a room, scenery included, and walk into the rest. `LevelDef.WaysRoundSolidFirst` mends it and only SURFACE has it, since it makes UNDERWORKS, AIRPORT and QUARRY harder than they were passed at (D-524).
 - **A screen for changing keys.** Movement and look are not in `bindings.json`.
 - **The gamepad has never been plugged in.** Stick speeds, the curve, auto-aim's 7° and every vibration strength are guesses. The README says so.
 - **Act One's times to beat** are mostly guesses, kept by Gavin's choice. A list of theirs, as for Act Two, would set them.
 - **Nobody has shown by play that each offered medal can be earned.**
 - A guard's grenade still breaks generators and other devices in reach, though no longer vans or gates (D-312).
-- Guards don't take cover on their own account, don't look round people, see through each other, and don't notice an open door or a missing colleague. Their bullets stop at glass and wooden doors.
+- Guards don't take cover on their own account, don't look round people, and see through each other. Their bullets stop at glass and wooden doors.
 - JUNGLE: you can be on the far side of the door before the commandos are let in (Gavin); a little more linear, better edges to the stage.
 - Older levels can be bypassed more than the newer ones (Gavin): ask of each what can be.
 - COUNTDOWN has no checkpoint before its escape. Its clock replays the mission.

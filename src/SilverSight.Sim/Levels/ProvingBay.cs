@@ -79,18 +79,74 @@ public static class ProvingBay
         // Electronics: a camera and a microphone by the near door, and a gun on the wall further in.
         b.Device(new DeviceDef { Id = "proving.camera", Room = electronics, Position = new Vector3(20f, 2.7f, -6f), Kind = DeviceKind.Camera, YawDegrees = 90f, SweepDegrees = 50f, RangeMetres = 9f });
         b.Device(new DeviceDef { Id = "proving.mic", Room = electronics, Position = new Vector3(10.4f, 2.6f, -9f), Kind = DeviceKind.Microphone });
+        Yard(b, near);
+        b.Pad("pad.electronics", electronics, new Vector3(13f, 0f, -12f), 0f);
+        b.Pad("pad.far", far, new Vector3(5f, 0f, -24f), 180f);
         b.Mission = new MissionDef("PROVING")
         {
+            Senses = new SensesDef { Vigilant = true },
+
+            // One of each, to be tried as often as anybody likes: a mission has four, three or two.
+            Favours = new FavoursDef(Favour.Shot, Favour.ThreeShots, Favour.Camera, Favour.Lights, Favour.Lock, Favour.Telephone, Favour.DroneGun, Favour.Smoke, Favour.Fight)
+            {
+                Counts = [9, 9, 9], Telephones = [new Vector3(-9f, 1f, -0.7f)], Front = new Vector3(5f, 1f, 7f),
+            },
+            Listening =
+            [
+                new ListenDef("yard.talker", 12f) { Lines = ["SHE WANTS IT MOVED BY FRIDAY.", "NO, NOT BY ROAD.", "THEN TELL HER YOURSELF."] },
+            ],
+            Grapples =
+            [
+                new GrappleDef("yard.up", new Vector3(-20.1f, 5.4f, -15f), new Vector3(-18.8f, LedgeY, -15f)),
+                new GrappleDef("yard.down", new Vector3(-0.3f, 2.3f, -16.6f), new Vector3(-1.6f, 0f, -16.6f)),
+            ],
             Loadout =
             [
                 new LoadoutItem("lullaby"), new LoadoutItem("narwhal"), new LoadoutItem("thresher"), new LoadoutItem("katana"),
-                new LoadoutItem("star", 8), new LoadoutItem("pulse_disc", 4), new LoadoutItem("wren9"), new LoadoutItem("longacre"),
+                new LoadoutItem("star", 8), new LoadoutItem("pulse_disc", 4), new LoadoutItem("mockingbird"), new LoadoutItem("long_ear"), new LoadoutItem("wren9"), new LoadoutItem("longacre"),
             ],
-            DroneGuns = [new DroneGunDef("proving.gun", electronics, new Vector3(19.6f, 1.5f, -17f)) { RestYawDegrees = 90f, HiddenBy = new Vector3(0.8f, 0f, 0f), Damage = 3f, RangeMetres = 9f }],
+            DroneGuns = [new DroneGunDef("proving.gun", electronics, new Vector3(19.6f, 1.5f, -17f)) { RestYawDegrees = 90f, HiddenBy = new Vector3(0.8f, 0f, 0f), Damage = 3f, RangeMetres = 9f }, Tank],
         };
 
         problems = b.Problems;
         return b.Build();
+    }
+
+    private const float LedgeY = 3.2f, TankPivotY = 0.85f;
+
+    /// <summary>The drone tank: round the crates in the middle of the yard, for ever.</summary>
+    private static DroneGunDef Tank => new("proving.tank", "yard", new Vector3(-5f, TankPivotY, -6.5f))
+    {
+        RestYawDegrees = 90f, ArcDegrees = 55f, RangeMetres = 18f, Damage = 4f, SpinSeconds = 0.9f, Health = 320f, PlateDamage = 90f, RadiusMetres = 0.5f,
+        Round = [new(-15f, TankPivotY, -6.5f), new(-15f, TankPivotY, -15f), new(-5f, TankPivotY, -15f), new(-5f, TankPivotY, -6.5f)],
+    };
+
+    /// <summary>
+    /// The yard (R63), west of the near deck: a tank going round some crates, a man who walks and talks past another who stands,
+    /// a locker by the door, a telephone, a ledge with no way up but a line, and a store with no light in it.
+    /// </summary>
+    private static void Yard(LevelBuilder b, string near)
+    {
+        string yard = b.Box("yard", -20.2f, -20.2f, -0.2f, -0.2f, 0f, 8f, Plain with { Ceiling = "concrete_wall", Wall = "concrete_wall" }, Lit);
+        string store = b.Box("store", -20.2f, -26.4f, -13.2f, -20.4f, 0f, Top, Plain, room => room with { Ambient = new Vector3(0.05f) });
+        b.Doorway(near, yard, new Vector2(-0.1f, -4f), 1.4f, 2.2f, Plain, Swing);
+        b.Doorway(yard, store, new Vector2(-14.6f, -20.3f), 1.4f, 2.2f, Plain, null);
+        foreach ((float x, float z) in new[] { (-5f, -5f), (-15f, -5f), (-5f, -15f), (-15f, -15f) })
+        {
+            b.Lamp($"lamp.yard.{-x:0}.{-z:0}", yard, new Vector3(x, 7.95f, z), Lamp, 14f);
+        }
+
+        b.Prop("yard.crates", yard, new Vector3(-12f, 0f, -12f), new Vector3(-8f, 1.7f, -9.5f), "crate_wood");
+        b.Prop("yard.cover", yard, new Vector3(-3.4f, 0f, -5.4f), new Vector3(-2.2f, 1.2f, -3f), "crate_metal");
+        b.Prop("yard.ledge", yard, new Vector3(-20.2f, 0f, -19f), new Vector3(-17.4f, LedgeY, -11f), "concrete_wall");
+        b.Prop("yard.locker", yard, new Vector3(-6f, 0f, -0.8f), new Vector3(-4.8f, 1.95f, -0.2f), "lockers");
+        b.Prop("yard.desk", yard, new Vector3(-9.8f, 0f, -1.1f), new Vector3(-8.2f, 0.8f, -0.2f), "wood_polished");
+        b.Prop("yard.telephone", yard, new Vector3(-9.15f, 0.8f, -0.8f), new Vector3(-8.85f, 0.94f, -0.55f), "gun_black");
+        b.Prop("store.locker", store, new Vector3(-20.2f, 0f, -25f), new Vector3(-19.6f, 1.95f, -23.8f), "lockers");
+        b.Pad("yard.a", yard, new Vector3(-3f, 0f, -18.6f), 90f);
+        b.Pad("yard.b", yard, new Vector3(-13f, 0f, -18.6f), 90f);
+        b.Guard("yard.talker", yard, new Vector3(-3f, 0f, -18.6f), 90f, new GuardDef(GuardKind.Soldier, ["yard.a", "yard.b"]), "helmet_guard");
+        b.Guard("yard.post", yard, new Vector3(-18.6f, 0f, -3f), -90f, new GuardDef(GuardKind.Soldier), "helmet_guard");
     }
 
     private static void Guard(LevelBuilder b, string id, string room, Vector3 at, float yaw, bool sword) =>

@@ -5,6 +5,7 @@ using SilverSight.Game.Rendering;
 using SilverSight.Sim;
 using SilverSight.Sim.Bodies;
 using SilverSight.Sim.Core;
+using SilverSight.Sim.Input;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.Weapons;
 using SilverSight.Sim.World;
@@ -28,9 +29,70 @@ public sealed class ProvingBayTests
         Assert.Empty(problems);
         GameSim sim = Bays.NewSim(level, ProvingBay.Bay, Difficulty.SecretAgent);
         Assert.Equal([.. Arsenal.ActThree.Select(weapon => weapon.Id), "wren9", "longacre"], sim.Weapons.Slots.Select(slot => slot.Definition.Id));
-        Assert.Equal(7, sim.Guards.All.Count);
+        Assert.Equal(9, sim.Guards.All.Count);
         Assert.Equal(3, level.Figures.Count(one => one.Def.Guard?.Sword == true));
-        Assert.Single(sim.DroneGuns);
+        Assert.Equal(2, sim.DroneGuns.Count);
+        Assert.Equal(Enum.GetValues<Favour>().Order(), level.Def.Mission!.Favours!.Kinds.Order());
+        Assert.Equal(2, level.Props.Count(prop => GameSim.IsLocker(prop.Def)));
+    }
+
+    [Fact]
+    public void TheTank_GoesAllTheWayRound_ThroughNothing()
+    {
+        GameSim sim = Bays.NewSim(Build(out _), ProvingBay.Bay, Difficulty.SecretAgent);
+        const float step = 1f / 60f;
+        DroneGunDef tank = sim.Level.Def.Mission!.DroneGuns[1];
+        int reached = 0;
+        for (int i = 0; i < 60 * 70 && reached < tank.Round.Length; i++)
+        {
+            sim.Step(PlayerCommand.Idle, step);
+            System.Numerics.Vector3 at = sim.DroneGunAt(1);
+            Assert.DoesNotContain(sim.Level.Props, prop => at.X > prop.Def.Min.X - 0.5f && at.X < prop.Def.Max.X + 0.5f && at.Z > prop.Def.Min.Z - 0.5f && at.Z < prop.Def.Max.Z + 0.5f);
+            reached += System.Numerics.Vector3.Distance(at, tank.Round[reached]) < 0.1f ? 1 : 0;
+        }
+
+        Assert.Equal(tank.Round.Length, reached);
+        Assert.Equal(0, sim.DroneGuns[1].Shots);
+    }
+
+    [Fact]
+    public void EveryGrapple_LandsOnAFloor_AndNobodyIsLeftWhereItLandsThem()
+    {
+        // Up by one line, and down by the other: each fired from where the player would really be standing.
+        GameSim sim = Bays.NewSim(Build(out _), ProvingBay.Bay, Difficulty.SecretAgent);
+        sim.Guards.Frozen = true;
+        sim.DroneGuns[1].PulsedLeft = 1000f;
+        const float step = 1f / 60f;
+        sim.Player.Place(sim.Level, new System.Numerics.Vector3(-13.4f, 0f, -17f), 0f);
+        foreach (GrappleDef line in sim.Level.Def.Mission!.Grapples)
+        {
+            sim.Step(PlayerCommand.Idle, step);
+            System.Numerics.Vector3 to = System.Numerics.Vector3.Normalize(line.Hook - sim.Player.Eye);
+            sim.Step(PlayerCommand.Idle with { LookYaw = MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Z) - sim.Player.Yaw, MathF.Tau), LookPitch = MathF.Asin(to.Y) - sim.Player.Pitch }, step);
+            sim.Step(PlayerCommand.Idle, step);
+            Assert.Equal("GRAPPLE", sim.GrapplePrompt.Text);
+            sim.Step(PlayerCommand.Idle with { Buttons = CommandButtons.Use }, step);
+            for (int i = 0; i < 300; i++)
+            {
+                sim.Step(PlayerCommand.Idle, step);
+            }
+
+            Assert.True(System.Numerics.Vector3.Distance(sim.Player.Position, line.Land) < 0.15f, $"{line.Id} left the player at {sim.Player.Position}.");
+            Assert.True(sim.Player.Grounded);
+        }
+    }
+
+    [Fact]
+    public void WhatActThreeDoes_IsHeard()
+    {
+        foreach (string sound in new[] { Sounds.BodyDragged, Sounds.LockerShut, Sounds.SparrowComing, Sounds.EagleComing, Sounds.FavourRefused, Sounds.RadioVoice, Sounds.GrappleShot, Sounds.GrappleEnds })
+        {
+            Assert.Contains(Sounds.All, preset => preset.Name == sound);
+        }
+
+        Assert.Equal(Sounds.SparrowComing, SoundDirector.FavourTune(Favour.Lights));
+        Assert.Equal(Sounds.EagleComing, SoundDirector.FavourTune(Favour.Smoke));
+        Assert.Contains(Sounds.FortressLoops, loop => loop.Name == Sounds.TankHum);
     }
 
     [Fact]

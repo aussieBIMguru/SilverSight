@@ -43,6 +43,8 @@ public enum ObjectiveKind
     Board,
     /// <summary>Done when the player has been taken (<see cref="TakenDef"/>). It ends the mission, as completed.</summary>
     Taken,
+    /// <summary>Done when every target figure has been heard out (<see cref="ListenDef"/>). Fails if one goes down first.</summary>
+    Listen,
 }
 
 /// <summary>What an <see cref="ObjectiveKind.Avoid"/> objective forbids.</summary>
@@ -500,6 +502,12 @@ public sealed record MissionDef(string Title)
 
     /// <summary>What the player's partner will do for them when asked (R63); null where nobody is there to ask.</summary>
     public FavoursDef? Favours { get; init; }
+
+    /// <summary>Who there is to listen to with the distance microphone (R63).</summary>
+    public ListenDef[] Listening { get; init; } = [];
+
+    /// <summary>The points a line can be fired to (R63).</summary>
+    public GrappleDef[] Grapples { get; init; } = [];
 
     /// <summary>What picking up a uniform in the level says on screen; null for the plain words.</summary>
     public string? UniformTaken { get; init; }

@@ -61,6 +61,18 @@ public sealed class DroneGunState
     /// <summary>Seconds left of a pulse disc's work: until then it does nothing at all (R62).</summary>
     public float PulsedLeft { get; internal set; }
 
+    /// <summary>The way it is set, in radians: where it rests, and the middle of what it can see. A tank's hull turns; nothing else's does.</summary>
+    public float Heading { get; internal set; }
+
+    /// <summary>How far its tracks have taken it from where it was built, and whether they are taking it now (R63).</summary>
+    public Vector3 Moved { get; internal set; }
+
+    /// <inheritdoc cref="Moved"/>
+    public bool Rolling { get; internal set; }
+
+    /// <summary>Which point of its round it is on its way to.</summary>
+    internal int RoundAt { get; set; }
+
     /// <summary>Seconds until its next round, and since it last saw whoever it is firing at.</summary>
     internal float ShotIn, Unseen;
 }
@@ -92,14 +104,14 @@ public sealed partial class GameSim
         DroneGunDef[] defs = DroneGunDefs;
         _droneRooms = [.. defs.Select(def => Level.RoomIndex(def.Room))];
         _dronePanels = [.. defs.Select(def => def.Panel is string panel ? PropIndex(panel) : -1)];
-        return [.. defs.Select(def => new DroneGunState { Yaw = def.RestYawDegrees * MathF.PI / 180f, Health = def.Health })];
+        return [.. defs.Select(def => new DroneGunState { Yaw = def.RestYawDegrees * MathF.PI / 180f, Heading = def.RestYawDegrees * MathF.PI / 180f, Health = def.Health })];
     }
 
     /// <summary>Where the middle of one is just now: on its way out of the wall, or out.</summary>
     public Vector3 DroneGunAt(int gun)
     {
         DroneGunDef def = DroneGunDefs[gun];
-        return def.Pivot + def.HiddenBy * (1f - DroneGunOut(gun));
+        return DroneGunPivot(gun) + def.HiddenBy * (1f - DroneGunOut(gun));
     }
 
     /// <summary>How far out one is, 0 to 1.</summary>
@@ -163,6 +175,17 @@ public sealed partial class GameSim
         {
             // It comes out for the player, whichever side it is on: a friend that comes out for nobody is a friend nobody sees.
             bool awake = DroneGunIsThere(def) && (gun.Friend || !def.OnlyAsFriend) && (def.WakesAfter is not string wakes || Mission.StateOf(wakes) == ObjectiveState.Done);
+            if (def.IsTank)
+            {
+                // Nothing to come out of: it is there, or this clearance has none.
+                if (awake)
+                {
+                    SetDroneGun(gun, DroneGunStage.Watching);
+                }
+
+                return;
+            }
+
             if (awake && !PlayerDead && DroneGunSees(index, def, def.Pivot, ViewEye))
             {
                 SetDroneGun(gun, DroneGunStage.Emerging);
@@ -200,14 +223,16 @@ public sealed partial class GameSim
             gun.PulsedLeft -= stepSeconds;
             gun.Spin = MathF.Max(0f, gun.Spin - stepSeconds / def.SpinSeconds);
             gun.Target = -1;
+            gun.Rolling = false;
             SetDroneGun(gun, DroneGunStage.Watching);
             return;
         }
 
         bool sees = FindDroneTarget(index, def, gun, out Vector3 at);
         gun.Unseen = sees ? 0f : gun.Unseen + stepSeconds;
-        float restYaw = def.RestYawDegrees * MathF.PI / 180f;
-        (float wantYaw, float wantPitch) = sees ? HeadingTo(def.Pivot, at) : gun.Stage == DroneGunStage.Watching ? (restYaw, 0f) : (gun.Yaw, gun.Pitch);
+        StepTracks(index, def, gun, sees, at, stepSeconds);
+        Vector3 pivot = DroneGunPivot(index);
+        (float wantYaw, float wantPitch) = sees ? HeadingTo(pivot, at) : gun.Stage == DroneGunStage.Watching ? (gun.Heading, 0f) : (gun.Yaw, gun.Pitch);
         float most = def.TurnDegreesPerSecond * MathF.PI / 180f * stepSeconds;
         gun.Yaw = TurnTowards(gun.Yaw, wantYaw, most);
         gun.Pitch = TurnTowards(gun.Pitch, wantPitch, most);
@@ -219,7 +244,7 @@ public sealed partial class GameSim
         {
             case DroneGunStage.Watching when onIt:
                 SetDroneGun(gun, DroneGunStage.Spinning);
-                Events.Add(new SimEvent(SimEventKind.DroneGunSpins, index, def.Pivot, def.SpinSeconds));
+                Events.Add(new SimEvent(SimEventKind.DroneGunSpins, index, pivot, def.SpinSeconds));
                 break;
 
             case DroneGunStage.Spinning when gun.Unseen >= def.LosesSeconds:
@@ -230,11 +255,17 @@ public sealed partial class GameSim
             case DroneGunStage.Spinning when gun.StageSeconds >= def.SpinSeconds:
                 SetDroneGun(gun, DroneGunStage.Firing);
                 gun.ShotIn = 0f;
+                if (def.IsTank && !gun.Friend)
+                {
+                    // It can't shout, but everybody knows what it means when it fires.
+                    Guards.OnNoise(pivot, _droneRooms[index], TankCallsMetres, gunshot: true);
+                }
+
                 break;
 
             case DroneGunStage.Firing when gun.StageSeconds >= def.BurstSeconds || gun.Unseen >= def.LosesSeconds:
                 SetDroneGun(gun, DroneGunStage.Reloading);
-                Events.Add(new SimEvent(SimEventKind.DroneGunReloads, index, def.Pivot, def.ReloadSeconds));
+                Events.Add(new SimEvent(SimEventKind.DroneGunReloads, index, pivot, def.ReloadSeconds));
                 break;
 
             case DroneGunStage.Firing:
@@ -287,7 +318,7 @@ public sealed partial class GameSim
         }
 
         (float yaw, _) = HeadingTo(from, point);
-        return MathF.Abs(MathF.IEEERemainder(yaw - def.RestYawDegrees * MathF.PI / 180f, MathF.Tau)) <= def.ArcDegrees * MathF.PI / 180f
+        return MathF.Abs(MathF.IEEERemainder(yaw - DroneGuns[index].Heading, MathF.Tau)) <= def.ArcDegrees * MathF.PI / 180f
             && Level.HasClearSight(State, from, point, _droneRooms[index]);
     }
 
@@ -300,22 +331,23 @@ public sealed partial class GameSim
             return false;
         }
 
+        Vector3 pivot = DroneGunPivot(index);
         if (!gun.Friend)
         {
             Vector3 chest = Player.Position + Vector3.UnitY * (Player.Height * 0.62f);
-            at = !PlayerDead && DroneGunSees(index, def, def.Pivot, chest) ? chest : ViewEye;
-            return !PlayerDead && (at == chest || DroneGunSees(index, def, def.Pivot, at));
+            at = !PlayerDead && DroneGunSees(index, def, pivot, chest) ? chest : ViewEye;
+            return !PlayerDead && (at == chest || DroneGunSees(index, def, pivot, at));
         }
 
         // One at a time: whoever it has it keeps, until he is down or out of sight.
-        if (gun.Target < 0 || !Guards.CanFight(gun.Target) || !DroneGunSees(index, def, def.Pivot, ChestOf(gun.Target)))
+        if (gun.Target < 0 || !Guards.CanFight(gun.Target) || !DroneGunSees(index, def, pivot, ChestOf(gun.Target)))
         {
             gun.Target = -1;
             float nearest = float.MaxValue;
             for (int g = 0; g < Guards.All.Count && (Tick + index) % AllyLookEverySteps == 0; g++)
             {
-                float away = Vector3.DistanceSquared(Guards.BodyOf(g).Position, def.Pivot);
-                if (away < nearest && Guards.CanFight(g) && DroneGunSees(index, def, def.Pivot, ChestOf(g)))
+                float away = Vector3.DistanceSquared(Guards.BodyOf(g).Position, pivot);
+                if (away < nearest && Guards.CanFight(g) && DroneGunSees(index, def, pivot, ChestOf(g)))
                 {
                     (gun.Target, nearest) = (g, away);
                 }
@@ -409,7 +441,7 @@ public sealed partial class GameSim
     private void HurtDroneGun(int index, float damage)
     {
         DroneGunState gun = DroneGuns[index];
-        if (gun.Friend || gun.Stage is DroneGunStage.Hidden or DroneGunStage.Broken)
+        if (gun.Friend || gun.Stage is DroneGunStage.Hidden or DroneGunStage.Broken || PlateStops(DroneGunDefs[index], damage))
         {
             return;
         }
@@ -428,6 +460,7 @@ public sealed partial class GameSim
 
         SetDroneGun(gun, DroneGunStage.Broken);
         gun.Spin = 0f;
+        gun.Rolling = false;
         DroneGunsBroken++;
         Vector3 at = DroneGunAt(index);
         Events.Add(new SimEvent(SimEventKind.DroneGunBroken, index, at));

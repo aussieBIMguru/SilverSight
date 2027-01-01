@@ -319,6 +319,14 @@ public enum SimEventKind
     FavourDone,
     /// <summary>It can't be: the reason is on the radio.</summary>
     FavourRefused,
+    /// <summary>Somebody has believed the voice on their radio. Subject is the figure.</summary>
+    RadioFooled,
+    /// <summary>All of what somebody had to say has been heard from far off. Subject is the figure.</summary>
+    HeardOut,
+    /// <summary>A line has been fired to a marked point. Position is the point.</summary>
+    GrappleFired,
+    /// <summary>It has brought the player to where it goes.</summary>
+    GrappleLanded,
 }
 
 /// <summary>One event.</summary>

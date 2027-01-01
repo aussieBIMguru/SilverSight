@@ -62,9 +62,11 @@ public sealed class SetPieceView : IDisposable
         _aims = new (float, float)[_turrets.Length];
         _flameDue = new float[_fires.Length];
         _droneGuns = new DroneGunView(device, level, textures);
+        _grapples = new GrappleView(device, level, textures);
     }
 
     private readonly DroneGunView _droneGuns;
+    private readonly GrappleView _grapples;
 
     /// <summary>What the live screens show (<see cref="LiveFeedDef"/>); null and they are dark, as they are in their own picture.</summary>
     public Texture2D? Feed { get; set; }
@@ -110,6 +112,7 @@ public sealed class SetPieceView : IDisposable
     public void Read(GameSim sim)
     {
         _droneGuns.Read(sim);
+        _grapples.Read(sim);
         for (int i = 0; i < _screens.Length; i++)
         {
             _unpowered[i] = _screens[i].DiesWith is string cut && sim.PowerIsOff(cut);
@@ -154,7 +157,7 @@ public sealed class SetPieceView : IDisposable
     /// <summary>Draws the boards and guns in the rooms in view. Returns the triangles drawn.</summary>
     public int Draw(GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView, Func<int, Fog> fogOf)
     {
-        int triangles = _droneGuns.Draw(device, world, level, state, inView, fogOf);
+        int triangles = _droneGuns.Draw(device, world, level, state, inView, fogOf) + _grapples.Draw(device, world, inView, fogOf);
         if (_boards.Length + _turrets.Length + _screens.Length == 0)
         {
             return triangles;
@@ -259,5 +262,6 @@ public sealed class SetPieceView : IDisposable
         _box.Dispose();
         _screen.Dispose();
         _droneGuns.Dispose();
+        _grapples.Dispose();
     }
 }
