@@ -887,6 +887,24 @@ public static partial class AchievementIcons
             ....kYYYYYYk....
             .....kkkkkk.....
             """,
+        ["act2.evidence"] = """
+            .kkkkkkkkkkkkkk.
+            .krrrrrrrrrrrrk.
+            .krwrwrwrwrwrrk.
+            .krrrrrrrrrrrrk.
+            .kkkkkkkkkkkkkk.
+            .kcccccccccccck.
+            .kcwcckkkkccck..
+            .kcwckyyyykcck..
+            .kcwckykkykcck..
+            .kcwckyyyykcck..
+            .kccccckykccck..
+            .kccccckyykcck..
+            .kccccckykccck..
+            .kccccckyykcck..
+            .kcccccckkcccck.
+            .kkkkkkkkkkkkkk.
+            """,
         ["act2.world"] = """
             ....kkkkkk.YY...
             ..kkccnncckk.Y..

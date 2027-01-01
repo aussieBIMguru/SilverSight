@@ -39,6 +39,23 @@ public sealed partial class GameSim
         return false;
     }
 
+    /// <summary>Whether a talk has been begun on and not heard to its end.</summary>
+    internal bool IsMidTalk
+    {
+        get
+        {
+            for (int i = 0; i < _heardFor.Length; i++)
+            {
+                if (_heardFor[i] > 0f && _heardFor[i] < LengthOf(ListenDefs[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     /// <summary>How long nobody else comes on the radio after a talk between people has been listened to, in seconds: into the middle of it, or into a breath of the trigger. A first guess.</summary>
     private const float OverhearsSeconds = 1.5f;
 

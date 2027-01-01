@@ -75,6 +75,7 @@ public static partial class AchievementBook
         One("platform", "declined", "DECLINED", "Open a card lock with the decoder"),
 
         OfAct(1, "badges", "BADGES OF HONOUR", "Earn every badge in Act One, at any clearance and over any number of runs"),
+        OfAct(1, "evidence", "CLUE FINDER", "Find the evidence in every case of Act One, over any number of runs"),
         OfAct(1, "day", "SAVING THE DAY", "Close the last case of Act One"),
         OfAct(1, "more", "YOU DID IT, NOW DO MORE", "Close Act One's bonus file as a Covert Agent"),
         OfAct(1, "all", "ACTING UP", "Earn every achievement of Act One"),

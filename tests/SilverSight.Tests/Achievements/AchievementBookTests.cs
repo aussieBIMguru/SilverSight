@@ -60,9 +60,9 @@ public sealed class AchievementBookTests
             Assert.Equal(one.Act, entry.Act);
         }
 
-        // FACTORY's and RESCUE's are still to come from Gavin.
+        // RESCUE's are still to come from Gavin.
         string[] bare = [.. Cases.Campaign.Concat(Cases.ActTwo).Concat(Cases.ActThree).Append(Cases.Rescue).Where(entry => entry.Built && AchievementBook.All.All(one => one.Level != entry.Level)).Select(entry => entry.Level!)];
-        Assert.Equal([Factory.Bay, Rescue.Bay], bare.Order());
+        Assert.Equal([Rescue.Bay], bare);
     }
 
     [Fact]

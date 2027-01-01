@@ -84,6 +84,9 @@ public sealed class AchievementStateRuleTests
         ["haven.sings"] = (Haven.Bay, p => Put(p, "_partnerEnded", true), p => p.In(() => { })),
 
         ["carrier.close"] = (Carrier.Bay, p => Away(p, deckSeconds: 0.9f), p => Away(p, deckSeconds: 1.1f)),
+        ["factory.item"] = (Factory.Bay, p => p.Happens(SimEventKind.MachineMet, 0), p => p.Happens(SimEventKind.LineStopped)),
+        ["factory.unarmed"] = (Factory.Bay, p => { p.Stun(new Harm(HarmKind.Blow), Staff(p, unarmed: false)); p.Kill(default, Staff(p, unarmed: true)); p.Finish(); }, p => { p.Stun(new Harm(HarmKind.Blow), Staff(p, unarmed: true)); p.Finish(); }),
+        ["factory.listening"] = (Factory.Bay, p => ListenIn(p, lostFor: AchievementWatch.WobbleSeconds - 0.05f), p => ListenIn(p, lostFor: AchievementWatch.WobbleSeconds + 0.05f)),
     };
 
     /// <summary>How many marks ESCAPE's ramparts have.</summary>
@@ -378,6 +381,27 @@ public sealed class AchievementStateRuleTests
 
         play.Happens(SimEventKind.Sled, 0, detail: (int)SledStage.Riderless);
         play.Happens(SimEventKind.Sled, 0, detail: (int)SledStage.Wrecked);
+    }
+
+    private static int Staff(Play play, bool unarmed) => play.Sim.Guards.All.First(guard => guard.Def.Unarmed == unarmed && !play.Sim.Figures.States[guard.Figure].Absent).Figure;
+
+    /// <summary>The first talk straight through, and the second with the microphone off it for so long in the middle.</summary>
+    private static void ListenIn(Play play, float lostFor)
+    {
+        Hear(1000f, 0f);
+        play.Happens(SimEventKind.HeardOut);
+        Hear(1000f, 5f);
+        Set(play.Sim, "Listening", false);
+        play.Sim.Feats.Begin();
+        play.Sim.Feats.Step(lostFor);
+        Hear(1000f, 1000f);
+        play.Happens(SimEventKind.HeardOut);
+
+        void Hear(float first, float second) => play.In(() =>
+        {
+            Set(play.Sim, "_heardFor", new float[] { first, second });
+            Set(play.Sim, "Listening", true);
+        });
     }
 
     private static void Away(Play play, float deckSeconds)

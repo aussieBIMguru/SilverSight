@@ -3,6 +3,7 @@ using SilverSight.Game.Screens;
 using SilverSight.Sim.Achievements;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.Missions;
+using SilverSight.Sim.Story;
 
 namespace SilverSight.Tests.Screens;
 
@@ -91,6 +92,35 @@ public sealed class FeatScreenTests : IDisposable
         Assert.Contains("act1.badges", DeskFeats.New(file, OneBadge));
         PersonnelFile lacks = act[1..].Aggregate(Closed(act), (sofar, entry) => sofar.WithBadges(entry.Id, [BadgeKind.NoAlarm]));
         Assert.DoesNotContain("act1.badges", DeskFeats.New(lacks, OneBadge));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void AnActsEvidence_WantsEveryCases_OverAnyRuns(int act)
+    {
+        string id = $"act{act}.evidence";
+        CaseEntry[] cases = [.. Cases.CasesOf(act)];
+        PersonnelFile all = cases.Aggregate(new PersonnelFile(), Finding);
+        Assert.Contains(id, DeskFeats.New(all, OneBadge));
+        for (int left = 0; left < cases.Length; left++)
+        {
+            PersonnelFile lacks = cases.Where((_, i) => i != left).Aggregate(Closed(cases), Finding);
+            Assert.DoesNotContain(id, DeskFeats.New(lacks, OneBadge));
+        }
+
+        // A later run without it takes nothing away.
+        Assert.Contains(id, DeskFeats.New(all.WithClosed(cases[0].Id, 2, 50f), OneBadge));
+
+        PersonnelFile Finding(PersonnelFile file, CaseEntry entry) => file.WithClosed(entry.Id, 0, 100f).WithFound(entry.Id, [StoryBook.EvidenceItem(act, entry.Number)!]);
+    }
+
+    /// <summary>It can't be had until every case of the act is built and has some.</summary>
+    [Fact]
+    public void ActThreesEvidence_WaitsForTheWholeAct()
+    {
+        PersonnelFile file = Cases.ActThree.Aggregate(new PersonnelFile(), (sofar, entry) => sofar.WithClosed(entry.Id, 0, 100f).WithFound(entry.Id, StoryBook.EvidenceItem(3, entry.Number) is string item ? [item] : []));
+        Assert.Equal(Cases.ActThree.All(entry => StoryBook.EvidenceItem(3, entry.Number) is not null), DeskFeats.New(file, OneBadge).Contains("act3.evidence"));
     }
 
     [Fact]

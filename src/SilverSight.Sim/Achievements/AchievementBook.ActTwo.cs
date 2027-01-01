@@ -71,6 +71,7 @@ public static partial class AchievementBook
         Two("haven", "ramp", "WAIT FOR IT...", "Hold the ramp until the plane is away", Hidden),
 
         OfAct(2, "badges", "DO YOU WANT A MEDAL?", "Earn every badge in Act Two, at any clearance and over any number of runs"),
+        OfAct(2, "evidence", "EVIDENTLY", "Find the evidence in every case of Act Two, over any number of runs"),
         OfAct(2, "world", "SAVING THE WORLD", "Close the last case of Act Two"),
         OfAct(2, "more", "TWO DOWN, ONE TO GO", "Close Act Two's bonus file as a Covert Agent"),
         OfAct(2, "all", "ACTING OUT", "Earn every achievement of Act Two"),

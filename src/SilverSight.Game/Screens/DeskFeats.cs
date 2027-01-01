@@ -1,6 +1,7 @@
 using SilverSight.Sim.Achievements;
 using SilverSight.Sim.Levels;
 using SilverSight.Sim.Missions;
+using SilverSight.Sim.Story;
 
 namespace SilverSight.Game.Screens;
 
@@ -32,6 +33,7 @@ public static class DeskFeats
             Give($"act{act}.more", file.BestOf(Cases.BonusOf(act).Id) >= Covert);
             string badges = $"act{act}.badges";
             Give(badges, !file.HasFeat(badges) && HasEveryBadge(file, act, offered));
+            Give($"act{act}.evidence", HasAllEvidence(file, act));
             string all = $"act{act}.all";
             Give(all, AchievementBook.All.All(one => one.Act != act || one.Id == all || Has(one.Id)));
         }
@@ -55,6 +57,10 @@ public static class DeskFeats
     private static string Last(int act) => act switch { 1 => "day", 2 => "world", _ => "earth" };
 
     private static string IdOf(string level) => Cases.WithLevel(level)?.Id ?? string.Empty;
+
+    /// <summary>The hidden evidence of every case of an act; its bonus has none. A case whose evidence isn't written yet keeps its act's from being earned.</summary>
+    private static bool HasAllEvidence(PersonnelFile file, int act) =>
+        Cases.CasesOf(act).All(entry => StoryBook.EvidenceItem(act, entry.Number) is string item && file.HasFound(entry.Id, item));
 
     /// <summary>Every badge of an act's cases and its bonus. The SilverSight badge is not asked for: it is all the others in a single run.</summary>
     private static bool HasEveryBadge(PersonnelFile file, int act, Func<CaseEntry, IReadOnlyList<BadgeKind>> offered)

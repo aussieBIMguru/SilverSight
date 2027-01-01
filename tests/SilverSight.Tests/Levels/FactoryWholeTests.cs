@@ -24,6 +24,9 @@ internal sealed class FactoryWholeRun(string clearance, string skill, uint seed,
 
     protected override bool All() => TheCrate() && TheFirstTalk() && TheWayRound() && TheCleanRoom() && TheCall() && TheWayBack() && TheApron() && TheJet();
 
+    /// <summary>The achievements the run earned (R68).</summary>
+    public IReadOnlyList<string> Earned => Sim.Feats.Earned;
+
     private bool TheCrate()
     {
         Next("the crate");
@@ -55,12 +58,16 @@ internal sealed class FactoryWholeRun(string clearance, string skill, uint seed,
     private bool Hear(string who, string objective)
     {
         int figure = World.Def.Figures.ToList().FindIndex(one => one.Id == who);
+
+        // The telephone call is over a minute of it, with the radio's lines in between.
+        const float longestTalk = 90f;
+
         // Anybody who is taking notice is dealt with first; whoever can't be is put up with.
         for (int tries = 0; tries < 12 && !Done(objective) && !Sim.PlayerDead && Sim.Mission.Outcome == MissionOutcome.Playing; tries++)
         {
             TakeOut("long_ear");
             double since = Sim.Seconds;
-            Until(() => AimAt(Sim.Figures.States[figure].Position + Vector3.UnitY * 1.25f, CommandButtons.Fire) is var aimed ? aimed with { Buttons = aimed.Buttons | CommandButtons.Crouch } : default, 60f, () => Done(objective) || (!Frozen && Sim.Seconds - since > 6.0 && Darts > 0 && Sim.Guards.All.Any(guard => guard.SeesPlayer && guard.Notice > 0.5f && !Harmless(guard))));
+            Until(() => AimAt(Sim.Figures.States[figure].Position + Vector3.UnitY * 1.25f, CommandButtons.Fire) is var aimed ? aimed with { Buttons = aimed.Buttons | CommandButtons.Crouch } : default, longestTalk, () => Done(objective) || (!Frozen && Sim.Seconds - since > 6.0 && Darts > 0 && Sim.Guards.All.Any(guard => guard.SeesPlayer && guard.Notice > 0.5f && !Harmless(guard))));
             TakeOut("lullaby");
             _ = Dart.Hold(Done(objective) ? 0.1f : 3f, () => Done(objective));
         }
@@ -246,6 +253,11 @@ public sealed class FactoryWholeTests(ITestOutputHelper output)
         int asked = run.Shown.FindIndex(line => line.Contains("WHERE ARE YOU?", StringComparison.Ordinal));
         Assert.True(run.Shown.FindIndex(line => line.Contains("LAST OF THEM", StringComparison.Ordinal)) > asked);
         Assert.Contains(run.Shown, line => line.Contains("GOT OUT ALIVE", StringComparison.Ordinal));
+
+        // Both talks were heard straight through, in among the radio's lines; and the line was ridden without touching anything.
+        Assert.Contains("factory.listening", run.Earned);
+        Assert.Contains("factory.unarmed", run.Earned);
+        Assert.DoesNotContain("factory.item", run.Earned);
     }
 
     [Theory]
@@ -259,7 +271,7 @@ public sealed class FactoryWholeTests(ITestOutputHelper output)
         {
             FactoryWholeRun run = new(clearance, player, (uint)n + 1u);
             ends[n] = run.Play();
-            inShort[n] = run.InShort;
+            inShort[n] = $"{run.InShort} [{string.Join(' ', run.Earned)}]";
         });
         output.WriteLine(string.Join("\n", inShort));
         int won = ends.Count(end => end.StartsWith("won", StringComparison.Ordinal));

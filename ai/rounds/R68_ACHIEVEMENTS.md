@@ -32,7 +32,7 @@ The list, what earns each one, the file, the pictures, the slip, the folder, and
 
 ## Out of scope
 
-- FACTORY's three ("REMAINDER TBA" in the list), RESCUE's, and those of missions not built: Gavin's to name.
+- RESCUE's, and those of missions not built: Gavin's to name.
 - Any reward for having them.
 
 ## Phases
@@ -63,7 +63,12 @@ The test that asks every mission for whatever the rules name caught two that cou
 
 ## Feedback
 
-None yet.
+2 Jan 2027, before playing it:
+
+| Said | Kind | Done |
+|---|---|---|
+| "can we add ones to all 3 acts for getting all evidence as well. CLUE FINDER, EVIDENTLY, PUZZLER" | Addition ◆ | Read off the file, so an old one is given what it has done. PUZZLER can't be had until Act Three is whole |
+| FACTORY: UNEXPECTED ITEM, "Trigger the belt mechanisms"; DON'T SHOOT, I'M UNARMED, "Finish the mission without knocking anyone out that isn't holding a weapon"; LISTENING IN, "Hear both conversations without breaking connection" | Addition ◆ | All three (D-747). The scripted run of the whole mission earns the last two at every clearance, with nobody awake to it until it is loud |
 
 ## Result
 

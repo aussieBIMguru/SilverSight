@@ -70,7 +70,7 @@ Starting a round picks from here; closing one and play-testing add to it. Delete
 ## Later: ideas
 
 - **Bonus missions.** One for beating everything on Secret Agent and one for Covert Agent (Gavin). BRIDGE is the candidate left: nine years ago, the job in the missing week (`proposals/FINALE_OPTIONS.md`). FLEDGLING's idea, if wanted: Eaglet's first training, a stealth course in the jungle with paint guns.
-- **Achievements still to be named** (R68 built the rest): FACTORY's three, any for RESCUE, and those of each Act Three mission as it is built. Gavin's to name; each wants a rule, a picture and a line in the workbook.
+- **Achievements still to be named** (R68 built the rest): any for RESCUE, and those of each Act Three mission as it is built. Gavin's to name; each wants a rule, a picture and a line in the workbook.
 - **Missions for gaps in Act One's story:** BORDER, OPERA, LODGINGS (same file).
 - Cheats for beating a time: big heads, paint decals, unlimited ammunition. Replays from the sim's seed. A single-stick preset.
 - Civilians who run, freeze or help. Guards who throw flashbangs.
