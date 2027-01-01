@@ -52,7 +52,7 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 | # | Mission | You play | What happens |
 |---|---|---|---|
 | | **Part 1: Hunted** | | |
-| 1 | **CARRIER** ◆ | Eagle ◇ | A stealth jet for two, off a flight deck at night. Darts only. He is the loud one, made to be quiet beside the best there is |
+| 1 | **CARRIER** ◆ | Sparrow ◆ | A stealth jet for two, off a flight deck at night. Darts only until the Meridian land on the deck (D-682). Briefed: [R66](rounds/R66_CARRIER.md) |
 | 2 | **FACTORY** ◆ | Sparrow ◆ | The distance microphone; mirrors, and parts of a craft |
 | 3 | **COMMAND** ◆ | Eagle ◆ | The same site, loud: the mainframe |
 | | **Part 2: Cat and mouse** | | |
@@ -72,7 +72,7 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 | 16 | **HELIOS** ◆ | Sparrow ◆ | Both of them, and the grey-haired man. Eagle beside you |
 | ★ | **ERRAND** ◆ | Pemberton ◆ | After the ending. Everybody has retired, and Quill needs one part. No gun, a new arm with a mind of its own, and everything goes wrong ◇. Sealed until HELIOS is closed ◇ |
 
-**The two take turns all the way through**, which keeps quiet and loud missions apart. The game ends with the agent it began with.
+**The two take turns all the way through**, but for CARRIER and FACTORY, which are both Sparrow's. That keeps quiet and loud missions apart. The game ends with the agent it began with.
 
 ### Missions 4 to 11, closer
 
