@@ -498,6 +498,9 @@ public sealed record MissionDef(string Title)
     /// <summary>How this mission's guards see and hear, where it differs from the usual; null for the usual.</summary>
     public SensesDef? Senses { get; init; }
 
+    /// <summary>What the player's partner will do for them when asked (R63); null where nobody is there to ask.</summary>
+    public FavoursDef? Favours { get; init; }
+
     /// <summary>What picking up a uniform in the level says on screen; null for the plain words.</summary>
     public string? UniformTaken { get; init; }
 

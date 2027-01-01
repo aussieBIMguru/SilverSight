@@ -44,6 +44,9 @@ public enum CommandButtons
 
     /// <summary>Change what is in hand to its other form: a silencer on or off, a suitcase opened or shut (R40).</summary>
     Special = 1 << 16,
+
+    /// <summary>Call in a favour on what is looked at; held, choose one from a list (R63).</summary>
+    Favour = 1 << 17,
 }
 
 /// <summary>

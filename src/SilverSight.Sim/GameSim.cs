@@ -273,6 +273,7 @@ public sealed partial class GameSim
             input = PlayerCommand.Idle;
         }
 
+        input = StepFavourKey(input, stepSeconds);
         bool usePressed = input.IsHeld(CommandButtons.Use) && (_previousButtons & CommandButtons.Use) == 0;
         _previousButtons = input.Buttons;
 
@@ -409,6 +410,7 @@ public sealed partial class GameSim
         StepJailbreak();
         StepHanging(stepSeconds);
         StepOverwatch();
+        StepFavours();
         StepWallRun(stepSeconds);
         StepWitnesses();
         StepAlarmRunsOut(stepSeconds);

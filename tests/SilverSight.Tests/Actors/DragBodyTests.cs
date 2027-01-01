@@ -1,16 +1,18 @@
 using System.Numerics;
+using System.Reflection;
 using SilverSight.Sim;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Input;
 using SilverSight.Sim.Weapons;
 using SilverSight.Sim.World;
+using Xunit.Abstractions;
 using static SilverSight.Tests.Actors.GuardWorld;
 
 namespace SilverSight.Tests.Actors;
 
 /// <summary>Dragging bodies and hiding them (R63, D-653): in every act, with nothing asked of the level.</summary>
-public class DragBodyTests
+public class DragBodyTests(ITestOutputHelper output)
 {
     private static readonly PlayerCommand Use = PlayerCommand.Idle with { Buttons = CommandButtons.Use };
     private static readonly PlayerCommand Back = PlayerCommand.Idle with { Move = new Vector2(0f, -1f) };
@@ -140,7 +142,18 @@ public class DragBodyTests
     [Fact]
     public void TheOlderLevelsHaveLockersThatServe()
     {
-        Assert.Contains(SilverSight.Sim.Levels.Barracks.Build().Props, p => GameSim.IsLocker(p));
-        Assert.Contains(SilverSight.Sim.Levels.Chambers.Build().Props, p => GameSim.IsLocker(p));
+        List<string> with = [];
+        foreach (Type type in typeof(SilverSight.Sim.Levels.Barracks).Assembly.GetTypes().Where(type => type.Namespace == typeof(SilverSight.Sim.Levels.Barracks).Namespace))
+        {
+            if (type.GetMethod("Build", BindingFlags.Public | BindingFlags.Static, Type.EmptyTypes) is MethodInfo build && build.ReturnType == typeof(LevelDef)
+                && ((LevelDef)build.Invoke(null, null)!).Props.Any(GameSim.IsLocker))
+            {
+                with.Add(type.Name);
+            }
+        }
+
+        output.WriteLine($"{with.Count}: {string.Join(", ", with.Order(StringComparer.Ordinal))}");
+        Assert.Contains("Barracks", with);
+        Assert.Contains("Chambers", with);
     }
 }

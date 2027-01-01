@@ -126,6 +126,18 @@ public readonly record struct HudState
     /// <summary>A count kept at the top of the view, in capitals (TRIAL's targets), or null.</summary>
     public string? Tally { get; init; }
 
+    /// <summary>How many favours the player's partner has left to do, or null where there is no partner to ask; and whether one can be asked for now.</summary>
+    public int? Favours { get; init; }
+
+    /// <inheritdoc cref="Favours"/>
+    public bool FavourReady { get; init; }
+
+    /// <summary>The favours to choose from while the key is held, or null; and which is picked out.</summary>
+    public IReadOnlyList<SilverSight.Sim.World.Favour>? FavourList { get; init; }
+
+    /// <inheritdoc cref="FavourList"/>
+    public int FavourPicked { get; init; }
+
     /// <summary>Whoever the player is covering, in capitals, or null; what they are doing; how far they have got, 0 to 1; and what they have left, 0 to 1, where they can be hurt (HAVEN).</summary>
     public string? Partner { get; init; }
 
@@ -577,6 +589,10 @@ public sealed class HudDirector
             WaitingSeconds = sim.Waiting?.Seconds ?? 0f,
             WaitingChance = sim.Waiting?.Chance,
             Tally = sim.PlayerDead ? null : sim.RoundShown,
+            Favours = sim.PlayerDead || sim.FavoursLeft < 0 ? null : sim.FavoursLeft,
+            FavourReady = sim.FavourWait <= 0f,
+            FavourList = sim.FavourListOpen ? sim.Level.Def.Mission?.Favours?.Kinds : null,
+            FavourPicked = sim.FavourPicked,
             Partner = !sim.PlayerDead && sim.Level.Def.Mission?.Partner is { Name.Length: > 0 } beside ? beside.Name : null,
             PartnerDoes = sim.PartnerDoes,
             PartnerProgress = sim.PartnerProgress,

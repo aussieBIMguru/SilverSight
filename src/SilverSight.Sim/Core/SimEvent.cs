@@ -313,6 +313,12 @@ public enum SimEventKind
     BodyDropped,
     /// <summary>It has been shut in a locker. Subject is the figure.</summary>
     BodyStowed,
+    /// <summary>A favour has been asked for and is on its way. Position is what it is for; Amount the seconds until it is done; Detail the <c>Favour</c>.</summary>
+    FavourAsked,
+    /// <summary>It has been done. Position and Detail as for the asking.</summary>
+    FavourDone,
+    /// <summary>It can't be: the reason is on the radio.</summary>
+    FavourRefused,
 }
 
 /// <summary>One event.</summary>

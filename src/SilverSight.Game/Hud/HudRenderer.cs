@@ -190,6 +190,11 @@ public sealed partial class HudRenderer
             canvas.Text(_text, x, Margin, Ink);
         }
 
+        if (state.Favours is int favours && state.Screen == HudScreen.None)
+        {
+            DrawFavours(canvas, state, favours);
+        }
+
         if (state.Partner is not null && state.PartnerDoes != SilverSight.Sim.PartnerDoing.Nothing && state.Screen == HudScreen.None)
         {
             DrawPartner(canvas, state);
