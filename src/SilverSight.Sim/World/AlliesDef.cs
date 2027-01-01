@@ -70,6 +70,9 @@ public sealed record PartyDef(int Wave)
     /// <summary>A rectangle in plan, as west, north, east, south: they set out when the player first stands in it. Empty for none.</summary>
     public float[] Box { get; init; } = [];
 
+    /// <summary>The id of an objective that must be done before <see cref="Box"/> counts at all, as <see cref="DropDef.BoxAfter"/>. Null for none.</summary>
+    public string? BoxAfter { get; init; }
+
     /// <summary>
     /// For a level with floors one over another: the lowest and highest the player's feet may be for
     /// <see cref="Box"/> to count, in metres. Empty for any height.

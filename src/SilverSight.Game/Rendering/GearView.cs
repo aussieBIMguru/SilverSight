@@ -74,7 +74,7 @@ public sealed class GearView : IDisposable
             {
                 _drums.Add(i);
             }
-            else if (prop.Breaks > 0 || PropShape.Turned(prop) || prop.Passing || MoverDef.Any(level.Def, prop.Id) || HelicopterDef.Any(level.Def, prop.Id))
+            else if (prop.Breaks > 0 || PropShape.Turned(prop) || prop.Passing || prop.Ghost || MoverDef.Any(level.Def, prop.Id) || HelicopterDef.Any(level.Def, prop.Id))
             {
                 // A crate that can burst, or a box set at an angle: not baked into its room, which only
                 // knows boxes that stay and stand square.

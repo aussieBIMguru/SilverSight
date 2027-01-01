@@ -61,4 +61,29 @@ public sealed record TruceDef(string After, string[] Enemies)
 
     /// <inheritdoc cref="RangeMetres"/>
     public float MissSpread { get; init; } = 0.06f;
+
+    /// <summary>Seconds after <see cref="After"/> is done before it holds.</summary>
+    public float AfterSeconds { get; init; }
+
+    /// <summary>
+    /// True where the newcomers have come for the people as well (FACTORY, R67; Gavin: "workers running away ... factory guards with pistols
+    /// also generally run or get gunned down"): whoever has no gun, and every other one who has, runs for the nearest of
+    /// <see cref="MissionDef.FleeTo"/> and is gone, and the newcomers fire at them when they have no sight of the player.
+    /// </summary>
+    public bool Hunted { get; init; }
+
+    /// <summary>With <see cref="Hunted"/>: how far the newcomers see and shoot at them, in metres, seconds between shots, the chance one is aimed true, and how fast people run, in metres a second. First guesses.</summary>
+    public float HuntMetres { get; init; } = 32f;
+
+    /// <inheritdoc cref="HuntMetres"/>
+    public float HuntSeconds { get; init; } = 1.1f;
+
+    /// <inheritdoc cref="HuntMetres"/>
+    public float HuntChance { get; init; } = 0.3f;
+
+    /// <inheritdoc cref="HuntMetres"/>
+    public float RunSpeed { get; init; } = 4.6f;
+
+    /// <summary>With <see cref="Hunted"/>: the id of the objective at whose doing the screen says how many got out; null for never. Nobody is asked to save them, but it is counted.</summary>
+    public string? CountedAt { get; init; }
 }

@@ -24,7 +24,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "The mirrors on the shipping list are all one shape, and none of them is flat."),
         },
-        .. new CaseWords?[StoryProgress.Missions - 1],
+        new("FACTORY",
+            "SPARROW went into a works in the Chilean desert with the morning's parts, in a crate. EAGLE went in by the front, after the computer.",
+            "It makes mirrors, and every one of them points at the same place. Nobody there was told where. When the last was finished somebody had the works closed, and everybody in it. We got out as many as we could.",
+            "I have the prototype on my bench. It weighs nothing. I know what I think, and I'm not saying it until I'm sure. B.Q.", false,
+            "The woman on the telephone is Evelyn Voss. There was a Voss in Calder & Voss. She keeps the Meridian's books, and she meets a supplier in Shanghai on Friday.",
+            "Next week's shift rota, with every name on it crossed out. It was pinned up the day before.",
+            "They bought the staff a cake for Friday as well. I rang the baker. O.")
+        {
+            NotedAt = (0, "The ring in the far hall was eight metres across. The order was for more than one."),
+        },
+        .. new CaseWords?[StoryProgress.Missions - 2],
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsThree = new(() =>

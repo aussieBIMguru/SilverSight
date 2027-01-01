@@ -44,6 +44,12 @@ public static partial class Sounds
     /// <summary>What there is to hear under water. A loop.</summary>
     public const string UnderWater = "loop_under_water";
 
+    /// <summary>Conveyors going round (R67). A loop.</summary>
+    public const string BeltRuns = "loop_belt";
+
+    /// <summary>The line winding down and winding up again; a machine coming on somebody it should not have; a button with nothing behind it (R67).</summary>
+    public const string LineStops = "line_stops", LineStarts = "line_starts", MachineJams = "machine_jams", DeadButton = "dead_button";
+
     /// <summary>The first three notes of a riff, a quarter of a second to the beat, on a plucked string.</summary>
     private static SfxPreset Tune(string name, IReadOnlyList<(int Note, float At, float For)> riff, Waveform wave) =>
         new(name, [.. riff.Take(3).Select(note => new SynthVoice
@@ -69,6 +75,35 @@ public static partial class Sounds
             new SynthVoice { Wave = Waveform.Square, Frequency = 1900f, Duty = 0.2f, Volume = 0.2f, Delay = 0.11f, Attack = 0.0005f, Decay = 0.015f, Sustain = 0f, Hold = 0f, Release = 0.006f },
         ])
         { Volume = 0.8f, TailSeconds = 0.25f, TailAmount = 0.2f },
+
+        new SfxPreset(LineStops,
+        [
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 196f, Sweep = 0.3f, Volume = 0.5f, Attack = 0.01f, Decay = 0.7f, Sustain = 0f, Hold = 0f, Release = 0.1f, Lowpass = 1200f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 70f, Sweep = 0.7f, Volume = 0.6f, Delay = 0.55f, Attack = 0.002f, Decay = 0.14f, Sustain = 0f, Hold = 0f, Release = 0.05f },
+        ])
+        { Volume = 0.9f },
+
+        new SfxPreset(LineStarts,
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 140f, Duty = 0.3f, Volume = 0.35f, Attack = 0.001f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.03f, Lowpass = 1500f },
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 62f, Sweep = 3f, Volume = 0.5f, Delay = 0.08f, Attack = 0.05f, Decay = 0.7f, Sustain = 0f, Hold = 0f, Release = 0.15f, Lowpass = 1200f },
+        ])
+        { Volume = 0.9f },
+
+        new SfxPreset(MachineJams,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 3800f, Volume = 0.7f, Attack = 0.001f, Decay = 0.08f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 2400f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 620f, Duty = 0.4f, Volume = 0.35f, Delay = 0.12f, Attack = 0.002f, Decay = 0.02f, Sustain = 0.8f, Hold = 0.16f, Release = 0.03f, Lowpass = 2600f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 620f, Duty = 0.4f, Volume = 0.35f, Delay = 0.42f, Attack = 0.002f, Decay = 0.02f, Sustain = 0.8f, Hold = 0.16f, Release = 0.03f, Lowpass = 2600f },
+        ])
+        { Volume = 1f },
+
+        new SfxPreset(DeadButton,
+        [
+            new SynthVoice { Wave = Waveform.Square, Frequency = 900f, Sweep = 0.8f, Duty = 0.25f, Volume = 0.3f, Attack = 0.0005f, Decay = 0.02f, Sustain = 0f, Hold = 0f, Release = 0.01f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 620f, Sweep = 0.8f, Duty = 0.25f, Volume = 0.25f, Delay = 0.09f, Attack = 0.0005f, Decay = 0.02f, Sustain = 0f, Hold = 0f, Release = 0.01f },
+        ])
+        { Volume = 0.9f },
 
         Tune(SparrowComing, Music.Motif, Waveform.Triangle),
         Tune(EagleComing, Music.EagletMotif, Waveform.Saw),
@@ -139,6 +174,15 @@ public static partial class Sounds
             new SynthVoice { Wave = Waveform.Square, Frequency = 1400f, Sweep = 0.9f, Duty = 0.3f, Volume = 0.14f, Delay = 0.05f, Attack = 0.0005f, Decay = 0.012f, Sustain = 0f, Hold = 0f, Release = 0.006f },
         ])
         { Volume = 0.7f },
+
+        // The Wren with its silencer on: shorter and higher than the Halden's, for a smaller gun.
+        new SfxPreset(GunShot("wren9_s"),
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2500f, Volume = 0.55f, Attack = 0.002f, Decay = 0.024f, Sustain = 0.1f, Hold = 0f, Release = 0.025f, Lowpass = 900f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 125f, Sweep = 0.7f, Volume = 0.5f, Decay = 0.035f, Sustain = 0f, Hold = 0f, Release = 0.02f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 3600f, Volume = 0.16f, Delay = 0.03f, Attack = 0.0005f, Decay = 0.008f, Sustain = 0f, Hold = 0f, Release = 0f, Lowpass = 2200f },
+        ])
+        { Volume = 0.72f },
 
         // The harpoon gun: rubber let go, and a shaft leaving a tube.
         new SfxPreset(GunShot("narwhal"),

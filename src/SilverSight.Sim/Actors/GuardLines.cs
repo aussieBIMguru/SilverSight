@@ -53,6 +53,12 @@ public static class GuardLines
     /// <summary>Heard gunfire and is going to look.</summary>
     public static readonly string[] Gunfire = ["That's gunfire, over there!", "Shots! That way!", "That was a shot.", "Somebody's shooting!", "Gunfire! Come on!"];
 
+    /// <summary>Has pressed an alarm button and nothing has happened (the first is Gavin's).</summary>
+    public static readonly string[] AlarmDead = ["It's not working...", "Come on. Come on!", "Why isn't it ringing?"];
+
+    /// <summary>Has pressed it again, and gives it up.</summary>
+    public static readonly string[] AlarmGivenUp = ["Forget it. It's dead.", "Useless thing."];
+
     /// <summary>On seeing a grenade land near him.</summary>
     public static readonly string[] GrenadeSeen = ["Grenade!", "Everybody, get back!", "Down!"];
 

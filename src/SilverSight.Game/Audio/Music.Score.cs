@@ -108,5 +108,6 @@ public static partial class Music
 
         // Act Three.
         new("carrier", CarrierCalm, CarrierTense, CarrierTempo, CarrierBeats, true, false, CarrierRiff, CarrierMelody, PerformCarrier) { Whose = RiffOwner.Sparrow },
+        new("factory", FactoryCalm, FactoryTense, FactoryTempo, FactoryBeats, true, false, FactoryRiff, FactoryMelody, PerformFactory) { Whose = RiffOwner.Sparrow },
     ]);
 }

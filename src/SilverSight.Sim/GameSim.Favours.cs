@@ -68,6 +68,8 @@ public sealed partial class GameSim
         Favour.Comms => CommsJammedSeconds,
         Favour.Alarm => AlarmsQuietSeconds,
         Favour.Distraction => HeadsTurnedSeconds,
+        Favour.Line => LineStoppedSeconds,
+        Favour.DeadAlarms => AlarmsQuietSeconds,
         _ => 0f,
     };
 
@@ -101,6 +103,8 @@ public sealed partial class GameSim
         Favour.Comms => "JAM THEIR RADIOS",
         Favour.Alarm => "SILENCE THE ALARM",
         Favour.Distraction => "MAKE A NOISE",
+        Favour.Line => "STOP THE LINE",
+        Favour.DeadAlarms => "JAM THE ALARMS",
         _ => "START A FIGHT",
     };
 
@@ -272,8 +276,11 @@ public sealed partial class GameSim
             case Favour.Comms:
                 return null;
 
-            case Favour.Alarm:
+            case Favour.Alarm or Favour.DeadAlarms:
                 return Guards.HasAlarms || Guards.AlarmOn ? null : "THERE'S NO ALARM HERE.";
+
+            case Favour.Line:
+                return LineRuns ? null : "IT ISN'T RUNNING.";
         }
 
         // A door or a room: whatever the middle of the view rests on.
@@ -420,6 +427,20 @@ public sealed partial class GameSim
 
             case Favour.Alarm:
                 Guards.QuietAlarms(AlarmsQuietSeconds, Events);
+                return true;
+
+            case Favour.DeadAlarms:
+                Guards.JamAlarms(AlarmsQuietSeconds, Events);
+                return true;
+
+            case Favour.Line:
+                // Jammed since it was asked for: it is not wasted on a line that stands still.
+                if (!LineRuns)
+                {
+                    return false;
+                }
+
+                StopLine(LineStoppedSeconds);
                 return true;
 
             case Favour.Distraction:

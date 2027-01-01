@@ -11,6 +11,21 @@ public sealed record ListenDef(string Who, float Seconds)
     /// <summary>What they are heard to say, spread evenly over <see cref="Seconds"/>.</summary>
     public string[] Lines { get; init; } = [];
 
+    /// <summary>
+    /// What is heard where more than one of them speaks (FACTORY, R67), each line with whose it is: shown and said as a line on the radio is,
+    /// and taking its turn with those. Each has a share of <see cref="Seconds"/> by how long it is. Used instead of <see cref="Lines"/>.
+    /// </summary>
+    public HeardLine[] Said { get; init; } = [];
+
+    /// <summary>The id of an objective that must be done before they have anything to say, or null for none.</summary>
+    public string? After { get; init; }
+
     /// <summary>How far the microphone picks them up, in metres.</summary>
     public float Metres { get; init; } = 35f;
 }
+
+/// <summary>One line of a talk overheard (<see cref="ListenDef.Said"/>).</summary>
+/// <param name="Who">What the subtitle calls whoever says it, in capitals.</param>
+/// <param name="Voice">The voice it is said in, by the name the game's voices know it by.</param>
+/// <param name="Text">The words.</param>
+public sealed record HeardLine(string Who, string Voice, string Text);

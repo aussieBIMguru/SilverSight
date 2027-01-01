@@ -15,6 +15,7 @@ public static partial class GunModels
         "pulse_disc" => PulseDisc(),
         "mockingbird" => Mockingbird(),
         "long_ear" => LongEar(),
+        "wren9_s" => Wren9(quiet: true),
         _ => null,
     };
 

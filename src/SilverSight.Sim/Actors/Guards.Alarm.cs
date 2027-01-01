@@ -267,7 +267,7 @@ public sealed partial class Guards
             Span<bool> tried = stackalloc bool[_alarmStands.Length];
             for (int i = 0; i < tried.Length; i++)
             {
-                tried[i] = !ButtonWorks(i);
+                tried[i] = !WorthRunningTo(guard, i);
             }
 
             for (int n = 0; n < _alarmStands.Length && guard.AlarmButton < 0; n++)
@@ -293,6 +293,8 @@ public sealed partial class Guards
                 if (GoTo(index, _alarmStands[nearest], guard.Limping ? Tuning.LimpSpeed : Tuning.RunSpeed))
                 {
                     guard.AlarmButton = nearest;
+                    guard.DeadPresses = 0;
+                    guard.PressIn = 0f;
                     SetMind(index, GuardMind.RunForAlarm);
                 }
             }
@@ -334,7 +336,7 @@ public sealed partial class Guards
         StartRunForAlarm(index, searchIfNone: false);
     }
 
-    private void ThinkRunForAlarm(int index, List<SimEvent> events)
+    private void ThinkRunForAlarm(int index, float stepSeconds, List<SimEvent> events)
     {
         GuardState guard = _guards[index];
         FigureState body = _figures.States[guard.Figure];
@@ -350,6 +352,10 @@ public sealed partial class Guards
                 {
                     return;
                 }
+            }
+            else if (PressesInVain(index, stepSeconds, events))
+            {
+                return;
             }
             else if (ButtonWorks(guard.AlarmButton))
             {
@@ -448,7 +454,7 @@ public sealed partial class Guards
         for (int i = 0; i < _alarmStands.Length; i++)
         {
             float away = Vector3.Distance(_alarmStands[i], from);
-            if (ButtonWorks(i) && away < distance)
+            if ((ButtonWorks(i) || LooksWhole(i)) && away < distance)
             {
                 distance = away;
                 nearest = i;

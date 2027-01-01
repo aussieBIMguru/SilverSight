@@ -177,7 +177,11 @@ public sealed partial class GameSim
                 case HelicopterStage.Leaving:
                     float go = MathF.Min(1f, _heliClock[h] / fly);
                     _heliShift![h] = _heliHitAt![h] + def.Away * (go * go);
-                    if (go >= 1f)
+                    if (def.PartnerHits is float shotAt && PartnerIn && _heliClock[h] >= shotAt)
+                    {
+                        PartnerHitsTank(h);
+                    }
+                    else if (go >= 1f)
                     {
                         Show(_heliProps![h], false);
                         Turn(h, HelicopterStage.Left);
@@ -327,10 +331,35 @@ public sealed partial class GameSim
             }
         }
 
+        GoesDownWithItsMen(index);
         CutRopesOf(index);
         _heliHitAt![index] = _heliShift![index];
         ChooseTheIce(index);
         Turn(index, HelicopterStage.Falling);
+    }
+
+    /// <summary>Whoever had not got as far as a rope is still aboard. They go down with it, or an objective that counts them could never be done.</summary>
+    private void GoesDownWithItsMen(int index)
+    {
+        DropDef[] drops = Level.Def.Mission?.Drops ?? [];
+        for (int i = 0; i < drops.Length; i++)
+        {
+            if (drops[i].Helicopter != Level.Def.Helicopters[index].Id || (_dropBegun is not null && _dropBegun[i]))
+            {
+                continue;
+            }
+
+            _dropBegun ??= new bool[drops.Length];
+            _dropBegun[i] = true;
+            for (int g = 0; g < Guards.All.Count; g++)
+            {
+                if (Waits(g, drops[i].Wave))
+                {
+                    // Nobody saw them and nobody does now: no event, and so no cry from where they stand in the level until they are wanted.
+                    Figures.Hurt(Guards.All[g].Figure, CrashDamage * 10f, Seconds, null);
+                }
+            }
+        }
     }
 
     private void StepFall(int index, HelicopterDef def)

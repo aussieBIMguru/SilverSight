@@ -182,7 +182,7 @@ public static partial class GunModels
         return kit.Finish(new Vector3(0f, 0.02f, -0.08f), new Vector3(0.15f, -0.13f, -0.3f), twoHanded: false);
     }
 
-    private static GunModel Wren9()
+    private static GunModel Wren9(bool quiet = false)
     {
         Kit kit = new();
         kit.Box(Steel, 0f, 0.02f, -0.07f, 0.028f, 0.034f, 0.17f);
@@ -191,8 +191,15 @@ public static partial class GunModels
         kit.Box(Steel, 0f, 0.041f, 0.005f, 0.014f, 0.007f, 0.01f);
         kit.Box(Black, 0f, -0.045f, 0.008f, 0.026f, 0.085f, 0.042f, pitch: -14f);
         kit.Box(Black, 0f, -0.014f, -0.045f, 0.008f, 0.022f, 0.045f);
+        if (quiet)
+        {
+            // Slimmer than the Halden's, and nearly as long as the gun it is on.
+            kit.Box(Black, 0f, 0.02f, -0.245f, 0.029f, 0.029f, 0.15f);
+            kit.Box(Steel, 0f, 0.02f, -0.172f, 0.025f, 0.025f, 0.01f);
+        }
+
         kit.GripHand();
-        return kit.Finish(new Vector3(0f, 0.02f, -0.18f), new Vector3(0.13f, -0.125f, -0.3f), twoHanded: false);
+        return kit.Finish(new Vector3(0f, 0.02f, quiet ? -0.325f : -0.18f), new Vector3(0.13f, -0.125f, -0.3f), twoHanded: false);
     }
 
     private static GunModel HaldenS()

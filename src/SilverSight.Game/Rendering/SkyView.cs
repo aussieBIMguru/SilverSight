@@ -44,6 +44,7 @@ public sealed class SkyView : IDisposable
     private readonly Vector3 _seaTint;
     private readonly SeaSwayDef? _sway;
     private readonly AuroraView? _aurora;
+    private readonly RidgeView? _ridge;
 
     /// <summary>Builds the dome and sea for a level.</summary>
     public SkyView(GraphicsDevice device, SkyDef sky, TextureSet textures)
@@ -56,6 +57,7 @@ public sealed class SkyView : IDisposable
         _seaTint = new Vector3(sky.SeaTint.X, sky.SeaTint.Y, sky.SeaTint.Z);
         _sway = sky.SeaSway;
         _aurora = sky.Aurora is System.Numerics.Vector3 light ? new AuroraView(device, light.ToXna()) : null;
+        _ridge = sky.Ridge is string rock ? new RidgeView(device, textures.Get(rock)) : null;
 
         MeshBuilder dome = new();
         for (int ring = 0; ring + 1 < Rings.Length; ring++)
@@ -85,7 +87,7 @@ public sealed class SkyView : IDisposable
     }
 
     /// <summary>Triangles drawn by <see cref="Draw"/>.</summary>
-    public int TriangleCount => _dome.TriangleCount + _sea.TriangleCount + (_aurora?.TriangleCount ?? 0) + _blastTriangles;
+    public int TriangleCount => _dome.TriangleCount + _sea.TriangleCount + (_aurora?.TriangleCount ?? 0) + (_ridge?.TriangleCount ?? 0) + _blastTriangles;
 
     /// <summary>What comes down behind the plane at the end of HAVEN; null in any level with no such end. It is this view's to dispose of.</summary>
     public BlastView? Blast { get; init; }
@@ -121,6 +123,7 @@ public sealed class SkyView : IDisposable
         world.SetWorld(roll == 0f ? Matrix.CreateTranslation(eye) : Matrix.CreateRotationX(-roll) * Matrix.CreateTranslation(eye));
         world.SetTexture(_clouds);
         world.Draw(_device, _dome);
+        _ridge?.Draw(_device, world);
         _aurora?.Draw(_device, world, eye, seconds);
         if (Blast is not null)
         {
@@ -153,6 +156,7 @@ public sealed class SkyView : IDisposable
         _dome.Dispose();
         _sea.Dispose();
         _aurora?.Dispose();
+        _ridge?.Dispose();
         Blast?.Dispose();
     }
 

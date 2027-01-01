@@ -672,6 +672,12 @@ public sealed record MissionDef(string Title)
     /// <summary>A start in a helicopter, and down a rope (SURFACE). Null for a mission that starts on its feet.</summary>
     public RopeInDef? RopeIn { get; init; }
 
+    /// <summary>A start inside a crate that is carried in (FACTORY). Null for a mission that starts on its feet.</summary>
+    public StowDef? Stowed { get; init; }
+
+    /// <summary>People with somewhere else to be once something is done (FACTORY). Empty for none.</summary>
+    public WalkOffDef[] WalkOffs { get; init; } = [];
+
     /// <summary>What is stamped across the last view, and heads the report, when the mission is completed. Null for the usual words.</summary>
     public string? EndStamp { get; init; }
 

@@ -341,6 +341,14 @@ public enum SimEventKind
     JetReady,
     /// <summary>It was pulled up before it was, and has dropped back. As for <see cref="Jet"/>.</summary>
     JetTooSoon,
+    /// <summary>The conveyors have stopped (<c>BeltsDef</c>). Amount is for how many seconds.</summary>
+    LineStopped,
+    /// <summary>They are running again.</summary>
+    LineStarted,
+    /// <summary>The player has met a machine over a belt. Subject is which; Position its middle.</summary>
+    MachineMet,
+    /// <summary>Somebody has pressed an alarm button and nothing has happened. Subject is the button; Position where it is.</summary>
+    AlarmPressedDead,
 }
 
 /// <summary>One event.</summary>

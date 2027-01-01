@@ -169,10 +169,15 @@ public static partial class Arsenal
     /// <summary>The Long Ear: a distance microphone. Held on somebody with the trigger down, it hears what they say, through glass and all (R63).</summary>
     public static WeaponDefinition LongEar => _longEar ??= Camera with { Id = "long_ear", Name = "LONG EAR", Inert = true, MagazineSize = 1, StartingMagazine = 1, NoiseMetres = 0f, MaxNoiseMetres = 0f };
 
+    private static WeaponDefinition? _wrenQuiet;
+
+    /// <summary>The Wren with a silencer on (FACTORY, R67; Gavin: "We also have the sleeper darts and silenced wren for later"): the same small gun, heard no further than the next machine, and a little less in each round. First guesses.</summary>
+    public static WeaponDefinition WrenQuiet => _wrenQuiet ??= Wren9 with { Id = "wren9_s", Name = "WREN 9, SILENCED", Damage = 22f, NoiseMetres = 4f, MaxNoiseMetres = 6f, FlashRadius = 0f };
+
     private static IReadOnlyList<WeaponDefinition>? _actThree;
 
     /// <summary>What Act Three adds, in the order the proving bay gives it.</summary>
-    public static IReadOnlyList<WeaponDefinition> ActThree => _actThree ??= [DartPistol, HarpoonGun, BeltGun, Katana, ThrowingStar, PulseDisc, Spoofer, LongEar];
+    public static IReadOnlyList<WeaponDefinition> ActThree => _actThree ??= [DartPistol, HarpoonGun, BeltGun, Katana, ThrowingStar, PulseDisc, Spoofer, LongEar, WrenQuiet];
 
     private static WeaponDefinition? FindActThree(string id)
     {

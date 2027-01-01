@@ -80,6 +80,12 @@ public sealed record HelicopterDef(string Id, string Props, string Body)
     /// <summary>What the two fuel tanks under its wings take between them before one goes up and brings it down; 0 for one with none. Only one that fights has them.</summary>
     public float TankHealth { get; init; }
 
+    /// <summary>
+    /// Seconds into its flying off at which the player's partner (<see cref="PartnerDef"/>) hits a fuel tank of one that did not stay to fight, and
+    /// brings it down (FACTORY on Agent, R67); null for never. Nobody has to do anything about it.
+    /// </summary>
+    public float? PartnerHits { get; init; }
+
     /// <summary>How big a mark its pilot makes, in metres; 0 for the usual.</summary>
     public float PilotMark { get; init; }
 

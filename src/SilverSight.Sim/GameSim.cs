@@ -251,6 +251,7 @@ public sealed partial class GameSim
         // From coming in to be taken, they are walked to where they are to stand (GameSim.Cabin.cs).
         // Nor on the way in by helicopter, and down its rope (GameSim.RopeIn.cs).
         BeginRopeIn();
+        BeginStowed();
         NoteUse(command);
         // Nor while they are held at gunpoint, or run to a plane (GameSim.Capture.cs, GameSim.Ramp.cs).
         // Nor in a scene played from their own eyes (GameSim.Scenes.cs).
@@ -271,6 +272,12 @@ public sealed partial class GameSim
         {
             Devices.StepScreen(input, stepSeconds, Events, Messages);
             input = PlayerCommand.Idle;
+        }
+
+        if (Stowed)
+        {
+            // There is nothing to do in a crate but look out of it, and get out (GameSim.Stowed.cs).
+            input = PlayerCommand.Idle with { LookYaw = input.LookYaw, LookPitch = input.LookPitch };
         }
 
         input = StepFavourKey(input, stepSeconds);
@@ -299,6 +306,10 @@ public sealed partial class GameSim
         if (Jumping)
         {
             StepJump(command.Buttons, stepSeconds);
+        }
+        else if (Stowed)
+        {
+            StepStowed(command, stepSeconds);
         }
         else if (RopingIn || Grappling)
         {
@@ -395,6 +406,7 @@ public sealed partial class GameSim
         StepAllies(stepSeconds);
 
         // Before the partner, who would otherwise have a step in which the crew are still fair game.
+        StepWalkOffs();
         StepTruce(stepSeconds);
         StepPartner(stepSeconds);
         StepPlug(stepSeconds);
@@ -520,6 +532,7 @@ public sealed partial class GameSim
         ResolveGuardSwings();
         StepEscort();
         KeepPlayerOffBodies();
+        StepBodiesOnBelts(stepSeconds);
         PickUpGuns();
         Figures.Step(stepSeconds);
 
@@ -586,7 +599,7 @@ public sealed partial class GameSim
         bool gunUp = Weapons.Phase is WeaponPhase.Ready or WeaponPhase.Firing or WeaponPhase.Changing && Weapons.Current?.Definition.Kind != WeaponKind.Tool;
         return new PlayerSeen(
             Player.Position, ViewEye, Player.Height, Player.Room, new Vector2(velocity.X, velocity.Z).Length(),
-            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown && !Submerged && !Jumping && !Boarded && !RopingIn && !Captive && !InScene && RampStage is not (RampStage.Running or RampStage.Landed or RampStage.Over), MathF.Abs(Lean) > 0.3f, Weapons.OpeningAGun);
+            Player.Crouched, Player.Yaw, Aim.Direction(Player.Yaw, Player.Pitch), gunUp, !Vitals.IsDown && !Submerged && !Jumping && !Boarded && !RopingIn && !Stowed && !Captive && !InScene && RampStage is not (RampStage.Running or RampStage.Landed or RampStage.Over), MathF.Abs(Lean) > 0.3f, Weapons.OpeningAGun);
     }
 
     /// <summary>

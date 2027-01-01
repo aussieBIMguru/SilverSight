@@ -64,6 +64,8 @@ public sealed partial class HudRenderer
         Favour.Comms => "RADIOS JAMMED",
         Favour.Alarm => "ALARMS SILENT",
         Favour.Distraction => "LOOKING AWAY",
+        Favour.Line => "LINE STOPPED",
+        Favour.DeadAlarms => "ALARMS JAMMED",
         _ => "SMOKE",
     };
 
@@ -157,7 +159,17 @@ public sealed partial class HudRenderer
                 canvas.Line(at + new Vector2(-8f, 7f), at + new Vector2(8f, -7f), 1.5f, ink);
                 break;
 
-            case Favour.Alarm:
+            case Favour.Line:
+                // A belt round its two rollers, with a box on it, struck through.
+                canvas.Ring(at + new Vector2(-5f, 4f), 3f, 1f, ink);
+                canvas.Ring(at + new Vector2(5f, 4f), 3f, 1f, ink);
+                canvas.Rect(x - 5, y, 11, 1, ink);
+                canvas.Rect(x - 5, y + 7, 11, 1, ink);
+                canvas.Rect(x - 3, y - 6, 6, 5, ink);
+                canvas.Line(at + new Vector2(-8f, 7f), at + new Vector2(8f, -7f), 1.5f, ink);
+                break;
+
+            case Favour.Alarm or Favour.DeadAlarms:
                 // A bell, struck through.
                 canvas.Disc(at + new Vector2(0f, -2f), 5f, ink);
                 canvas.Rect(x - 7, y + 2, 14, 2, ink);

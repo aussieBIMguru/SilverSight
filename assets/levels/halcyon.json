@@ -10,7 +10,8 @@
       "SeaFlow": [0, 0],
       "SeaTint": [1, 1, 1],
       "SeaSway": null,
-      "Aurora": null
+      "Aurora": null,
+      "Ridge": null
     },
     "Id": "halcyon",
     "Rooms": [
@@ -5309,6 +5310,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5326,6 +5329,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5343,6 +5348,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5360,6 +5367,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5377,6 +5386,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5394,6 +5405,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5411,6 +5424,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5428,6 +5443,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5445,6 +5462,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5462,6 +5481,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5479,6 +5500,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5496,6 +5519,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5513,6 +5538,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5530,6 +5557,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5547,6 +5576,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5564,6 +5595,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5581,6 +5614,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5598,6 +5633,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5615,6 +5652,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5632,6 +5671,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5649,6 +5690,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5666,6 +5709,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5683,6 +5728,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5700,6 +5747,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5717,6 +5766,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5734,6 +5785,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5751,6 +5804,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5768,6 +5823,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5785,6 +5842,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5802,6 +5861,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5819,6 +5880,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5836,6 +5899,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5853,6 +5918,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5870,6 +5937,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5887,6 +5956,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5904,6 +5975,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5921,6 +5994,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5938,6 +6013,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5955,6 +6032,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5972,6 +6051,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -5989,6 +6070,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -6006,6 +6089,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -6023,6 +6108,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -6040,6 +6127,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -6057,6 +6146,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -6074,6 +6165,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -6091,6 +6184,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -6108,6 +6203,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -6125,6 +6222,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -6142,6 +6241,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -6159,6 +6260,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -6176,6 +6279,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -6193,6 +6298,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       },
       {
@@ -6210,6 +6317,8 @@
         "Passing": false,
         "OneWay": false,
         "Swung": false,
+        "Ghost": false,
+        "KeepOff": false,
         "Model": null
       }
     ],
@@ -9493,6 +9602,8 @@
       "Fugitive": null,
       "Ramp": null,
       "RopeIn": null,
+      "Stowed": null,
+      "WalkOffs": [],
       "EndStamp": null,
       "Bypass": null,
       "Course": null,
@@ -9535,6 +9646,7 @@
     "DeadlyFloors": null,
     "Snatch": null,
     "Movers": [],
+    "Belts": null,
     "Speedboats": [],
     "Snowmobiles": [],
     "Sleds": [],

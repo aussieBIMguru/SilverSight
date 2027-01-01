@@ -6,7 +6,15 @@ namespace SilverSight.Sim.World;
 /// <param name="Radius">Radius in metres.</param>
 /// <param name="Height">Height in metres, feet to top of head.</param>
 /// <param name="StepUp">Highest rise it can take in its stride right now.</param>
-public readonly record struct BodyShape(float Radius, float Height, float StepUp);
+public readonly record struct BodyShape(float Radius, float Height, float StepUp)
+{
+    /// <summary>True for somebody who walks round what people keep off (<see cref="PropDef.KeepOff"/>), low as it may be.</summary>
+    public bool KeepsOff { get; init; }
+
+    /// <summary>Whether a prop is in the way of this body with its feet at a height: too high to step on and too low to walk under, or not to be stepped on.</summary>
+    public bool BlockedBy(PropDef prop, float feetY, float skin = 0f) =>
+        (prop.Max.Y > feetY + StepUp + skin || (KeepsOff && prop.KeepOff && prop.Max.Y > feetY + skin)) && prop.Min.Y < feetY + Height;
+}
 
 /// <summary>
 /// Keeps a body out of walls and props. It gathers what is solid near the body (walls, door jambs, rails,
@@ -117,7 +125,7 @@ public sealed class BodyCollider
             foreach (int prop in current.Props)
             {
                 // A pane of glass that has been broken is no longer in anyone's way.
-                if (!state.PropGone[prop] && !state.PropAway(prop))
+                if (!state.PropGone[prop] && !state.PropAway(prop) && !level.Props[prop].Def.Ghost)
                 {
                     _props.Add(prop);
                 }
@@ -142,8 +150,7 @@ public sealed class BodyCollider
             foreach (int index in _props)
             {
                 PropDef prop = level.Props[index].Def;
-                bool blocks = prop.Max.Y > feetY + shape.StepUp + Skin && prop.Min.Y < feetY + shape.Height;
-                if (!blocks)
+                if (!shape.BlockedBy(prop, feetY, Skin))
                 {
                     continue;
                 }

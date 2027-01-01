@@ -81,6 +81,22 @@ public sealed partial class SoundDirector
                     _player.Play(simEvent.Amount <GameSim.AirFullSeconds * GaspBelow ? Sounds.Gasp : Sounds.GoesUnder, 0.8f);
                     break;
 
+                case SimEventKind.LineStopped:
+                    _player.Play(Sounds.LineStops, LineVolume);
+                    break;
+
+                case SimEventKind.LineStarted:
+                    _player.Play(Sounds.LineStarts, LineVolume);
+                    break;
+
+                case SimEventKind.MachineMet:
+                    Placed(sim, Sounds.MachineJams, simEvent.Position, SteelMetres);
+                    break;
+
+                case SimEventKind.AlarmPressedDead:
+                    Placed(sim, Sounds.DeadButton, simEvent.Position, BladeMetres);
+                    break;
+
                 case SimEventKind.AirLow:
                     _player.Play(Sounds.AirLow, 1f);
                     break;
@@ -98,12 +114,25 @@ public sealed partial class SoundDirector
     {
         _underWater += ((sim.Submerged ? 1f : 0f) - _underWater) * (1f - MathF.Exp(-LoopEase * 3f * frameSeconds));
         _player.SetLoop(Sounds.UnderWater, _underWater * UnderWaterVolume * _duck);
+
+        float near = sim.LineRuns ? BeltShare(sim.MetresToBelt(sim.Player.Eye)) : 0f;
+        _belts += (near - _belts) * (1f - MathF.Exp(-LoopEase * frameSeconds));
+        _player.SetLoop(Sounds.BeltRuns, _belts * BeltVolume * _duck);
     }
+
+    /// <summary>How loud the line stopping and starting is, how loud the belts are beside one, and from how far off they are heard at all, in metres. First guesses.</summary>
+    public const float LineVolume = 0.7f, BeltVolume = 0.35f, BeltHeardMetres = 16f;
+
+    private float _belts;
+
+    /// <summary>How much of the belts is heard from so far off. Pure.</summary>
+    public static float BeltShare(float metres) => Math.Clamp(1f - metres / BeltHeardMetres, 0f, 1f);
 
     private void HushWater()
     {
-        _underWater = 0f;
+        _underWater = _belts = 0f;
         _player.SetLoop(Sounds.UnderWater, 0f);
+        _player.SetLoop(Sounds.BeltRuns, 0f);
     }
 
     /// <summary>How loud a partner's tune is. A first guess.</summary>

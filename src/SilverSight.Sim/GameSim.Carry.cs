@@ -110,6 +110,7 @@ public sealed partial class GameSim
             // Out of sight, and out of everybody's way, as if in a locker, until it is put down.
             FigureState body = Figures.States[near];
             body.Moved = body.Stowed = true;
+            ForgetMachinesMetBy(near);
             Events.Add(new SimEvent(SimEventKind.BodyTaken, near, body.Position));
         }
 
@@ -127,7 +128,7 @@ public sealed partial class GameSim
         }
 
         int locker = LockerInReach();
-        CarryPrompt = new UsePrompt(locker >= 0 ? "HIDE BODY" : "PUT DOWN BODY", 0f, true);
+        CarryPrompt = new UsePrompt(locker >= 0 ? "HIDE BODY" : BeltToLayOn(AheadToPutDown()) is not null ? "PUT BODY ON BELT" : "PUT DOWN BODY", 0f, true);
         if (!pressed)
         {
             return false;
@@ -170,12 +171,21 @@ public sealed partial class GameSim
         Events.Add(new SimEvent(inLocker ? SimEventKind.BodyStowed : SimEventKind.BodyDropped, figure, at));
     }
 
+    private Vector3 AheadToPutDown() => Player.Position + new Vector3(-MathF.Sin(Player.Yaw), 0f, -MathF.Cos(Player.Yaw)) * CarryPutDownMetres;
+
     /// <summary>The floor in front of the player, held off walls and furniture as anybody is; their own feet where there is none.</summary>
     private (Vector3 At, int Room) PlaceToPutDown()
     {
         Vector2 mine = new(Player.Position.X, Player.Position.Z), ahead = new(-MathF.Sin(Player.Yaw), -MathF.Cos(Player.Yaw));
         Vector2 plan = mine + ahead * CarryPutDownMetres, unused = Vector2.Zero;
         float feet = Player.Position.Y;
+
+        // From the floor beside a belt, or on it: laid along the middle of it, to go where it goes (GameSim.BeltBodies.cs).
+        if (BeltToLayOn(AheadToPutDown()) is (Vector3 on, int beltRoom))
+        {
+            return (on, beltRoom);
+        }
+
         Vector3 waist = Player.Position + Vector3.UnitY * LyingHeight;
         int room = Level.FindRoom(new Vector3(plan.X, waist.Y, plan.Y), Player.Room);
         if (room >= 0)

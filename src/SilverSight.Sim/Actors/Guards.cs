@@ -65,7 +65,7 @@ public sealed partial class Guards
         _figures = figures;
         _random = random;
         Tuning = tuning ?? GuardTuning.Default;
-        _shape = new BodyShape(Figures.BodyRadius, Tuning.Height, Tuning.StepUp);
+        _shape = new BodyShape(Figures.BodyRadius, Tuning.Height, Tuning.StepUp) { KeepsOff = true };
         _planner = new RoutePlanner(level, _shape);
 
         _guardOfFigure = new int[level.Figures.Count];
@@ -253,6 +253,11 @@ public sealed partial class Guards
             else if (!reacting && !Frozen && StepsAside(i))
             {
                 // A train is due and he is on its line: out of the way first (Guards.Trains.cs).
+            }
+            else if (!reacting && !Frozen && guard.LeavesFor is not null)
+            {
+                // Off out of the level, and minding nothing else (Guards.Leave.cs).
+                StepLeaving(i, stepSeconds);
             }
             else if (!reacting && !Frozen && guard.Truce)
             {

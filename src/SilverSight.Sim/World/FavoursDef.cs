@@ -29,6 +29,10 @@ public enum Favour
     Alarm,
     /// <summary>A bang where the player looks: whoever is near turns to it for a few seconds, and doesn't leave his post (R66).</summary>
     Distraction,
+    /// <summary>Every conveyor and machine in the place stops for a while (R67).</summary>
+    Line,
+    /// <summary>The alarms are dead for a while and nobody knows it: whoever presses one finds out, tries again and gives it up (R67).</summary>
+    DeadAlarms,
 }
 
 /// <summary>

@@ -410,7 +410,7 @@ public sealed class RoutePlanner
             foreach (int index in room.Props)
             {
                 PropDef prop = _level.Props[index].Def;
-                bool inTheWay = (!solidFirst || prop.Scenery == (pass == 1)) && prop.Max.Y > floor + _shape.StepUp && prop.Min.Y < floor + _shape.Height;
+                bool inTheWay = !prop.Ghost && (!solidFirst || prop.Scenery == (pass == 1)) && _shape.BlockedBy(prop, floor);
                 if (inTheWay && blockers < MaxBlockers)
                 {
                     // A turned box is walked round by the box on the axes that holds it: wider than need be, never too narrow.

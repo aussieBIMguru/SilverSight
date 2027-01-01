@@ -256,7 +256,7 @@ public sealed partial class Guards
                 ThinkCheckBody(index, stepSeconds);
                 break;
             case GuardMind.RunForAlarm:
-                ThinkRunForAlarm(index, events);
+                ThinkRunForAlarm(index, stepSeconds, events);
                 break;
             case GuardMind.HandsUp:
                 ThinkHandsUp(index, player, stepSeconds);

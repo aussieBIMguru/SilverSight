@@ -68,6 +68,7 @@ Starting a round picks from here; closing one and play-testing add to it. Delete
 ## Later: ideas
 
 - **Bonus missions.** One for beating everything on Secret Agent and one for Covert Agent (Gavin). BRIDGE is the candidate left: nine years ago, the job in the missing week (`proposals/FINALE_OPTIONS.md`). FLEDGLING's idea, if wanted: Eaglet's first training, a stealth course in the jungle with paint guns.
+- **Achievements** (Gavin, 1 Jan 2027: "shelf an idea for later"): "some serious some not", for example shooting off Corvane's hat. Nothing designed yet.
 - **Missions for gaps in Act One's story:** BORDER, OPERA, LODGINGS (same file).
 - Cheats for beating a time: big heads, paint decals, unlimited ammunition. Replays from the sim's seed. A single-stick preset.
 - Civilians who run, freeze or help. Guards who throw flashbangs.

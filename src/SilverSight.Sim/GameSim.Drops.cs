@@ -64,9 +64,12 @@ public sealed partial class GameSim
         HangRopes();
     }
 
+    /// <summary>Whether a place that sets something off counts yet (<see cref="DropDef.BoxAfter"/>).</summary>
+    private bool BoxCounts(string? after) => after is null || Mission.StateOf(after) == ObjectiveState.Done;
+
     private bool Due(int index, DropDef drop)
     {
-        if (PlayerWithin(drop.Box, drop.Heights) && (!drop.NeedsNotice || Guards.Hunting || Guards.AlarmOn))
+        if (BoxCounts(drop.BoxAfter) && PlayerWithin(drop.Box, drop.Heights) && (!drop.NeedsNotice || Guards.Hunting || Guards.AlarmOn))
         {
             return true;
         }

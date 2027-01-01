@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Xna.Framework;
 using SilverSight.Engine.Rendering;
 using SilverSight.Game.Screens;
@@ -120,20 +121,32 @@ public sealed class ActThreeDeskTests : IDisposable
         Assert.Contains(StoryBook.Pages(flow.StoryProgress, 3), page => page.Mission == 1 && page.Lines.Any(line => line.Text.Contains("parking", StringComparison.Ordinal)));
         Assert.Equal(Cases.ActThree[0], Cases.WithLevel(Carrier.Bay));
 
-        // With CARRIER closed the next is open, and has no folder to read.
+        // With CARRIER closed there is FACTORY, whose evidence counts as the second; and after that one with no folder to read yet.
         flow = AtTheDesk(Finished().WithClosed("act3.carrier", 1, 300f));
         Assert.Equal(Cases.ActThree[1], flow.Desk[flow.Picked]);
+        Assert.Equal(new FlowRequest(FlowAction.StartMission, Cases.ActThree[1], "secret"), flow.Press(FlowKey.Start));
+        flow.Completed(900f, ["TIME            15:00"], found: [Factory.Rota]);
+        Assert.Contains(2, flow.StoryProgress.Placed);
+        Assert.Contains(StoryBook.Pages(flow.StoryProgress, 3), page => page.Mission == 2 && page.Lines.Any(line => line.Text.Contains("rota", StringComparison.Ordinal)));
+        flow = AtTheDesk(Finished().WithClosed("act3.carrier", 1, 300f));
+        flow.Press(FlowKey.Confirm);
+        Assert.Equal((FlowScreen.Dossier, "Factory"), (flow.Screen, flow.Mission!.Title));
+        flow = AtTheDesk(Finished().WithClosed("act3.carrier", 1, 300f).WithClosed("act3.factory", 1, 300f));
+        Assert.Equal(Cases.ActThree[2], flow.Desk[flow.Picked]);
         flow.Press(FlowKey.Confirm);
         Assert.Equal((FlowScreen.Cases, ScreenFlow.NotBuiltNote), (flow.Screen, flow.Note));
     }
 
     [Theory]
-    [InlineData(426)]
-    [InlineData(364)]
-    [InlineData(320)]
-    public void CarriersOrders_AreANoteFromEagle_AnsweredBySparrow_AndAllOfItLiesOnItsPages(int width)
+    [InlineData(Carrier.Bay, 426)]
+    [InlineData(Carrier.Bay, 364)]
+    [InlineData(Carrier.Bay, 320)]
+    [InlineData(Factory.Bay, 426)]
+    [InlineData(Factory.Bay, 364)]
+    [InlineData(Factory.Bay, 320)]
+    public void TheOrders_AreANoteFromEagle_AnsweredBySparrow_AndAllOfItLiesOnItsPages(string level, int width)
     {
-        MissionDef mission = Carrier.Build().Mission!;
+        MissionDef mission = (level == Carrier.Bay ? Carrier.Build() : Factory.Build()).Mission!;
         int page = DossierLayout.PageWidthFor(width);
         DossierLayout layout = new(mission, 1, page, DossierLayout.Issued(mission));
         DossierSide note = layout.Spreads[0].Left;
@@ -158,7 +171,10 @@ public sealed class ActThreeDeskTests : IDisposable
     [Fact]
     public void TheTwoOfThem_AreNeverHeOrShe_InAnythingWrittenForTheAct()
     {
-        MissionDef carrier = Carrier.Build().Mission!;
+        // In FACTORY there is a manager to talk about, so there only what is said of the two of them is looked at: what each says of the other.
+        MissionDef carrier = Carrier.Build().Mission!, factory = Factory.Build().Mission!;
+        string[] aboutThem = [.. factory.Briefing.Concat(factory.Notes.Select(note => note.Text)).Concat(factory.Cues.Select(cue => cue.Line)).Where(text => Regex.IsMatch(text, "(?i)eagle|sparrow"))];
+        Assert.All(aboutThem, text => Assert.DoesNotMatch(@"(?i)\b(he|she|him|her|his|hers)\b", text));
         foreach (string text in new[] { StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.sparrow"), StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.eagle"), StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.wanted.kurayami") }
             .SelectMany(sheet => sheet.Texts).Select(text => text.Text).Concat(carrier.Briefing).Concat(carrier.Notes.Select(note => note.Text)).Concat(carrier.Cues.Select(cue => cue.Line)))
         {

@@ -32,7 +32,10 @@ public sealed class ProvingBayTests
         Assert.Equal(11, sim.Guards.All.Count);
         Assert.Equal(3, level.Figures.Count(one => one.Def.Guard?.Sword == true));
         Assert.Equal(2, sim.DroneGuns.Count);
-        Assert.Equal(Enum.GetValues<Favour>().Order(), level.Def.Mission!.Favours!.Kinds.Order());
+
+        // All but the two that want a line to stop and somebody at a button: those are tried in the bay that has both.
+        Assert.Equal(Enum.GetValues<Favour>().Order(), level.Def.Mission!.Favours!.Kinds.Concat([Favour.Line, Favour.DeadAlarms]).Order());
+        Assert.Superset(new HashSet<Favour> { Favour.Line, Favour.DeadAlarms }, BeltsBay.Build(out _).Mission!.Favours!.Kinds.ToHashSet());
         Assert.Equal(2, level.Props.Count(prop => GameSim.IsLocker(prop.Def)));
     }
 
@@ -260,10 +263,13 @@ public sealed class ProvingBayTests
     public void WhatActThreeDoes_IsHeard()
     {
         Assert.Contains(Sounds.FortressLoops, loop => loop.Name == Sounds.UnderWater);
-        foreach (string sound in new[] { Sounds.BigSplash, Sounds.GoesUnder, Sounds.Gasp, Sounds.AirLow, Sounds.BodyDragged, Sounds.LockerShut, Sounds.SparrowComing, Sounds.EagleComing, Sounds.FavourRefused, Sounds.RadioVoice, Sounds.GrappleShot, Sounds.GrappleEnds })
+        foreach (string sound in new[] { Sounds.BigSplash, Sounds.GoesUnder, Sounds.Gasp, Sounds.AirLow, Sounds.BodyDragged, Sounds.LockerShut, Sounds.SparrowComing, Sounds.EagleComing, Sounds.FavourRefused, Sounds.RadioVoice, Sounds.GrappleShot, Sounds.GrappleEnds, Sounds.LineStops, Sounds.LineStarts, Sounds.MachineJams, Sounds.DeadButton })
         {
             Assert.Contains(Sounds.All, preset => preset.Name == sound);
         }
+
+        Assert.Contains(Sounds.FortressLoops, loop => loop.Name == Sounds.BeltRuns);
+        Assert.Equal((1f, 0f, 0f), (SoundDirector.BeltShare(0f), SoundDirector.BeltShare(SoundDirector.BeltHeardMetres), SoundDirector.BeltShare(float.PositiveInfinity)));
 
         Assert.Equal(Sounds.SparrowComing, SoundDirector.FavourTune(Favour.Lights));
         Assert.Equal(Sounds.EagleComing, SoundDirector.FavourTune(Favour.Smoke));

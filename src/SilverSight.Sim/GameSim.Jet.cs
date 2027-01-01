@@ -45,8 +45,8 @@ public sealed partial class GameSim
     /// <summary>How far back a stick must be pulled to count. A first guess.</summary>
     private const float JetPullsAt = -0.5f;
 
-    /// <summary>How fast it goes across the deck, in metres a second, how far the nose turns with it, in radians, and how quickly it answers, per second. First guesses.</summary>
-    private const float JetAsideSpeed = 5f, JetSteersRadians = 0.05f, JetAnswers = 4f;
+    /// <summary>How far the nose turns as it goes across the deck, in radians, and how quickly it answers, per second. First guesses.</summary>
+    private const float JetSteersRadians = 0.05f, JetAnswers = 4f;
 
     /// <summary>In the air: how steep it gets and what it eases to as it turns, so that there is a horizon to see it by, in radians, how fast it climbs and comes to, in metres a second and a second again, its most speed, and how fast it gains it. First guesses.</summary>
     private const float JetNoseUp = 0.2f, JetLevels = 0.03f, JetClimbs = 15f, JetClimbQuickens = 11f, JetAirSpeed = 95f, JetAirQuickens = 6f;
@@ -100,7 +100,7 @@ public sealed partial class GameSim
     public float JetFliesAt => Level.Def.Mission?.Jet is JetDef def ? Of(def.FliesAt) : 0f;
 
     /// <summary>Metres of deck left in front of it; 0 past the edge.</summary>
-    public float JetDeckLeft => Level.Def.Mission?.Jet is JetDef def ? MathF.Max(0f, def.RunMetres - JetAlong) : 0f;
+    public float JetDeckLeft => Level.Def.Mission?.Jet is JetDef def ? MathF.Max(def.OpenGround ? 1f : 0f, def.RunMetres - JetAlong) : 0f;
 
     /// <summary>True while it is on the deck and pulling up would take it off.</summary>
     public bool JetWillFly => JetStage == JetStage.Rolling && FastEnough && _jetLock <= 0f;
@@ -273,14 +273,15 @@ public sealed partial class GameSim
         _jetPulled = pulling;
         StickTo(new Vector2(_jetSteer, pulling ? 1f : 0f), stepSeconds);
 
-        bool onDeck = JetAlong < def.RunMetres;
+        bool onDeck = def.OpenGround || JetAlong < def.RunMetres;
         JetThrottle = onDeck && _jetLock <= 0f ? Math.Clamp(command.Move.Y, 0f, 1f) : 0f;
         float gains = JetThrottle > 0f ? def.Accelerates * JetThrottle : pulling && JetSpeed < JetBrakesBelow ? -def.Brakes : -def.Coasts;
+        gains *= gains > 0f && JetAlong >= def.RunMetres ? def.RoughGains : 1f;
         JetSpeed = onDeck ? Math.Clamp(JetSpeed + gains * stepSeconds, 0f, def.TopSpeed) : JetSpeed;
 
         // Across the deck only as fast as it is going along it, and never over the side.
         _jetSteer += (Math.Clamp(command.Move.X, -1f, 1f) - _jetSteer) * MathF.Min(1f, JetAnswers * stepSeconds);
-        float share = MathF.Min(1f, JetSpeed / JetBrakesBelow), aside = Math.Clamp(_jetAside + _jetSteer * JetAsideSpeed * share * stepSeconds, -def.SteersMetres, def.SteersMetres);
+        float share = MathF.Min(1f, JetSpeed / JetBrakesBelow), aside = Math.Clamp(_jetAside + _jetSteer * def.AsideSpeed * share * stepSeconds, -def.SteersMetres, def.SteersMetres);
         float across = aside - _jetAside;
         _jetAside = aside;
         float heading = def.YawDegrees * MathF.PI / 180f;
@@ -289,6 +290,12 @@ public sealed partial class GameSim
         JetYaw = heading - (across != 0f ? _jetSteer * JetSteersRadians * share : 0f);
         _jetFoot += forward * (JetSpeed * stepSeconds) + right * across;
 
+        MeetWhatIsInTheWay(def, forward, right);
+        if (JetStage != JetStage.Rolling)
+        {
+            return;
+        }
+
         bool fast = FastEnough;
         if (fast && !_jetReady)
         {
@@ -296,7 +303,7 @@ public sealed partial class GameSim
         }
 
         _jetReady = fast;
-        if (JetAlong >= def.RunMetres)
+        if (JetAlong >= def.RunMetres && !def.OpenGround)
         {
             // Over the edge. Fast enough, it hangs there for a moment, and that is the last chance there is.
             _jetPastEdge += stepSeconds;

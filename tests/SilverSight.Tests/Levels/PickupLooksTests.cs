@@ -20,7 +20,7 @@ public sealed class PickupLooksTests
     [
         Barracks.Bay, Train.Bay, Vienna.Bay, Safehouse.Bay, Embassy.Bay, Archive.Bay, Shipyard.Bay, Jungle.Bay, Prison.Bay, Workshop.Bay, Summit.Bay,
         Tower.Bay, Freighter.Bay, Caves.Bay, Lair.Bay, "countdown", Siege.Bay, Streets.Bay, Raid.Bay, Chambers.Bay, Subway.Bay, Trial.Bay, Quarry.Bay,
-        Mansion.Bay, Underworks.Bay, Airport.Bay, SilverSight.Sim.Levels.Plane.Bay, Retreat.Bay, Escape.Bay, Fortress.Bay, Surface.Bay, Haven.Bay, Rescue.Bay, Carrier.Bay,
+        Mansion.Bay, Underworks.Bay, Airport.Bay, SilverSight.Sim.Levels.Plane.Bay, Retreat.Bay, Escape.Bay, Fortress.Bay, Surface.Bay, Haven.Bay, Rescue.Bay, Carrier.Bay, Factory.Bay,
     ];
 
     /// <summary>The Crimson 8 was carried and dropped in CHAMBERS and SUBWAY without being seen, in the hand or on the floor.</summary>

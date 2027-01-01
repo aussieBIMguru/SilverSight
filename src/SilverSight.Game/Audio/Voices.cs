@@ -94,6 +94,9 @@ public static partial class Voices
     /// <summary>Eagle (CARRIER), in a room and over the radio: younger and quicker than Sparrow's, and put through the same thing, for the same reason.</summary>
     public const string EagleVoice = Carrier.EagleInRoom, EagleRadio = Carrier.EagleRadio;
 
+    /// <summary>Miss Voss (FACTORY), out of a loudspeaker telephone: the women's speaker, slow and level, treated as the radio's is. She keeps the books.</summary>
+    public const string VossVoice = Factory.VossVoice;
+
     /// <summary>Sparrow (UNDERWORKS), in a room and over the radio: a voice put through something, so that it is nobody's (<see cref="VoiceEffects.Warped"/>).</summary>
     public const string SparrowVoice = "sp", SparrowRadio = "spr";
 
@@ -129,13 +132,14 @@ public static partial class Voices
     /// objective's line has no voice of its own: UNDERWORKS' is Quill's, and would have been said by Hask.
     /// </summary>
     private static string? SpokenBy(MissionDef? mission, string words) =>
-        mission?.Cues.FirstOrDefault(cue => cue.Voice is not null && !cue.Seen && KeyOf(cue.Line) == KeyOf(words))?.Voice;
+        mission?.Cues.FirstOrDefault(cue => cue.Voice is not null && !cue.Seen && KeyOf(cue.Line) == KeyOf(words))?.Voice
+        ?? mission?.Listening.SelectMany(talk => talk.Said).FirstOrDefault(line => KeyOf(line.Text) == KeyOf(words))?.Voice;
 
     /// <summary>Whether a line over a building's loudspeakers is somebody's own words, and not the building's (<see cref="BaseVoice"/>).</summary>
     public static bool IsSomebody(MissionDef? mission, string words) => SpokenBy(mission, words) is string voice && voice != BaseVoice;
 
     /// <summary>Whether a voice is heard over the radio, and its clips treated so.</summary>
-    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice or StroudRadio or QuillRadio or DrayVoice or SparrowRadio or EagleRadio or WirelessVoice;
+    public static bool IsRadio(string voice) => voice is Radio or ChiefRadio or RadioChief or VarrickVoice or MarshRadio or BaseVoice or StroudRadio or QuillRadio or DrayVoice or SparrowRadio or EagleRadio or WirelessVoice or VossVoice;
 
     /// <summary>
     /// Who speaks for each voice: a speech model, how fast he talks, and how his pitch is moved. Three
@@ -163,6 +167,9 @@ public static partial class Voices
         NewsVoice => new VoiceCast("en_US-kristin-medium", 0.92f, 1.01f),
         PembertonVoice => new VoiceCast("en_US-bryce-medium", 1.4f, 1.15f),
         BaseVoice => new VoiceCast("en_US-kristin-medium", 1.2f, 0.88f),
+        Factory.ManagerVoice => new VoiceCast("en_US-bryce-medium", 1.04f, 0.98f),
+        Factory.EngineerVoice => new VoiceCast("en_US-norman-medium", 0.98f, 1.05f),
+        VossVoice => new VoiceCast("en_US-kristin-medium", 1.14f, 0.97f),
         EagleVoice or EagleRadio => new VoiceCast("en_US-john-medium", 0.93f, 1.14f),
         SparrowVoice or SparrowRadio or SparrowHushed =>new VoiceCast("en_US-norman-medium", 1.06f, 1.08f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
@@ -277,7 +284,7 @@ public static partial class Voices
             (GuardLines.Curious, false), (GuardLines.Suspicious, false), (GuardLines.Trespass, false), (GuardLines.Spotted, true), (GuardLines.Lost, false),
             (GuardLines.NothingHere, false), (GuardLines.Nothing, false), (GuardLines.Body, true), (GuardLines.HandsUp, false), (GuardLines.LastWords, true),
             (GuardLines.WatchIt, true), (GuardLines.Gunfire, true), (GuardLines.GrenadeSeen, true), (GuardLines.GrenadeOut, true),
-            (People.HostageThreat, true), (GuardLines.PinPulled, true),
+            (People.HostageThreat, true), (GuardLines.PinPulled, true), (GuardLines.AlarmDead, false), (GuardLines.AlarmGivenUp, false),
         ];
         foreach (string voice in Guards)
         {
@@ -398,6 +405,9 @@ public static partial class Voices
         AddHeld(lines, Carrier.Build());
         AddCaptureAndPartner(lines, Carrier.Build());
         AddSmallTalk(lines, Carrier.Build());
+        AddHandlerLines(lines, Factory.Build());
+        AddHeld(lines, Factory.Build());
+        AddOverheard(lines, Factory.Build());
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.
@@ -571,6 +581,18 @@ public static partial class Voices
             if (!line.Seen && line.Text.Length > 0 && !lines.Exists(one => one.Voice == voice && KeyOf(one.Text) == KeyOf(line.Text)))
             {
                 lines.Add(new VoiceLine(voice, line.Text, false));
+            }
+        }
+    }
+
+    /// <summary>What people are overheard saying to each other through the long microphone (<see cref="ListenDef.Said"/>), each in their own voice.</summary>
+    private static void AddOverheard(List<VoiceLine> lines, LevelDef level)
+    {
+        foreach (HeardLine said in (level.Mission?.Listening ?? []).SelectMany(talk => talk.Said))
+        {
+            if (!lines.Exists(line => line.Voice == said.Voice && KeyOf(line.Text) == KeyOf(said.Text)))
+            {
+                lines.Add(new VoiceLine(said.Voice, said.Text, false));
             }
         }
     }

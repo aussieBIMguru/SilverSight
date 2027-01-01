@@ -526,6 +526,9 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <summary>The same men in a quarry's yellow, which shows up against its rock (QUARRY).</summary>
     public static Outfit QuarryGuard { get; } = TunnelPatrol with { Name = "quarry_guard", Chest = "vest_yellow", Cloth = "cloth_yellow" };
 
+    /// <summary>A guard at a clean works, in its own colour and grey (FACTORY): nobody's soldier, and not to be taken for the Meridian's black.</summary>
+    public static Outfit WorksGuard { get; } = TunnelPatrol with { Name = "works_guard", Chest = "cloth_teal", Cloth = "cloth_teal", Legs = "cloth_grey", HatCloth = "cloth_teal" };
+
     /// <summary>Whoever has a floor's card: the same black, bare-headed.</summary>
     public static Outfit ContractorChief { get; } = Contractor with { Name = "contractor_chief", Hat = null, Face = "face_guard_b", Head = "hair_brown" };
 
@@ -772,7 +775,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         JungleSoldier, JungleCrew, JungleOfficer, Commando,
         RainCape,
         TowerGuard, TowerResponse, Cleaner, CleanerWoman,
-        Contractor, ContractorWoman, ContractorChief, Prisoner, TunnelPatrol, QuarryGuard,
+        Contractor, ContractorWoman, ContractorChief, Prisoner, TunnelPatrol, QuarryGuard, WorksGuard,
         SnowSmock, AlpineGuard, AlpineOfficer, ArcticGuard, ArcticRider,
         Garrison, GarrisonOfficer,
         QuillLook,

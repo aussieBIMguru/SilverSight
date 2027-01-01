@@ -236,6 +236,7 @@ public static partial class Cases
         [Haven.Bay] = new(() => Haven.Build()),
         [SilverSight.Sim.Levels.Rescue.Bay] = new(() => SilverSight.Sim.Levels.Rescue.Build()),
         [Carrier.Bay] = new(() => Carrier.Build()),
+        [Factory.Bay] = new(() => Factory.Build()),
     };
 
     private static readonly Lazy<LevelDef> RigLevel = new(() => PlatformRig.Build());

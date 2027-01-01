@@ -29,7 +29,7 @@ public static partial class Cases
     public static IReadOnlyList<CaseEntry> ActThree { get; } =
     [
         Third(1, "Carrier", "A flight deck at sea, by night", Sparrow) with { Fix = new MapFix(-38f, 42f), Level = Carrier.Bay },
-        Third(2, "Factory", "A works in the Chilean desert", Sparrow) with { Fix = new MapFix(-69f, -23f) },
+        Third(2, "Factory", "A works in the Chilean desert", Sparrow) with { Fix = new MapFix(-69f, -23f), Level = Factory.Bay },
         Third(3, "Command", "The same works, by the front", Eagle) with { Fix = new MapFix(-69f, -23f) },
         Third(4, "Hotel", "A tower hotel in China", Sparrow) with { Fix = new MapFix(121f, 31f) },
         Third(5, "Village", "A mountain village in China", Eagle) with { Fix = new MapFix(103f, 27f) },

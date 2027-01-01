@@ -255,6 +255,12 @@ public sealed record PropDef(
     /// <summary>True for scenery the sim turns about its foot (a range's boards): no ray meets it where the level put it, as whatever turns it looks for hits where it is.</summary>
     public bool Swung { get; init; }
 
+    /// <summary>True for something only looked at that the player can get to (FACTORY's loads and presses): bodies, rounds and looks all pass through it.</summary>
+    public bool Ghost { get; init; }
+
+    /// <summary>True for something low that the player may step on and nobody else does: a conveyor. Everybody else walks round it.</summary>
+    public bool KeepOff { get; init; }
+
     /// <summary>
     /// The name of a model drawn in its place (<see cref="PropModels"/>), its foot at the middle of the box's; null to draw the box. To
     /// everything but the eye it is still the box.
@@ -662,6 +668,9 @@ public sealed record SkyDef(Vector3 Zenith, Vector3 Horizon, float SeaLevel, str
 
     /// <summary>The colour of an aurora's curtains across the north of the sky, at their brightest, 0..1 per channel; or null for none (SURFACE, R56).</summary>
     public Vector3? Aurora { get; init; }
+
+    /// <summary>The texture of a range of mountains all the way round the horizon, further off than anybody can go; or null for none (FACTORY, R67).</summary>
+    public string? Ridge { get; init; }
 }
 
 /// <summary>A whole level as data.</summary>
@@ -795,6 +804,9 @@ public sealed record LevelDef
 
     /// <summary>Things that move once: a car that drives up, a load that falls (<see cref="MoverDef"/>). Empty for none.</summary>
     public IReadOnlyList<MoverDef> Movers { get; init; } = [];
+
+    /// <summary>Its conveyors, and the machines over them (FACTORY); null for none.</summary>
+    public BeltsDef? Belts { get; init; }
 
     /// <summary>Props that are speedboats (<see cref="SpeedboatDef"/>). Empty for none.</summary>
     public IReadOnlyList<SpeedboatDef> Speedboats { get; init; } = [];

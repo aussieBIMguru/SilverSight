@@ -801,6 +801,28 @@ public static class TextureCatalog
         new("poster_ship", Tiling.None, CarrierPainters.PosterShip),
         new("plain_plate", Tiling.None, CarrierPainters.PlainPlate),
         new("plate_edges", Tiling.Both, CarrierPainters.PlateEdges),
+
+        // FACTORY (R67)
+        new("clean_wall", Tiling.Both, FactoryPainters.Wall),
+        new("clean_floor", Tiling.Both, FactoryPainters.Floor),
+        new("clean_ceiling", Tiling.Both, FactoryPainters.Ceiling),
+        new("machine_white", Tiling.Both, FactoryPainters.MachineWhite),
+        new("mirror_face", Tiling.None, FactoryPainters.Mirror),
+        new("mirror_rack", Tiling.Both, FactoryPainters.MirrorRack),
+        new("works_outside", Tiling.Both, FactoryPainters.Outside),
+        new("desert_ground", Tiling.Both, FactoryPainters.Ground),
+        new("desert_rock", Tiling.Both, FactoryPainters.Rock),
+        new("desert_ridge", Tiling.Across,FactoryPainters.Ridge),
+        new("sign_works_name", Tiling.None, FactoryPainters.Name),
+        new("sign_works_goods", Tiling.None, () => CarrierPainters.Plate(0x2E6C70, "GOODS", "STAND CLEAR", "OF THE BELT")),
+        new("sign_works_dispatch", Tiling.None, () => CarrierPainters.Plate(0x2E6C70, "OUT", "LOADING DOORS", "SOUND HORN")),
+        new("sign_works_machining", Tiling.None, () => CarrierPainters.Plate(0x2E6C70, "HALL 1", "MACHINING", "NO LOOSE", "SLEEVES")),
+        new("sign_works_assembly", Tiling.None, () => CarrierPainters.Plate(0x2E6C70, "HALL 2", "ASSEMBLY", "TOUCH NOTHING", "TWICE")),
+        new("sign_works_shoes", Tiling.None, () => CarrierPainters.Plate(0x2E6C70, "SHOES", "CLEAN PAIR", "EVERY SHIFT")),
+        new("sign_works_menu", Tiling.None, () => CarrierPainters.Plate(0x2C6446, "MENU", "MONDAY BEANS", "TUESDAY BEANS", "FRIDAY FISH")),
+        new("sign_works_measure", Tiling.None, () => CarrierPainters.Plate(0x2E6C70, "TWICE", "MEASURE AGAIN", "THEN TELL US")),
+        new("sign_works_quiet", Tiling.None, () => CarrierPainters.Plate(0x9C2C24, "ASK NOT", "WHAT IT IS FOR", "ASK IF IT FITS")),
+        new("sign_works_gloves", Tiling.None, () => CarrierPainters.Plate(0x2E6C70, "GLOVES", "AND A HAIRNET", "YES YOU TOO")),
     ];
 }
 

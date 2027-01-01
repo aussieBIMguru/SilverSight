@@ -331,6 +331,14 @@ public sealed partial class LevelBuilder
     public void Passing(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f, float yawDegrees = 0f) =>
         _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: true, YawDegrees: yawDegrees, Passing: true));
 
+    /// <summary>Adds something the sim moves and nothing meets: a load on a belt, the head of a press (<see cref="BeltsDef"/>).</summary>
+    public void Ghost(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f) =>
+        _props.Add(new PropDef(id, room, min, max, texture, textureMetres) { Ghost = true });
+
+    /// <summary>Adds the box a belt is the top of (<see cref="BeltDef.Prop"/>): the player may step on it, and everybody else walks round.</summary>
+    public void Belt(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres = 1f) =>
+        _props.Add(new PropDef(id, room, min, max, texture, textureMetres) { KeepOff = true });
+
     /// <summary>Adds turned scenery: the roof of a cabin set at an angle.</summary>
     public void Scenery(string id, string room, Vector3 min, Vector3 max, string texture, float textureMetres, float yawDegrees) =>
         _props.Add(new PropDef(id, room, min, max, texture, textureMetres, Scenery: true, YawDegrees: yawDegrees));

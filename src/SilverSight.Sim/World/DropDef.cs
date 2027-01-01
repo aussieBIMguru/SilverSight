@@ -20,6 +20,9 @@ public sealed record DropDef(int Wave, DropLine[] Lines)
     /// <summary>A rectangle in plan, as west, north, east, south: it begins when the player stands in it. Empty for none.</summary>
     public float[] Box { get; init; } = [];
 
+    /// <summary>The id of an objective that must be done before <see cref="Box"/> counts at all: for a place that is crossed twice, and only watched the second time (FACTORY). Null for none.</summary>
+    public string? BoxAfter { get; init; }
+
     /// <summary>The lowest and highest the player's feet may be for <see cref="Box"/> to count, in metres. Empty for any height.</summary>
     public float[] Heights { get; init; } = [];
 

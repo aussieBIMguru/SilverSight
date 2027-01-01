@@ -113,7 +113,7 @@ public sealed partial class GameSim
         ListenPrompt = new UsePrompt("LISTENING", now / def.Seconds, true);
 
         // Each line as its share of the time begins.
-        for (int line = 0; line < def.Lines.Length; line++)
+        for (int line = 0; line < def.Lines.Length && def.Said.Length == 0; line++)
         {
             float begins = def.Seconds * line / def.Lines.Length;
             if (begins >= before && begins < now)
@@ -122,9 +122,31 @@ public sealed partial class GameSim
             }
         }
 
+        SayHeard(def, before, now);
+
         if (now >= def.Seconds)
         {
             Events.Add(new SimEvent(SimEventKind.HeardOut, _heardOf[mark], MarkChest(_heardOf[mark])));
+        }
+    }
+
+    /// <summary>The lines of a talk between two people whose time has come: each has as much of it as it takes to say.</summary>
+    private void SayHeard(ListenDef def, float before, float now)
+    {
+        float whole = 0f, gone = 0f;
+        foreach (HeardLine line in def.Said)
+        {
+            whole += AirSeconds(line.Text.Length);
+        }
+
+        foreach (HeardLine line in def.Said)
+        {
+            float begins = def.Seconds * gone / whole;
+            gone += AirSeconds(line.Text.Length);
+            if (begins >= before && begins < now)
+            {
+                Messages.Add(Missions.Mission.RadioPrefix + line.Text.ToUpperInvariant());
+            }
         }
     }
 
@@ -136,7 +158,7 @@ public sealed partial class GameSim
         float best = ListenConeCosine;
         for (int i = 0; i < defs.Length; i++)
         {
-            if (_heardOf[i] < 0 || Figures.States[_heardOf[i]] is { IsDown: true } or { Absent: true })
+            if (_heardOf[i] < 0 || (defs[i].After is string after && Mission.StateOf(after) != Missions.ObjectiveState.Done) || Figures.States[_heardOf[i]] is { IsDown: true } or { Absent: true })
             {
                 continue;
             }

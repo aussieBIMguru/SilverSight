@@ -195,6 +195,15 @@ public sealed class GuardState
     /// <summary>The alarm button he is running for; else −1.</summary>
     public int AlarmButton { get; internal set; } = -1;
 
+    /// <summary>How many times he has pressed a dead one since he set off for it, and the seconds until he does again (Guards.Jammed.cs).</summary>
+    internal int DeadPresses { get; set; }
+
+    /// <inheritdoc cref="DeadPresses"/>
+    internal float PressIn { get; set; }
+
+    /// <summary>Seconds for which he won't run for an alarm, having found one dead.</summary>
+    public float LeavesAlarms { get; internal set; }
+
     /// <summary>The guard he is talking to; else −1.</summary>
     public int ChatPartner { get; internal set; } = -1;
 
@@ -346,6 +355,13 @@ public sealed class GuardState
 
     /// <summary>True once somebody worse than the player has come, and he is against the player no more (Guards.Truce.cs).</summary>
     public bool Truce { get; internal set; }
+
+    /// <summary>Where he is off to, and minds nothing else until he is there and gone (Guards.Leave.cs); null for somebody who is staying.</summary>
+    public Vector3? LeavesFor { get; internal set; }
+
+    internal float LeaveSpeed;
+    internal bool LeaveRuns;
+    internal int LeaveTries;
 
     /// <summary>True for one told off to deal with the player's partner, who does so though he can see the player (<see cref="PartnerDef"/>).</summary>
     internal bool AllyFirst;

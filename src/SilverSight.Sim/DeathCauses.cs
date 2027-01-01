@@ -27,6 +27,9 @@ public static class DeathCauses
     /// <summary>A jet that went off the end of the deck and didn't fly (R66).</summary>
     public const string MissedTakeoff = "MISSED TAKEOFF";
 
+    /// <summary>The jet caught one thing too many on the way down the strip (FACTORY).</summary>
+    public const string JetWrecked = "WRECKED ON THE RUNWAY";
+
     /// <summary>Something heavy coming down, and a gantry over a moving train.</summary>
     public const string Crushed = "CRUSHED", Gantry = "GANTRY";
 

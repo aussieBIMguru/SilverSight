@@ -195,7 +195,7 @@ public sealed partial class People
         _guards = guards;
         _exitRooms = [.. exitRooms];
         _warningSeconds = Mission.RankOf(difficulty.Name) == 0 ? WarningSecondsEasy : WarningSeconds;
-        _shape = new BodyShape(Figures.BodyRadius, guards.Tuning.Height, guards.Tuning.StepUp);
+        _shape = new BodyShape(Figures.BodyRadius, guards.Tuning.Height, guards.Tuning.StepUp) { KeepsOff = true };
         _planner = new RoutePlanner(level, _shape);
         _personOfFigure = new int[level.Figures.Count];
         Array.Fill(_personOfFigure, -1);

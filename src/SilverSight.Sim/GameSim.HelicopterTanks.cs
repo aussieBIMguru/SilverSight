@@ -27,6 +27,18 @@ public sealed partial class GameSim
     public bool TankBurns(int index) =>
         HasTanks(index) && _heliCrew is not null && _heliCrew[index].TankHit != 0 && _heliCrew[index].TankHealth <= Level.Def.Helicopters[index].TankHealth * TankBurnsAt;
 
+    /// <summary>The partner has put a round where it does most good (<see cref="HelicopterDef.PartnerHits"/>).</summary>
+    private void PartnerHitsTank(int index)
+    {
+        Vector3 at = HelicopterPoint(index, TankPlace), from = Figures.States[_partnerFigure].Position + Vector3.UnitY * AllyMuzzleHeight, way = Vector3.Normalize(at - from);
+        Events.Add(new SimEvent(SimEventKind.GuardFired, _partnerFigure, from, 0f, way, 1));
+        Events.Add(new SimEvent(SimEventKind.Tracer, _partnerFigure, from, Vector3.Distance(from, at), way, Detail: 1));
+        Messages.Add(TankGoneMessage);
+        Events.Add(new SimEvent(SimEventKind.Explosion, -1, at, TankFireMetres));
+        Flash(at, TankFireMetres * 3f);
+        BringDown(index);
+    }
+
     private bool TankMet(int index, Vector3 near, Vector3 along, float within, out int which, out float at)
     {
         (which, at) = (0, within);

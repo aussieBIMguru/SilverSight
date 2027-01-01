@@ -209,11 +209,11 @@ public sealed partial class GameSim
     }
 
     /// <summary>One shot from an ally at a guard: held if anyone who is not a guard, or the player, is in its way.</summary>
-    private void AllyFires(int shooter, FigureState body, FigureState him, AlliesDef def, int index)
+    private void AllyFires(int shooter, FigureState body, FigureState him, AlliesDef def, int index, bool atTruce = false, float high = AllyChestHeight)
     {
         Vector3 forward = new(-MathF.Sin(body.Yaw), 0f, -MathF.Cos(body.Yaw));
         Vector3 muzzle = body.Position + Vector3.UnitY * AllyMuzzleHeight + forward * 0.45f;
-        Vector3 chest = him.Position + Vector3.UnitY * AllyChestHeight;
+        Vector3 chest = him.Position + Vector3.UnitY * high;
         float distance = Vector3.Distance(muzzle, chest);
         Vector3 aim = ShotWay(muzzle, chest, Roll(index, 4) < def.HitChance, def.MissSpread, index);
         int room = Level.FindRoom(muzzle, body.Room);
@@ -224,15 +224,20 @@ public sealed partial class GameSim
         // He holds his fire with the player in the lane, or anyone who is not one of the enemy. A partner, who is behind the
         // player for most of a mission, shoots past them: held back, they would hardly fire in any corridor.
         int struck = hitFigure ? Guards.GuardOf(figure) : -1;
-        if ((!PlayerDead && shooter != PartnerFigure && RayHitsPlayer(muzzle, aim, distance + 6f, out _)) || (hitFigure && (struck < 0 || Guards.All[struck].Truce)))
+        if ((!PlayerDead && shooter != PartnerFigure && RayHitsPlayer(muzzle, aim, distance + 6f, out _)) || (hitFigure && (struck < 0 || Guards.All[struck].Truce != atTruce)))
         {
             return;
         }
 
         Events.Add(new SimEvent(SimEventKind.GuardFired, -1, muzzle, 0f, aim, 1));
         Events.Add(new SimEvent(SimEventKind.Tracer, shooter, muzzle, hitFigure ? bodyHit.Distance : reach, aim, Detail: 1));
-        Guards.OnNoise(muzzle, room, AllyShotNoiseMetres, gunshot: true);
-        AllyShots++;
+        if (!atTruce)
+        {
+            // One of theirs is no news to them.
+            Guards.OnNoise(muzzle, room, AllyShotNoiseMetres, gunshot: true);
+            AllyShots++;
+        }
+
         if (hitFigure)
         {
             // His doing, not the player's: it is counted so, and the man struck does not go looking for the player.

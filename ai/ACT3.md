@@ -54,9 +54,9 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 | | **Part 1: Hunted** | | |
 | 1 | **CARRIER** ◆ | Sparrow ◆ | A stealth jet for two, off a flight deck at night. Darts only until the Meridian land on the deck (D-682). Briefed: [R66](rounds/R66_CARRIER.md) |
 | 2 | **FACTORY** ◆ | Sparrow ◆ | A works in the Chilean desert (D-690). The distance microphone; mirrors, and parts of a craft |
-| 3 | **COMMAND** ◆ | Eagle ◆ | The same site, loud: the mainframe |
+| 3 | **COMMAND** ◆ | Eagle ◆ | The same site and the same hour as FACTORY, from Eagle's side ◆: the mainframe, hit under cover of the Meridian's own assault on the works. **Sparrow calls in the favours here** ◆ (Gavin, 1 Jan 2027): what FACTORY's player asks for, Eagle is asked to do, with a small window to do it in. Panels are all through the level, so that the nearest can be reached in time; the calls come as a rule when one is in range. Ends as Eagle runs out to the jet |
 | | **Part 2: Cat and mouse** | | |
-| 4 | **HOTEL** | Sparrow | China. The mirrors' buyer, a party, a room to be in before he is |
+| 4 | **HOTEL** | Sparrow | The Jewel of the Mandarin, Shanghai ◆, Friday at nine in the evening. Evelyn Voss, who keeps the Meridian's books, meets Haoran's people ◆: a party, and a room to be in before she is |
 | 5 | **VILLAGE** | Eagle | China. A mountain village the parts pass through; people who live there and must not be hurt |
 | 6 | **CASINO** | Sparrow | America. Where the ransom is to be paid: the vault behind the tables |
 | 7 | **CANYON** | Eagle | America. Their test range. A trial mirror burns a moving line of light across the canyon, and you cross it. First grapples |
@@ -80,7 +80,7 @@ Agreed as a base ◆ (1 Jan 2027, D-649). Each is still briefed by Gavin, with a
 
 | # | What happens | Who is after you |
 |---|---|---|
-| 4 HOTEL | A party in a tower hotel, and no guns past reception. Reach the mirror buyer's suite first, listen in, swap the papers, leave by the window cleaners' cradle | **Yin and Yang**, in the ballroom: one fights in the light and one in the dark, so the lamps matter. They withdraw, beaten |
+| 4 HOTEL | A party in a tower hotel, and no guns past reception. Reach Voss's suite first, listen in, swap the papers, leave by the window cleaners' cradle | **Yin and Yang**, in the ballroom: one fights in the light and one in the dark, so the lamps matter. They withdraw, beaten |
 | 5 VILLAGE | Mist, terraces and a cable car. Tag the convoy carrying the parts; free the villagers made to work | **BlitzKrieg** arrives, loud, and can't be beaten yet |
 | 6 CASINO | Card tables, count room, vault. Take the ransom ledger | **Ice Queen**: a talk at the table, then a hunt. She gets away |
 | 7 CANYON | Grapples, and the test beam crossing the canyon | **BlitzKrieg**, finished here |
@@ -93,6 +93,7 @@ Agreed as a base ◆ (1 Jan 2027, D-649). Each is still briefed by Gavin, with a
 
 | Who | What they are |
 |---|---|
+| **Evelyn Voss** ◆ | The left hand of the long table: keeps the Meridian's books and money. Of the family behind Calder & Voss, its front in Act One. A cold, exact voice on a telephone in FACTORY, where she has the works closed, "all of it"; met in HOTEL (R67) |
 | **Yin and Yang** | Twin Chinese assassins, women. They work for Haoran: beaten in HOTEL, they are standing beside Haoran in DEN when the bargain is struck |
 | **Haoran** | The kingpin of DEN. Sold the Meridian parts and launch time, and was never paid; hence the grudge and the shuttle |
 | **BlitzKrieg** | A German contract killer of the old school: a large, burly, heavily armoured mammoth of a man who solves problems with his fists and heavy weaponry. Espionage is overrated. If half the building is gone, you know he was in your building (D-679). Nothing from the war in his look |

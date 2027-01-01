@@ -41,6 +41,33 @@ public sealed record JetDef(string Hull, float RunMetres)
     /// <summary>How far either side of the middle it can be steered, in metres. It can't be driven off the side.</summary>
     public float SteersMetres { get; init; } = 7f;
 
+    /// <summary>How fast it goes across as it is steered, in metres a second.</summary>
+    public float AsideSpeed { get; init; } = 5f;
+
+    /// <summary>
+    /// True for one that leaves from a strip on open ground (FACTORY, R67): there is no edge to go off. Past the end of the strip is rough
+    /// ground, where it gains speed at <see cref="RoughGains"/> of the usual and can still be flown off.
+    /// </summary>
+    public bool OpenGround { get; init; }
+
+    /// <inheritdoc cref="OpenGround"/>
+    public float RoughGains { get; init; } = 0.5f;
+
+    /// <summary>The start of the ids of the props that stand on the strip in its way: lorries, and what is left of other things. Empty for none.</summary>
+    public string InTheWay { get; init; } = string.Empty;
+
+    /// <summary>Half as wide as it is where it would catch something, in metres; the share of its speed it keeps when it does; and how long the throttle does nothing after, in seconds.</summary>
+    public float HalfWide { get; init; } = 1.9f;
+
+    /// <inheritdoc cref="HalfWide"/>
+    public float KnockKeeps { get; init; } = 0.6f;
+
+    /// <inheritdoc cref="HalfWide"/>
+    public float KnockSeconds { get; init; } = 0.7f;
+
+    /// <summary>How many of them it takes at each clearance before it is a wreck itself; 0 for any number. "Hard to fail": only the harder two can.</summary>
+    public int[] Knocks { get; init; } = [0, 5, 4];
+
     /// <summary>Pulled up too soon, the nose drops back: the share of its speed that it keeps, and how long the throttle does nothing, in seconds.</summary>
     public float TooSoonKeeps { get; init; } = 0.88f;
 

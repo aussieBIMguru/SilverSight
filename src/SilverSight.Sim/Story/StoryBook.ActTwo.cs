@@ -183,7 +183,7 @@ public static partial class StoryBook
     /// <summary>As <see cref="EvidenceItem(int)"/>, for a mission of any act.</summary>
     /// <param name="act">The act, from 1.</param>
     /// <param name="mission">The mission, from 1.</param>
-    public static string? EvidenceItem(int act, int mission) => act == 1 ? EvidenceItem(mission) : act == 3 ? (mission == 1 ? Levels.Carrier.Receipt : null) : mission switch
+    public static string? EvidenceItem(int act, int mission) => act == 1 ? EvidenceItem(mission) : act == 3 ? mission switch { 1 => Levels.Carrier.Receipt, 2 => Levels.Factory.Rota, _ => null } : mission switch
     {
         1 => Levels.Siege.Plan,
         2 => Levels.Streets.Logbook,
