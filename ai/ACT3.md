@@ -65,10 +65,10 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 | 10 | **TEMPLE** | Sparrow | Japan. The quietest mission in the game |
 | 11 | **CASTLE** | Eagle | Japan. Swords, rooftops, grapples; where the data centre is |
 | | **Part 3: The curtain** | | |
-| 12 | **COMPLEX** ◆ | Sparrow ◆ | The PWorm. The world is told; "catch me, if you can" |
+| 12 | **COMPLEX** ◆ | Sparrow ◆ | A data centre in Shenzhen (D-691). The PWorm. The world is told; "catch me, if you can" |
 | 13 | **DEN** ◆ | Eagle ◆ | Tokyo. The kingpin's bargain |
 | 14 | **BREAKOUT** ◆ | Sparrow ◇ | Siberia. The prisoner |
-| 15 | **LAUNCH** ◆ | Eagle ◇ | The gantries, and lift off |
+| 15 | **LAUNCH** ◆ | Eagle ◇ | The Gobi (D-691). The gantries, and lift off |
 | 16 | **HELIOS** ◆ | Sparrow ◆ | Both of them, and the grey-haired man. Eagle beside you |
 | ★ | **ERRAND** ◆ | Pemberton ◆ | After the ending. Everybody has retired, and Quill needs one part. No gun, a new arm with a mind of its own, and everything goes wrong ◇. Sealed until HELIOS is closed ◇ |
 

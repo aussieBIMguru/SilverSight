@@ -296,5 +296,11 @@ public sealed class ActThreeDeskTests : IDisposable
         Assert.Equal(works, Cases.ActThree[2].Fix);
         Assert.True(LandAt(works.East, works.North));
         Assert.False(LandAt(depths.East, depths.North));
+
+        // COMPLEX and LAUNCH are in China (D-691), and only HELIOS is nowhere on Earth.
+        MapFix complex = Cases.ActThree[11].Fix!.Value, launch = Cases.ActThree[14].Fix!.Value;
+        Assert.True(LandAt(complex.East, complex.North));
+        Assert.True(LandAt(launch.East, launch.North));
+        Assert.Equal(16, Assert.Single(Cases.ActThree, entry => entry.Fix is null).Number);
     }
 }

@@ -41,10 +41,10 @@ public static partial class Cases
         Third(9, "Depths", "Under the Indian Ocean", Eagle) with { Fix = new MapFix(78f, -28f) },
         Third(10, "Temple", "Japan, in silence", Sparrow) with { Fix = new MapFix(136f, 35f) },
         Third(11, "Castle", "Japan, over the rooftops", Eagle) with { Fix = new MapFix(133f, 34f) },
-        Third(12, "Complex", "Rows and rows of machines", Sparrow),
+        Third(12, "Complex", "Rows of machines in Shenzhen", Sparrow) with { Fix = new MapFix(114f, 23f) },
         Third(13, "Den", "Tokyo, below the street", Eagle) with { Fix = new MapFix(140f, 36f) },
         Third(14, "Breakout", "A prison in Siberia", Sparrow) with { Fix = new MapFix(110f, 63f) },
-        Third(15, "Launch", "Gantries, and a clock", Eagle),
+        Third(15, "Launch", "Gantries in the Gobi, and a clock", Eagle) with { Fix = new MapFix(100f, 41f) },
         Third(16, "Helios", "Up", Sparrow),
     ];
 
