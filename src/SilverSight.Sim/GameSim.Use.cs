@@ -20,6 +20,28 @@ public sealed partial class GameSim
 
     private bool _reloadNextStep;
 
+    /// <summary>The doors that have been tried and were shut to the player, or null before the first of them.</summary>
+    private bool[]? _doorsRefused;
+
+    /// <summary>Whether the player has been turned away by any of the doors at these places, on the ground floor (<see cref="RadioCueDef.WhenRefusedAt"/>).</summary>
+    private bool RefusedAt(Vector2[] doorways)
+    {
+        if (_doorsRefused is null)
+        {
+            return false;
+        }
+
+        foreach (Vector2 doorway in doorways)
+        {
+            if (Gear.Devices.DoorNear(Level, doorway, 0f) is >= 0 and int door && _doorsRefused[door])
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>
     /// When true, a press of Use with nothing in reach to use is a press of Reload instead: the gamepad's
     /// one button for both (BRIEF §5). The host sets it from the device in use.
@@ -86,12 +108,20 @@ public sealed partial class GameSim
         // A locked door, or one with no handle on this side, says so and stays shut.
         if (Devices.MayOpen(door, Player.Room, new Vector2(Player.Position.X, Player.Position.Z), out string why))
         {
+            // Opened by hand from a side it opens from: a guard's door, caught before it shut, stays as it was.
+            if (Level.Portals[Level.Doors[door]].Def.Door!.OffTheLatch is string left && !State.DoorOffTheLatch[door] && Doors.Phase(door) is DoorPhase.Closed or DoorPhase.Closing)
+            {
+                State.DoorOffTheLatch[door] = true;
+                Messages.Add(left);
+            }
+
             Doors.Use(door, Events);
             Guards.NoteDoorUsed(door, Doors.Phase(door));
         }
         else
         {
             Messages.Add(why);
+            (_doorsRefused ??= new bool[Level.Doors.Count])[door] = true;
             Events.Add(new SimEvent(SimEventKind.Refused, door, eye));
         }
 

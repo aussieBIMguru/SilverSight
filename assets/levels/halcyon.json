@@ -3740,6 +3740,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -3812,6 +3814,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -4076,6 +4080,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -4124,6 +4130,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -4172,6 +4180,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -4412,6 +4422,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -4472,6 +4484,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -4700,6 +4714,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -4796,6 +4812,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -4844,6 +4862,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -4892,6 +4912,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -4940,6 +4962,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -4988,6 +5012,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -5036,6 +5062,8 @@
           "Window": true,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -5084,6 +5112,8 @@
           "Window": true,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -5132,6 +5162,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -5180,6 +5212,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -5228,6 +5262,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,
@@ -5276,6 +5312,8 @@
           "Window": false,
           "ShutsOnAlarm": false,
           "Secret": false,
+          "WrongSide": "NO HANDLE THIS SIDE",
+          "OffTheLatch": null,
           "Slot": false
         },
         "Fence": false,

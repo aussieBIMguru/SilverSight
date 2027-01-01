@@ -232,13 +232,16 @@ public sealed partial class GameSim
     }
 
     /// <summary>Whether a line waiting its turn is a cue that would no longer be given: what it asks for has been done or taken since.</summary>
+    private bool NoLongerWanted(RadioCueDef cue) => cue.UnlessDone is string done && Mission.StateOf(done) is ObjectiveState state && state != ObjectiveState.Open && !(cue.OrNotYetGiven && state == ObjectiveState.Waiting);
+
+    /// <summary>Whether a line waiting for air is a cue whose moment has passed, by any of the things a cue can depend on.</summary>
     private bool NoLongerTrue(string waiting)
     {
         foreach (RadioCueDef cue in Level.Def.Mission?.Cues ?? [])
         {
             if (waiting.AsSpan(Mission.RadioPrefix.Length).Equals(cue.Line, StringComparison.OrdinalIgnoreCase))
             {
-                return (cue.UnlessDone is string done && Mission.StateOf(done) != ObjectiveState.Open) || (cue.UnlessTaken is string taken && IsTaken(taken))
+                return NoLongerWanted(cue) || (cue.UnlessTaken is string taken && IsTaken(taken))
                     || (cue.UnlessPartyOut is int wave && IsPartyOut(wave))
                     || (cue.WhileHelicopter && !HelicopterWorthARocket)
                     || (cue.WhenHelicopterFights is string fights && HelicopterIndex(fights) is >= 0 and int fighting && HelicopterDoing(fighting) != HelicopterStage.Attacking)

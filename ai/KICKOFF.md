@@ -86,8 +86,9 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R64](rounds/R64_SWIMMING.md)** | Swimming, last of the three | Opus | Built 1 Jan 2027, unattended; Gavin is to play it |
 | **[R65](rounds/R65_ACT_THREE_DESK.md)** | Act Three's dossier: the third tab, loose papers and then the cockpit, orders as notes between the two, its story folder and wanted pages | Opus | Built 1 Jan 2027; Gavin is to look at it |
 | **[R66](rounds/R66_CARRIER.md)** | CARRIER, Act Three's first mission | Opus | Built and reviewed 1 Jan 2027; played twice ("pretty perfect"), and what Gavin said acted on |
-| **[R67](rounds/R67_FACTORY.md)** | FACTORY, Act Three's second mission | Opus | Built and reviewed 2 Jan 2027, unattended; Gavin hasn't played it yet |
-| R68 on | Act Three's other missions, each to Gavin's own brief: [`ACT3.md`](ACT3.md) | | |
+| **[R67](rounds/R67_FACTORY.md)** | FACTORY, Act Three's second mission | Opus | Built and reviewed 2 Jan 2027, unattended; played by Gavin the same day ("BRILLIANT"), feedback done |
+| **[R68](rounds/R68_ACHIEVEMENTS.md)** | Achievements: Gavin's list, an icon for each, a slip that comes up when one is earned, and a page to read them on | Opus | Started 2 Jan 2027, unattended |
+| R69 on | Act Three's other missions, COMMAND first, each to Gavin's own brief: [`ACT3.md`](ACT3.md) | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 

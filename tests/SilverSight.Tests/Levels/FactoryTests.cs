@@ -58,13 +58,118 @@ public sealed class FactoryTests
         Assert.True(CanWalk(goods, hall, Factory.Lockers), "by the hall's own door");
         Assert.True(CanWalk(goods, At(-22f, -30f), Factory.Machining), "through the lockers");
         Assert.True(CanWalk(At(-22f, -30f), At(-22f, -51f), Factory.Machining), "by the canteen and the tools");
-        Assert.True(CanWalk(far, assembly, Factory.Tunnel, Factory.Stores, Factory.Clean), "along the passage");
-        Assert.True(CanWalk(far, assembly, Factory.Spine, Factory.Tunnel), "through the stores");
+        Assert.True(CanWalk(assembly, far, Factory.Tunnel, Factory.Stores, Factory.Clean), "back along the passage");
+        Assert.True(CanWalk(assembly, far, Factory.Spine, Factory.Tunnel), "back through the stores");
 
-        // The line is the third, and runs the whole way without a gap in it.
+        // The line is the one way in, and runs the whole way without a gap in it.
         PropDef[] line = [.. ((string[])[Factory.LineIn, Factory.LineThrough, Factory.LineOut]).Select(id => Def.Props.Single(prop => prop.Id == id))];
         Assert.Equal(line[0].Min.Z, line[1].Max.Z, 3);
         Assert.Equal(line[1].Min.Z, line[2].Max.Z, 3);
+    }
+
+    /// <summary>"Can we make it that you have to take the belt upward to the main area, the door locks from the inside": from every side but the hall's own, and with the hint for it.</summary>
+    [Fact]
+    public void TheAssemblyHallIsShutFromOutside_AndOpensFromInside_AndQuillSaysHowElseToGetIn()
+    {
+        Assert.Equal(Factory.InnerDoors.Count, World.Portals.Count(portal => portal.Door >= 0 && (portal.A.Y + portal.B.Y) / 2f is > -76.5f and < -75.2f));
+        foreach (Vector2 doorway in Factory.InnerDoors)
+        {
+            GameSim sim = Playing();
+            sim.Guards.Frozen = true;
+            sim.Mission.FinishForPicture(Factory.FirstTalk);
+            List<string> said = [];
+            void Run(int steps, CommandButtons buttons = CommandButtons.None)
+            {
+                for (int i = 0; i < steps; i++)
+                {
+                    sim.Step(PlayerCommand.Idle with { Buttons = buttons }, 1f / 60f);
+                    said.AddRange(sim.Messages);
+                    sim.Messages.Clear();
+                }
+            }
+
+            Run(60 * 5);
+            int door = SilverSight.Sim.Gear.Devices.DoorNear(World, doorway, 0f);
+            sim.Player.Place(World, At(doorway.X, doorway.Y + 1f), 0f);
+            Run(30);
+            Run(1, CommandButtons.Use);
+            Run(60);
+            Assert.Equal(DoorPhase.Closed, sim.Doors.Phase(door));
+            Assert.Contains("LOCKED FROM THE INSIDE", said);
+            Run(60 * 60);
+            Assert.True(said.Any(line => line.Contains("BEING A BOX AGAIN", StringComparison.Ordinal)), $"{doorway}: {string.Join("\n", said)}");
+
+            sim.Player.Place(World, At(doorway.X, doorway.Y - 1f), MathF.PI);
+            Run(30);
+            Run(1, CommandButtons.Use);
+            Run(10);
+            Assert.NotEqual(DoorPhase.Closed, sim.Doors.Phase(door));
+
+            // And it is a way back in from then on, shut or not.
+            sim.Player.Place(World, At(doorway.X, doorway.Y + 1f), 0f);
+            Run(120);
+            if (sim.Doors.Phase(door) == DoorPhase.Open)
+            {
+                Run(1, CommandButtons.Use);
+            }
+
+            Run(60 * 6);
+            Assert.Equal(DoorPhase.Closed, sim.Doors.Phase(door));
+            Run(1, CommandButtons.Use);
+            Run(10);
+            Assert.NotEqual(DoorPhase.Closed, sim.Doors.Phase(door));
+        }
+    }
+
+    /// <summary>Two of Quill's lines waited for an objective that was not given until after they were wanted, and were lost: one on the machines, and one on the ring for whoever takes the line first.</summary>
+    [Theory]
+    [InlineData(-10.4f, -25f, "THOUSANDTH OF A HAIR")]
+    [InlineData(-9f, -79.8f, "IT'S A RING")]
+    public void QuillSaysWhatHeSees_WhoeverHasYetToTakeThePart(float x, float z, string words)
+    {
+        GameSim sim = Playing();
+        sim.Guards.Frozen = true;
+        sim.Player.Place(World, At(x, z), 0f);
+        bool said = false;
+        for (int i = 0; i < 60 * 60 && !said; i++)
+        {
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+            said = sim.Messages.Any(line => line.Contains(words, StringComparison.Ordinal));
+            sim.Messages.Clear();
+        }
+
+        Assert.True(said);
+    }
+
+    /// <summary>"If I turn around in the box at the start the box clips out and I can't see it": it was drawn with a room the player had yet to come to.</summary>
+    [Fact]
+    public void TheCrateIsInTheRoomThePlayerIsIn_AllTheWay()
+    {
+        GameSim sim = Bays.NewSim(World, Factory.Bay, Difficulty.Find("agent"), seed: 1u);
+        int[] crate = [.. Enumerable.Range(0, World.Props.Count).Where(prop => World.Props[prop].Def.Id.StartsWith(Factory.Crate, StringComparison.Ordinal))];
+        Assert.NotEmpty(crate);
+        sim.Step(PlayerCommand.Idle, 1f / 60f);
+        Assert.Equal(Factory.Intake, World.Rooms[sim.Player.Room].Def.Id);
+        for (int i = 0; i < 60 * 20 && sim.Stow == StowStage.Carried; i++)
+        {
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+            float x = sim.Player.Position.X;
+            if (MathF.Abs(x + 20f) > 0.8f)
+            {
+                Assert.All(crate, prop => Assert.Equal(sim.Player.Room, World.RoomOfProp(sim.State, prop)));
+            }
+        }
+
+        Assert.Equal(StowStage.Arrived, sim.Stow);
+    }
+
+    /// <summary>What covers the end of the line is under a rider's eyes, not round them.</summary>
+    [Fact]
+    public void NothingAtTheEndOfTheLineIsAsHighAsARider()
+    {
+        PropDef line = Def.Props.Single(prop => prop.Id == Factory.LineOut);
+        PropDef[] there = [.. Def.Props.Where(prop => !prop.Id.StartsWith(Factory.LineOut, StringComparison.Ordinal) && prop.Max.X > line.Min.X + 0.3f && prop.Min.X < line.Max.X - 0.3f && prop.Max.Z > line.Min.Z - 2f && prop.Min.Z < line.Max.Z - 0.1f && prop.Min.Y < 2f)];
+        Assert.All(there, prop => Assert.True(prop.Max.Y <= line.Max.Y + 0.2f, $"{prop.Id} is {prop.Max.Y:0.00} m high"));
     }
 
     /// <summary>Each talk can be heard from behind something, and the glass office from the floor: nobody has to stand in the open for it.</summary>

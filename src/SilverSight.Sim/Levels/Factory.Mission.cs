@@ -105,15 +105,17 @@ public static partial class Factory
         EagleSays("I'm round the front, after the mainframe. Call, and I'll stop a belt, or kill their alarms, or the lights.") with { Rooms = [Intake, Goods, Lockers, Dispatch], NotBefore = 2f },
         SparrowSays("They only work here. Nobody gets hurt.") with { Rooms = [Goods, Lockers, Dispatch], NotBefore = 2.5f },
         QuillSays("The manager is out on the floor. Point the Long Ear at him, and hold the trigger down!") with { Rooms = [Lockers, Dispatch, Machining], UnlessDone = FirstTalk },
-        QuillSays("Look at those machines! They cut to a thousandth of a hair. Nobody needs that.") with { Rooms = [Machining], UnlessDone = Loud },
+        QuillSays("Look at those machines! They cut to a thousandth of a hair. Nobody needs that.") with { Rooms = [Machining], UnlessDone = Loud, OrNotYetGiven = true },
 
         QuillSays("A few atoms? That's beyond military grade. I don't know anything that has to be as good as that.") with { WhenDone = FirstTalk, AfterSeconds = 1.5f },
         QuillSays("There's a prototype in the clean room, past the passage. The doors have just been opened for him. Bring me one. Please!") with { WhenDone = FirstTalk, AfterSeconds = 9f, UnlessTaken = Prototype },
-        SparrowSays("The belt goes the same way. Duck under the bar, wait for the press, and mind the arm.") with { Box = [-16f, -48f, -9f, -42f], OnlyAfter = FirstTalk, UnlessDone = Part },
+        SparrowSays("The belt goes the same way. Duck under the bar, wait for the press, and mind the arm.") with { Box = [-16f, -48f, -9f, -42f], OnlyAfter = FirstTalk, UnlessDone = Loud, OrNotYetGiven = true },
+        // The line is the one way into the assembly hall (Gavin, 2 Jan 2027: "maybe quill notes it and says that if you hit a locked door, you could try being a box again").
+        QuillSays("It locks from the inside. If you ever meet a locked door, you could always try being a box again.") with { WhenRefusedAt = [.. InnerDoors], UnlessDone = Loud, OrNotYetGiven = true },
 
         QuillSays("It weighs nothing! And it's made for cold, and for heat, both at once.") with { WhenTaken = Prototype },
         EagleSays("The manager has a call booked, in the glass office at the far end. The Long Ear hears through glass.") with { WhenDone = Part, AfterSeconds = 6f, UnlessDone = Loud },
-        QuillSays("What is that? It's a ring, with mirrors all the way round. Why would anybody... No. I'll tell you when I'm sure.") with { Rooms = [Assembly], UnlessDone = Loud },
+        QuillSays("What is that? It's a ring, with mirrors all the way round. Why would anybody... No. I'll tell you when I'm sure.") with { Rooms = [Assembly], UnlessDone = Loud, OrNotYetGiven = true },
 
         QuillSays("They measure them in the inspection room, by the loading doors. I'd love to see the sheet!") with { Rooms = [Goods, Dispatch], From = FromSecret, UnlessTaken = MeasureSheet },
         QuillSays("And there'll be an order, in the stores. How many of these do they want?") with { WhenDone = FirstTalk, AfterSeconds = 16f, From = FromCovert, UnlessTaken = OrderSheet },

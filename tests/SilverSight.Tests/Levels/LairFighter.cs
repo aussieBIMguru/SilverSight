@@ -253,7 +253,8 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
                 {
                     if (!Fight())
                     {
-                        Tick(PlayerCommand.Idle);
+                        // Too near a thing for a way to begin there, perhaps: a step back, as anybody would.
+                        Tick(SidestepsWhenStuck ? PlayerCommand.Idle with { Move = plans % 2 == 0 ? -Vector2.UnitY : Vector2.UnitX } : PlayerCommand.Idle);
                     }
                 }
 
@@ -296,7 +297,8 @@ internal sealed class LairFighter(GameSim sim, BotSkill skill, uint seed, int we
                 else if (still > StuckSeconds)
                 {
                     Tick(new PlayerCommand(new Vector2(0f, 1f), Math.Clamp(off, -0.2f, 0.2f), -sim.Player.Pitch, buttons | CommandButtons.Jump));
-                    for (int i = 0; SidestepsWhenStuck && i < 24 && !Over; i++, left -= Step)
+                    // Further each time, or it goes to and fro in front of something wide for good.
+                    for (int i = 0; SidestepsWhenStuck && i < 24 + 10 * plans && !Over; i++, left -= Step)
                     {
                         Tick(new PlayerCommand(new Vector2(plans % 2 == 0 ? 1f : -1f, -0.3f), 0f, 0f, CommandButtons.None));
                     }

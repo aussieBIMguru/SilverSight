@@ -173,6 +173,12 @@ public sealed record DoorDef(
     /// </summary>
     public bool Secret { get; init; }
 
+    /// <summary>With <see cref="OneWay"/>: what the screen says to somebody who tries it from the wrong side, in capitals.</summary>
+    public string WrongSide { get; init; } = "NO HANDLE THIS SIDE";
+
+    /// <summary>With <see cref="OneWay"/>: what the screen says when the player first opens it from its near side, after which it opens from both (FACTORY). Null for a door that locks again behind them.</summary>
+    public string? OffTheLatch { get; init; }
+
     /// <summary>With <see cref="Window"/>, true for a cell door with a slot at its foot (RESCUE): boots are seen through it, and a box goes under. Eyes and rounds pass it as they pass the window.</summary>
     public bool Slot { get; init; }
 }

@@ -155,7 +155,7 @@ public sealed partial class Mission
             return false;
         }
 
-        return !portal.Def.Door.OneWay || fromRoom == portal.RoomA;
+        return !portal.Def.Door.OneWay || sim.State.DoorOffTheLatch[portal.Door] || fromRoom == portal.RoomA;
     }
 
     /// <summary>

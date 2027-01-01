@@ -211,7 +211,7 @@ public sealed partial class GameSim
             }
 
             bool inBox = cue.Box.Length == 4 && Player.Position.X >= cue.Box[0] && Player.Position.Z >= cue.Box[1] && Player.Position.X <= cue.Box[2] && Player.Position.Z <= cue.Box[3];
-            bool now = lastWord || inScene || (cue.WhenClockLeft is string counting ? ClockPhaseOf(counting) == ClockPhase.Running && ClockLeft(counting) <= cue.ClockSeconds : cue.Follows ? i > 0 && _cueSaid[i - 1] : cue.WhenHelicopterDown is string fell ? HelicopterIndex(fell) is >= 0 and int down && HelicopterDoing(down) is HelicopterStage.Sinking or HelicopterStage.Down : cue.WhenPlaneRolls ? PlaneRolling : cue.WhenFallen ? FellBefore(cue.AfterSeconds) : cue.WhenHelicopterFights is string fights ? HelicopterIndex(fights) is >= 0 and int fighting && HelicopterDoing(fighting) == HelicopterStage.Attacking : cue.WhenHelicopter is string craft ? HelicopterIndex(craft) is >= 0 and int flight && HelicopterDoing(flight) != HelicopterStage.Waiting : cue.WhileHelicopter ? HelicopterWorthARocket : cue.WhenTaken is string picked ? IsTaken(picked) : cue.WhenHarmed ? Mission.Stats.CiviliansHarmed > 0 : cue.WhenDone is string finished ? HasReached(finished, cue.DoneCount) :cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0);
+            bool now = lastWord || inScene || (cue.WhenClockLeft is string counting ? ClockPhaseOf(counting) == ClockPhase.Running && ClockLeft(counting) <= cue.ClockSeconds : cue.Follows ? i > 0 && _cueSaid[i - 1] : cue.WhenHelicopterDown is string fell ? HelicopterIndex(fell) is >= 0 and int down && HelicopterDoing(down) is HelicopterStage.Sinking or HelicopterStage.Down : cue.WhenPlaneRolls ? PlaneRolling : cue.WhenFallen ? FellBefore(cue.AfterSeconds) : cue.WhenHelicopterFights is string fights ? HelicopterIndex(fights) is >= 0 and int fighting && HelicopterDoing(fighting) == HelicopterStage.Attacking : cue.WhenHelicopter is string craft ? HelicopterIndex(craft) is >= 0 and int flight && HelicopterDoing(flight) != HelicopterStage.Waiting : cue.WhileHelicopter ? HelicopterWorthARocket : cue.WhenTaken is string picked ? IsTaken(picked) : cue.WhenRefusedAt.Length > 0 ? RefusedAt(cue.WhenRefusedAt) : cue.WhenHarmed ? Mission.Stats.CiviliansHarmed > 0 : cue.WhenDone is string finished ? HasReached(finished, cue.DoneCount) :cue.WhenDown is string who ? IsDown(who) : inBox || Array.IndexOf(cue.Rooms, room) >= 0);
             if (!now || Seconds < cue.NotBefore || (!cue.Seen && !Mission.RadioUp && cue.Voice is null))
             {
                 continue;
@@ -229,7 +229,7 @@ public sealed partial class GameSim
                 Mission.LoseTheRadio();
             }
 
-            if ((cue.Unless is string dealtWith && IsDown(dealtWith)) || (cue.UnlessDone is string done && Mission.StateOf(done) != ObjectiveState.Open) || (cue.UnlessTaken is string taken && IsTaken(taken)) || (cue.UnlessPartyOut is int wave && IsPartyOut(wave)) || (cue.WhileQuiet && PursuitLoose))
+            if ((cue.Unless is string dealtWith && IsDown(dealtWith)) || NoLongerWanted(cue) || (cue.UnlessTaken is string taken && IsTaken(taken)) || (cue.UnlessPartyOut is int wave && IsPartyOut(wave)) || (cue.WhileQuiet && PursuitLoose))
             {
                 continue;
             }

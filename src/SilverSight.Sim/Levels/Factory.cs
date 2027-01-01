@@ -65,6 +65,17 @@ public static partial class Factory
     /// <summary>A door that waits for something done in the mission (<see cref="MissionDef.Unlocks"/>).</summary>
     private static readonly DoorDef HeldDoor = new(DoorKind.Swing, "door_metal", OpenSeconds: 0.8f, HoldSeconds: 0f, Locked: true);
 
+    /// <summary>
+    /// The three doors into the assembly hall, which open only from inside it: the line is the one way in (Gavin, 2 Jan 2027: "can we make it
+    /// that you have to take the belt upward to the main area, the door locks from the inside"). One that has been opened from there stays off the latch, so that it is a way back. Cut them from the assembly hall, which makes that their near side.
+    /// </summary>
+    private static readonly DoorDef InnerDoor = SteelDoor with { OneWay = true, WrongSide = ShutInside, OffTheLatch = LeftOpen }, HeldInnerDoor = HeldDoor with { OneWay = true, WrongSide = ShutInside, OffTheLatch = LeftOpen };
+
+    private const string ShutInside = "LOCKED FROM THE INSIDE", LeftOpen = "UNLOCKED FROM THE INSIDE";
+
+    /// <summary>Where those three are.</summary>
+    public static IReadOnlyList<Vector2> InnerDoors { get; } = [new(-3f, -75.85f), new(-20f, -75.85f), new(14f, -75.85f)];
+
     /// <summary>Indoors: as light as a place is that is proud of how clean it is.</summary>
     private static Func<RoomDef, RoomDef> Inside(float light = 0.4f, float metres = 2f, float hum = 0.15f, float echo = 0f) => room => room with
     {

@@ -214,6 +214,9 @@ public sealed record RadioCueDef(string Line)
     /// <summary>The id of an objective that must still be to do for the line to be said, or null: no orders for what has been done.</summary>
     public string? UnlessDone { get; init; }
 
+    /// <summary>With <see cref="UnlessDone"/>: true for a line that may be said before that objective has even been given (FACTORY). Without it such a line is lost, as if it had been done.</summary>
+    public bool OrNotYetGiven { get; init; }
+
     /// <summary>The hardest clearance it is said at, or null for all of them: something only the easier ones see happen (SURFACE's doors, on Agent).</summary>
     public string? Upto { get; init; }
 
@@ -321,6 +324,9 @@ public sealed record RadioCueDef(string Line)
 
     /// <inheritdoc cref="WhenClockLeft"/>
     public float ClockSeconds { get; init; }
+
+    /// <summary>Points in plan on doorways: said once the player has tried any of those doors, on the ground floor, and found it shut to them (FACTORY). Empty for none.</summary>
+    public System.Numerics.Vector2[] WhenRefusedAt { get; init; } = [];
 
     /// <summary>True to say it when the player first harms a bystander (STREETS), wherever they are.</summary>
     public bool WhenHarmed { get; init; }

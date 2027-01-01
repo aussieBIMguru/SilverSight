@@ -73,6 +73,23 @@ public sealed partial class Level
     private const float RayEpsilon = 1e-4f;
 
     /// <summary>
+    /// The room a thing that is only looked at is in now, wherever it has been moved to (<see cref="LevelState.PropShift"/>); the one it was built
+    /// in if it has not been, or is out of all of them. FACTORY's crate starts a room short of where it was built, and went out of sight there.
+    /// </summary>
+    public int RoomOfProp(LevelState state, int prop)
+    {
+        (PropDef def, int built) = (Props[prop].Def, Props[prop].Room);
+        Vector3 shift = state.PropShift[prop];
+        if (!def.Ghost || shift == Vector3.Zero)
+        {
+            return built;
+        }
+
+        int now = FindRoom((def.Min + def.Max) / 2f + shift, built);
+        return now >= 0 ? now : built;
+    }
+
+    /// <summary>
     /// The room holding a point, or −1. Rooms can sit above each other, so height counts. The hint is tried
     /// first, then its neighbours, then every room, so a moving thing usually costs one test.
     /// </summary>

@@ -31,6 +31,7 @@ public sealed class LevelState
         }
 
         DoorBarred = new bool[level.Doors.Count];
+        DoorOffTheLatch = new bool[level.Doors.Count];
         BarForced = new float[level.Doors.Count];
         PropGone = new bool[level.Props.Count];
         PropHits = new int[level.Props.Count];
@@ -81,6 +82,9 @@ public sealed class LevelState
 
     /// <summary>How far from its place a prop may be and still be met there by bodies and bullets, in metres.</summary>
     public const float PropAwayMetres = 0.5f;
+
+    /// <summary>Whether each one-way door has been opened from its near side and left off the latch, so that it opens from both (<see cref="DoorDef.OffTheLatch"/>).</summary>
+    public bool[] DoorOffTheLatch { get; }
 
     /// <summary>True while a prop is far enough from where it stands that nothing meets it there.</summary>
     public bool PropAway(int prop) => MathF.Abs(PropLift[prop]) > PropAwayMetres;

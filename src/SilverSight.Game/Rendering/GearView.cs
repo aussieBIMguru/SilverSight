@@ -362,9 +362,14 @@ public sealed class GearView : IDisposable
         // in view.
         foreach ((int prop, Texture2D texture, Mesh? tiled) in _loose)
         {
-            int room = level.Props[prop].Room;
+            if (state.PropGone[prop])
+            {
+                continue;
+            }
+
+            int built = level.Props[prop].Room, room = level.RoomOfProp(state, prop);
             PropDef box = level.Props[prop].Def;
-            if (state.PropGone[prop] || !((box.Scenery && inView.SeesSky) || inView.IsVisible(room)))
+            if (!((box.Scenery && inView.SeesSky) || inView.IsVisible(room) || inView.IsVisible(built)))
             {
                 continue;
             }

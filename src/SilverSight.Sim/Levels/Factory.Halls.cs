@@ -202,9 +202,9 @@ public static partial class Factory
         b.Box(Office, -9f, AssemblyNorth - 10f, 9f, AssemblyNorth, OfficeY, OfficeTop, OfficeLook, Inside(0.46f));
         b.Link(Assembly, Office);
         b.Link(Tunnel, Assembly);
-        Cut(b, trouble, Spine, Assembly, -3f, -75.85f, 1.2f, door: SteelDoor);
-        Cut(b, trouble, Clean, Assembly, 14f, -75.85f, 1.2f, door: HeldDoor);
-        Cut(b, trouble, Stores, Assembly, -20f, -75.85f, 1.2f, door: SteelDoor);
+        Cut(b, trouble, Assembly, Spine, InnerDoors[0].X, InnerDoors[0].Y, 1.2f, door: InnerDoor);
+        Cut(b, trouble, Assembly, Stores, InnerDoors[1].X, InnerDoors[1].Y, 1.2f, door: InnerDoor);
+        Cut(b, trouble, Assembly, Clean, InnerDoors[2].X, InnerDoors[2].Y, 1.2f, door: HeldInnerDoor);
 
         RoomFitter hall = new(b, Assembly);
         hall.Lamp(WhiteLamp * 1.05f, 22f, (-15f, -84f), (0f, -84f), (15f, -84f), (-17f, -98f), (17f, -98f), (-15f, -113f), (0f, -113f), (15f, -113f));
@@ -232,8 +232,9 @@ public static partial class Factory
         MirrorRack(b, Assembly, 2, 14f, -98f);
         LineBox(b, LineOut, Assembly, -82f, AssemblySouth, 2);
 
-        // And what they go into at this end. Nobody and nothing is stopped by it: whoever rides the line gets off through its curtain.
-        b.Ghost("line.hood", Assembly, new Vector3(-13.1f, BeltTop, -82.1f), new Vector3(-10.9f, 1.3f, -80.9f), "belt_rubber", 1f);
+        // And what they go under at this end: a plate no higher than an ankle. It was a hood as high as a crouching rider's eyes, and they went
+        // through the inside of it ("there's a box at the end that I clash with when reaching the conveyor end").
+        b.Ghost("line.hood", Assembly, new Vector3(-13.02f, BeltTop, -82.1f), new Vector3(-10.98f, BeltTop + 0.13f, -80.9f), "metal_panel", 1f);
         b.Pad("line.look.s", Machining, new Vector3(-10.2f, 0f, -59f), FaceWest);
         b.Pad("line.look.n", Assembly, new Vector3(-10.2f, 0f, -77f), FaceWest);
         hall.Solid(-13.2f, -83.6f, -10.8f, -82.2f, 0.34f, "machine_white", 1.2f)

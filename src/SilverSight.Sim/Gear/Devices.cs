@@ -262,12 +262,12 @@ public sealed partial class Devices
         }
 
         // One way: only from the side its room A is on.
-        if (def.OneWay)
+        if (def.OneWay && !_state.DoorOffTheLatch[door])
         {
             Vector2 intoA = _level.Rooms[portal.RoomA].Edges[portal.EdgeA].InwardNormal;
             if (Vector2.Dot(playerPlan - (portal.A + portal.B) / 2f, intoA) < 0f)
             {
-                why = "NO HANDLE THIS SIDE";
+                why = def.WrongSide;
                 return false;
             }
         }

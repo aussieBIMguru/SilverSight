@@ -1,6 +1,6 @@
 # R67: FACTORY
 
-*Briefed 1 Jan 2027 · Act Three, mission 2 · Unattended · Status: Built and reviewed 2 Jan 2027, waiting for Gavin to play it · After [R66](R66_CARRIER.md), CARRIER*
+*Briefed 1 Jan 2027 · Act Three, mission 2 · Unattended · Status: Built and reviewed 2 Jan 2027; played by Gavin the same day ("BRILLIANT"), and what was said is done · After [R66](R66_CARRIER.md), CARRIER*
 
 **◆** is Gavin's. **◇** is a default he can overrule.
 
@@ -149,8 +149,28 @@ Two reviewers who had not built it, one for the level and one for the rules, and
 
 **Left alone:** somebody put to sleep before it goes loud isn't counted among those who ran.
 
+## Feedback
+
+### First play (Gavin, 2 Jan 2027)
+
+> factory was BRILLIANT, but can we make it hat you have to take the belt upward to the main area, the door locks from the inside. Maybe quill notes it and says that if you hit a locked door, you could try being a box again
+>
+> Also if i turn around in the box at the start the box clipsout and i cant see it, and theres a box at the end that i clash with when reaching the conveyor end
+
+| Point | Kind | What was done |
+|---|---|---|
+| Have to take the belt | Design change ◆ | All three doors into the assembly hall (passage, stores, clean room) open only from inside it: LOCKED FROM THE INSIDE. The clean room can still be entered from the passage, so the prototype can be fetched first. A door opened from the hall's side stays off the latch ◇, so that it is a way back (D-740) |
+| Quill notes it | Design change ◆ | Said once, at the first of them tried: "It locks from the inside. If you ever meet a locked door, you could always try being a box again." |
+| The crate goes when you turn round | Bug | The crate was drawn with goods in, a room further on than the ride begins. A moved thing is now drawn with the room it is in (`Level.RoomOfProp`) |
+| A box at the end of the belt | Bug | What the parts went into was as high as a crouching rider's eyes, and they went through the inside of it. It is now a plate no higher than an ankle |
+
+**Found on the way:** two of Quill's lines, on the machines and on the ring, were never said to anybody who had yet to take the prototype, which is nearly everybody: a line that waits for an objective still to do was thrown away if the objective had not been given yet. Mended for this mission only (`RadioCueDef.OrNotYetGiven`), so that nothing changes in missions already passed.
+
+**How it plays now,** the scripted player by the belt: **12 on Agent, 12 on Secret Agent, 8 on Covert**, and the four die on the way out, as before.
+
 ## Not seen or heard by Claude
 
+- The plate at the end of the line and the crate from inside, seen as stills only. Quill's new line, not heard.
 - **Heard:** nothing. That is the theme, the 48 clips in the level and the 25 for jammed alarms, the line, the press and the helicopter.
 - **Seen only as stills:** every room, the apron, the ropes, the crash and the strip. Nothing has been seen moving: the crate's ride, the belts, workers running, the take-off.
 - The manager walking to the laboratory, and away from the window.

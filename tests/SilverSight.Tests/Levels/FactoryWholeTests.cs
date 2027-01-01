@@ -68,18 +68,58 @@ internal sealed class FactoryWholeRun(string clearance, string skill, uint seed,
         return Done(objective);
     }
 
-    /// <summary>The sheets, where there are any to fetch, and round by the tool room and the stores.</summary>
+    /// <summary>The line, which is the one way into the assembly hall; and then the order, where there is one to fetch, by the stores' door and back through it.</summary>
     private bool TheWayRound()
     {
         Next("the way round");
-        return Creep((-18.2f, -37.4f), (-18.6f, -42.6f), (-22f, -43.2f), (-29f, -43.2f), (-28.4f, -45.6f), (-27.8f, -49.6f), (-25f, -50.6f), (-25f, -58.8f), (-26f, -62f)) && (Rank < 2 || (Creep((-31f, -62f), (-31f, -70f), (-30.2f, -73.6f)) && Take("order", Factory.OrderSheet) && Creep((-24f, -73f))))
-            && (Rank == 2 || Creep((-20.5f, -62.6f))) && Creep((-20f, -74.6f), (-20f, -78f));
+        return Creep((-18.2f, -37.4f), (-18.6f, -42.6f), (-14f, -50f)) && TheLine()
+            && (Rank < 2 || (Creep((-20f, -78f), (-20f, -74.4f), (-24f, -73f), (-30.2f, -73.6f)) && Take("order", Factory.OrderSheet) && Creep((-24f, -73f), (-20f, -74.4f), (-20f, -78f))));
     }
+
+    /// <summary>
+    /// On to the belt, and along it crouched: under the bar, and up to each of the other two machines, where it walks back against the belt until
+    /// the thing has just gone out of the way.
+    /// </summary>
+    private bool TheLine()
+    {
+        Next("the line");
+        const float middle = -12f, off = -79.5f;
+        Until(() => Along(Vector2.UnitY, MathF.PI * 1.5f), 4f, () => MathF.Abs(Sim.Player.Position.X - middle) < 0.3f);
+        foreach ((string machine, float waits, float past) in ((string, float, float)[])[("machine.press", -65.6f, -69f), ("machine.arm", -70.6f, -73.2f)])
+        {
+            int prop = World.Def.Props.ToList().FindIndex(one => one.Id == machine);
+            float was = Sim.State.PropShift[prop].Length();
+            bool goes = false;
+            Until(() =>
+            {
+                float now = Sim.State.PropShift[prop].Length();
+                goes |= Sim.Player.Position.Z < waits + 0.5f && now > was && now > 1f;
+                was = now;
+                return Along(goes || Sim.Player.Position.Z > waits ? Vector2.UnitY : -Vector2.UnitY, 0f);
+            }, 60f, () => Sim.Player.Position.Z < past);
+        }
+
+        Until(() => Along(Vector2.UnitY, 0f), 10f, () => Sim.Player.Position.Z < off);
+        Until(() => Along(Vector2.UnitY, MathF.PI * 0.5f), 4f, () => Sim.Player.Position.X < -14f);
+        return Sim.MachinesMet == 0 && Sim.Player.Position.X < -13f;
+    }
+
+    private PlayerCommand Along(Vector2 move, float yaw) => PlayerCommand.Idle with { Move = move, Buttons = CommandButtons.Crouch, LookYaw = Math.Clamp(MathF.IEEERemainder(yaw - Sim.Player.Yaw, MathF.Tau), -0.2f, 0.2f) };
 
     private bool TheCleanRoom()
     {
         Next("the clean room");
-        return Creep((-15f, -80f), (-4f, -81f), (7.4f, -83.4f), (14f, -78.4f), (14f, -73.6f), (12.6f, -71.1f)) && Take(Factory.Part, Factory.Prototype) && Creep((14f, -73.6f), (14f, -78.4f), (18.4f, -83.4f));
+
+        // From behind the case by the west wall until whoever walks round the ring is on this side of it, and then across behind them, as anybody would who had watched for a minute.
+        const float mostSeconds = 70f, thisSide = -6f;
+        int walker = World.Def.Figures.ToList().FindIndex(one => one.Id == "crew.assembly.guard");
+        if (!Frozen)
+        {
+            _ = Creep((-19f, -79.8f));
+            _ = Dart.Hold(mostSeconds, () => Sim.Figures.States[walker].IsDown || (Sim.Figures.States[walker].Position.X < thisSide && Sim.Figures.States[walker].Position.Z < -104f));
+        }
+
+        return Creep((-15f, -79.4f), (-9f, -78f), (-4f, -81f), (2f, -79f), (8f, -79f), (14f, -78.4f), (14f, -73.6f), (12.6f, -71.1f)) && Take(Factory.Part, Factory.Prototype) && Creep((14f, -73.6f), (14f, -78.4f), (18.4f, -83.4f));
     }
 
     private bool TheCall()
@@ -107,7 +147,7 @@ internal sealed class FactoryWholeRun(string clearance, string skill, uint seed,
 
         _ = Rifle.Hold(40f, () => false);
         Loot();
-        return Fight(10f, (-4.2f, -73f)) && Fight(3f, (-3f, -78f), (-3f, -72f), (-3f, -62f), (5.2f, -57.4f), (-4.2f, -50.2f), (-3f, -38f), (8.7f, -29.4f), (10f, -18f), (9.8f, -7f));
+        return Fight(10f, (-4.2f, -73f)) && Fight(3f, (-3f, -72f), (-3f, -62f), (5.2f, -57.4f), (-4.2f, -50.2f), (-3f, -38f), (8.7f, -29.4f), (10f, -18f), (9.8f, -7f));
     }
 
     private bool TheApron()
