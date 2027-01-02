@@ -89,7 +89,8 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R67](rounds/R67_FACTORY.md)** | FACTORY, Act Three's second mission | Opus | Built and reviewed 2 Jan 2027, unattended; played by Gavin the same day ("BRILLIANT"), feedback done |
 | **[R68](rounds/R68_ACHIEVEMENTS.md)** | Achievements: Gavin's list, an icon for each, a slip that comes up when one is earned, and a page to read them on | Opus | Started 2 Jan 2027, unattended |
 | **[R69](rounds/R69_COMMAND.md)** | COMMAND, Act Three's third mission | Opus | Done 2 Jan 2027, to Gavin's own brief, unattended. Played: "FAN.TAS.TIC!" |
-| R70 on | Act Three's other missions, HOTEL first, each to Gavin's own brief: [`ACT3.md`](ACT3.md) | | |
+| **[R70](rounds/R70_HOTEL.md)** | HOTEL, Act Three's fourth mission | Opus | Building, from 2 Jan 2027, unattended; the twins are shown to Gavin first |
+| R71 on | Act Three's other missions, VILLAGE first, each to Gavin's own brief: [`ACT3.md`](ACT3.md) | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 

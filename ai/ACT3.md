@@ -56,7 +56,7 @@ Names are one word (D-134). For 4 to 11, the places, the order and who plays are
 | 2 | **FACTORY** ◆ | Sparrow ◆ | A works in the Chilean desert (D-690). The distance microphone; mirrors, and parts of a craft. Built: [R67](rounds/R67_FACTORY.md) |
 | 3 | **COMMAND** ◆ | Eagle ◆ | The same site and the same hour as FACTORY, from Eagle's side ◆: the mainframe, hit under cover of the Meridian's own assault on the works. **Sparrow calls in the favours here** ◆ (Gavin, 1 Jan 2027): what FACTORY's player asks for, Eagle is asked to do, with a small window to do it in. Panels are all through the level, so that the nearest can be reached in time; the calls come as a rule when one is in range. Ends as Eagle runs out to the jet. Built: [R69](rounds/R69_COMMAND.md) |
 | | **Part 2: Cat and mouse** | | |
-| 4 | **HOTEL** | Sparrow | The Jewel of the Mandarin, Shanghai ◆, Friday at nine in the evening. Evelyn Voss, who keeps the Meridian's books, meets Haoran's people ◆: a party, and a room to be in before she is |
+| 4 | **HOTEL** | Sparrow | The Jewel of the Mandarin, Shanghai ◆, Friday at nine in the evening. Evelyn Voss, who keeps the Meridian's books, meets Haoran's people ◆. Sparrow goes up unarmed, listens, and swaps her false accounts for the true ones, then meets the twins. Briefed: [R70](rounds/R70_HOTEL.md) |
 | 5 | **VILLAGE** | Eagle | China. A mountain village the parts pass through; people who live there and must not be hurt |
 | 6 | **CASINO** | Sparrow | America. Where the ransom is to be paid: the vault behind the tables |
 | 7 | **CANYON** | Eagle | America. Their test range. A trial mirror burns a moving line of light across the canyon, and you cross it. First grapples |
