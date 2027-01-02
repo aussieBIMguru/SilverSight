@@ -244,7 +244,7 @@ public sealed class FigureView : IDisposable
             }
 
             // The gun he carries rides in his right hand.
-            string? held = figureState.SwordOut && !figureState.IsDown ? Sword : figureState.Gun;
+            string? held = figureState.SwordOut && !figureState.IsDown ? SwordOf(figure.Def.Outfit) : figureState.Gun;
             if (held is not null && _heldGuns.TryGetValue(held, out List<(Texture2D Texture, Mesh Mesh)>? gun))
             {
                 world.SetWorld(_parts[(int)BodyPart.HandRight].ToXna());
@@ -287,10 +287,16 @@ public sealed class FigureView : IDisposable
     /// Every gun a figure may carry: each has a model for the hand. One that is not here is not seen at all, as the Crimson 8
     /// was not until R61. On the floor a gun is <see cref="PickupView.DrawDropped"/>'s.
     /// </summary>
-    public static IReadOnlyList<string> HeldGunIds { get; } = ["wren9", "halden_s", "kolt_varga_74", "krieg", "krieg_s", "opus_magnum", "longacre", "harrow12", "crimson8", Sword];
+    public static IReadOnlyList<string> HeldGunIds { get; } = ["wren9", "halden_s", "kolt_varga_74", "krieg", "krieg_s", "opus_magnum", "longacre", "harrow12", "crimson8", Sword, StraightSword];
 
     /// <summary>What a guard has in his hand in place of his gun while his sword is out (R62).</summary>
     private const string Sword = "katana";
+
+    /// <summary>What the twins have (R70): a straight sword with two edges, as Shanghai makes them, and a red tassel.</summary>
+    private const string StraightSword = "jian";
+
+    /// <summary>Which sword goes with an outfit. Pure.</summary>
+    public static string SwordOf(string outfit) => outfit == Outfit.Yin.Name || outfit == Outfit.Yang.Name ? StraightSword : Sword;
 
     /// <summary>
     /// A gun as a guard holds it, in the space of his right hand: the arm hangs along −Y, so the barrel runs
@@ -307,6 +313,23 @@ public sealed class FigureView : IDisposable
                 ("gun_black", new MeshBuilder().AddBox(new Vector3(-0.016f, -0.1f, -0.045f), new Vector3(0.016f, 0.16f, -0.01f), Color.White, metres)),
                 ("brass", new MeshBuilder().AddBox(new Vector3(-0.045f, -0.115f, -0.07f), new Vector3(0.045f, -0.1f, 0.015f), Color.White, metres)),
                 ("gun_silver", new MeshBuilder().AddBox(new Vector3(-0.007f, -0.86f, -0.05f), new Vector3(0.007f, -0.115f, -0.005f), Color.White, metres)),
+            ];
+        }
+
+        if (gunId == StraightSword)
+        {
+            // Three lengths, each narrower than the last, for a point; the tassel hangs off the other end.
+            return
+            [
+                ("gun_black", new MeshBuilder().AddBox(new Vector3(-0.014f, -0.1f, -0.042f), new Vector3(0.014f, 0.12f, -0.013f), Color.White, metres)),
+                ("brass", new MeshBuilder()
+                    .AddBox(new Vector3(-0.02f, -0.125f, -0.075f), new Vector3(0.02f, -0.1f, 0.02f), Color.White, metres)
+                    .AddBox(new Vector3(-0.02f, 0.12f, -0.048f), new Vector3(0.02f, 0.15f, -0.007f), Color.White, metres)),
+                ("gun_silver", new MeshBuilder()
+                    .AddBox(new Vector3(-0.006f, -0.68f, -0.05f), new Vector3(0.006f, -0.125f, -0.005f), Color.White, metres)
+                    .AddBox(new Vector3(-0.005f, -0.84f, -0.043f), new Vector3(0.005f, -0.68f, -0.012f), Color.White, metres)
+                    .AddBox(new Vector3(-0.004f, -0.92f, -0.034f), new Vector3(0.004f, -0.84f, -0.021f), Color.White, metres)),
+                ("cloth_banquet", new MeshBuilder().AddBox(new Vector3(-0.016f, 0.15f, -0.044f), new Vector3(0.016f, 0.34f, -0.011f), Color.White, metres)),
             ];
         }
 

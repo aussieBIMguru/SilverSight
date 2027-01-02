@@ -88,6 +88,7 @@ public static class Bays
             : bay == PickupsBay.Bay ? PickupsBay.Build(out builderProblems)
             : bay == TracksBay.Bay ? TracksBay.Build(out builderProblems)
             : bay == BlackoutBay.Bay ? BlackoutBay.Build(out builderProblems)
+            : bay is TwinsBay.Bay or TwinsBay.YangBay ? TwinsBay.Build(out builderProblems, yangAlone: bay == TwinsBay.YangBay)
             : Ending.TryParse(bay, out EndingScene scene, out EndingFacts facts) ? Ending.Build(scene, facts, out builderProblems)
             : HalcyonRig.Build(time, out builderProblems, guards: GuardsFor(bay, maxGuards));
         if (maxGuards >= 0)

@@ -606,6 +606,9 @@ public sealed record MissionDef(string Title)
     /// <summary>A fight with one man that ends in a choice, or null (LAIR).</summary>
     public DuelDef? Duel { get; init; }
 
+    /// <summary>Two fights with Haoran's twins, one after the other, or null (HOTEL). An objective of kind <see cref="ObjectiveKind.Duel"/> is done once they have gone.</summary>
+    public TwinsDef? Twins { get; init; }
+
     /// <summary>Customs the player has to get their case through (AIRPORT); null for none.</summary>
     public ScreeningDef? Screening { get; init; }
 

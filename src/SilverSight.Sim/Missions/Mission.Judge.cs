@@ -178,7 +178,7 @@ public sealed partial class Mission
                 return sim.FinaleOver ? ObjectiveState.Done : ObjectiveState.Open;
 
             case ObjectiveKind.Duel:
-                return sim.DuelBeaten ? ObjectiveState.Done : ObjectiveState.Open;
+                return sim.DuelBeaten || sim.Twins == TwinsStage.Over ?ObjectiveState.Done : ObjectiveState.Open;
 
             case ObjectiveKind.Station:
                 return All(sim, index, targets, latch: true, static (sim, target) => sim.StationOf(target.Name) == StationStage.Passed);

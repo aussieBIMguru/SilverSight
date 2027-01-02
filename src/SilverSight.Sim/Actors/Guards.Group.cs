@@ -185,7 +185,7 @@ public sealed partial class Guards
         for (int i = 0; i < _guards.Length; i++)
         {
             GuardState guard = _guards[i];
-            if (i == victim || i == _duellist || !CanBeRoused(guard))
+            if (i == victim || FightsAlone(i) ||!CanBeRoused(guard))
             {
                 continue;
             }
@@ -259,7 +259,7 @@ public sealed partial class Guards
         for (int i = 0; i < _guards.Length; i++)
         {
             GuardState guard = _guards[i];
-            if (guard.Figure == struck || i == _duellist || guard.HasSpotted || !CanBeRoused(guard) || !ActsWithOthers(guard))
+            if (guard.Figure == struck || FightsAlone(i) || guard.HasSpotted || !CanBeRoused(guard) || !ActsWithOthers(guard))
             {
                 continue;
             }

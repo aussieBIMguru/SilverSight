@@ -32,6 +32,22 @@ public sealed partial class SoundDirector
                     Placed(sim, Sounds.SwordsClash, simEvent.Position, SteelMetres);
                     break;
 
+                case SimEventKind.RoundTurned:
+                    Placed(sim, Sounds.RoundTurned, simEvent.Position, SteelMetres);
+                    break;
+
+                case SimEventKind.TwinLeapt:
+                    Placed(sim, Sounds.TwinLeaps, simEvent.Position, BladeMetres);
+                    break;
+
+                case SimEventKind.TwinLanded:
+                    Placed(sim, simEvent.Amount > 0f ? Sounds.YangLands : Sounds.TwinLands, simEvent.Position, SteelMetres);
+                    break;
+
+                case SimEventKind.TwinCaught:
+                    Placed(sim, Sounds.TwinCaught, simEvent.Position, SteelMetres);
+                    break;
+
                 case SimEventKind.BodyTaken or SimEventKind.BodyDropped:
                     Placed(sim, Sounds.BodyDragged, simEvent.Position, BladeMetres);
                     break;

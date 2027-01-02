@@ -110,5 +110,7 @@ public static partial class Music
         new("carrier", CarrierCalm, CarrierTense, CarrierTempo, CarrierBeats, true, false, CarrierRiff, CarrierMelody, PerformCarrier) { Whose = RiffOwner.Sparrow },
         new("factory", FactoryCalm, FactoryTense, FactoryTempo, FactoryBeats, true, false, FactoryRiff, FactoryMelody, PerformFactory) { Whose = RiffOwner.Sparrow },
         new("command", CommandCalm, CommandTense, CommandTempo, CommandBeats, true, false, CommandRiff, CommandMelody, PerformCommand) { Whose = RiffOwner.Eaglet },
+        new(YinName, YinCalm, YinTense, YinTempo, YinBeats, true, false, YinRiff, YinMelody, PerformYin) { Whose = RiffOwner.Sparrow },
+        new(YangName, YangCalm, YangTense, YangTempo, YangBeats, true, false, YangRiff, YangMelody, PerformYang) { Whose = RiffOwner.Sparrow },
     ]);
 }

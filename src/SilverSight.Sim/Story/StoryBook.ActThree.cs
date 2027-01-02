@@ -9,7 +9,7 @@ namespace SilverSight.Sim.Story;
 public static partial class StoryBook
 {
     /// <summary>The missions that bring something in to this folder: the one whose papers hold the contract, and those the three contract killers are first met in.</summary>
-    private const int ContractFound = 1, BlitzKriegMet = 5, IceQueenMet = 6, KurayamiMet = 10;
+    private const int ContractFound = 1, BlitzKriegMet = 5, VyugaMet = 6, KurayamiMet = 10;
 
     /// <summary>What Act Three's missions say, in order; null for one not written yet, whose tab stays locked until it is closed.</summary>
     private static readonly CaseWords?[] WrittenThree =
@@ -114,7 +114,7 @@ public static partial class StoryBook
         yield return Wanted("blitzkrieg", "ONE", BlitzKriegMet, "BLITZKRIEG",
             "German. Vast. Armoured. Thinks espionage is overrated.",
             "If half the building is gone, you know he was in your building. O.");
-        yield return Wanted("ice_queen", "TWO", IceQueenMet, "ICE QUEEN",
+        yield return Wanted("vyuga", "TWO", VyugaMet, "VYUGA",
             "Russian. White fur, red lips. Charming, to begin with.",
             "I have owned that coat. It is not as warm as it looks. O.");
         yield return Wanted("kurayami", "THREE", KurayamiMet, "KURAYAMI",

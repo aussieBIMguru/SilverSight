@@ -58,7 +58,7 @@ public static class WholePictures
         flag_garrison flag_house flame_glow floor_1 floor_2 floor_3 floor_g floor_plan gate_iron gate_timber globe greatcoat guest_list
         gun_mount hair_shade handprint hat_bush hat_hard hat_on_hook hatch_outpost hatch_steel hazard_door helipad_mark helmet_lair
         helmet_steel helmet_visor hit_mark jacket_white junction_box key_board lamp_blue_glow lamp_glow lamp_green_glow lamp_red_glow
-        lamp_white_glow launch_clock launch_desk lifebelt lift_door load_mark luggage luggage_blue luggage_green luggage_grey luggage_tag
+        lamp_white_glow lantern_red launch_clock launch_desk lifebelt lift_door load_mark luggage luggage_blue luggage_green luggage_grey luggage_tag
         luggage_tag_marked mailboxes manifest map_routes mask_plain mask_sparrow matchbook meridian_phone metal_arm muzzle_flash news_backdrop
         news_ice news_wanted notice_beams notice_bell notice_board notice_clear notice_customs notice_eyes notice_heads notice_kettle
         notice_last notice_lost notice_mirror notice_no_entry notice_pemberton notice_private notice_rucksack notice_shelf notice_shut

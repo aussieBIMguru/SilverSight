@@ -58,7 +58,7 @@ internal static partial class PeoplePainters
 
     private static readonly Rgba BlitzSkin = C(0xD69C7C), HaoranSkin = C(0xCFA27A);
 
-    /// <summary>The skin of each of them, for hands and a nose the colour of the face: the ordinary skin stood out on all four, and on Ice Queen most.</summary>
+    /// <summary>The skin of each of them, for hands and a nose the colour of the face: the ordinary skin stood out on all four, and on Vyuga most.</summary>
     public static Canvas SkinTwin() => SkinOf(TwinSkin);
 
     /// <inheritdoc cref="SkinTwin"/>
@@ -139,7 +139,7 @@ internal static partial class PeoplePainters
         return canvas.Quantise(Join(Ramp(BlitzPlate, 6, 0.4f, 1.5f), [C(0xA8ACB0)]));
     }
 
-    /// <summary>Ice Queen: very pale, platinum hair drawn back, a bright red mouth.</summary>
+    /// <summary>Vyuga: very pale, platinum hair drawn back, a bright red mouth.</summary>
     public static Canvas FaceIce() => FaceWoman(Porcelain, Platinum.Scaled(0.85f), C(0xC01828), fringe: false);
 
     /// <summary>Her hair.</summary>

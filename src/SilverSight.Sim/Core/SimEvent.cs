@@ -349,6 +349,14 @@ public enum SimEventKind
     MachineMet,
     /// <summary>Somebody has pressed an alarm button and nothing has happened. Subject is the button; Position where it is.</summary>
     AlarmPressedDead,
+    /// <summary>One of the twins has left the floor (<c>TwinsDef</c>). Subject is the figure; Amount 1 for a jump with no grace in it.</summary>
+    TwinLeapt,
+    /// <summary>She is down again. As for <see cref="TwinLeapt"/>.</summary>
+    TwinLanded,
+    /// <summary>A round has been turned on a blade. Subject is the figure; Position where it met; Direction back the way it came.</summary>
+    RoundTurned,
+    /// <summary>One of the twins has been hit when it counts. Subject is the figure; Amount how many times that is.</summary>
+    TwinCaught,
 }
 
 /// <summary>One event.</summary>

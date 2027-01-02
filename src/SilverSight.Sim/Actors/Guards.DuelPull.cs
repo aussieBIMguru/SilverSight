@@ -43,13 +43,14 @@ public sealed partial class Guards
     }
 
     /// <summary>Whether a guard is one whom no blow, blast or shot puts down or disarms.</summary>
-    private bool NeverPutDown(int index) => index == _duellist && _duelKeepsUp;
+    private bool NeverPutDown(int index) => (index == _duellist && _duelKeepsUp) || IsTwin(index);
 
     /// <summary>
     /// Whether a guard is such a one before the fight has begun: they walk on and say their piece whatever is fired at
-    /// them. (A hit used to clear the way they were walking, and they never came out of the shadows.)
+    /// them. (A hit used to clear the way they were walking, and they never came out of the shadows.) The twins always are: what a hit
+    /// does to one is settled before it lands (Guards.Twins.cs).
     /// </summary>
-    private bool InTheScene(int index) => NeverPutDown(index) && !_duelBegun;
+    private bool InTheScene(int index) => IsTwin(index) || (NeverPutDown(index) && !_duelBegun);
 
     /// <summary>Remembers where the player is, for the shots that go where they were.</summary>
     private void NoteTrail(Vector3 feet)

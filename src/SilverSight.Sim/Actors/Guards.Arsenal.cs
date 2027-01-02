@@ -72,6 +72,11 @@ public sealed partial class Guards
             return _figures.Hurt(figure, unawareDamage, seconds, events);
         }
 
+        if (TwinStruckByHand(index, events))
+        {
+            return false;
+        }
+
         GuardState guard = _guards[index];
         Vector2 push = new(body.Position.X - from.X, body.Position.Z - from.Z);
         push = push.LengthSquared() > 1e-6f ? Vector2.Normalize(push) : Vector2.Zero;

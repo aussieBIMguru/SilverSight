@@ -50,6 +50,9 @@ public static partial class Sounds
     /// <summary>The line winding down and winding up again; a machine coming on somebody it should not have; a button with nothing behind it (R67).</summary>
     public const string LineStops = "line_stops", LineStarts = "line_starts", MachineJams = "machine_jams", DeadButton = "dead_button";
 
+    /// <summary>The twins (R70): a round turned on a blade; cloth going over in the air; soft shoes on a carpet; both feet and no grace; and a hit that counts.</summary>
+    public const string RoundTurned = "round_turned", TwinLeaps = "twin_leaps", TwinLands = "twin_lands", YangLands = "yang_lands", TwinCaught = "twin_caught";
+
     /// <summary>The first three notes of a riff, a quarter of a second to the beat, on a plucked string.</summary>
     private static SfxPreset Tune(string name, IReadOnlyList<(int Note, float At, float For)> riff, Waveform wave) =>
         new(name, [.. riff.Take(3).Select(note => new SynthVoice
@@ -61,6 +64,46 @@ public static partial class Sounds
 
     private static readonly SfxPreset[] ActThree =
     [
+        new SfxPreset(RoundTurned,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 10000f, Volume = 0.8f, Attack = 0.0005f, Decay = 0.014f, Sustain = 0f, Hold = 0f, Release = 0.006f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 4100f, Sweep = 0.55f, Volume = 0.5f, Attack = 0.0005f, Decay = 0.24f, Sustain = 0f, Hold = 0f, Release = 0.08f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 2670f, Duty = 0.3f, Volume = 0.2f, Attack = 0.0005f, Decay = 0.12f, Sustain = 0f, Hold = 0f, Release = 0.05f },
+        ])
+        { Volume = 1.2f },
+
+        new SfxPreset(TwinLeaps,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1300f, Sweep = 1.9f, Volume = 0.6f, Attack = 0.06f, Decay = 0.22f, Sustain = 0f, Hold = 0f, Release = 0.08f, Lowpass = 2200f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2400f, Sweep = 0.6f, Volume = 0.3f, Delay = 0.2f, Attack = 0.04f, Decay = 0.12f, Sustain = 0f, Hold = 0f, Release = 0.05f, Lowpass = 2600f },
+        ])
+        { Volume = 0.9f },
+
+        new SfxPreset(TwinLands,
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 120f, Sweep = 0.6f, Volume = 0.7f, Attack = 0.001f, Decay = 0.09f, Sustain = 0f, Hold = 0f, Release = 0.03f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1800f, Volume = 0.35f, Attack = 0.001f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.03f, Lowpass = 1200f },
+        ])
+        { Volume = 0.9f },
+
+        // The floor takes it, and then everything on the tables does.
+        new SfxPreset(YangLands,
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 66f, Sweep = 0.5f, Volume = 1f, Attack = 0.001f, Decay = 0.34f, Sustain = 0f, Hold = 0f, Release = 0.12f, Drive = 1.8f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1500f, Sweep = 0.5f, Volume = 0.8f, Attack = 0.001f, Decay = 0.16f, Sustain = 0f, Hold = 0f, Release = 0.08f, Lowpass = 900f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 2950f, Volume = 0.14f, Delay = 0.09f, Attack = 0.001f, Decay = 0.14f, Sustain = 0f, Hold = 0f, Release = 0.05f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 3720f, Volume = 0.1f, Delay = 0.15f, Attack = 0.001f, Decay = 0.18f, Sustain = 0f, Hold = 0f, Release = 0.05f },
+        ])
+        { Volume = 1.5f, TailSeconds = 0.5f, TailAmount = 0.3f },
+
+        new SfxPreset(TwinCaught,
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 92f, Sweep = 0.5f, Volume = 1f, Attack = 0.001f, Decay = 0.2f, Sustain = 0f, Hold = 0f, Release = 0.08f, Drive = 1.6f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 880f, Volume = 0.35f, Delay = 0.02f, Attack = 0.002f, Decay = 0.5f, Sustain = 0f, Hold = 0f, Release = 0.2f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 1318.5f, Volume = 0.25f, Delay = 0.02f, Attack = 0.002f, Decay = 0.6f, Sustain = 0f, Hold = 0f, Release = 0.2f },
+        ])
+        { Volume = 1.2f, TailSeconds = 0.5f, TailAmount = 0.3f },
+
         new SfxPreset(BodyDragged,
         [
             new SynthVoice { Wave = Waveform.Noise, Frequency = 1500f, Sweep = 0.7f, Volume = 0.6f, Attack = 0.03f, Decay = 0.2f, Sustain = 0.1f, Hold = 0.05f, Release = 0.1f, Lowpass = 900f },

@@ -82,11 +82,11 @@ Agreed as a base ◆ (1 Jan 2027, D-649). Each is still briefed by Gavin, with a
 |---|---|---|
 | 4 HOTEL | A party in a tower hotel, and no guns past reception. Reach Voss's suite first, listen in, swap the papers, leave by the window cleaners' cradle | **Yin and Yang**, in the ballroom: one fights in the light and one in the dark, so the lamps matter. They withdraw, beaten |
 | 5 VILLAGE | Mist, terraces and a cable car. Tag the convoy carrying the parts; free the villagers made to work | **BlitzKrieg** arrives, loud, and can't be beaten yet |
-| 6 CASINO | Card tables, count room, vault. Take the ransom ledger | **Ice Queen**: a talk at the table, then a hunt. She gets away |
+| 6 CASINO | Card tables, count room, vault. Take the ransom ledger | **Vyuga**: a talk at the table, then a hunt. She gets away |
 | 7 CANYON | Grapples, and the test beam crossing the canyon | **BlitzKrieg**, finished here |
 | 8 RIVER | The Registry is raided. Darts only; Quill and Pemberton leave by boat, and Hask stays | The police and the army, who mustn't be killed |
 | 9 DEPTHS | The harpoon gun, and short swims between cut-off sections. The Meridian's long table, which was here all along ◆ (D-693). Hask found, then lost | The sea |
-| 10 TEMPLE | Near silence, and no jokes on the radio | **Kurayami**: one duel in the dark. Sparrow wins the katana |
+| 10 TEMPLE | Near silence: the radio is dead and there are no favours ◆ | **Kurayami**: a hunt, each of them stalking the other ◆ (D-762, below). Sparrow wins the katana |
 | 11 CASTLE | Rooftops, swordsmen, grapples, and the way to the data centre | The Meridian's sword guards |
 
 ### New people ◆ (1 Jan 2027, D-650)
@@ -97,10 +97,57 @@ Agreed as a base ◆ (1 Jan 2027, D-649). Each is still briefed by Gavin, with a
 | **Yin and Yang** | Twin Chinese assassins, women. They work for Haoran: beaten in HOTEL, they are standing beside Haoran in DEN when the bargain is struck |
 | **Haoran** | The kingpin of DEN. Sold the Meridian parts and launch time, and was never paid; hence the grudge and the shuttle |
 | **BlitzKrieg** | A German contract killer of the old school: a large, burly, heavily armoured mammoth of a man who solves problems with his fists and heavy weaponry. Espionage is overrated. If half the building is gone, you know he was in your building (D-679). Nothing from the war in his look |
-| **Ice Queen** | A Russian contract killer, a woman; cool, amused, flirtatious in talk. CASINO, then BREAKOUT in the Siberian snow, where the player finishes her or lets her go |
+| **Vyuga** | A Russian contract killer, a woman; the name means a snowstorm (вьюга). She was Ice Queen until 2 Jan 2027 (D-765); cool, amused, flirtatious in talk. CASINO, then BREAKOUT in the Siberian snow, where the player finishes her or lets her go |
 | **Kurayami** | A Japanese contract killer; the name means darkness. Masked, face never seen, never "he" or "she": Sparrow's mirror image |
 
 The last three were hired by the Meridian after CARRIER, so bullets are allowed on them.
+
+### Vyuga in CASINO and BREAKOUT ◆ (Gavin, 2 Jan 2027, D-764)
+
+A concept given ahead of both missions' own briefs. Sparrow faces her both times. Cool, amused and flirtatious in talk, she **fights dirty**: a saboteur who works a crowd, with manipulation, traps and games of the mind, and never brute force or pure stealth. She uses the rules of the room against the player:
+
+- **Human shields and bystanders:** in CASINO she blends into the crowd on the floor, or takes hold of guests and dealers as cover. Sparrow may only dart those who aren't the Meridian's, so a stray bullet costs a medal or the mission.
+- **Rigs the room:** hidden trip-charges, security shutters locked in the middle of a fight, and power or alarms cut to turn the casino's own guards on the player while she slips away.
+- **False surrenders and decoys:** feigned injury, false intelligence, and rigged briefcases and radios left behind for whoever is greedy or careless.
+
+**CASINO, the set-up and the escape.**
+- *The hook:* after a tense, amused talk at the card table she springs a lockdown and ambush in the count room and vault.
+- *The fight:* a chaotic chase through slot floors and back offices. Staff as shields, alarms that bring local security (darts only), shots from behind one-way glass or barricades, and then she is gone.
+
+**BREAKOUT, the rematch in the snow.**
+- *The hook:* sent to stop Sparrow in the Siberian prison during the rescue of the Helios designer.
+- *The fight:* in her element, in a freezing courtyard in a blizzard: laser-sighted sniper angles, rigged prison gates, and flash or freezing stun traps that blind the player while guards swarm.
+- *The choice:* cornered and wounded in the snow she tries one last bluff, or a hidden pistol, and then the choice already agreed: finish her, or leave her alive.
+
+To settle when each is briefed: whether harming a bystander fails CASINO or costs a medal, by clearance; how the player can tell a trap or a false surrender from a true one in time; and what "freezing" looks like, kept to something a real device could do.
+
+### BlitzKrieg in CANYON ◆ (Gavin, 2 Jan 2027, D-763)
+
+Given ahead of the mission's own brief. His notes, as he sent them:
+
+- **Setup:** Eagle infiltrates the Meridian's American test range just as they run a live test of the Eye of Ra mirror, with BlitzKrieg deployed to lock down the canyon.
+- **Phase 1, the gauntlet:** Eagle pushes across the canyon by grapple points while BlitzKrieg rains mortar and heavy fire from elevated ridges, which forces constant movement from cover to cover.
+- **Phase 2, the trial beam:** the Eye of Ra activates and draws slow, lethal lines of light across the canyon floor. Eagle has to dodge the bombardment while grappling across the burning meridian paths.
+- **The finisher:** close the distance during a reload or cooldown, stagger him near an active beam's path, and kick him into the light. He is a brief black silhouette, and then he is gone.
+
+To settle when it is briefed: how a grapple is used under fire, whether the kick is the player's own button or a scene, and what warns of a mortar round and of the beam (a first thought: a mark on the ground, and a sound).
+
+### Kurayami in TEMPLE ◆ (Gavin, 2 Jan 2027, D-762)
+
+Given ahead of the mission's own brief, "to avoid copying yang as a darkness theme battle". Yang owns the dark hall, the goggles and the straight charge; Kurayami has none of them. His notes, as he sent them:
+
+- **Tone and setup:** near-total silence. Straight after Hask's death in DEPTHS the radio stays completely dead: no quips from Quill, no guidance from Marsh, and no favours.
+- **The arena:** an interior shrine or courtyard of several rooms, with sliding paper screens (shoji), wooden pillars, raised walkways and low lantern light. Sightlines break easily, and footsteps on gravel or on wood matter.
+- **Cat and mouse:** not a standard duel. Kurayami is an active stealth hunter with Sparrow's own playbook:
+  - **Breaks line of sight:** smoke bombs and pillars, to vanish after striking or being spotted.
+  - **Flanks and baits:** circles behind cover for silent backstabs, where sword guards charge head-on; throwing stars to pin the player down or bait them into moving.
+  - **Punishes noise:** sprinting, or a shot that misses, brings an ambush at once. Patience and position win it.
+- **How you win:** out-stealth your mirror image. Throwing stars, sleeper darts or distractions in the surroundings break the ambush, and clean counter-hits follow until Kurayami falls.
+- **Reward:** Sparrow claims Kurayami's katana: silent backstabs and sword blocks for the rest of the act.
+
+**The name is open** (Gavin, 2 Jan 2027: "maybe we rename" to join the birds): **Karasu**, a crow, or **Kurotaka**, a black hawk. Karasu is suggested ◇: short, black, and a mimic. Kurayami stands, here and in the code, until Gavin picks.
+
+To settle when it is briefed: whether Kurayami dies, and that the radio comes back with Marsh on it only after TEMPLE.
 
 ### The story: agreed and suggested
 

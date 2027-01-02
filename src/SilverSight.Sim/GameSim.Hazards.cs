@@ -47,6 +47,7 @@ public sealed partial class GameSim
         StepLift(stepSeconds);
         StepBeams(stepSeconds);
         StepDuel(stepSeconds);
+        StepTwins();
         StepBypass(input);
     }
 

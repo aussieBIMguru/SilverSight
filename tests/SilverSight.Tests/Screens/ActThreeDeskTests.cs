@@ -201,7 +201,7 @@ public sealed class ActThreeDeskTests : IDisposable
         Assert.Contains("A councillor", start, StringComparison.Ordinal);
 
         // Nothing of what the act is about, who is met in it, or who is lost.
-        foreach (string later in (string[])["Helios", "Eye of Ra", "station", "mirror", "laser", "space", "grey-haired", "Yin", "Yang", "Haoran", "Blitz", "Ice Queen", "Kurayami", "contract", "killer", "We have a jet"])
+        foreach (string later in (string[])["Helios", "Eye of Ra", "station", "mirror", "laser", "space", "grey-haired", "Yin", "Yang", "Haoran", "Blitz", "Vyuga", "Kurayami", "contract", "killer", "We have a jet"])
         {
             Assert.DoesNotContain(later, start, StringComparison.OrdinalIgnoreCase);
         }
@@ -217,7 +217,7 @@ public sealed class ActThreeDeskTests : IDisposable
 
     [Theory]
     [InlineData("blitzkrieg", "BLITZKRIEG", 5)]
-    [InlineData("ice_queen", "ICE QUEEN", 6)]
+    [InlineData("vyuga", "VYUGA", 6)]
     [InlineData("kurayami", "KURAYAMI", 10)]
     public void AKiller_IsATabThenAnOutlineThenAFace(string id, string name, int met)
     {

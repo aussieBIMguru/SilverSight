@@ -33,7 +33,7 @@ public sealed partial class Guards
     public void Blind(int index, float seconds, Vector3 at, int room)
     {
         GuardState guard = _guards[index];
-        if (_figures.States[guard.Figure].IsDown || guard.Posed || guard.Senseless || index == _duellist
+        if (_figures.States[guard.Figure].IsDown || guard.Posed || guard.Senseless || FightsAlone(index)
             || guard.Mind is GuardMind.Reserve or GuardMind.HandsUp or GuardMind.Down)
         {
             return;

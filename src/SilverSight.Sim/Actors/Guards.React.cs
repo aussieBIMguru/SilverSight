@@ -208,7 +208,7 @@ public sealed partial class Guards
 
         GuardState guard = _guards[index];
         FigureState body = _figures.States[figure];
-        if (body.IsDown || NeverPutDown(index))
+        if (body.IsDown || TwinStruckByHand(index, events) || NeverPutDown(index))
         {
             return false;
         }

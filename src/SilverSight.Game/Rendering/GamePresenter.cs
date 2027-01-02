@@ -196,6 +196,11 @@ public sealed partial class GamePresenter : IDisposable
 
                     break;
 
+                case SimEventKind.RoundTurned:
+                    // Sparks off a blade, and nothing for a mark to be left on.
+                    _effects.AddImpact(sim.Level, sim.State, simEvent.Position, simEvent.Direction, ImpactLooks.Of(string.Empty, SurfaceKind.Metal), N.Vector3.Distance(simEvent.Position, sim.ViewEye));
+                    break;
+
                 case SimEventKind.BulletHit:
                     if (simEvent.Subject >= 0 || (SurfaceKind)simEvent.Detail != SurfaceKind.Flesh)
                     {

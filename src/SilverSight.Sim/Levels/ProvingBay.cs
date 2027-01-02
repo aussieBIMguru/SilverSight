@@ -19,7 +19,7 @@ public static class ProvingBay
     public const string Bay = "proving", StartPad = "bay.proving";
 
     /// <summary>Who stands in the gallery, from the south end, by what they wear.</summary>
-    public static IReadOnlyList<string> Gallery { get; } = ["yin", "yang", "haoran", "blitzkrieg", "ice_queen", "kurayami"];
+    public static IReadOnlyList<string> Gallery { get; } = ["yin", "yang", "haoran", "blitzkrieg", "vyuga", "kurayami"];
 
     private const float Top = 3.2f, PitY = -5f;
     private static readonly RoomLook Plain = new("wall_office", "floor_tiles", "ceiling_panels");

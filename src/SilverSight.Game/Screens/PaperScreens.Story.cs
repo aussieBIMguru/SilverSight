@@ -41,7 +41,7 @@ public static partial class PaperScreens
         // Act Three's (R65). Eagle is Eaglet, bar and all; the killers are as their bodies in the level are (R62).
         ["eagle"] = new(new Color(92, 66, 44), new Color(70, 56, 42), new Color(206, 206, 200)),
         ["blitzkrieg"] = new(new Color(176, 164, 128), new Color(74, 78, 74), new Color(52, 56, 54), Broad: true),
-        ["ice_queen"] = new(new Color(232, 228, 210), new Color(236, 236, 240), new Color(200, 204, 214), Lips: new Color(178, 30, 38)),
+        ["vyuga"] = new(new Color(232, 228, 210), new Color(236, 236, 240), new Color(200, 204, 214), Lips: new Color(178, 30, 38)),
         ["kurayami"] = new(new Color(18, 20, 30), new Color(28, 34, 56), new Color(22, 26, 42), Masked: true),
     };
 

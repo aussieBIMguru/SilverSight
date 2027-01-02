@@ -248,6 +248,21 @@ public sealed partial class GameSim
                 return travelled + drone;
             }
 
+            if (struck && Guards.IsTwin(Guards.GuardOf(figure)))
+            {
+                // One of Haoran's twins: out of the way of it, or her blade is in the way, or it finds her (Guards.Twins.cs).
+                Vector3 met = origin + direction * bodyHit.Distance;
+                float torso = gun.SleepSeconds > 0f ? 0f : gun.DamageAt(travelled + bodyHit.Distance) * keeps;
+                TwinHit came = Guards.TwinTakes(Guards.GuardOf(figure), torso, bodyHit.Part, Events);
+                if (came == TwinHit.Turned)
+                {
+                    Events.Add(new SimEvent(SimEventKind.RoundTurned, figure, met, Direction: -direction));
+                    return travelled + bodyHit.Distance;
+                }
+
+                struck = came == TwinHit.Struck;
+            }
+
             if (struck)
             {
                 Vector3 point = origin + direction * bodyHit.Distance;

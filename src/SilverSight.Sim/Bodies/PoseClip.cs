@@ -265,6 +265,14 @@ public static class Poses
             }
         }
 
+        for (int i = 0; i < TwinClips.All.Count; i++)
+        {
+            if (string.Equals(TwinClips.All[i].Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return TwinClips.All[i];
+            }
+        }
+
         for (int i = 0; i < RideClips.All.Count; i++)
         {
             if (string.Equals(RideClips.All[i].Name, name, StringComparison.OrdinalIgnoreCase))
@@ -745,8 +753,8 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// </summary>
     public static Outfit BlitzKrieg { get; } = new("blitzkrieg", "face_blitz", "hair_blond", null, "armour_blitz", "plate_blitz", "skin_blitz", "boot") { Build = BodyBuild.Giant, Legs = "plate_blitz" };
 
-    /// <summary>Ice Queen: platinum hair pinned up, a red mouth, and a white fur coat to the knee.</summary>
-    public static Outfit IceQueen { get; } = new("ice_queen", "face_ice", "hair_ice", null, "coat_ice", "fur_ice", "skin_ice", "boot")
+    /// <summary>Vyuga, which is a snowstorm in Russian: platinum hair pinned up, a red mouth, and a white fur coat to the knee.</summary>
+    public static Outfit Vyuga { get; } = new("vyuga", "face_ice", "hair_ice", null, "coat_ice", "fur_ice", "skin_ice", "boot")
     {
         Build = BodyBuild.Woman, Skirt = SkirtLength.Knee, Legs = "cloth_black", Hair = "hair_all_ice", HairUp = true,
     };
@@ -790,7 +798,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         NightGuard, Hazmat,
         PembertonMended, SparrowShaded, Eaglet, Newsreader, CouncillorByDay,
         EagletPrisoner, StroudShaded, MeridianShaded, GuestShaded, GuestDarkShaded, GuestRedShaded,
-        HelmetGuard, SwordGuard, Yin, Yang, Haoran, BlitzKrieg, IceQueen, Kurayami,
+        HelmetGuard, SwordGuard, Yin, Yang, Haoran, BlitzKrieg, Vyuga, Kurayami,
         Sailor, SailorWoman, NavyWatch, NavyOfficer,
         Recruit,
     ];

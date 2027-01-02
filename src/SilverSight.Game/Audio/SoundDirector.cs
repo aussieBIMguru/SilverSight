@@ -182,12 +182,14 @@ public sealed partial class SoundDirector : IDisposable
         sim.Lift is LiftStage.Moving or LiftStage.Stopped
         || sim.CellsOpen
         || ActWideOpen(sim)
+        || sim.TwinsFight
         || (sim.DuelBegun && !sim.DuelBeaten && Music.DuelThemeOf(sim.Level.Def.Id) is not null)
         || (sim.Level.Def.Mission?.FullMusicFrom is string from && sim.Mission.StateOf(from) == SilverSight.Sim.Missions.ObjectiveState.Done);
 
-    /// <summary>The pair of loops that should be playing: the level's own, or its duel's from the moment its scene begins to the end, or whichever of HAVEN's it has come to. Pure.</summary>
+    /// <summary>The pair of loops that should be playing: the level's own, or its duel's from the moment its scene begins to the end, or whichever of HAVEN's or of the twins' it has come to. Pure.</summary>
     public static (string Calm, string Tense) ThemeNow(GameSim sim) =>
         ThemeOfTheAct(sim) is (string, string) act ? act
+        : ThemeOfTheTwins(sim) is (string, string) twins ? twins
         : (sim.DuelScene || sim.DuelBegun) && Music.DuelThemeOf(sim.Level.Def.Id) is (string, string) duel ? duel : Music.ThemeOf(sim.Level.Def.Id);
 
     /// <summary>
@@ -234,7 +236,7 @@ public sealed partial class SoundDirector : IDisposable
         }
 
         // A duel with a theme of its own, and HAVEN's scene at gunpoint: calm from the first word, and at the full from its first note with the first shot.
-        if (_levelMusic && (Music.DuelThemeOf(sim.Level.Def.Id) is not null || ThemeOfTheAct(sim) is not null))
+        if (_levelMusic && (Music.DuelThemeOf(sim.Level.Def.Id) is not null || ThemeOfTheAct(sim) is not null || ThemeOfTheTwins(sim) is not null))
         {
             (string Calm, string Tense) wanted = ThemeNow(sim);
             bool begun = sim.DuelBegun || CaptureBroken(sim);

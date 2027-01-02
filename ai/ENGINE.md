@@ -305,6 +305,13 @@ Numbers are first guesses, named at the top of each file. `--bay proving` has ev
 - **Green recruits:** `GuardDef.Aim` under 1, `YieldsAfter` so many of the others are down, and `StartledSeconds` before the first shot, once.
 - **Squads who run off** (`WalkOffDef.Runs`), and **a copy held under fire** (`PlugDef.UnderFire`).
 
+### As built (R70): the twins
+
+- **Two fights in one room** (`TwinsDef`, `GameSim.Twins.cs`): what is said, who comes down, when it is dark, the climb back and the goodbye, as one line of stages (`TwinsStage`). An objective of kind `Duel` is done when they have gone.
+- **What each does** is hers alone (`Guards.Twins.cs`, `Guards.TwinCharge.cs`, `TwinState`): none of the ordinary guard's mind runs for either, and nothing puts one down. Every round, blow and blade that reaches one goes through `TwinTakes`, which answers struck, missed or turned. Health only brings on the charge; a phase is lost only to a hit while she is open.
+- **The ballroom** (`Ballroom.Add`) is put into any level at any place, pads, lamps and all. `TwinsBay` has it alone.
+- **Her music** is `SoundDirector.ThemeOfTheTwins`, at the full while either fights.
+
 ## 6. HUD
 
 - Drawn on a fixed low-res canvas over the scene, at full frame rate.

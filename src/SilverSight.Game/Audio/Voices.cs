@@ -94,6 +94,9 @@ public static partial class Voices
     /// <summary>Eagle (CARRIER), in a room and over the radio: younger and quicker than Sparrow's, and put through the same thing, for the same reason.</summary>
     public const string EagleVoice = Carrier.EagleInRoom, EagleRadio = Carrier.EagleRadio;
 
+    /// <summary>The twins (HOTEL): the women's speaker twice, one quick and light, the other slow and low. They finish each other's sentences, so they must be told apart by half a line.</summary>
+    public const string YinVoice = "yn", YangVoice = "yg";
+
     /// <summary>Miss Voss (FACTORY), out of a loudspeaker telephone: the women's speaker, slow and level, treated as the radio's is. She keeps the books.</summary>
     public const string VossVoice = Factory.VossVoice;
 
@@ -172,6 +175,8 @@ public static partial class Voices
         Factory.EngineerVoice => new VoiceCast("en_US-norman-medium", 0.98f, 1.05f),
         Command.TrainerVoice => new VoiceCast("en_US-norman-medium", 0.94f, 0.91f),
         VossVoice => new VoiceCast("en_US-kristin-medium", 1.14f, 0.97f),
+        YinVoice => new VoiceCast("en_US-kristin-medium", 0.9f, 1.13f),
+        YangVoice => new VoiceCast("en_US-kristin-medium", 1.06f, 0.85f),
         EagleVoice or EagleRadio => new VoiceCast("en_US-john-medium", 0.93f, 1.14f),
         SparrowVoice or SparrowRadio or SparrowHushed =>new VoiceCast("en_US-norman-medium", 1.06f, 1.08f),
         _ => new VoiceCast("en_US-bryce-medium", 1.08f, 0.93f),
@@ -214,6 +219,8 @@ public static partial class Voices
         : id == Plane.VoiceBehind || id == Retreat.Talker || id == Haven.Stroud ? StroudVoice
         : id == Retreat.Behind || outfit == SilverSight.Sim.Bodies.Outfit.MeridianLook.Name ? CouncillorVoice
         : outfit == SilverSight.Sim.Bodies.Outfit.SparrowMasked.Name || outfit == SilverSight.Sim.Bodies.Outfit.SparrowHooded.Name ? SparrowVoice
+        : outfit == SilverSight.Sim.Bodies.Outfit.Yin.Name ? YinVoice
+        : outfit == SilverSight.Sim.Bodies.Outfit.Yang.Name ? YangVoice
         : id == Lair.Corvane || id == Lair.CorvaneRiding ? CorvaneVoice
         : SilverSight.Sim.Bodies.Outfit.Find(outfit).Build == SilverSight.Sim.Bodies.BodyBuild.Woman ? Woman
         : OfGuard(speaker);
@@ -423,6 +430,7 @@ public static partial class Voices
         AddHeld(lines, Command.Build());
         lines.AddRange((Command.Build().Mission?.Lecture?.Said ?? []).Select(said => new VoiceLine(Command.TrainerVoice, said.Text, true)));
         AddSmallTalk(lines, Workshop.Build());
+        AddTwins(lines, Ballroom.Twins);
 
         // The ending (R36): every line any version of its three scenes can say.
         foreach (SilverSight.Game.Screens.EndingLine line in SilverSight.Game.Screens.EndingScript.EveryLine())

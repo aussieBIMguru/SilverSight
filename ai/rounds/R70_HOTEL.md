@@ -84,7 +84,7 @@ Haoran in person; the twins again (DEN); any restart part-way.
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P1 | The twins, in `--bay twins`: the ballroom, both fights, the lights, both themes | A scripted player beats both at every clearance; **Gavin has tried it** | |
+| P1 | The twins, in `--bay twins`: the ballroom, both fights, the lights, both themes | A scripted player beats both at every clearance; **Gavin has tried it** | Built; Gavin to try |
 | P2 | Rules: Overloader, the switchboard favour, sightings counted, the cradle, swapping papers | In a bay, tested | |
 | P3 | The level: lobby, room, four floors, cradle, ballroom joined on, lobby again | Code can cross it unseen on Covert Agent with no darts | |
 | P4 | People, words, voices, the stealth theme, textures | Plays from door to door | |
@@ -101,6 +101,12 @@ Haoran in person; the twins again (DEN); any restart part-way.
 ## Progress log
 
 - **2 Jan 2027.** Briefed, and every question settled.
+- **2 Jan 2027, P1 built, waiting for Gavin.** `--bay twins` is the whole meeting; `--bay yang` goes straight to Yang.
+  - *There:* the ballroom (`Ballroom.cs`, to be joined on to the hotel as it is), both fights, the lights, the climb back up and the goodbye; twenty poses; straight swords with a red tassel; sparks off a blade; five sounds; a theme each; 34 voice clips (Yin, Yang, and Eagle on the lights).
+  - *Proven:* a scripted player beats both at every clearance (D-766); no burst skips a phase; nothing but a hit while she is open counts; standing still is hurt by both charges and moving as told isn't by either; the music follows the fight.
+  - *Seen in stills:* the hall lit, dark and through goggles, both landings, and the poses. The hall was far too dark at first and has lamps twice as strong, reaching half as far again.
+  - *Not seen or heard:* any of it moving, and every sound, voice and both themes.
+  - The bot once used up all 187 rounds it then had, so the bay gives 247.
 
 ## Feedback
 

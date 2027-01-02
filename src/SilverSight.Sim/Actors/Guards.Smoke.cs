@@ -29,7 +29,7 @@ public sealed partial class Guards
     {
         GuardState guard = _guards[index];
         int room = _figures.States[guard.Figure].Room;
-        return room >= 0 && _state.SmokeHides(room) && !guard.Senseless && !Unsuspecting && index != _duellist && guard.Mind != GuardMind.HandsUp;
+        return room >= 0 && _state.SmokeHides(room) && !guard.Senseless && !Unsuspecting && !FightsAlone(index) &&guard.Mind != GuardMind.HandsUp;
     }
 
     /// <summary>One step of being lost in smoke, and of coming out of it.</summary>

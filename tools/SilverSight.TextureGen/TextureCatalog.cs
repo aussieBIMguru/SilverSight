@@ -838,6 +838,12 @@ public static class TextureCatalog
         new("target_worker", Tiling.None, CommandPainters.TargetWorker),
         new("sign_command_rules", Tiling.None, () => CarrierPainters.Plate(0x2C4C74, "RULES", "NO NAMES", "NO LETTERS", "NO RUNNING")),
         new("sign_command_helmets", Tiling.None, () => CarrierPainters.Plate(0x2C4C74, "HELMET", "YOU GET ONE", "SO DUCK")),
+
+        // HOTEL (R70)
+        new("lacquer_red", Tiling.Both, HotelPainters.Lacquer),
+        new("lattice_gold", Tiling.Both, HotelPainters.Lattice),
+        new("lantern_red", Tiling.None, HotelPainters.Lantern),
+        new("cloth_banquet", Tiling.Across, HotelPainters.Cloth),
     ];
 }
 

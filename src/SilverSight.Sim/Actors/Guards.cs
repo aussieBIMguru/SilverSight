@@ -152,6 +152,23 @@ public sealed partial class Guards
             GuardState guard = _guards[i];
             FigureState body = _figures.States[guard.Figure];
             _figures.RememberPlace(guard.Figure);
+            if (_twins.Length > 0 && TwinOf(i) is TwinState twin)
+            {
+                // Haoran's twins go by none of what follows (Guards.Twins.cs).
+                _twinPlayer = player.Feet;
+                if (guard.Posed)
+                {
+                    // Held for a picture, blade and all.
+                    PutTwinSword(twin, drawn: true);
+                }
+                else
+                {
+                    StepTwin(twin, player, stepSeconds, events);
+                }
+
+                continue;
+            }
+
             if (body.IsDown)
             {
                 if (guard.Seated)
