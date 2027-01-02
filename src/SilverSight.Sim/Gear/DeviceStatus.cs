@@ -13,6 +13,19 @@ public enum DeviceState
     Broken,
 }
 
+/// <summary>What a panel that waits to be asked for is doing (<see cref="World.AskedDef"/>).</summary>
+public enum PanelCall
+{
+    /// <summary>It isn't one of those.</summary>
+    None,
+    /// <summary>Nobody has asked, or it is too late: it does nothing.</summary>
+    Asleep,
+    /// <summary>Somebody is waiting for it to be worked.</summary>
+    Wanted,
+    /// <summary>It was worked in time.</summary>
+    Answered,
+}
+
 /// <summary>What changes about one device while the level runs.</summary>
 public sealed class DeviceStatus
 {
@@ -60,6 +73,9 @@ public sealed class DeviceStatus
 
     /// <summary>True for something that has not been brought into the level yet (<c>MoverDef.BringsDevices</c>): nobody sees it or works it.</summary>
     public bool NotHereYet { get; internal set; }
+
+    /// <summary>For a panel somebody on the radio may ask the player to work (<see cref="World.AskedDef"/>): whether it is wanted.</summary>
+    public PanelCall Call { get; internal set; }
 
     internal float BeepIn;
     internal float QuietFor;

@@ -171,6 +171,18 @@ public readonly record struct HudState
     /// <inheritdoc cref="Plug"/>
     public float PlugProgress { get; init; }
 
+    /// <summary>Whoever is asking a favour of the player, in capitals, or null while nobody is; the favour; and how far round from where the player looks its panel is, in radians, to the right above zero (COMMAND).</summary>
+    public string? Asker { get; init; }
+
+    /// <inheritdoc cref="Asker"/>
+    public AskOut Ask { get; init; }
+
+    /// <inheritdoc cref="Asker"/>
+    public float AskTurn { get; init; }
+
+    /// <summary>How far off that panel is, in metres.</summary>
+    public float AskMetres { get; init; }
+
     /// <summary>True while the player's uniform still fools the guards: said at the lower left, with how near one is to seeing through it.</summary>
     public bool Disguised { get; init; }
 
@@ -456,6 +468,11 @@ public sealed class HudDirector
             }
         }
 
+        if (mission?.Asked is AskedDef asked && message.StartsWith(prefix, StringComparison.Ordinal) && asked.Lines.Any(line => message.AsSpan(prefix.Length).Equals(line, StringComparison.OrdinalIgnoreCase)))
+        {
+            return $"{asked.Name}: {message[prefix.Length..]}";
+        }
+
         foreach (ListenDef talk in mission?.Listening ?? [])
         {
             foreach (HeardLine line in talk.Said)
@@ -583,6 +600,8 @@ public sealed class HudDirector
         WeaponSlot? slot = sim.Weapons.Phase == WeaponPhase.Holstered ? null : sim.Weapons.Current;
         N.Vector3 held = sim.LockOn >= 0 ? sim.HelicopterAt(sim.LockOn) - sim.ViewEye : N.Vector3.Zero;
         bool moving = new N.Vector2(sim.Player.Velocity.X, sim.Player.Velocity.Z).Length() > 1f;
+        AskOut asked = sim.Ask ?? default;
+        N.Vector3 toPanel = asked.Panel - sim.Player.Eye;
         return new HudState
         {
             ShowAmmo = slot is { Definition.Inert: false },
@@ -638,6 +657,10 @@ public sealed class HudDirector
             Plug = sim.PlayerDead ? null : sim.Level.Def.Mission?.Plug?.Name,
             PlugStage = sim.PlugStage,
             PlugProgress = sim.PlugProgress,
+            Asker = sim.Ask is null ? null : sim.Level.Def.Mission?.Asked?.Name,
+            Ask = asked,
+            AskTurn = MathF.IEEERemainder(MathF.Atan2(toPanel.X, -toPanel.Z) + sim.Player.Yaw, MathF.Tau),
+            AskMetres = toPanel.Length(),
             Disguised = sim.Guards.Disguised && !sim.PlayerDead,
             Passenger = !gear.HasUniform && sim.Level.Def.Mission?.PassengerCover == true,
             Seated = sim.PlayerSeated,

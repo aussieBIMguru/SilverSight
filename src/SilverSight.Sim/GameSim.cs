@@ -303,7 +303,7 @@ public sealed partial class GameSim
         StepLean(input, stepSeconds);
         Player.SpeedScale = (1f + (Aim.Tuning.MoveScale - 1f) * Aim.Zoom) * WadeScale
             * (Weapons.Phase == WeaponPhase.Holstered ? 1f : Weapons.Current?.Definition.CarryScale ?? 1f);
-        acted = HandsInWater(WhileCarrying(acted));
+        acted = HandsOnTheFloor(HandsInWater(WhileCarrying(acted)));
         bool wasSwimming = Player.Swimming;
         float falling = -Player.Velocity.Y;
         if (Jumping)
@@ -413,6 +413,9 @@ public sealed partial class GameSim
         StepTruce(stepSeconds);
         StepPartner(stepSeconds);
         StepPlug(stepSeconds);
+        StepAsked();
+        StepLecture();
+        StepAlarmsCut();
         StepStormDoors(stepSeconds);
         StepParties(stepSeconds);
         StepReinforcements(stepSeconds);

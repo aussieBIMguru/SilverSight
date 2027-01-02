@@ -459,6 +459,11 @@ public sealed partial class Devices
     {
         DeviceDef def = _level.Def.Devices[index];
         DeviceStatus status = _status[index];
+        if (status.Call == PanelCall.Asleep)
+        {
+            return (string.Empty, 0f, UseAnswer.Nothing);
+        }
+
         switch (def.Kind)
         {
             case DeviceKind.CardReader:

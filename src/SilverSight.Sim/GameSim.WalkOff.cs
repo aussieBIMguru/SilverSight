@@ -39,7 +39,7 @@ public sealed partial class GameSim
                 _walkOffStage[i] = 1;
                 if (GuardNamed(def.Who) is >= 0 and int who && Level.FindPad(def.Pad) is PadDef pad)
                 {
-                    Guards.SendAway(who, pad.Position, Guards.Tuning.WalkSpeed);
+                    Guards.SendAway(who, pad.Position, def.Runs ? Guards.Tuning.RunSpeed : Guards.Tuning.WalkSpeed);
                 }
             }
 

@@ -499,6 +499,12 @@ public sealed record GuardDef(
     public bool NeverYields { get; init; }
 
     /// <summary>
+    /// For somebody green (COMMAND's recruits): once the player has put down so many of the others in the same room, he throws his gun down and
+    /// puts his hands up, for good. 0 for a man who doesn't.
+    /// </summary>
+    public int YieldsAfter { get; init; }
+
+    /// <summary>
     /// Seconds of knowing the player is there after which he breaks off and runs for an alarm button, soldier or not (RESCUE): the time there is to
     /// stop him, and the time he is running. One man goes at a time; if he is stopped, the next. Null for a man who stays and fights.
     /// </summary>

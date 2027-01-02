@@ -139,6 +139,14 @@ public sealed class GearView : IDisposable
             : new Vector3(0.25f, 1.6f, 0.4f),
     };
 
+    /// <summary>The colour of the lamp over a panel somebody may ask for (<see cref="AskedDef"/>): dark until then, amber and beating while it is wanted, green once it has been worked.</summary>
+    public static Vector3 PanelLamp(PanelCall call, double seconds) => call switch
+    {
+        PanelCall.Wanted => new Vector3(2.2f, 1.3f, 0.2f) * (0.65f + 0.35f * MathF.Sin((float)seconds * 7f)),
+        PanelCall.Answered => new Vector3(0.3f, 1.7f, 0.4f),
+        _ => Dead,
+    };
+
     /// <summary>
     /// The fog of a room as the level's view has it just now (lightning, a whiteout), where the view has
     /// said how to work it out; the room's own otherwise.
@@ -334,6 +342,12 @@ public sealed class GearView : IDisposable
                 default:
                     triangles += Box(device, world, _panel, def.Position, new Vector3(0.34f, 0.46f, 0.34f), 0f, alive ? light : light * 0.35f);
                     break;
+            }
+
+            if (status.Call != PanelCall.None && status.State != DeviceState.Broken)
+            {
+                // One that waits to be asked for has a lamp over it, to be seen down a corridor.
+                triangles += Box(device, world, _plain, def.Position + N.Vector3.UnitY * 0.36f, new Vector3(0.4f, status.Call == PanelCall.Wanted ? 0.16f : 0.06f, 0.4f), 0f, PanelLamp(status.Call, simSeconds));
             }
         }
 

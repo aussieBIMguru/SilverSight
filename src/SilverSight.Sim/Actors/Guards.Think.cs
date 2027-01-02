@@ -176,7 +176,7 @@ public sealed partial class Guards
         // What overrides whatever he was doing, most pressing first.
         if (guard.Mind != GuardMind.HandsUp)
         {
-            if (TryHoldUp(index, player, stepSeconds, events))
+            if (TryHoldUp(index, player, stepSeconds, events) || LosesHeart(index, events))
             {
                 return;
             }

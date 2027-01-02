@@ -61,7 +61,7 @@ public sealed partial class GameSim
         }
 
         Vector3 at = Level.Def.Devices[_plugDevice].Position;
-        if (FoundNear(at))
+        if (!def.UnderFire && FoundNear(at))
         {
             Devices.Status[_plugDevice].Opened = false;
             PlugStage = PlugStage.Pulled;

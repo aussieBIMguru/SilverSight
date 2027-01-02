@@ -41,9 +41,9 @@ public sealed partial class HudRenderer
     private void DrawPartner(HudCanvas canvas, in HudState state) =>
         DrawTask(canvas, state.Partner!, PartnerWords(state.PartnerDoes), state.PartnerDoes is PartnerDoing.HeldUp or PartnerDoing.WaitsForGuns, state.PartnerProgress, state.PartnerHealth);
 
-    private void DrawTask(HudCanvas canvas, string who, string words, bool held, float progress, float? left0To1)
+    private void DrawTask(HudCanvas canvas, string who, string words, bool held, float progress, float? left0To1, string between = "")
     {
-        _text.Clear().Append(who).Append(words);
+        _text.Clear().Append(who).Append(between).Append(words);
         int x = (canvas.Width - _text.Length * PixelFont.Advance) / 2, y = Margin + PixelFont.LineHeight + 2;
 
         // On a dark plate: it is read over white walls, lit windows and leaves, in the middle of a fight.

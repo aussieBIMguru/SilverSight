@@ -645,6 +645,18 @@ public sealed record MissionDef(string Title)
     /// <summary>Something plugged in and left running while the player hides by it (CARRIER). Null for none.</summary>
     public PlugDef? Plug { get; init; }
 
+    /// <summary>Favours somebody on the radio asks of the player, each done at a panel against the clock (COMMAND). Null for none.</summary>
+    public AskedDef? Asked { get; init; }
+
+    /// <summary>A class being lectured, for the player to break in on (COMMAND). Null for none.</summary>
+    public LectureDef? Lecture { get; init; }
+
+    /// <summary>Passages gone along on hands and knees, with no hand for a gun (COMMAND). Null for none.</summary>
+    public CrawlDef? Crawl { get; init; }
+
+    /// <summary>When the alarms stop working for good (COMMAND). Null for never.</summary>
+    public AlarmsCutDef? AlarmsCut { get; init; }
+
     /// <summary>When the people here stop being against the player (CARRIER). Null for never.</summary>
     public TruceDef? Truce { get; init; }
 

@@ -13,6 +13,9 @@ public sealed record WalkOffDef(string Who, string After, string Pad)
     /// <summary>Seconds after <see cref="After"/> is done.</summary>
     public float AfterSeconds { get; init; } = 1.5f;
 
+    /// <summary>True for somebody in a hurry (COMMAND's squads, off to the works next door).</summary>
+    public bool Runs { get; init; }
+
     /// <summary>
     /// The id of a hidden figure who is there from then on: the same person, somewhere else. They have got there once so many seconds have gone by since
     /// they set off and the player isn't looking at them, or as soon after that as they are out of sight. Null for nobody.

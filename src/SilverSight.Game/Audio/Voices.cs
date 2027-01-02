@@ -133,6 +133,7 @@ public static partial class Voices
     /// </summary>
     private static string? SpokenBy(MissionDef? mission, string words) =>
         mission?.Cues.FirstOrDefault(cue => cue.Voice is not null && !cue.Seen && KeyOf(cue.Line) == KeyOf(words))?.Voice
+        ?? (mission?.Asked is AskedDef asked && asked.Lines.Any(line => KeyOf(line) == KeyOf(words)) ? asked.Voice : null)
         ?? mission?.Listening.SelectMany(talk => talk.Said).FirstOrDefault(line => KeyOf(line.Text) == KeyOf(words))?.Voice;
 
     /// <summary>Whether a line over a building's loudspeakers is somebody's own words, and not the building's (<see cref="BaseVoice"/>).</summary>
@@ -610,6 +611,15 @@ public static partial class Voices
                 {
                     lines.Add(new VoiceLine(voice, said, false));
                 }
+            }
+        }
+
+        foreach (string asked in level.Mission?.Asked?.Lines ?? [])
+        {
+            string asker = level.Mission!.Asked!.Voice;
+            if (!lines.Exists(line => line.Voice == asker && KeyOf(line.Text) == KeyOf(asked)))
+            {
+                lines.Add(new VoiceLine(asker, asked, false));
             }
         }
 

@@ -27,6 +27,12 @@ public sealed record PlugDef(string Device, string Objective)
     /// <inheritdoc cref="Patrol"/>
     public float PatrolAt { get; init; } = 0.15f;
 
+    /// <summary>
+    /// True for one that is fought over and not hidden by (COMMAND's mainframe): nobody pulls it out, whoever has found the player. It waits
+    /// while they are too far off, and no more than that.
+    /// </summary>
+    public bool UnderFire { get; init; }
+
     /// <summary>What the radio says as it begins, as the patrol comes, and each time it is pulled out, in turn.</summary>
     public string Begins { get; init; } = string.Empty;
 

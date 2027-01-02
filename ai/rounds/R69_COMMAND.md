@@ -60,20 +60,27 @@ FACTORY is built and passed, so COMMAND bends to it.
 
 Every number is a first guess.
 
-- **Favours:** 3, 4 and 5 by clearance; 30 s ◆ to reach a marked panel, and 4 s of holding Use there. Being hit doesn't undo the work; letting go does. The call comes only when a panel is within about 12 s on foot.
+- **Favours:** 3, 4 and 5 by clearance; 30 s ◆ to reach a marked panel, and 4 s of holding Use there. Being hit doesn't undo the work, nor does letting go to shoot; walking off does, as with every other panel in the game. The call comes only when a panel is within about 12 s on foot.
 - **No favours of Eagle's own.** Sparrow has hands full.
 - **Objectives:** cut the alarms; do Sparrow's favours; copy the mainframe; get out by the front. From Secret Agent also the evidence of the cleanup, and on Covert Agent the register of recruits. Hask's line is heard at every clearance, since the mock-up is seen at every one.
 - **Guns:** the silenced Wren in the vents, then what they drop.
 - **Armour:** one vest about half-way.
 - **Look:** new, dark and expensive, so that it isn't HAVEN's white nor the works' clean daylight: graphite walls, blue light from screens, glass.
 - **Theme:** Eagle's riff, driving, and a real variant: not HAVEN's, nor FACTORY's press.
-- **Achievements:** a few suggested when it is built, for Gavin to name.
+
+## Achievements ◆ (Gavin's, 2 Jan 2027)
+
+| Title | Earned by | What it needs |
+|---|---|---|
+| **COMEDIC TIMING** | Interrupt the training at an ironic moment | The trainer lectures the recruits in a loop of about 30 s ◆, heard from the vent. One line is that it's important to be ready for anything, since the enemy could surprise you at any moment ◆. Earned by landing in the room while that line is being said, or in the breath after it ◇ |
+| **GOT YOU BRO** | Don't miss any favours for Sparrow | Finish with every favour asked at that clearance done |
+| **DONK** | Shoot off at least 5 helmets during the mission | At least 5 helmets to be met on Agent, with some to spare ◇; only the player's own shots count ◇ |
 
 ## Phases
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P1 | Favours asked of the player: the call, the marked panel, the clock, the hack, a miss | In a test bay, each rule tested | |
+| P1 | Favours asked of the player: the call, the marked panel, the clock, the hack, a miss | Each rule tested | Done |
 | P2 | The ground: vents, school, offices, mainframe, way out | Everything can be walked; no route strands anybody | |
 | P3 | People, objectives, radio, the exchange with Sparrow | Plays end to end at each clearance; FACTORY's shared lines checked word for word by a test | |
 | P4 | Look, theme, voices, story page, evidence, achievements | Stills of every room looked at | |
@@ -87,6 +94,8 @@ Every number is a first guess.
 - [ ] HANDOVER, DECISIONS and BACKLOG are current
 
 ## Progress log
+
+- **2 Jan 2027, P1.** Favours asked of the player (`AskedDef`, `GameSim.Asked`), and the rest of the rules the level needs: the lecture that goes round and round (`LectureDef`), no gun on hands and knees (`CrawlDef`), alarms that stay cut until something is done (`AlarmsCutDef`), recruits who have had enough (`GuardDef.YieldsAfter`), a mainframe held under fire (`PlugDef.UnderFire`), and squads who run off (`WalkOffDef.Runs`). 19 tests. Full check: 0 warnings, 6,430 of 6,431 passed, 1 skipped. The favour's bar and the panel's lamp: not seen on screen yet.
 
 ## Feedback
 
