@@ -87,7 +87,23 @@ public sealed class AchievementStateRuleTests
         ["factory.item"] = (Factory.Bay, p => p.Happens(SimEventKind.MachineMet, 0), p => p.Happens(SimEventKind.LineStopped)),
         ["factory.unarmed"] = (Factory.Bay, p => { p.Stun(new Harm(HarmKind.Blow), Staff(p, unarmed: false)); p.Kill(default, Staff(p, unarmed: true)); p.Finish(); }, p => { p.Stun(new Harm(HarmKind.Blow), Staff(p, unarmed: true)); p.Finish(); }),
         ["factory.listening"] = (Factory.Bay, p => ListenIn(p, lostFor: AchievementWatch.WobbleSeconds - 0.05f), p => ListenIn(p, lostFor: AchievementWatch.WobbleSeconds + 0.05f)),
+        ["command.timing"] = (Command.Bay, p => Put(p, "LectureCutAt", 3), p => Put(p, "LectureCutAt", 2)),
+        ["command.bro"] = (Command.Bay, p => { Put(p, "AsksDone", 3); p.Finish(); }, p => { Put(p, "AsksDone", 2); Put(p, "AsksLeftUndone", 1); p.Finish(); }),
+        ["command.donk"] = (Command.Bay, p => Ring(p, mine: AchievementWatch.Donks, others: 0), p => { Ring(p, mine: AchievementWatch.Donks - 1, others: 3); RingASquadMan(p); }),
     };
+
+    /// <summary>Helmets shot off, by the player and by somebody else.</summary>
+    /// <summary>COMMAND's squads stand in rows behind a window with their helmets on, and take no notice: too easy.</summary>
+    private static void RingASquadMan(Play play) =>
+        play.Happens(SimEventKind.HelmetRang, play.Sim.Level.Figures.ToList().FindIndex(figure => figure.Def.Id == Command.Squads[0]), detail: 1);
+
+    private static void Ring(Play play, int mine, int others)
+    {
+        for (int i = 0; i < mine + others; i++)
+        {
+            play.Happens(SimEventKind.HelmetRang, i, detail: i < mine ? 1 : 0);
+        }
+    }
 
     /// <summary>How many marks ESCAPE's ramparts have.</summary>
     private const int Escape7 = 7;

@@ -168,6 +168,9 @@ public readonly record struct HudState
     /// <inheritdoc cref="Plug"/>
     public PlugStage PlugStage { get; init; }
 
+    /// <summary>Whether what is plugged in is to be fought over, and not hidden beside (<see cref="PlugDef.UnderFire"/>).</summary>
+    public bool PlugUnderFire { get; init; }
+
     /// <inheritdoc cref="Plug"/>
     public float PlugProgress { get; init; }
 
@@ -420,6 +423,13 @@ public sealed class HudDirector
             _dialLeft = DialSeconds + DialFadeSeconds;
         }
 
+        if (sim.LectureOver && _lectureSaid is not null)
+        {
+            // Interrupted in the middle of it: the words go as the voice does.
+            _subtitleLeft = _subtitle == _lectureSaid ? 0f : _subtitleLeft;
+            _lectureSaid = null;
+        }
+
         // What guards say, if it carries to the player's ears by the same routes any sound takes: talk only
         // from close by, a shout from much further. A shout is never pushed off the screen by talk.
         N.Vector3 ear = sim.Player.Eye;
@@ -430,6 +440,7 @@ public sealed class HudDirector
             if (line.Story)
             {
                 ShowStory(line.Text);
+                _lectureSaid = Audio.SoundDirector.IsLecture(sim.Level, line) ? _subtitle : _lectureSaid;
                 _fugitiveSaid = Audio.SoundDirector.IsFugitives(sim.Level, line.Guard) ? _subtitle : _fugitiveSaid;
                 continue;
             }
@@ -513,6 +524,9 @@ public sealed class HudDirector
 
     /// <summary>What the man who runs (<see cref="FugitiveDef"/>) was last shown saying.</summary>
     private string? _fugitiveSaid;
+
+    /// <summary>What of a lecture (<see cref="LectureDef"/>) was last shown.</summary>
+    private string? _lectureSaid;
 
     private string? _subtitle;
     private float _subtitleLeft;
@@ -656,6 +670,7 @@ public sealed class HudDirector
             PartnerHealth = sim.PartnerHealth,
             Plug = sim.PlayerDead ? null : sim.Level.Def.Mission?.Plug?.Name,
             PlugStage = sim.PlugStage,
+            PlugUnderFire = sim.Level.Def.Mission?.Plug?.UnderFire ?? false,
             PlugProgress = sim.PlugProgress,
             Asker = sim.Ask is null ? null : sim.Level.Def.Mission?.Asked?.Name,
             Ask = asked,

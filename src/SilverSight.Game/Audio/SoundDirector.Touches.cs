@@ -51,7 +51,7 @@ public sealed partial class SoundDirector
     public static bool IsLastWords(in SpokenLine line) => !line.Story && Array.IndexOf(GuardLines.LastWords, line.Text) >= 0;
 
     private bool CanSay(GameSim sim, in SpokenLine line) =>
-        SpokenWords && _player.Has(Voices.Name(Voices.OfSpeaker(sim.Level, sim.Guards.All, line.Guard), line.Text));
+        SpokenWords && _player.Has(Voices.Name(Voices.OfLine(sim.Level, sim.Guards.All, line), line.Text));
 
     /// <summary>Whether somebody who has just gone down is saying something, and so doesn't cry out as well.</summary>
     private bool HasLastWords(GameSim sim, int figure)

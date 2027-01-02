@@ -143,10 +143,29 @@ public sealed partial class SoundDirector
         }
     }
 
+    /// <summary>Whether something said is a line of the level's lecture (<see cref="LectureDef"/>).</summary>
+    public static bool IsLecture(Level level, in SpokenLine line) => level.Def.Mission?.Lecture is LectureDef lecture && lecture.Has(line);
+
+    /// <summary>Stops whoever was lecturing in the middle of the word once they have been interrupted: they have other things to say.</summary>
+    private void SilenceLecture(GameSim sim)
+    {
+        if (sim.LectureOver && _player.Talk is not null)
+        {
+            _player.CutTalk();
+        }
+    }
+
     /// <summary>Plays a spoken line, and has the place's loops stand back for it if it is one of the story's.</summary>
     private void PlaySpoken(GameSim sim, string sound, in SpokenLine line, float pitch)
     {
         SoundPlacement placement = PlaceSpoken(sim.Level, sim.State, line, sim.Player.Eye, sim.Level.FindRoom(sim.Player.Eye, sim.Player.Room), sim.Player.Yaw);
+        if (IsLecture(sim.Level, line))
+        {
+            // Talk in a room, and not a word to the player: nothing stands back for it, and it stops when he does (SilenceLecture).
+            _player.PlayTalk(sound, placement.Volume, placement.Pan, pitch);
+            return;
+        }
+
         if (IsOnTheLoudspeakers(sim.Level, line) || IsFugitives(sim.Level, line.Guard) || (sim.Captive && sim.CaptureSeenBefore && line.Story))
         {
             // In a scene that can be skipped, too: what is being said as it is gives way to what is said next.
@@ -181,6 +200,7 @@ public sealed partial class SoundDirector
     private void HushSpeech()
     {
         _player.CutSpeech();
+        _player.CutTalk();
         _speechLeft = 0f;
         _duck = 1f;
     }

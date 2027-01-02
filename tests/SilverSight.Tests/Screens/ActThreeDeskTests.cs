@@ -131,8 +131,14 @@ public sealed class ActThreeDeskTests : IDisposable
         flow = AtTheDesk(Finished().WithClosed("act3.carrier", 1, 300f));
         flow.Press(FlowKey.Confirm);
         Assert.Equal((FlowScreen.Dossier, "Factory"), (flow.Screen, flow.Mission!.Title));
+
+        // And COMMAND after that, the same hour from the other side, which has the third.
         flow = AtTheDesk(Finished().WithClosed("act3.carrier", 1, 300f).WithClosed("act3.factory", 1, 300f));
-        Assert.Equal(Cases.ActThree[2], flow.Desk[flow.Picked]);
+        Assert.Equal(new FlowRequest(FlowAction.StartMission, Cases.ActThree[2], "secret"), flow.Press(FlowKey.Start));
+        flow.Completed(900f, ["TIME            15:00"], found: [Command.ClassPhoto]);
+        Assert.Contains(3, flow.StoryProgress.Placed);
+        flow = AtTheDesk(Finished().WithClosed("act3.carrier", 1, 300f).WithClosed("act3.factory", 1, 300f).WithClosed("act3.command", 1, 300f));
+        Assert.Equal(Cases.ActThree[3], flow.Desk[flow.Picked]);
         flow.Press(FlowKey.Confirm);
         Assert.Equal((FlowScreen.Cases, ScreenFlow.NotBuiltNote), (flow.Screen, flow.Note));
     }
@@ -144,19 +150,23 @@ public sealed class ActThreeDeskTests : IDisposable
     [InlineData(Factory.Bay, 426)]
     [InlineData(Factory.Bay, 364)]
     [InlineData(Factory.Bay, 320)]
-    public void TheOrders_AreANoteFromEagle_AnsweredBySparrow_AndAllOfItLiesOnItsPages(string level, int width)
+    [InlineData(Command.Bay, 426)]
+    [InlineData(Command.Bay, 364)]
+    [InlineData(Command.Bay, 320)]
+    public void TheOrders_AreANoteFromTheOneStayingOut_AnsweredByTheOther_AndAllOfItLiesOnItsPages(string level, int width)
     {
-        MissionDef mission = (level == Carrier.Bay ? Carrier.Build() : Factory.Build()).Mission!;
+        MissionDef mission = (level == Carrier.Bay ? Carrier.Build() : level == Factory.Bay ? Factory.Build() : Command.Build()).Mission!;
+        bool eagles = level == Command.Bay;
         int page = DossierLayout.PageWidthFor(width);
         DossierLayout layout = new(mission, 1, page, DossierLayout.Issued(mission));
         DossierSide note = layout.Spreads[0].Left;
-        Assert.Equal("TO SPARROW, FROM EAGLE", note.Heading);
+        Assert.Equal(eagles ? "TO EAGLE, FROM SPARROW" : "TO SPARROW, FROM EAGLE", note.Heading);
         Assert.True(note.Ruled);
-        Assert.All(note.Lines, line => Assert.Equal(DossierInk.Eagle, line.Ink));
+        Assert.All(note.Lines, line => Assert.Equal(eagles ? DossierInk.Sparrow : DossierInk.Eagle, line.Ink));
         DossierSide[] sides = [.. layout.Spreads.SelectMany(spread => (DossierSide[])[spread.Left, spread.Right])];
         DossierLine[] orders = [.. sides.Where(side => side.Kind == DossierSideKind.Orders).SelectMany(side => side.Lines)];
-        Assert.Contains(orders, line => line.Ink == DossierInk.Sparrow);
-        Assert.Contains(orders, line => line.Ink == DossierInk.Pencil);
+        Assert.Contains(orders, line => line.Ink == (eagles ? DossierInk.Eagle : DossierInk.Sparrow));
+        Assert.True(eagles || orders.Any(line => line.Ink == DossierInk.Pencil));
         Assert.DoesNotContain(orders, line => line.Text == DossierLayout.SituationHeading);
         Assert.Contains(sides, side => side.SignatureY >= 0);
         Assert.Contains(sides.SelectMany(side => side.Slips), slip => slip.Quill);
@@ -172,8 +182,10 @@ public sealed class ActThreeDeskTests : IDisposable
     public void TheTwoOfThem_AreNeverHeOrShe_InAnythingWrittenForTheAct()
     {
         // In FACTORY there is a manager to talk about, so there only what is said of the two of them is looked at: what each says of the other.
-        MissionDef carrier = Carrier.Build().Mission!, factory = Factory.Build().Mission!;
-        string[] aboutThem = [.. factory.Briefing.Concat(factory.Notes.Select(note => note.Text)).Concat(factory.Cues.Select(cue => cue.Line)).Where(text => Regex.IsMatch(text, "(?i)eagle|sparrow"))];
+        // Nor in COMMAND, where Sparrow speaks of a guard.
+        MissionDef carrier = Carrier.Build().Mission!;
+        string[] aboutThem = [.. new[] { Factory.Build().Mission!, Command.Build().Mission! }.SelectMany(mission => mission.Briefing.Concat(mission.Notes.Select(note => note.Text)).Concat(mission.Cues.Select(cue => cue.Line)))
+            .Where(text => Regex.IsMatch(text, "(?i)eagle|sparrow"))];
         Assert.All(aboutThem, text => Assert.DoesNotMatch(@"(?i)\b(he|she|him|her|his|hers)\b", text));
         foreach (string text in new[] { StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.sparrow"), StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.eagle"), StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.wanted.kurayami") }
             .SelectMany(sheet => sheet.Texts).Select(text => text.Text).Concat(carrier.Briefing).Concat(carrier.Notes.Select(note => note.Text)).Concat(carrier.Cues.Select(cue => cue.Line)))

@@ -823,6 +823,21 @@ public static class TextureCatalog
         new("sign_works_measure", Tiling.None, () => CarrierPainters.Plate(0x2E6C70, "TWICE", "MEASURE AGAIN", "THEN TELL US")),
         new("sign_works_quiet", Tiling.None, () => CarrierPainters.Plate(0x9C2C24, "ASK NOT", "WHAT IT IS FOR", "ASK IF IT FITS")),
         new("sign_works_gloves", Tiling.None, () => CarrierPainters.Plate(0x2E6C70, "GLOVES", "AND A HAIRNET", "YES YOU TOO")),
+
+        // COMMAND (R69)
+        new("command_wall", Tiling.Both, CommandPainters.Wall),
+        new("command_floor", Tiling.Both, CommandPainters.Floor),
+        new("command_ceiling", Tiling.Both, CommandPainters.Ceiling),
+        new("command_desk", Tiling.Across, CommandPainters.Desk),
+        new("plywood", Tiling.Both, CommandPainters.Plywood),
+        new("mat_blue", Tiling.Both, CommandPainters.Mat),
+        new("gun_rack", Tiling.Across, CommandPainters.GunRack),
+        new("helmet_rack", Tiling.Both, CommandPainters.HelmetRack),
+        new("mainframe", Tiling.Both, CommandPainters.Mainframe),
+        new("rehearsal_plan", Tiling.None, CommandPainters.RehearsalPlan),
+        new("target_worker", Tiling.None, CommandPainters.TargetWorker),
+        new("sign_command_rules", Tiling.None, () => CarrierPainters.Plate(0x2C4C74, "RULES", "NO NAMES", "NO LETTERS", "NO RUNNING")),
+        new("sign_command_helmets", Tiling.None, () => CarrierPainters.Plate(0x2C4C74, "HELMET", "YOU GET ONE", "SO DUCK")),
     ];
 }
 

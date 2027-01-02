@@ -115,7 +115,7 @@ public class VigilantGuardTests
     }
 
     /// <summary>The missions of Act Three, which the rule was made for.</summary>
-    private static readonly Type[] ActThree = [typeof(Carrier), typeof(Factory)];
+    private static readonly Type[] ActThree = [typeof(Carrier), typeof(Factory), typeof(Command)];
 
     /// <summary>Acts One and Two were passed without any of this, and none of their levels may ask for it.</summary>
     [Fact]

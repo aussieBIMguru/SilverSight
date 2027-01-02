@@ -75,7 +75,8 @@ public sealed partial class Guards
     private void StartFight(int index)
     {
         GuardState guard = _guards[index];
-        guard.ReactionDelay = Tuning.ReactionSeconds;
+        guard.ReactionDelay = Tuning.ReactionSeconds + (guard.WasStartled ? 0f : guard.Def.StartledSeconds);
+        guard.WasStartled = true;
         guard.FirstShot = true;
         guard.BurstLeft = 0;
         guard.PauseLeft = 0f;

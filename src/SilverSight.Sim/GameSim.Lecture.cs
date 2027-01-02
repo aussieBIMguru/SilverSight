@@ -59,8 +59,9 @@ public sealed partial class GameSim
             return;
         }
 
-        // From its first word or not at all: somebody who comes in reach half way through a line waits for the next.
-        bool begins = line != LectureAt;
+        // From its first word or not at all: somebody who comes in reach half way through a line waits for the next. Nor is it heard over
+        // the radio, which is telling the player something; he says it all the same, and the loop keeps its time.
+        bool begins = line != LectureAt && Seconds >= _airClearAt && _radioWaiting is not { Count: > 0 };
         LectureAt = line;
         Vector3 mouth = Guards.EyeOf(_lecturer);
         if (begins && Vector3.DistanceSquared(mouth, Player.Eye) <= def.Metres * def.Metres)
@@ -140,6 +141,7 @@ public sealed partial class GameSim
             Weapons.PutAway();
         }
 
-        return acted with { Buttons = acted.Buttons & ~Never, SelectWeapon = 0 };
+        // Down whether the key is held or not: there is nowhere up there to be.
+        return acted with { Buttons = (acted.Buttons & ~Never) | CommandButtons.Crouch, SelectWeapon = 0 };
     }
 }

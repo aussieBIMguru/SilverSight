@@ -80,6 +80,7 @@ public static class Bays
             : bay == Rescue.Bay ? Rescue.Build(out builderProblems)
             : bay == Carrier.Bay || Carrier.StageBays.Contains(bay) ? Carrier.Build(out builderProblems)
             : bay == Factory.Bay || Factory.StageBays.Contains(bay) ? Factory.Build(out builderProblems)
+            : bay == Command.Bay || Command.StageBays.Contains(bay) ? Command.Build(out builderProblems)
             : bay == ArmouryBay.Bay ? ArmouryBay.Build(out builderProblems)
             : bay == ProvingBay.Bay ? ProvingBay.Build(out builderProblems)
             : bay == JetBay.Bay ? JetBay.Build(out builderProblems)

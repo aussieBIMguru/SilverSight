@@ -261,7 +261,7 @@ public sealed partial class GameSim
 
                 float roundDamage = gun.DamageAt(travelled + bodyHit.Distance) * keeps;
                 bool staggers = HitZones.ZoneOf(bodyHit.Part) == HitZone.Head && !Figures.HelmetCovers(figure, bodyHit) && Guards.HeadShotStaggers(figure, gun);
-                FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events, headKills: gun.Pellets <= 1, headStaggers: staggers, pierces: gun.PiercesHelmets);
+                FigureHit result = Figures.ApplyHit(figure, bodyHit, roundDamage, direction, point, Seconds, Events, headKills: gun.Pellets <= 1, headStaggers: staggers, pierces: gun.PiercesHelmets, byPlayer: true);
                 Guards.OnRoundPassed(origin, point, figure);
                 RoundNearNests(origin, point, figure);
                 Devices.OnBulletPassed(origin, point, Events, Messages);

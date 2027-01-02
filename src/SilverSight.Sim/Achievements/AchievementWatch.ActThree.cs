@@ -1,5 +1,7 @@
 using SilverSight.Sim.Core;
 using SilverSight.Sim.Levels;
+using SilverSight.Sim.Missions;
+using SilverSight.Sim.World;
 
 namespace SilverSight.Sim.Achievements;
 
@@ -22,7 +24,32 @@ public sealed partial class AchievementWatch
             case Factory.Bay:
                 WatchFactory();
                 break;
+            case Command.Bay:
+                WatchCommand();
+                break;
         }
+    }
+
+    /// <summary>How many helmets have to go for DONK (Gavin: "at least 5").</summary>
+    public const int Donks = 5;
+
+    private void WatchCommand()
+    {
+        When("command.timing", () => _sim.LectureCutIronically);
+
+        // Every one that was asked. One that was never called costs nobody anything; one walked out on was not done.
+        AtTheEnd("command.bro", () => _sim.AsksDone > 0 && _sim.AsksMissed == 0 && _sim.AsksLeftUndone == 0);
+
+        int rang = 0;
+        On(SimEventKind.HelmetRang, e =>
+        {
+            // The player's own rounds: not what the racks' tank does to its friends. Nor the squads', who stand in rows behind a window.
+            rang += e.Detail == 1 && IsGuard(e.Subject) ? 1 : 0;
+            if (rang >= Donks)
+            {
+                Award("command.donk");
+            }
+        });
     }
 
     private void WatchFactory()

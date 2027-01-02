@@ -1,3 +1,5 @@
+using SilverSight.Sim.Actors;
+
 namespace SilverSight.Sim.World;
 
 /// <summary>
@@ -14,7 +16,24 @@ public sealed record LectureDef(string Who, string Room, LectureLine[] Said)
     public float Metres { get; init; } = 24f;
 
     /// <summary>Seconds the whole of it takes, once round.</summary>
-    public float LoopSeconds => Said.Sum(line => line.Seconds);
+    public float LoopSeconds { get; } = Said.Sum(line => line.Seconds);
+
+    /// <summary>Whether something said is a line of it.</summary>
+    public bool Has(in SpokenLine spoken)
+    {
+        if (spoken.Story)
+        {
+            foreach (LectureLine line in Said)
+            {
+                if (line.Text == spoken.Text)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 }
 
 /// <summary>One line of a <see cref="LectureDef"/>.</summary>

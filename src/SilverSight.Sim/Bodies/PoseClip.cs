@@ -766,6 +766,9 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
     /// <inheritdoc cref="Sailor"/>
     public static Outfit NavyOfficer { get; } = new("navy_officer", "face_guard_b", "hair_brown", "cap_olive", "smock_plain", "cloth_khaki", "skin", "boot");
 
+    /// <summary>One of the Meridian's recruits (COMMAND, R69): bare-headed and in plain khaki, since the black has to be earned.</summary>
+    public static Outfit Recruit { get; } = ContractorChief with { Name = "recruit", Chest = "smock_plain", Cloth = "cloth_khaki" };
+
     /// <summary>Every outfit.</summary>
     public static IReadOnlyList<Outfit> All { get; } =
     [
@@ -789,6 +792,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         EagletPrisoner, StroudShaded, MeridianShaded, GuestShaded, GuestDarkShaded, GuestRedShaded,
         HelmetGuard, SwordGuard, Yin, Yang, Haoran, BlitzKrieg, IceQueen, Kurayami,
         Sailor, SailorWoman, NavyWatch, NavyOfficer,
+        Recruit,
     ];
 
     /// <summary>The outfit with a name, or the guard's if there is none.</summary>

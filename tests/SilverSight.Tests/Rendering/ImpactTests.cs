@@ -13,6 +13,17 @@ namespace SilverSight.Tests.Rendering;
 /// <summary>What a round throws off whatever it strikes (Gavin, 1 Jan 2027: "small/basic particles for bullet impact ... Water would be a bit different").</summary>
 public sealed class ImpactTests
 {
+    /// <summary>A floor rang like a deck under the boots, and so did a plywood man (R69's review).</summary>
+    [Theory]
+    [InlineData("command_floor", SurfaceKind.Concrete)]
+    [InlineData("clean_floor", SurfaceKind.Concrete)]
+    [InlineData("target_worker", SurfaceKind.Wood)]
+    public void WhatIsNotSteel_DoesNotSoundLikeIt(string texture, SurfaceKind surface)
+    {
+        Assert.Contains(TextureCatalog.All, spec => spec.Name == texture);
+        Assert.Equal(surface, Surfaces.FromTexture(texture));
+    }
+
     [Theory]
     [InlineData("metal_panel", ImpactLook.Sparks)]
     [InlineData("deck_plate", ImpactLook.Sparks)]
@@ -31,6 +42,8 @@ public sealed class ImpactTests
     [InlineData("quarry_ground", ImpactLook.Earth)]
     [InlineData("sandbags", ImpactLook.Earth)]
     [InlineData("hedge", ImpactLook.Leaves)]
+    [InlineData("target_worker", ImpactLook.Splinters)]
+    [InlineData("helmet_rack", ImpactLook.Sparks)]
     [InlineData("seat_blue", ImpactLook.Lint)]
     [InlineData("sea", ImpactLook.Splash)]
     [InlineData("river_shallows", ImpactLook.Splash)]

@@ -401,9 +401,10 @@ public sealed partial class Figures
     /// chest. If even that would kill him, it kills. Who is let off is <see cref="Guards.HeadShotStaggers"/>'s to say.
     /// </param>
     /// <param name="pierces">True for a round that goes through a helmet as if it were not there (<see cref="Weapons.WeaponDefinition.PiercesHelmets"/>).</param>
+    /// <param name="byPlayer">True for the player's own round, which a helmet that rings says in its detail.</param>
     public FigureHit ApplyHit(
         int figure, in BodyHit hit, float damage, Vector3 shotDirection, Vector3 worldPoint, double seconds, List<SimEvent>? events,
-        bool headKills = true, bool headStaggers = false, bool pierces = false)
+        bool headKills = true, bool headStaggers = false, bool pierces = false, bool byPlayer = false)
     {
         FigureState state = _states[figure];
         bool helmet = HelmetCovers(figure, hit);
@@ -412,7 +413,7 @@ public sealed partial class Figures
         {
             if (helmet)
             {
-                events?.Add(new SimEvent(SimEventKind.HelmetRang, figure, worldPoint));
+                events?.Add(new SimEvent(SimEventKind.HelmetRang, figure, worldPoint, Detail: byPlayer ? 1 : 0));
             }
 
             state.HatOn = false;

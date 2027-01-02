@@ -72,19 +72,23 @@ internal abstract class SparrowRun
     {
         get
         {
-            int krieg = Sim.Weapons.SlotOf("krieg"), slot = krieg >= 0 && Sim.Weapons.Slots[krieg].Magazine + Sim.Weapons.Slots[krieg].Reserve > 0 ? krieg : Sim.Weapons.SlotOf("wren9_s");
+            int krieg = Sim.Weapons.SlotOf("krieg"), plain = Sim.Weapons.SlotOf("wren9"), quiet = Sim.Weapons.SlotOf("wren9_s");
+            int slot = Loaded(krieg) ? krieg : Loaded(plain) && !Loaded(quiet) ? plain : quiet;
             if (_rifle is null || slot != _rifleSlot)
             {
                 _rifleSlot = slot;
                 _rifle = new LairFighter(Sim, _skill, _seed + 50u, weapon: slot + 1)
                 {
-                    AfterStep = After, SidestepsWhenStuck = true, EngageMetres = _skill.Name == "average" ? 24f : 40f, AimsAfreshSeconds = 0.5f, PullsTheTrigger = slot != krieg, LeavesAlone = guard => !IsMeridian(guard.Id), HoldsFireWhen = OthersInTheWay, AlsoFights = AtWhatFlies, FightsWhen = HasRounds,
+                    AfterStep = After, SidestepsWhenStuck = true, EngageMetres = _skill.Name == "average" ? 24f : 40f, AimsAfreshSeconds = 0.5f, PullsTheTrigger = slot != krieg, LeavesAlone = guard => !IsMeridian(guard.Id), HoldsFireWhen = OthersInTheWay, AlsoFights = AtWhatFlies, FightsWhen = () => !Dashing && HasRounds(),
                 };
             }
 
             return _rifle;
         }
     }
+
+    /// <summary>True while it runs for somewhere to be behind, and shoots at nobody on the way.</summary>
+    protected bool Dashing { get; set; }
 
     /// <summary>What part of it this is, for the account it gives.</summary>
     protected string Stage { get; private set; } = "the start";
@@ -191,10 +195,12 @@ internal abstract class SparrowRun
         return true;
     }
 
-    private bool HasRounds() => Sim.Weapons.Slots.Any(slot => slot.Definition.Id is "krieg" or "wren9_s" && slot.Magazine + slot.Reserve > 0);
+    protected bool HasRounds() => Sim.Weapons.Slots.Any(slot => slot.Definition.Id is "krieg" or "wren9_s" or "wren9" && slot.Magazine + slot.Reserve > 0);
+
+    private bool Loaded(int slot) => slot >= 0 && Sim.Weapons.Slots[slot].Magazine + Sim.Weapons.Slots[slot].Reserve > 0;
 
     /// <summary>With nothing left to fire, it goes for the nearest rifle lying about: one that is there, or will be again.</summary>
-    private void Fetch()
+    protected void Fetch()
     {
         for (int tries = 0; tries < 4 && !HasRounds() && !Sim.PlayerDead; tries++)
         {
@@ -424,7 +430,7 @@ internal abstract class SparrowRun
     /// <summary>Has the alarms killed when somebody is on the way to a button. One ask at a time, on the wheel, as a person does it.</summary>
     private void StopTheRunner()
     {
-        Favour[] kinds = Built.Def.Mission!.Favours!.Kinds;
+        Favour[] kinds = Built.Def.Mission!.Favours?.Kinds ?? [];
         int which = Array.FindIndex(kinds, kind => kind is Favour.Alarm or Favour.DeadAlarms);
         if (_asking || Frozen || Loud || which < 0 || Sim.FavoursLeft <= 0 || Sim.FavourWait > 0f || Sim.Guards.AlarmOn || Sim.Seconds < _askAgainAt || !Sim.Guards.All.Any(guard => guard.AlarmButton >= 0 && !Sim.Figures.States[guard.Figure].IsDown))
         {

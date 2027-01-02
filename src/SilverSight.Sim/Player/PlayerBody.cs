@@ -31,7 +31,6 @@ public sealed partial class PlayerBody
     public PlayerBody(Level level, Vector3 position, float yaw, PlayerTuning? tuning = null)
     {
         _tuning = tuning ?? PlayerTuning.Default;
-        Height = PreviousHeight = _tuning.StandHeight;
         Yaw = yaw;
         Room = level.FindRoom(position + Vector3.UnitY * 0.1f);
         if (Room >= 0)
@@ -40,8 +39,12 @@ public sealed partial class PlayerBody
             Grounded = true;
         }
 
+        Height = PreviousHeight = HeightAt(level, position.Y);
         Position = PreviousPosition = position;
     }
+
+    /// <summary>How tall the body is when it is put down somewhere: on its feet, or down where the ceiling is too low for that (COMMAND's vents, R69).</summary>
+    private float HeightAt(Level level, float feet) => Room >= 0 && level.Rooms[Room].Top - feet < _tuning.StandHeight ? _tuning.CrouchHeight : _tuning.StandHeight;
 
     /// <summary>How often the body has been stood somewhere else (<see cref="Place"/>): the way between is no fall.</summary>
     public int TimesPlaced { get; private set; }
@@ -58,7 +61,6 @@ public sealed partial class PlayerBody
         Velocity = Vector3.Zero;
         OnLadder = false;
         Swimming = false;
-        Height = PreviousHeight = _tuning.StandHeight;
         Room = level.FindRoom(position + Vector3.UnitY * 0.1f);
         if (Room >= 0)
         {
@@ -66,6 +68,7 @@ public sealed partial class PlayerBody
             Grounded = true;
         }
 
+        Height = PreviousHeight = HeightAt(level, position.Y);
         Position = PreviousPosition = position;
     }
 

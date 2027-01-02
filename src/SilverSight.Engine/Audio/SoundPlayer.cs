@@ -100,41 +100,75 @@ public sealed class SoundPlayer : IDisposable
     {
         CutSpeech();
         Speech = name;
-        float level = Math.Clamp(volume * GainOf(name), 0f, 1f);
-        if (_silent || level <= 0f || !_sounds.TryGetValue(name, out (SoundEffect Clear, SoundEffect Muffled) sound))
-        {
-            return;
-        }
-
-        try
-        {
-            _speech = sound.Clear.CreateInstance();
-            _speech.Volume = level;
-            _speech.Pan = Math.Clamp(pan, -1f, 1f);
-            _speech.Pitch = Math.Clamp(pitch, -1f, 1f);
-            _speech.Play();
-        }
-        catch (Exception error) when (error is InstancePlayLimitException or NoAudioHardwareException or InvalidOperationException)
-        {
-            // Too many at once, or the device went away: drop this one.
-        }
+        _speech = Started(name, volume, pan, pitch);
     }
 
     /// <summary>Stops what <see cref="PlaySpeech"/> started, if it is still going.</summary>
     public void CutSpeech()
     {
+        End(_speech);
+        _speech = null;
+        Speech = null;
+    }
+
+    private SoundEffectInstance? _talk;
+
+    /// <summary>Talk going on in the room, which <see cref="PlaySpeech"/> doesn't stop and <see cref="CutTalk"/> does; null for none. As <see cref="Speech"/>, whether or not it can be heard.</summary>
+    public string? Talk { get; private set; }
+
+    /// <summary>Plays a sound once, as <see cref="PlaySpeech"/> does, but behind it: the radio is heard over it. One at a time.</summary>
+    public void PlayTalk(string name, float volume, float pan = 0f, float pitch = 0f)
+    {
+        CutTalk();
+        Talk = name;
+        _talk = Started(name, volume, pan, pitch);
+    }
+
+    /// <summary>Stops what <see cref="PlayTalk"/> started, if it is still going.</summary>
+    public void CutTalk()
+    {
+        End(_talk);
+        _talk = null;
+        Talk = null;
+    }
+
+    /// <summary>A sound begun in such a way that it can be stopped, or null if it can't be played.</summary>
+    private SoundEffectInstance? Started(string name, float volume, float pan, float pitch)
+    {
+        float level = Math.Clamp(volume * GainOf(name), 0f, 1f);
+        if (_silent || level <= 0f || !_sounds.TryGetValue(name, out (SoundEffect Clear, SoundEffect Muffled) sound))
+        {
+            return null;
+        }
+
+        SoundEffectInstance? started = null;
         try
         {
-            _speech?.Stop();
-            _speech?.Dispose();
+            started = sound.Clear.CreateInstance();
+            started.Volume = level;
+            started.Pan = Math.Clamp(pan, -1f, 1f);
+            started.Pitch = Math.Clamp(pitch, -1f, 1f);
+            started.Play();
+        }
+        catch (Exception error) when (error is InstancePlayLimitException or NoAudioHardwareException or InvalidOperationException)
+        {
+            // Too many at once, or the device went away: drop this one.
+        }
+
+        return started;
+    }
+
+    private static void End(SoundEffectInstance? sound)
+    {
+        try
+        {
+            sound?.Stop();
+            sound?.Dispose();
         }
         catch (Exception error) when (error is NoAudioHardwareException or InvalidOperationException)
         {
             // The device went away: carry on without it.
         }
-
-        _speech = null;
-        Speech = null;
     }
 
     /// <summary>

@@ -22,17 +22,19 @@ public sealed partial class HudRenderer
     };
 
     /// <summary>What is said of something plugged in (CARRIER), after the name of whoever is working through it.</summary>
-    public static string PlugWords(PlugStage stage) => stage switch
+    /// <param name="stage">How it is getting on.</param>
+    /// <param name="underFire">Whether it is a hack to be fought over (COMMAND): being seen is no matter, and leaving is.</param>
+    public static string PlugWords(PlugStage stage, bool underFire) => stage switch
     {
-        PlugStage.Running => ": WORKING. KEEP OUT OF SIGHT",
-        PlugStage.TooFar => ": STAY CLOSER",
+        PlugStage.Running => underFire ? ": COPYING. HOLD THE ROOM" : ": WORKING. KEEP OUT OF SIGHT",
+        PlugStage.TooFar => underFire ? ": GET BACK TO IT" : ": STAY CLOSER",
         PlugStage.Pulled => ": UNPLUGGED",
         _ => string.Empty,
     };
 
     private void DrawPlug(HudCanvas canvas, in HudState state)
     {
-        if (state.Plug is not null && PlugWords(state.PlugStage) is { Length: > 0 } words)
+        if (state.Plug is not null && PlugWords(state.PlugStage, state.PlugUnderFire) is { Length: > 0 } words)
         {
             DrawTask(canvas, state.Plug, words, state.PlugStage != PlugStage.Running, state.PlugProgress, null);
         }

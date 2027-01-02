@@ -164,9 +164,10 @@ public sealed partial class Devices
 
         _playerRoom = player.Room;
         int target = player.Alive ? FindTarget(player) : -1;
-        if (target != _target && _target >= 0 && _level.Def.Devices[_target].Kind != DeviceKind.CardReader)
+        if (target != _target && _target >= 0 && _level.Def.Devices[_target].Kind != DeviceKind.CardReader && _status[_target].Call != PanelCall.Wanted)
         {
-            // Walked away from a short job: it starts again. A reader being decoded keeps its progress.
+            // Walked away from a short job: it starts again. A reader being decoded keeps its progress, and so does a panel somebody
+            // is waiting for: whoever has to turn round and shoot has turned away from it, and has only so long as it is.
             _status[_target].Progress = 0f;
         }
 

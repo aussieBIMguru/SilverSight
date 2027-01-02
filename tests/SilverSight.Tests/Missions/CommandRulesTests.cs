@@ -1,4 +1,6 @@
 using System.Numerics;
+using SilverSight.Game.Audio;
+using SilverSight.Game.Hud;
 using SilverSight.Sim;
 using SilverSight.Sim.Actors;
 using SilverSight.Sim.Core;
@@ -37,6 +39,48 @@ public sealed class CommandRulesTests
         Assert.InRange(said.Count(line => line == "One."), 2, 3);
         Assert.InRange(said.Count(line => line == "Be ready for anything."), 2, 3);
         Assert.False(sim.LectureOver);
+    }
+
+    /// <summary>The trainer talked over Hask for most of the vents, and took the words off the screen (R69's review). The loop keeps its time all the same.</summary>
+    [Fact]
+    public void TheLectureIsNotHeardOverTheRadio_AndKeepsItsTime()
+    {
+        const string long0 = "This is somebody on the radio, with a good deal to say about it.";
+        GameSim sim = GuardWorld.Start(Rooms(new MissionDef("TEST") { Lecture = Lecture, RadioTakesTurns = true, Cues = [new RadioCueDef(long0) { Rooms = ["west"], Voice = "x" }] }), West);
+        Assert.True(GameSim.AirSeconds(long0.Length) > 6f);
+        Assert.True(GuardWorld.RunUntil(sim, () => sim.LectureAt == 2, 6f) > 0f);
+        Assert.InRange(sim.Guards.Spoken.Count, 0, 1);
+        GuardWorld.Run(sim, 12f);
+        Assert.True(sim.Guards.Spoken.Count >= 3);
+    }
+
+    /// <summary>It is talk in a room: nothing stands back for it. And it stops, heard and written, when they are interrupted.</summary>
+    [Fact]
+    public void Interrupted_TheLecturesWordsGoFromTheScreen()
+    {
+        GameSim sim = Listening();
+        HudDirector hud = new();
+        Assert.True(GuardWorld.RunUntil(sim, () => sim.LectureAt == 1, 10f) > 0f);
+        Assert.True(SoundDirector.IsLecture(sim.Level, sim.Guards.Spoken[^1]));
+        Assert.False(SoundDirector.IsLecture(sim.Level, new SpokenLine(0, "Who's there?", Vector3.Zero, Shout: true)));
+        hud.ApplyEvents(sim);
+        Assert.Equal("BE READY FOR ANYTHING.", hud.Build(sim, Vector2.Zero, scoped: false).Subtitle);
+        sim.Guards.Spoken.Clear();
+        sim.Player.Place(sim.Level, new Vector3(14f, 0f, 1.5f), 0f);
+        GuardWorld.Run(sim, 0.1f);
+        sim.Guards.Spoken.Clear();
+        hud.ApplyEvents(sim);
+        Assert.Null(hud.Build(sim, Vector2.Zero, scoped: false).Subtitle);
+    }
+
+    /// <summary>"Keep out of sight", it said, to somebody with eight men coming through the door (R69's review).</summary>
+    [Fact]
+    public void WhatTheBarSays_IsRightForAFight_AndForHiding()
+    {
+        Assert.Contains("KEEP OUT OF SIGHT", HudRenderer.PlugWords(PlugStage.Running, underFire: false));
+        Assert.Contains("HOLD THE ROOM", HudRenderer.PlugWords(PlugStage.Running, underFire: true));
+        Assert.Contains("GET BACK", HudRenderer.PlugWords(PlugStage.TooFar, underFire: true));
+        Assert.Contains("STAY CLOSER", HudRenderer.PlugWords(PlugStage.TooFar, underFire: false));
     }
 
     [Fact]
@@ -129,6 +173,22 @@ public sealed class CommandRulesTests
         sim.Player.Place(level, new Vector3(38f, 0f, 9f), -MathF.PI / 2f);
         GuardWorld.Run(sim, 12f);
         Assert.Equal(GuardMind.HandsUp, sim.Guards.All[0].Mind);
+    }
+
+    /// <summary>Whoever drops in on nine people with guns has a moment before any of them believes it.</summary>
+    [Fact]
+    public void SomebodyStartled_TakesThatMuchLongerToFire()
+    {
+        float FirstShot(float startled)
+        {
+            GameSim sim = GuardWorld.Start(GuardWorld.Hall(b => b.Guard("one", "hall", new Vector3(5f, 0f, 5f), -90f, new GuardDef { StartledSeconds = startled })), new Vector3(16f, 0f, 5f), tuning: GuardTuning.Default);
+            Assert.True(GuardWorld.RunUntil(sim, () => sim.Guards.All[0].HasSpotted, 12f) >= 0f);
+            sim.Events.Clear();
+            return GuardWorld.RunUntil(sim, () => sim.Events.Any(one => one.Kind == SimEventKind.GuardFired), 20f);
+        }
+
+        float usual = FirstShot(0f), startled = FirstShot(2f);
+        Assert.True(usual > 0f && startled >= usual + 1.5f, $"{usual:0.0} s and {startled:0.0} s");
     }
 
     [Theory]

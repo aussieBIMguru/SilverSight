@@ -40,10 +40,10 @@ public static class ImpactLooks
     // and a sandbag is earth where sandstone is not.
     private static readonly (ImpactLook Look, string[] Words)[] Named =
     [
-        (ImpactLook.Shards, ["glass", "window", "screen", "monitors", "crystal", "lamp_", "glow", "phone_box"]),
+        (ImpactLook.Shards, ["glass", "window", "screen", "monitors", "crystal", "lamp_", "glow", "phone_box", "mainframe"]),
         (ImpactLook.Dust, ["sandstone", "limestone", "cobbles", "concrete", "plaster", "brick", "asphalt", "tarmac", "rubble", "rockfall", "wall_stone"]),
         (ImpactLook.Snow, ["snow", "ice_"]),
-        (ImpactLook.Splinters, ["wood", "plank", "board", "timber", "oak", "door_baize", "door_french", "door_ornate", "door_panel", "door_side", "bark", "book", "cabin_", "joinery", "palisade", "painting", "parquet", "wagon", "wheelhouse", "box_files", "beams", "shelf", "toolboard"]),
+        (ImpactLook.Splinters, ["wood", "plywood", "target_worker", "plank", "board", "timber", "oak", "door_baize", "door_french", "door_ornate", "door_panel", "door_side", "bark", "book", "cabin_", "joinery", "palisade", "painting", "parquet", "wagon", "wheelhouse", "box_files", "beams", "shelf", "toolboard"]),
         (ImpactLook.Leaves, ["hedge", "foliage", "fern", "jungle_canopy", "jungle_leaves", "jungle_wall", "leaves", "ivy", "vine", "liana", "palm_", "treeline", "trees", "undergrowth", "thatch", "seedlings", "plant_", "lawn", "shop_flowers"]),
         (ImpactLook.Earth, ["ground", "gravel", "mud", "sand", "jungle_floor", "trench_", "coal", "rail_bed", "cave_floor"]),
         (ImpactLook.Lint, ["carpet", "rug", "cloth_", "coat_", "seat_", "blanket", "awning", "flag_", "hat_", "luggage", "tarp", "camo_net", "van_seat"]),
@@ -52,7 +52,7 @@ public static class ImpactLooks
             "metal", "steel", "iron", "grating", "grate", "plate", "deck_", "pipes", "hull", "container", "crate_", "drum", "hatch", "engine", "missile", "heli_", "plane_skin", "server", "cabinet", "locker", "railing",
             "vent_", "live_rail", "train", "subway_car", "subway_front", "car_", "gun_", "door_metal", "door_blast", "door_barred", "gate_", "tank", "silo", "console", "hold_", "lift", "machine", "crane", "mast", "boiler",
             "lathe", "lever", "monorail", "shed", "van_", "bus_", "cell_bars", "cargo", "fence_wire", "launch_", "tape_drive", "reactor", "avionics", "shield", "brass", "ship_hull", "ship_deck", "ladder", "range_front", "hazard", "lair_car",
-            "haze_grey", "navy_skin", "jet_skin", "flight_deck", "carrier_bulkhead", "carrier_overhead",
+            "haze_grey", "navy_skin", "jet_skin", "flight_deck", "carrier_bulkhead", "carrier_overhead", "helmet_rack",
         ]),
     ];
 

@@ -25,7 +25,7 @@ public static partial class StoryBook
             NotedAt = (0, "The mirrors on the shipping list are all one shape, and none of them is flat."),
         },
         new("FACTORY",
-            "SPARROW went into a works in the Chilean desert with the morning's parts, in a crate. EAGLE went in by the front, after the computer.",
+            "SPARROW went into a works in the Chilean desert with the morning's parts, in a crate. EAGLE went into the building next door, after the computer.",
             "It makes mirrors, and every one of them points at the same place. Nobody there was told where. When the last was finished somebody had the works closed, and everybody in it. We got out as many as we could.",
             "I have the prototype on my bench. It weighs nothing. I know what I think, and I'm not saying it until I'm sure. B.Q.", false,
             "The woman on the telephone is Evelyn Voss. There was a Voss in Calder & Voss. She keeps the Meridian's books, and she meets a supplier in Shanghai on Friday.",
@@ -34,7 +34,17 @@ public static partial class StoryBook
         {
             NotedAt = (0, "The ring in the far hall was eight metres across. The order was for more than one."),
         },
-        .. new CaseWords?[StoryProgress.Missions - 2],
+        new("COMMAND",
+            "EAGLE went through the building next door by its air vents, and came out of one of them on top of a class. SPARROW was next door at the time, and asked for a few things.",
+            "It is a school. They take forty at a time, and teach them to clear a building of the people who work in it. The one they practised on is the works. HASK wants it kept until we can prove the whole of it, in public, and we are nowhere near that.",
+            "I've started on the mainframe. There is a great deal of it, and none of it is labelled. I shall need more biscuits. B.Q.", false,
+            "The plywood was worn. They had been practising on those workers since before most of them were hired.",
+            "A class photograph. Forty of them, smiling. The same wall every year, and never the same faces.",
+            "They took their own things off to put the helmets on, and had to leave them somewhere. O.")
+        {
+            NotedAt = (0, "They had a box to tick for each worker. Somebody had drawn the boxes with a ruler."),
+        },
+        .. new CaseWords?[StoryProgress.Missions - 3],
     ];
 
     private static readonly Lazy<IReadOnlyList<StorySheet>> AllSheetsThree = new(() =>

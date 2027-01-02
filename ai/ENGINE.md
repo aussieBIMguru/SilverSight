@@ -295,6 +295,16 @@ Numbers are first guesses, named at the top of each file. `--bay proving` has ev
 - **A hunt** (`TruceDef.Hunted`): those who work there run for the pads in `MissionDef.FleeTo`, are fired on, and are counted.
 - **A radio cue's order is not the order it is written in.** Two that could be said at the same moment need different `NotBefore` times, or `Follows`.
 
+### As built (R69): COMMAND's rules
+
+- **Favours asked of the player** (`AskedDef`, `GameSim.Asked.cs`): a call, one panel that wakes (`PanelCall`), and so many seconds. One at a time, never across somebody speaking, only while the player stands on its ground (`Box`), and not before `After` and `AfterSeconds`. The work done at its panel is kept. So many may be missed; one more fails the objective, and nothing more is asked. `Until` calls off whatever is out. A door (`UnlockDef.AfterAsk`) or a line (`RadioCueDef.AfterAsk`) can wait for one to be dealt with: give every favour that can't be gone back to such a door.
+- **A crawl** (`CrawlDef`): down whether the key is held or not, no hand for a gun, and what was held comes back after. A body put down anywhere the ceiling is too low to stand starts crouched (`PlayerBody.HeightAt`).
+- **A lecture** (`LectureDef`): lines round and round off the mission's clock, so what the player breaks in on can be known. Its clips are in a voice of their own (`Voices.OfLine`), played so that the radio is heard over them and they can be stopped (`SoundPlayer.PlayTalk`). A line isn't begun while the radio is speaking; the clock goes on.
+- **A line said at once** (`RadioCueDef.AtOnce`): with `CutsIn`, it stops whoever is speaking dead.
+- **Alarms cut for good** (`AlarmsCutDef`), until something that isn't on that wire rings them.
+- **Green recruits:** `GuardDef.Aim` under 1, `YieldsAfter` so many of the others are down, and `StartledSeconds` before the first shot, once.
+- **Squads who run off** (`WalkOffDef.Runs`), and **a copy held under fire** (`PlugDef.UnderFire`).
+
 ## 6. HUD
 
 - Drawn on a fixed low-res canvas over the scene, at full frame rate.

@@ -187,7 +187,7 @@ public sealed partial class GameSim
                 continue;
             }
 
-            if (Mission.StateOf(unlock.After) != ObjectiveState.Done)
+            if (Mission.StateOf(unlock.After) != ObjectiveState.Done || (unlock.AfterAsk is string favour && !AskSettled(favour)))
             {
                 continue;
             }

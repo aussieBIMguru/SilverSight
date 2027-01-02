@@ -504,6 +504,9 @@ public sealed record GuardDef(
     /// </summary>
     public int YieldsAfter { get; init; }
 
+    /// <summary>Seconds it takes him, the first time he fights and no other, to believe it and get his gun up, on top of what it takes anybody (COMMAND's class).</summary>
+    public float StartledSeconds { get; init; }
+
     /// <summary>
     /// Seconds of knowing the player is there after which he breaks off and runs for an alarm button, soldier or not (RESCUE): the time there is to
     /// stop him, and the time he is running. One man goes at a time; if he is stopped, the next. Null for a man who stays and fights.

@@ -170,6 +170,7 @@ public static partial class Voices
         BaseVoice => new VoiceCast("en_US-kristin-medium", 1.2f, 0.88f),
         Factory.ManagerVoice => new VoiceCast("en_US-bryce-medium", 1.04f, 0.98f),
         Factory.EngineerVoice => new VoiceCast("en_US-norman-medium", 0.98f, 1.05f),
+        Command.TrainerVoice => new VoiceCast("en_US-norman-medium", 0.94f, 0.91f),
         VossVoice => new VoiceCast("en_US-kristin-medium", 1.14f, 0.97f),
         EagleVoice or EagleRadio => new VoiceCast("en_US-john-medium", 0.93f, 1.14f),
         SparrowVoice or SparrowRadio or SparrowHushed =>new VoiceCast("en_US-norman-medium", 1.06f, 1.08f),
@@ -228,6 +229,15 @@ public static partial class Voices
 
         FigureDef who = level.Figures[figure].Def;
         return OfFigure(who.Id, who.Outfit, speaker);
+    }
+
+    /// <summary>
+    /// Which voice says one line in a level: the speaker's own, but for a lecture (<see cref="LectureDef"/>), which has one to itself. Whoever
+    /// is giving it shouts like any other guard once he is interrupted.
+    /// </summary>
+    public static string OfLine(Level level, IReadOnlyList<GuardState> guards, in SpokenLine line)
+    {
+        return SoundDirector.IsLecture(level, line) ? Command.TrainerVoice : OfSpeaker(level, guards, line.Guard);
     }
 
     /// <summary>A line's words as part of a file name: small letters and digits, everything else an underscore.</summary>
@@ -409,6 +419,9 @@ public static partial class Voices
         AddHandlerLines(lines, Factory.Build());
         AddHeld(lines, Factory.Build());
         AddOverheard(lines, Factory.Build());
+        AddHandlerLines(lines, Command.Build());
+        AddHeld(lines, Command.Build());
+        lines.AddRange((Command.Build().Mission?.Lecture?.Said ?? []).Select(said => new VoiceLine(Command.TrainerVoice, said.Text, true)));
         AddSmallTalk(lines, Workshop.Build());
 
         // The ending (R36): every line any version of its three scenes can say.

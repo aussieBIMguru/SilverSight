@@ -18,6 +18,9 @@ public sealed class SitePhotoTests
     /// <summary>Act Two's, and its bonus. They were looked for one at a time, mission by mission, and MANSION had none (Gavin, 1 Jan 2027).</summary>
     public static TheoryData<string> ActTwoCases => [.. Cases.ActTwo.Append(Cases.Rescue).Select(entry => entry.Id)];
 
+    /// <summary>Act Three's, as each is built. FACTORY had none until COMMAND was given one.</summary>
+    public static TheoryData<string> ActThreeCases => [.. Cases.ActThree.Where(entry => entry.Level is not null).Select(entry => entry.Id)];
+
     private static string PhotoOf(CaseEntry entry)
     {
         // As the dossier looks it up: a stand-in by its id, a campaign case by its level's one-word name.
@@ -35,9 +38,10 @@ public sealed class SitePhotoTests
     [Theory]
     [MemberData(nameof(DeskCases))]
     [MemberData(nameof(ActTwoCases))]
+    [MemberData(nameof(ActThreeCases))]
     public void EveryCaseOnTheDesk_HasASitePhotograph_ThatIsAPictureOfTheGamesOwnSize(string id)
     {
-        CaseEntry entry = Cases.All(null).Concat(Cases.ActTwo).Append(Cases.Rescue).First(found => found.Id == id);
+        CaseEntry entry = Cases.All(null).Concat(Cases.ActTwo).Append(Cases.Rescue).Concat(Cases.ActThree).First(found => found.Id == id);
         string file = PhotoOf(entry);
         Assert.True(File.Exists(file), $"{entry.Title} has no site photograph: {file}");
 
@@ -55,7 +59,7 @@ public sealed class SitePhotoTests
     [Fact]
     public void NoTwoCasesShareAPhotograph()
     {
-        string[] files = [.. Cases.All(null).Where(entry => !entry.IsToRead).Concat(Cases.ActTwo).Append(Cases.Rescue).DistinctBy(entry => entry.Id).Select(PhotoOf)];
+        string[] files = [.. Cases.All(null).Where(entry => !entry.IsToRead).Concat(Cases.ActTwo).Append(Cases.Rescue).Concat(Cases.ActThree.Where(entry => entry.Level is not null)).DistinctBy(entry => entry.Id).Select(PhotoOf)];
         Assert.Equal(files.Length, files.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.Equal(files.Length, files.Select(file => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)))).Distinct().Count());
     }

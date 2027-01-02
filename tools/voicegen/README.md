@@ -2,7 +2,7 @@
 
 Every line a guard can say, and every radio line, has a clip in `assets/voices`. The game plays the clip if it is there and the old wordless murmur if it is not. A test fails if a line is added without its clip.
 
-**The clips there, 1,333 of them, were made between 23 Dec 2026 and 2 Jan 2027** with Piper and three public-domain voice models, on Gavin's word (D-128, D-129). Who made what, and under which licence, is in `THIRD-PARTY-NOTICES.md` at the top of the repository: keep it current.
+**The clips there, 1,372 of them, were made between 23 Dec 2026 and 2 Jan 2027** with Piper and three public-domain voice models, on Gavin's word (D-128, D-129). Who made what, and under which licence, is in `THIRD-PARTY-NOTICES.md` at the top of the repository: keep it current.
 
 ## Making them
 

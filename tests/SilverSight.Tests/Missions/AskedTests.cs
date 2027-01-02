@@ -68,6 +68,16 @@ public class AskedTests
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("favours"));
     }
 
+    /// <summary>The hall's favour was called seven seconds after the drop, in the thick of it.</summary>
+    [Fact]
+    public void AFavourThatWaitsAWhile_IsNotCalledBefore()
+    {
+        GameSim sim = Hall([Ask("one", Everywhere) with { AfterSeconds = 5f }]);
+        Run(sim, 3f);
+        Assert.Null(sim.Ask);
+        Assert.InRange(RunUntil(sim, () => sim.Ask is not null, 5f), 0.1f, 2.5f);
+    }
+
     /// <summary>Letting go to shoot somebody costs nothing but the time.</summary>
     [Fact]
     public void LettingGoAtThePanel_LosesNoneOfTheWork()
@@ -77,6 +87,48 @@ public class AskedTests
         Run(sim, 0.5f);
         Run(sim, WorkSeconds * 0.5f, Using);
         Assert.Equal(1, sim.AsksDone);
+    }
+
+    /// <summary>Panels are on walls, and whoever is shooting is behind. Turning round to answer them lost the lot (R69's review).</summary>
+    [Fact]
+    public void TurningRoundToShoot_LosesNoneOfTheWorkEither()
+    {
+        GameSim sim = Hall([Ask("one", Everywhere)]);
+        Run(sim, WorkSeconds * 0.7f, Using);
+        Run(sim, 1f / 60f, PlayerCommand.Idle with { LookYaw = MathF.PI });
+        Run(sim, 0.5f);
+        Assert.Empty(sim.Devices.Prompt.Text);
+        Run(sim, 1f / 60f, PlayerCommand.Idle with { LookYaw = MathF.PI });
+        Run(sim, WorkSeconds * 0.5f, Using);
+        Assert.Equal(1, sim.AsksDone);
+    }
+
+    /// <summary>The vents' favour was held up by somebody else's talk, and called once its panel was up a wall behind the player (R69's review).</summary>
+    [Fact]
+    public void WhoeverHasLeftTheGroundBeforeItIsCalled_IsNotAsked_UntilTheyAreBack()
+    {
+        GameSim sim = Hall([Ask("one", Everywhere), Ask("two", [-100f, -100f, 8f, 100f])]);
+        Run(sim, WorkSeconds + 0.3f, Using);
+        Assert.Equal(1, sim.AsksDone);
+        sim.Player.Place(sim.Level, new Vector3(9f, 0f, 5f), 0f);
+        Run(sim, 10f);
+        Assert.Null(sim.Ask);
+        Assert.Equal(AskState.Waiting, sim.Asks[1]);
+        sim.Player.Place(sim.Level, new Vector3(5f, 0f, 5f), 0f);
+        Run(sim, 0.2f);
+        Assert.NotNull(sim.Ask);
+    }
+
+    /// <summary>Nobody goes on asking favours of somebody who has failed at them.</summary>
+    [Fact]
+    public void OnceOneTooManyIsMissed_NothingMoreIsAsked_AndItStaysFailed()
+    {
+        GameSim sim = Hall([Ask("one", Everywhere), Ask("two", Everywhere)], mayMiss: [0]);
+        Run(sim, Seconds + 15f);
+        Assert.Null(sim.Ask);
+        Assert.Equal((AskState.Missed, AskState.Off), (sim.Asks[0], sim.Asks[1]));
+        Assert.Equal(1, sim.AsksMissed);
+        Assert.Equal(ObjectiveState.Failed, sim.Mission.StateOf("favours"));
     }
 
     [Fact]
@@ -137,7 +189,7 @@ public class AskedTests
         Run(sim, 0.3f);
         Assert.Null(sim.Ask);
         Assert.All(sim.Asks, ask => Assert.Equal(AskState.Off, ask));
-        Assert.Equal(0, sim.AsksMissed);
+        Assert.Equal((0, 1), (sim.AsksMissed, sim.AsksLeftUndone));
         Assert.Equal(ObjectiveState.Done, sim.Mission.StateOf("favours"));
     }
 

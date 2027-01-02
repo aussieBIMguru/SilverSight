@@ -406,6 +406,10 @@ public sealed class GuardState
     internal float PauseLeft;
     internal bool FirstShot;
     internal float ReactionDelay;
+
+    /// <summary>Whether he has had his one surprise (<see cref="SilverSight.Sim.World.GuardDef.StartledSeconds"/>).</summary>
+    internal bool WasStartled;
+
     internal bool TriedGun;
 
     /// <summary>His hands are up because the fight is over (a duel's helpers, its man beaten): he does not try his luck, watched or not.</summary>

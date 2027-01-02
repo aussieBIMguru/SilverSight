@@ -92,7 +92,7 @@ public sealed class ArmouryBayTests
     public void EveryWeaponToBeFoundInALevel_IsDrawnAsItself_LyingThereAndInTheHand()
     {
         HashSet<string> inHand = [.. WeaponView.Drawn.Select(weapon => weapon.Id)];
-        string[] bays = [Barracks.Bay, Caves.Bay, Siege.Bay, Streets.Bay, Raid.Bay, Chambers.Bay, Subway.Bay, Trial.Bay, Quarry.Bay, Mansion.Bay, Underworks.Bay, Airport.Bay, SilverSight.Sim.Levels.Plane.Bay, Retreat.Bay, Escape.Bay, Fortress.Bay, Surface.Bay, Haven.Bay, Rescue.Bay, Carrier.Bay, Factory.Bay];
+        string[] bays = [Barracks.Bay, Caves.Bay, Siege.Bay, Streets.Bay, Raid.Bay, Chambers.Bay, Subway.Bay, Trial.Bay, Quarry.Bay, Mansion.Bay, Underworks.Bay, Airport.Bay, SilverSight.Sim.Levels.Plane.Bay, Retreat.Bay, Escape.Bay, Fortress.Bay, Surface.Bay, Haven.Bay, Rescue.Bay, Carrier.Bay, Factory.Bay, Command.Bay];
         foreach (string bay in bays)
         {
             foreach (string id in Bays.BuildRig(bay, RigTime.Day, -1, []).Def.Items.Select(item => item.Weapon).OfType<string>().Distinct())

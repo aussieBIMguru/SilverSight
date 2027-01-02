@@ -32,7 +32,7 @@ public sealed partial class GameSim
 {
     private AskState[]? _asks;
     private int[]? _askPanels;
-    private bool[]? _askDue;
+    private double[]? _askFrom;
     private int _askNow = -1;
     private double _askEnds;
 
@@ -44,6 +44,9 @@ public sealed partial class GameSim
 
     /// <inheritdoc cref="AsksDone"/>
     public int AsksMissed { get; private set; }
+
+    /// <summary>How many were asked, and called off before they were done or too late: it costs nothing, and it isn't a favour done.</summary>
+    public int AsksLeftUndone { get; private set; }
 
     /// <summary>What became of each, in the mission's order. Empty where nothing is asked.</summary>
     public IReadOnlyList<AskState> Asks => _asks ?? [];
@@ -68,13 +71,14 @@ public sealed partial class GameSim
             return;
         }
 
-        if (def.Until is string until && Mission.StateOf(until) == ObjectiveState.Done)
+        // Nobody goes on asking once it is over, nor once one too many has been missed.
+        if ((def.Until is string until && Mission.StateOf(until) == ObjectiveState.Done) || Mission.StateOf(def.Objective) == ObjectiveState.Failed)
         {
             CallOffTheRest(def);
             return;
         }
 
-        NoteWhereAsksAreDue(def);
+        NoteWhenAsksMayBegin(def);
         if (_askNow < 0)
         {
             AskNext(def);
@@ -89,7 +93,8 @@ public sealed partial class GameSim
     private void SetUpAsks(AskedDef def)
     {
         _asks = new AskState[def.Asks.Length];
-        _askDue = new bool[def.Asks.Length];
+        _askFrom = new double[def.Asks.Length];
+        Array.Fill(_askFrom, double.NaN);
         _askPanels = new int[def.Asks.Length];
         for (int i = 0; i < def.Asks.Length; i++)
         {
@@ -102,15 +107,43 @@ public sealed partial class GameSim
         }
     }
 
-    /// <summary>Kept from the moment the player comes by, so that a call held up by somebody else's talk is still made.</summary>
-    private void NoteWhereAsksAreDue(AskedDef def)
+    private void NoteWhenAsksMayBegin(AskedDef def)
     {
         for (int i = 0; i < def.Asks.Length; i++)
         {
-            float[] box = def.Asks[i].Box;
-            _askDue![i] |= _asks![i] == AskState.Waiting && (def.Asks[i].After is not string after || Mission.StateOf(after) == ObjectiveState.Done)
-                && Player.Position.X >= box[0] && Player.Position.Z >= box[1] && Player.Position.X <= box[2] && Player.Position.Z <= box[3];
+            if (double.IsNaN(_askFrom![i]) && (def.Asks[i].After is not string after || Mission.StateOf(after) == ObjectiveState.Done))
+            {
+                _askFrom[i] = Seconds + def.Asks[i].AfterSeconds;
+            }
         }
+    }
+
+    /// <summary>
+    /// The first that may be asked where the player stands now, or −1. Now, and not earlier: a call held up by somebody else's talk was
+    /// made when its panel was rooms behind, and the vents' when it was three metres up a wall (R69's review).
+    /// </summary>
+    private int AskDueHere(AskedDef def)
+    {
+        for (int i = 0; i < def.Asks.Length; i++)
+        {
+            // Not yet a number compares as never.
+            float[] box = def.Asks[i].Box;
+            if (_asks![i] == AskState.Waiting && Seconds >= _askFrom![i]
+                && Player.Position.X >= box[0] && Player.Position.Z >= box[1] && Player.Position.X <= box[2] && Player.Position.Z <= box[3])
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>Whether the favour done at a panel has been dealt with, one way or another: done, missed, or not to be asked.</summary>
+    private bool AskSettled(string panel)
+    {
+        AskDef[] asks = Level.Def.Mission?.Asked?.Asks ?? [];
+        int index = Array.FindIndex(asks, ask => ask.Panel == panel);
+        return index < 0 || (_asks is not null && _asks[index] is not (AskState.Waiting or AskState.Out));
     }
 
     /// <summary>One at a time, and never across somebody who is speaking: the clock starts with the words.</summary>
@@ -121,13 +154,12 @@ public sealed partial class GameSim
             return;
         }
 
-        int next = Array.IndexOf(_askDue!, true);
+        int next = AskDueHere(def);
         if (next < 0)
         {
             return;
         }
 
-        _askDue![next] = false;
         _asks![next] = AskState.Out;
         _askNow = next;
         _askEnds = Seconds + Of(def.Seconds);
@@ -185,6 +217,7 @@ public sealed partial class GameSim
     {
         if (_askNow >= 0)
         {
+            AsksLeftUndone++;
             EndTheAsk(AskState.Off);
         }
 

@@ -35,7 +35,7 @@ public sealed record AskedDef(string Objective, AskDef[] Asks)
 /// <summary>One favour asked of the player (<see cref="AskedDef"/>).</summary>
 /// <param name="Panel">The id of the device it is done at, a <see cref="DeviceKind.Recorder"/>: dead until it is asked for.</param>
 /// <param name="Kind">What it does for whoever asked.</param>
-/// <param name="Box">The ground that brings the call on: least X, least Z, most X, most Z.</param>
+/// <param name="Box">The ground it is asked on, near its panel: least X, least Z, most X, most Z. Whoever has left it by the time the air is clear is not asked.</param>
 public sealed record AskDef(string Panel, Favour Kind, float[] Box)
 {
     /// <summary>What is said in asking.</summary>
@@ -55,4 +55,7 @@ public sealed record AskDef(string Panel, Favour Kind, float[] Box)
 
     /// <summary>The objective that must be done before it is asked; null for none.</summary>
     public string? After { get; init; }
+
+    /// <summary>Seconds after that before standing on <see cref="AskDef.Box"/> counts: nobody asks a favour of somebody who has just landed among ten guns.</summary>
+    public float AfterSeconds { get; init; }
 }

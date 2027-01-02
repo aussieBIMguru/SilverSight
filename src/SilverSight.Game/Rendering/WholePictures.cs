@@ -42,6 +42,7 @@ public static class WholePictures
         """
         ship_sign_ears ship_sign_head ship_sign_quiet ship_sign_water ship_sign_pockets ship_sign_hands ship_sign_drinks ship_sign_crew ship_sign_deck ship_sign_mess
         mirror_face sign_works_name sign_works_goods sign_works_dispatch sign_works_machining sign_works_assembly sign_works_shoes sign_works_menu sign_works_measure sign_works_quiet sign_works_gloves
+        rehearsal_plan target_worker sign_command_rules sign_command_helmets
         aircraft_chart poster_ship plain_plate deck_plan hull_number radar_glow coat_ice face_blitz face_haoran face_ice face_twin helmet_plate armour_blitz mask_kurayami suit_plum tunic_yang tunic_yin wrap_kurayami
         armoured_glass bench_clutter birthday_card biscuit blast_shield blouse_teal blueprint board_body_1 board_body_2 board_face_1 board_face_2
         board_face_3 board_face_4 board_flights_glow board_no_departures boiler_grey brass_bell button_ammo button_armour button_green

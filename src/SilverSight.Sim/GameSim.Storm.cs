@@ -193,7 +193,7 @@ public sealed partial class GameSim
                 continue;
             }
 
-            if ((cue.OnlyAfter is string first && Mission.StateOf(first) != ObjectiveState.Done) || (cue.WhenOnlyTheEndIsLeft && !Mission.OnlyLeft(ObjectiveKind.Taken)))
+            if ((cue.OnlyAfter is string first && Mission.StateOf(first) != ObjectiveState.Done) || (cue.AfterAsk is string favour && !AskSettled(favour)) || (cue.WhenOnlyTheEndIsLeft && !Mission.OnlyLeft(ObjectiveKind.Taken)))
             {
                 continue;
             }
@@ -248,7 +248,9 @@ public sealed partial class GameSim
             }
 
             // Something noticed is put on screen as it stands; anything else is said over the radio.
-            _goesAfter = cue.Follows ? cues[i - 1].Line : null;
+            // (Behind nothing at all is in front of everybody.)
+            _goesAfter = cue.Follows ? cues[i - 1].Line : cue.AtOnce ? string.Empty : null;
+            _cutInAt = cue.AtOnce ? Seconds : _cutInAt;
             _cutsIn = cue.CutsIn ?Mission.RadioPrefix + cue.Line.ToUpperInvariant() : _cutsIn;
             Messages.Add(cue.Seen ? cue.Line.ToUpperInvariant() : (cue.Loudspeaker ? Mission.SpeakerPrefix : Mission.RadioPrefix) + cue.Line.ToUpperInvariant());
 

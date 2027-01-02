@@ -44,6 +44,9 @@ public sealed record UnlockDef(string After, Vector2 Door, float Y)
     /// </summary>
     public string? ShutsBehind { get; init; }
 
+    /// <summary>The panel of a favour (<see cref="AskDef.Panel"/>) that must also be done, missed or not asked at all before the door lets go, or null: there is no way back to it from the far side (COMMAND).</summary>
+    public string? AfterAsk { get; init; }
+
     /// <summary>What the screen's count calls the wait of <see cref="AfterSeconds"/>, in capitals; empty shows no count.</summary>
     public string Label { get; init; } = string.Empty;
 

@@ -298,6 +298,12 @@ public sealed record RadioCueDef(string Line)
     /// <summary>True for somebody who breaks in on the line before it, and doesn't wait for the end of it. For a mission whose radio takes turns.</summary>
     public bool CutsIn { get; init; }
 
+    /// <summary>With <see cref="CutsIn"/>: true for a line that doesn't wait for the sentence either, and stops whoever is speaking dead (COMMAND's, on landing).</summary>
+    public bool AtOnce { get; init; }
+
+    /// <summary>The panel of a favour (<see cref="AskDef.Panel"/>) that must be done, missed or not asked at all before the line can be said, or null.</summary>
+    public string? AfterAsk { get; init; }
+
     /// <summary>
     /// Above 0 for somebody who breaks in on the very line listed before this one: that many seconds after it began, and not at all if it
     /// was never said. MANSION's correction means nothing without the slip it corrects. Give it <see cref="CutsIn"/> as well.

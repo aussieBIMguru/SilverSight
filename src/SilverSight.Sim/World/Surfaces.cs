@@ -30,7 +30,7 @@ public static class Surfaces
     /// <summary>The kind of surface a texture stands for. Anything unrecognised counts as metal: this is a rig.</summary>
     public static SurfaceKind FromTexture(string texture)
     {
-        if (texture.Contains("wood", StringComparison.OrdinalIgnoreCase))
+        if (texture.Contains("wood", StringComparison.OrdinalIgnoreCase) || texture is "target_worker")
         {
             return SurfaceKind.Wood;
         }
@@ -42,7 +42,8 @@ public static class Surfaces
 
         if (texture.Contains("concrete", StringComparison.OrdinalIgnoreCase) ||
             texture.Contains("tiles", StringComparison.OrdinalIgnoreCase) ||
-            texture.Contains("ceiling", StringComparison.OrdinalIgnoreCase))
+            texture.Contains("ceiling", StringComparison.OrdinalIgnoreCase) ||
+            texture is "command_floor" or "clean_floor")
         {
             return SurfaceKind.Concrete;
         }

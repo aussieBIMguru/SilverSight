@@ -809,7 +809,7 @@ public sealed partial class SoundDirector : IDisposable
             }
 
             // The words themselves if there is a clip of them, in his voice; the old murmur if not.
-            string clip = Voices.Name(Voices.OfSpeaker(sim.Level, sim.Guards.All, line.Guard), line.Text);
+            string clip = Voices.Name(Voices.OfLine(sim.Level, sim.Guards.All, line), line.Text);
             string voice = SpokenWords && _player.Has(clip) ? clip : line.Shout ? Sounds.VoiceShout : line.Guard % 2 == 0 ? Sounds.VoiceLow : Sounds.VoiceHigh;
 
             // No two men quite alike, even with the same voice: each a shade higher or lower.
@@ -921,6 +921,7 @@ public sealed partial class SoundDirector : IDisposable
     public void Update(GameSim sim, float frameSeconds)
     {
         UpdateSpeech(frameSeconds);
+        SilenceLecture(sim);
         UpdateRoomSound(sim, frameSeconds);
         UpdateStorm(sim, frameSeconds);
         UpdateLair(sim, frameSeconds);
