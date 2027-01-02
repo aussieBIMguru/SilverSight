@@ -1,0 +1,93 @@
+# R69: COMMAND
+
+*Briefed 2 Jan 2027 · Act Three, mission 3 · Unattended · Status: Building · After [R67](R67_FACTORY.md), FACTORY, whose hour it shares*
+
+**◆** is Gavin's. **◇** is a default he can overrule.
+
+## Goal
+
+Eagle goes through the Meridian's training outpost beside the works: in by the air vents, then loud, doing Sparrow's favours on the way, to the mainframe and out by the front.
+
+## Gavin's brief ◆ (2 Jan 2027, spelling tidied)
+
+> Let's move on to Command. It's a high tech outpost where they're training up new Meridian recruits, kept next to the factory to enable a quick cleanup if needed. We find evidence of this operation during the mission. Hask says this will prove useful if needed in future, once we've got enough to take them down in the public eye, but we're nowhere near that point yet: it has to be irrefutable.
+>
+> We stealth our way initially through the air vent system before dropping down on a training room, where we quip on landing "How about some live combat, boys!", and the action kicks in from there.
+>
+> As we shoot our way through various corridors with guards and cover, and the occasional breakout room or side rooms (sort of like Haven's corridor design to some degree), at times we get requests in from Sparrow for favours, that we need to get to the nearest wall panel to trigger, via hacking them for the favour asked. They generally come at a time when we're not far, and we get about 30 seconds to trigger them. Occasionally we might be under fire during it.
+>
+> Once we get near the mainframe, the loudspeakers blare out about the cleanup operation, and we see guards leaving the facility ahead of us in the next room, and the line with Sparrow comes out. We hack the mainframe, then fight our way out to the front, where the mission ends once we leave and would regroup with Sparrow in the prior mission.
+
+**Agreed before** ◆: the same hour as FACTORY from Eagle's side, ending as Eagle runs out to the jet (D-725); the Meridian's assault is the cover for the mainframe (D-726); Sparrow calls the favours and Eagle carries them out (D-731).
+
+## Where it has to meet FACTORY
+
+FACTORY is built and passed, so COMMAND bends to it.
+
+| FACTORY has | So COMMAND |
+|---|---|
+| Three favours: stop the line, kill the alarms, lights out; all before it goes loud | Sparrow asks for those three and no others, and never after the cleanup begins |
+| Eagle: "Good, because if it wasn't them, it would have been me tripping the alarm with what I'm about to do." | No alarm may have gone by then, though Eagle has been shooting since the training room: Eagle cut them in the vents ◆ |
+| Eagle hears Voss's order and tells Sparrow it "sounded very final", 9 s before Sparrow's "Heads up" | The same lines, word for word, on the way up to the mainframe |
+| "I've got it all, and they know it. I'm coming out by the front. Where are you?" "At the loading doors. Run." | Said on the way out. The last door is the side door Eagle comes out of in FACTORY |
+| Eagle comes out with the Krieg | There is one to pick up before the end |
+| The drone tank was kept for COMMAND | It stands before the mainframe |
+
+## How it runs ◇
+
+| # | Stage | What happens |
+|---|---|---|
+| 1 | **The vents** ◆ | On hands and knees over lit rooms, looking down through grilles: a lecture, a canteen, an armoury. Cut the outpost's alarms at a panel ◆, which teaches the hack; Sparrow's first favour comes here too, in the quiet |
+| 2 | **The training room** ◆ | The grille gives way over a mock-up of a factory floor. "How about some live combat, boys!" |
+| 3 | **The school** | A corridor of cover with classrooms and bunks off it. The evidence is in the briefing room. Hask's line ◆ |
+| 4 | **The offices** | Glass, screens, a breakout room with two ways round. Two or three favours between here and 3, one of them under fire ◆ |
+| 5 | **The gallery** | The loudspeakers ◆; through glass, squads in helmets run for the works ◆; the exchange with Sparrow ◆ |
+| 6 | **The mainframe** ◆ | The drone tank, then a hack held while men come in |
+| 7 | **Out** ◆ | By another way, against whoever stayed, to the front door and daylight |
+
+**The evidence** is the rehearsal itself: what they train on is a copy of the works next door, with the workers drawn as targets. So the player fights through the plan before finding it on paper, and the squads who leave in stage 5 are the class that learnt it.
+
+## Settled questions ◆ (2 Jan 2027)
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Why has no alarm gone, after all that shooting? | **Eagle cuts the alarms** at a panel in the vents, before the drop. The one alarm left is the mainframe's own ◇, which is the one Eagle speaks of in FACTORY; FACTORY stays as it is |
+| 2 | What does a missed favour cost? | Two may be missed on Agent, one on Secret Agent, none on Covert Agent; one more fails the mission |
+| 3 | What do the recruits do? | Armed but green: bullets are allowed, they shoot worse than the guards, and a few throw down their guns. Proper guards come from the corridors |
+| 4 | Attended or unattended? | Unattended, then a hostile review, as FACTORY was |
+
+## Defaults ◇
+
+Every number is a first guess.
+
+- **Favours:** 3, 4 and 5 by clearance; 30 s ◆ to reach a marked panel, and 4 s of holding Use there. Being hit doesn't undo the work; letting go does. The call comes only when a panel is within about 12 s on foot.
+- **No favours of Eagle's own.** Sparrow has hands full.
+- **Objectives:** cut the alarms; do Sparrow's favours; copy the mainframe; get out by the front. From Secret Agent also the evidence of the cleanup, and on Covert Agent the register of recruits. Hask's line is heard at every clearance, since the mock-up is seen at every one.
+- **Guns:** the silenced Wren in the vents, then what they drop.
+- **Armour:** one vest about half-way.
+- **Look:** new, dark and expensive, so that it isn't HAVEN's white nor the works' clean daylight: graphite walls, blue light from screens, glass.
+- **Theme:** Eagle's riff, driving, and a real variant: not HAVEN's, nor FACTORY's press.
+- **Achievements:** a few suggested when it is built, for Gavin to name.
+
+## Phases
+
+| # | Phase | Done when | Status |
+|---|---|---|---|
+| P1 | Favours asked of the player: the call, the marked panel, the clock, the hack, a miss | In a test bay, each rule tested | |
+| P2 | The ground: vents, school, offices, mainframe, way out | Everything can be walked; no route strands anybody | |
+| P3 | People, objectives, radio, the exchange with Sparrow | Plays end to end at each clearance; FACTORY's shared lines checked word for word by a test | |
+| P4 | Look, theme, voices, story page, evidence, achievements | Stills of every room looked at | |
+| P5 | Hostile review, and what it finds mended | Every finding fixed or written down | |
+
+## Done when
+
+- [ ] Every phase is done
+- [ ] 0 warnings, all tests pass
+- [ ] Seen on screen, or listed in the handover as not seen
+- [ ] HANDOVER, DECISIONS and BACKLOG are current
+
+## Progress log
+
+## Feedback
+
+## Result

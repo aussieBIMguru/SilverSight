@@ -88,7 +88,8 @@ Planned 27 Dec 2026 ([`ACT2.md`](ACT2.md), [`ACT2_STORY.md`](ACT2_STORY.md)). Re
 | **[R66](rounds/R66_CARRIER.md)** | CARRIER, Act Three's first mission | Opus | Built and reviewed 1 Jan 2027; played twice ("pretty perfect"), and what Gavin said acted on |
 | **[R67](rounds/R67_FACTORY.md)** | FACTORY, Act Three's second mission | Opus | Built and reviewed 2 Jan 2027, unattended; played by Gavin the same day ("BRILLIANT"), feedback done |
 | **[R68](rounds/R68_ACHIEVEMENTS.md)** | Achievements: Gavin's list, an icon for each, a slip that comes up when one is earned, and a page to read them on | Opus | Started 2 Jan 2027, unattended |
-| R69 on | Act Three's other missions, COMMAND first, each to Gavin's own brief: [`ACT3.md`](ACT3.md) | | |
+| **[R69](rounds/R69_COMMAND.md)** | COMMAND, Act Three's third mission | Opus | Started 2 Jan 2027 to Gavin's own brief, unattended |
+| R70 on | Act Three's other missions, HOTEL first, each to Gavin's own brief: [`ACT3.md`](ACT3.md) | | |
 
 The model is a suggestion: Fable for design-heavy rounds, Opus for the rest. Either can do any of them.
 
