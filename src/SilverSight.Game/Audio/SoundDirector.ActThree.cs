@@ -36,6 +36,18 @@ public sealed partial class SoundDirector
                     Placed(sim, Sounds.RoundTurned, simEvent.Position, SteelMetres);
                     break;
 
+                case SimEventKind.OverloaderSet:
+                    _player.Play(simEvent.Amount > 0f ? Sounds.OverloaderOn : Sounds.OverloaderOff, 0.9f);
+                    break;
+
+                case SimEventKind.WiringBlown:
+                    Placed(sim, Sounds.WiringBlows, simEvent.Position, SteelMetres);
+                    break;
+
+                case SimEventKind.CradleMoved:
+                    _player.Play(simEvent.Amount > 0f ? Sounds.LineStarts : Sounds.CradleStops, LineVolume);
+                    break;
+
                 case SimEventKind.TwinLeapt:
                     Placed(sim, Sounds.TwinLeaps, simEvent.Position, BladeMetres);
                     break;
@@ -131,13 +143,17 @@ public sealed partial class SoundDirector
         _underWater += ((sim.Submerged ? 1f : 0f) - _underWater) * (1f - MathF.Exp(-LoopEase * 3f * frameSeconds));
         _player.SetLoop(Sounds.UnderWater, _underWater * UnderWaterVolume * _duck);
 
-        float near = sim.LineRuns ? BeltShare(sim.MetresToBelt(sim.Player.Eye)) : 0f;
+        // A winch sounds as a belt does, and there are never both (HOTEL's cradle).
+        float near = sim.Cradle == CradleStage.Going ? CradleShare : sim.LineRuns ? BeltShare(sim.MetresToBelt(sim.Player.Eye)) : 0f;
         _belts += (near - _belts) * (1f - MathF.Exp(-LoopEase * frameSeconds));
         _player.SetLoop(Sounds.BeltRuns, _belts * BeltVolume * _duck);
     }
 
     /// <summary>How loud the line stopping and starting is, how loud the belts are beside one, and from how far off they are heard at all, in metres. First guesses.</summary>
     public const float LineVolume = 0.7f, BeltVolume = 0.35f, BeltHeardMetres = 16f;
+
+    /// <summary>How loud the cradle's winch is to somebody in it, as a share of a belt beside one. A first guess.</summary>
+    public const float CradleShare = 0.7f;
 
     private float _belts;
 

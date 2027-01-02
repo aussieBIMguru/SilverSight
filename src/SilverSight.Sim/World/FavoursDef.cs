@@ -33,6 +33,8 @@ public enum Favour
     Line,
     /// <summary>The alarms are dead for a while and nobody knows it: whoever presses one finds out, tries again and gives it up (R67).</summary>
     DeadAlarms,
+    /// <summary>The switchboard in the room blows, and puts down whoever stands beside it (R70).</summary>
+    Switchboard,
 }
 
 /// <summary>
@@ -59,6 +61,9 @@ public sealed record FavoursDef(params Favour[] Kinds)
 
     /// <summary>Where the telephones are that can be rung.</summary>
     public Vector3[] Telephones { get; init; } = [];
+
+    /// <summary>The switchboards that can be blown: one to a room at most, so that there is never a doubt which is meant.</summary>
+    public SwitchboardDef[] Switchboards { get; init; } = [];
 
     /// <summary>Where a fight would be started, or null for nowhere.</summary>
     public Vector3? Front { get; init; }

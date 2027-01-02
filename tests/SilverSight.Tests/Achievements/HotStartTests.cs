@@ -12,7 +12,7 @@ using Xunit.Abstractions;
 
 namespace SilverSight.Tests.Achievements;
 
-/// <summary>HOT START (R68): four of FREIGHTER's guards in the first four seconds (Gavin: "given you get dropped in front of that many"). That it can be done, and that it is counted.</summary>
+/// <summary>HOT START (R68): four of FREIGHTER's guards in the first eight seconds (Gavin: "given you get dropped in front of that many"; it was four seconds, "too short to achieve"). That it can be done, and that it is counted.</summary>
 public sealed class HotStartTests(ITestOutputHelper output)
 {
     private const float Step = 1f / 60f;
@@ -31,7 +31,7 @@ public sealed class HotStartTests(ITestOutputHelper output)
     {
         int target = -1, killed = 0;
         float on = 0f;
-        while (sim.Mission.Stats.Seconds < 8f && !sim.PlayerDead)
+        while (sim.Mission.Stats.Seconds < AchievementWatch.HotStartSeconds + 4f &&!sim.PlayerDead)
         {
             PlayerCommand command = PlayerCommand.Idle;
             if (sim.Seconds >= waits)
@@ -114,7 +114,7 @@ public sealed class HotStartTests(ITestOutputHelper output)
     {
         Level level = FreighterTests.Build();
         GameSim sim = Bays.NewSim(level, Freighter.Bay, Difficulty.Agent);
-        Assert.InRange(Shoot(sim, waits: 3.6f), 0, AchievementWatch.HotStartGuards - 1);
+        Assert.InRange(Shoot(sim, waits: AchievementWatch.HotStartSeconds - 0.4f), 0, AchievementWatch.HotStartGuards - 1);
         Assert.DoesNotContain("freighter.hot", sim.Feats.Earned);
     }
 }

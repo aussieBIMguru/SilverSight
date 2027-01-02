@@ -153,6 +153,7 @@ public sealed partial class Mission
                     AvoidRule.Public => sim.PublicBroken,
                     AvoidRule.WrongFace => sim.WrongFaces > 0,
                     AvoidRule.Tanks => sim.TankBroken,
+                    AvoidRule.Sightings => Sightings > (_rank < objective.Allowed.Length ? objective.Allowed[_rank] : 0),
 
                     // Never broken here: its clock fails it (Mission.Clock.cs).
                     AvoidRule.OutOfTime => false,

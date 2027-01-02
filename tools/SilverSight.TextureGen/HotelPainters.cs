@@ -50,6 +50,41 @@ internal static class HotelPainters
         }).Quantise(Join([hot, paper, edge, rib], [hot.Mixed(paper, 0.35f), hot.Mixed(paper, 0.7f), paper.Mixed(edge, 0.33f), paper.Mixed(edge, 0.66f)]));
     }
 
+    /// <summary>A switchboard: a grey box with its door off, two rows of breakers and a yellow warning. Blown, it is black in the middle and the breakers hang.</summary>
+    public static Canvas Switchboard(bool blown)
+    {
+        Rgba box = C(0x8C9094), light = C(0xB4B8BC), dark = C(0x4A4E54), inside = C(0x26282C), breaker = C(0xD8D4C8), on = C(0x3C9C50), red = C(0xC0382C), yellow = C(0xE8B830), soot = C(0x0C0A0A), ember = C(0xE86A24);
+        Canvas canvas = new Canvas(S, S, box).Panel(0, 0, S, S, box, light, dark).Panel(6, 16, 52, 42, inside, dark, light);
+
+        // The warning: a yellow plate with a black zigzag on it, the sort anybody reads.
+        canvas.Rect(25, 3, 14, 11, yellow);
+        foreach ((int x, int y) in ((int, int)[])[(33, 4), (32, 5), (31, 6), (30, 7), (31, 7), (32, 7), (33, 7), (32, 8), (31, 9), (30, 10), (30, 11)])
+        {
+            canvas.Rect(x, y, 2, 1, soot);
+        }
+
+        for (int row = 0; row < 2; row++)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                int x = 9 + i * 8, y = 20 + row * 19, drop = blown ? (i * 5 + row * 3) % 4 : 0;
+                canvas.Panel(x, y + drop, 6, 14, breaker, light, dark);
+                canvas.Rect(x + 2, y + drop + (blown ? 8 : 3), 2, 4, blown ? red : on);
+            }
+        }
+
+        if (blown)
+        {
+            canvas.Change((x, y, was) =>
+            {
+                float dx = (x - 33f) / 25f, dy = (y - 35f) / 22f, far = MathF.Sqrt(dx * dx + dy * dy) + 0.3f * (Noise.Grain(x / 3, y / 3, S, 7011) - 0.5f);
+                return far < 0.28f && (x + y) % 7 == 0 ? ember : far < 0.5f ? soot : far < 1f ? was.Mixed(soot, 0.65f * (1f - (far - 0.5f) * 2f) + 0.15f) : was;
+            });
+        }
+
+        return canvas.Quantise([box, light, dark, inside, breaker, on, red, yellow, soot, ember, box.Mixed(soot, 0.4f), breaker.Mixed(soot, 0.5f), inside.Mixed(soot, 0.5f)]);
+    }
+
     /// <summary>A banquet cloth: dark red, hanging in folds, with a border of gold keys along the top of it.</summary>
     public static Canvas Cloth()
     {

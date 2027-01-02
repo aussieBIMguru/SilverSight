@@ -73,12 +73,28 @@ public sealed class ArmouryView : IDisposable
         }
 
         _planned = planning && sim.TripPreview(out TripBombState place) ? place : null;
+        _overloader = sim.Overloader;
+    }
+
+    private OverloaderState? _overloader;
+
+    /// <summary>The Overloader on its wall (HOTEL): a box with two prongs and a lamp, amber while it waits and out once it has gone off.</summary>
+    private int DrawOverloader(GraphicsDevice device, WorldEffect world, Level level, LevelState state, in OverloaderState box, double simSeconds)
+    {
+        Vector3 light = LightSampler.At(level, state, box.Position, N.Vector3.Zero, box.Room).ToXna() + new Vector3(0.14f);
+        Matrix placed = Matrix.CreateWorld(box.Position.ToXna(), -box.Normal.ToXna(), Vector3.Up);
+        int triangles = Draw(device, world, _dark, Matrix.CreateScale(0.17f, 0.24f, 0.07f) * placed, light)
+            + Draw(device, world, _steel, Matrix.CreateScale(0.13f, 0.1f, 0.02f) * Matrix.CreateTranslation(0f, -0.04f, 0.04f) * placed, light)
+            + Draw(device, world, _steel, Matrix.CreateScale(0.02f, 0.1f, 0.02f) * Matrix.CreateTranslation(-0.05f, 0.16f, 0f) * placed, light)
+            + Draw(device, world, _steel, Matrix.CreateScale(0.02f, 0.1f, 0.02f) * Matrix.CreateTranslation(0.05f, 0.16f, 0f) * placed, light);
+        bool on = !box.Spent && simSeconds % (ArmBlinkSeconds * 4) < ArmBlinkSeconds * 3;
+        return triangles + Draw(device, world, _steel, Matrix.CreateScale(0.035f) * Matrix.CreateTranslation(0f, 0.07f, 0.04f) * placed, on ? LampArming : light * 0.3f);
     }
 
     /// <summary>Draws them. Returns the triangles drawn.</summary>
     public int Draw(GraphicsDevice device, WorldEffect world, Level level, LevelState state, PortalView inView, Func<int, Fog> fogOf, double simSeconds)
     {
-        if (_bombs.Count + _ropes.Count + _drops.Count == 0 && _planned is null)
+        if (_bombs.Count + _ropes.Count + _drops.Count == 0 && _planned is null && _overloader is null)
         {
             return 0;
         }
@@ -123,6 +139,12 @@ public sealed class ArmouryView : IDisposable
             {
                 triangles += Draw(device, world, _steel, Matrix.CreateScale(0.022f) * Matrix.CreateTranslation(0.055f, 0.03f, 0.035f) * placed, bomb.Armed ? LampLive : LampArming);
             }
+        }
+
+        if (_overloader is OverloaderState box && inView.IsVisible(box.Room))
+        {
+            world.SetFog(fogOf(box.Room));
+            triangles += DrawOverloader(device, world, level, state, box, simSeconds);
         }
 
         // The beams last: they are light, added to what is behind them.

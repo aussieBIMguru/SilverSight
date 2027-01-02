@@ -205,15 +205,19 @@ public sealed partial class GameSim
     public bool RideFacing { get; private set; }
 
     /// <summary>Everyone on duty who is not in the car is out of the mission: the car has left them.</summary>
-    private void LeaveEveryoneBehind()
+    /// <param name="aboveY">Only those whose feet are higher than this: the cradle leaves behind whoever is above it (<see cref="CradleDef"/>).</param>
+    private void LeaveEveryoneBehind(float aboveY = float.NegativeInfinity)
     {
         for (int g = 0; g < Guards.All.Count; g++)
         {
             GuardState guard = Guards.All[g];
             FigureState body = Figures.States[guard.Figure];
-            if (!body.IsDown && !body.Absent && guard.Mind != GuardMind.Reserve && body.Room != _rideCar)
+            if (!body.IsDown && !body.Absent && guard.Mind != GuardMind.Reserve && body.Room != _rideCar && body.Position.Y > aboveY)
             {
                 Guards.CarryAway(g);
+
+                // Out of a car nobody sees them again. From an open cradle the player would, stood at a window like a statue.
+                body.Absent |= !float.IsNegativeInfinity(aboveY);
             }
         }
     }

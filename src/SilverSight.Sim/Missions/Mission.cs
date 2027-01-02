@@ -731,6 +731,7 @@ public sealed partial class Mission
         _alarmWasOn = alarm;
         _ruleChallenged |= sim.Guards.Challenged;
         NoteMade(sim);
+        NoteSightings(sim);
         Stats.HostagesSaved = sim.People.HostagesSafe;
         Stats.HostagesLost = sim.People.HostagesDead;
         if (!Stats.Seen)

@@ -12,6 +12,12 @@ public sealed record CallDef(string[] Rooms)
     /// <summary>Seconds it takes to make. Gavin agreed about three; a first guess all the same.</summary>
     public float Seconds { get; init; } = 3f;
 
+    /// <summary>
+    /// Seconds without a sight of the player after which he gives the call up and goes to look for them instead (HOTEL: "a few seconds to
+    /// dart him or be gone"); 0 for a man who makes it whatever he sees. Seeing them again, he begins again.
+    /// </summary>
+    public float LostSeconds { get; init; }
+
     /// <summary>What he says as he begins, taken in turn.</summary>
     public string[] Lines { get; init; } = [];
 

@@ -357,6 +357,12 @@ public enum SimEventKind
     RoundTurned,
     /// <summary>One of the twins has been hit when it counts. Subject is the figure; Amount how many times that is.</summary>
     TwinCaught,
+    /// <summary>The Overloader has been put on a wall, with Amount 1, or taken off it, with 0.</summary>
+    OverloaderSet,
+    /// <summary>A switchboard or the Overloader has blown. Subject is how many it put down; Amount how far it reaches; Direction out from the wall.</summary>
+    WiringBlown,
+    /// <summary>The cleaners' cradle has set off, with Amount 1, or stopped, with 0.</summary>
+    CradleMoved,
 }
 
 /// <summary>One event.</summary>

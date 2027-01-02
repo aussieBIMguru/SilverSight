@@ -205,6 +205,11 @@ public sealed partial class HudRenderer
             DrawFavours(canvas, state, favours);
         }
 
+        if (state.Overloader is string overloader && state.Screen == HudScreen.None)
+        {
+            DrawOverloader(canvas, overloader, state.OverloaderReady);
+        }
+
         if (state.Partner is not null && state.PartnerDoes != SilverSight.Sim.PartnerDoing.Nothing && state.Screen == HudScreen.None)
         {
             DrawPartner(canvas, state);

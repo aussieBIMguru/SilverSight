@@ -53,6 +53,9 @@ public static partial class Sounds
     /// <summary>The twins (R70): a round turned on a blade; cloth going over in the air; soft shoes on a carpet; both feet and no grace; and a hit that counts.</summary>
     public const string RoundTurned = "round_turned", TwinLeaps = "twin_leaps", TwinLands = "twin_lands", YangLands = "yang_lands", TwinCaught = "twin_caught";
 
+    /// <summary>HOTEL's wiring and its cradle (R70): the Overloader gripping a wall, and let go of it; a board blowing; and the cradle coming up short.</summary>
+    public const string OverloaderOn = "overloader_on", OverloaderOff = "overloader_off", WiringBlows = "wiring_blows", CradleStops = "cradle_stops";
+
     /// <summary>The first three notes of a riff, a quarter of a second to the beat, on a plucked string.</summary>
     private static SfxPreset Tune(string name, IReadOnlyList<(int Note, float At, float For)> riff, Waveform wave) =>
         new(name, [.. riff.Take(3).Select(note => new SynthVoice
@@ -64,6 +67,40 @@ public static partial class Sounds
 
     private static readonly SfxPreset[] ActThree =
     [
+        // Magnets, and then a small rising note: it is waiting.
+        new SfxPreset(OverloaderOn,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 3200f, Volume = 0.6f, Attack = 0.0005f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.01f },
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 210f, Sweep = 0.6f, Volume = 0.6f, Attack = 0.001f, Decay = 0.06f, Sustain = 0f, Hold = 0f, Release = 0.02f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 620f, Sweep = 1.8f, Duty = 0.25f, Volume = 0.16f, Delay = 0.09f, Attack = 0.01f, Decay = 0.22f, Sustain = 0f, Hold = 0f, Release = 0.05f, Lowpass = 2400f },
+        ])
+        { Volume = 0.9f },
+
+        new SfxPreset(OverloaderOff,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 2600f, Volume = 0.5f, Attack = 0.0005f, Decay = 0.03f, Sustain = 0f, Hold = 0f, Release = 0.01f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 880f, Sweep = 0.5f, Duty = 0.25f, Volume = 0.14f, Delay = 0.03f, Attack = 0.005f, Decay = 0.14f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 2200f },
+        ])
+        { Volume = 0.8f },
+
+        // A crack, the mains behind it, and bits still falling.
+        new SfxPreset(WiringBlows,
+        [
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 9000f, Volume = 1f, Attack = 0.0005f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.02f, Drive = 2f },
+            new SynthVoice { Wave = Waveform.Saw, Frequency = 100f, Volume = 0.7f, Attack = 0.001f, Decay = 0.34f, Sustain = 0.1f, Hold = 0.05f, Release = 0.1f, Drive = 2.4f, Lowpass = 1900f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 5200f, Sweep = 0.7f, Volume = 0.35f, Delay = 0.14f, Attack = 0.001f, Decay = 0.05f, Sustain = 0f, Hold = 0f, Release = 0.02f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 4300f, Sweep = 0.7f, Volume = 0.25f, Delay = 0.27f, Attack = 0.001f, Decay = 0.04f, Sustain = 0f, Hold = 0f, Release = 0.02f },
+        ])
+        { Volume = 1.3f, TailSeconds = 0.4f, TailAmount = 0.25f },
+
+        new SfxPreset(CradleStops,
+        [
+            new SynthVoice { Wave = Waveform.Sine, Frequency = 88f, Sweep = 0.6f, Volume = 1f, Attack = 0.001f, Decay = 0.22f, Sustain = 0f, Hold = 0f, Release = 0.08f, Drive = 1.6f },
+            new SynthVoice { Wave = Waveform.Noise, Frequency = 1700f, Volume = 0.5f, Attack = 0.001f, Decay = 0.09f, Sustain = 0f, Hold = 0f, Release = 0.04f, Lowpass = 1300f },
+            new SynthVoice { Wave = Waveform.Square, Frequency = 340f, Sweep = 0.8f, Duty = 0.3f, Volume = 0.16f, Delay = 0.1f, Attack = 0.04f, Decay = 0.4f, Sustain = 0f, Hold = 0f, Release = 0.1f, Lowpass = 1400f },
+        ])
+        { Volume = 1.1f, TailSeconds = 0.3f, TailAmount = 0.2f },
+
         new SfxPreset(RoundTurned,
         [
             new SynthVoice { Wave = Waveform.Noise, Frequency = 10000f, Volume = 0.8f, Attack = 0.0005f, Decay = 0.014f, Sustain = 0f, Hold = 0f, Release = 0.006f },

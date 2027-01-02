@@ -9247,7 +9247,8 @@
         "CarriedBy": null,
         "OnEveryClearance": false,
         "Count": 0,
-        "BackAfterSeconds": 0
+        "BackAfterSeconds": 0,
+        "Upto": null
       },
       {
         "Id": "wing.card.blue",
@@ -9259,7 +9260,8 @@
         "CarriedBy": null,
         "OnEveryClearance": false,
         "Count": 0,
-        "BackAfterSeconds": 0
+        "BackAfterSeconds": 0,
+        "Upto": null
       },
       {
         "Id": "wing.decoder",
@@ -9271,7 +9273,8 @@
         "CarriedBy": null,
         "OnEveryClearance": false,
         "Count": 0,
-        "BackAfterSeconds": 0
+        "BackAfterSeconds": 0,
+        "Upto": null
       },
       {
         "Id": "wing.key.closet",
@@ -9283,7 +9286,8 @@
         "CarriedBy": null,
         "OnEveryClearance": false,
         "Count": 0,
-        "BackAfterSeconds": 0
+        "BackAfterSeconds": 0,
+        "Upto": null
       },
       {
         "Id": "wing.card.amber",
@@ -9295,7 +9299,8 @@
         "CarriedBy": null,
         "OnEveryClearance": false,
         "Count": 0,
-        "BackAfterSeconds": 0
+        "BackAfterSeconds": 0,
+        "Upto": null
       },
       {
         "Id": "wing.card.red",
@@ -9307,7 +9312,8 @@
         "CarriedBy": null,
         "OnEveryClearance": false,
         "Count": 0,
-        "BackAfterSeconds": 0
+        "BackAfterSeconds": 0,
+        "Upto": null
       },
       {
         "Id": "wing.kit.bug",
@@ -9319,7 +9325,8 @@
         "CarriedBy": null,
         "OnEveryClearance": false,
         "Count": 0,
-        "BackAfterSeconds": 0
+        "BackAfterSeconds": 0,
+        "Upto": null
       },
       {
         "Id": "wing.kit.tracker",
@@ -9331,7 +9338,8 @@
         "CarriedBy": null,
         "OnEveryClearance": false,
         "Count": 0,
-        "BackAfterSeconds": 0
+        "BackAfterSeconds": 0,
+        "Upto": null
       },
       {
         "Id": "wing.kit.copier",
@@ -9343,7 +9351,8 @@
         "CarriedBy": null,
         "OnEveryClearance": false,
         "Count": 0,
-        "BackAfterSeconds": 0
+        "BackAfterSeconds": 0,
+        "Upto": null
       },
       {
         "Id": "wing.kit.charge",
@@ -9355,7 +9364,8 @@
         "CarriedBy": null,
         "OnEveryClearance": false,
         "Count": 0,
-        "BackAfterSeconds": 0
+        "BackAfterSeconds": 0,
+        "Upto": null
       },
       {
         "Id": "wing.code.safe",
@@ -9367,7 +9377,8 @@
         "CarriedBy": null,
         "OnEveryClearance": false,
         "Count": 0,
-        "BackAfterSeconds": 0
+        "BackAfterSeconds": 0,
+        "Upto": null
       }
     ],
     "Lasers": [
@@ -9687,6 +9698,9 @@
       "Asked": null,
       "Lecture": null,
       "Crawl": null,
+      "Overloader": null,
+      "Cradle": null,
+      "CoverGap": null,
       "AlarmsCut": null,
       "Truce": null,
       "Scenes": [],

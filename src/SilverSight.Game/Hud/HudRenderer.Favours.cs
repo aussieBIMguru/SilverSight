@@ -54,6 +54,15 @@ public sealed partial class HudRenderer
         }
     }
 
+    /// <summary>The Overloader, under the favours and whichever of them is at work: bright while its button would do something (HOTEL).</summary>
+    private void DrawOverloader(HudCanvas canvas, string line, bool ready)
+    {
+        _text.Clear().Append(line);
+        int x = canvas.Width - Margin - _text.Length * PixelFont.Advance, y = Margin + LinePitch * 2;
+        canvas.Text(_text, x + 1, y + 1, Shadow);
+        canvas.Text(_text, x, y, ready ? GoColour : Ink * 0.6f);
+    }
+
     /// <summary>What a favour at work is called, beside the seconds it has left.</summary>
     private static string RunningName(Favour favour) => favour switch
     {
@@ -175,6 +184,14 @@ public sealed partial class HudRenderer
                 canvas.Rect(x - 7, y + 2, 14, 2, ink);
                 canvas.Rect(x - 1, y + 5, 3, 2, ink);
                 canvas.Line(at + new Vector2(-8f, 7f), at + new Vector2(8f, -7f), 1.5f, ink);
+                break;
+
+            case Favour.Switchboard:
+                // A box on the wall, and what comes out of it.
+                canvas.Ring(at, 8f, 1f, ink * 0.5f);
+                canvas.Line(at + new Vector2(3f, -7f), at + new Vector2(-3f, 1f), 1.5f, ink);
+                canvas.Line(at + new Vector2(-3f, 1f), at + new Vector2(3f, -1f), 1.5f, ink);
+                canvas.Line(at + new Vector2(3f, -1f), at + new Vector2(-3f, 7f), 1.5f, ink);
                 break;
 
             case Favour.Distraction:

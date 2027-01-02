@@ -85,7 +85,7 @@ Haoran in person; the twins again (DEN); any restart part-way.
 | # | Phase | Done when | Status |
 |---|---|---|---|
 | P1 | The twins, in `--bay twins`: the ballroom, both fights, the lights, both themes | A scripted player beats both at every clearance; **Gavin has tried it** | Done; passed by Gavin, 2 Jan 2027 |
-| P2 | Rules: Overloader, the switchboard favour, sightings counted, the cradle, swapping papers | In a bay, tested | |
+| P2 | Rules: Overloader, the switchboard favour, sightings counted, the cradle, swapping papers | In a bay, tested | Done, in `--bay wiring`; the cover gap and `ItemDef.Upto` are tested with the level |
 | P3 | The level: lobby, room, four floors, cradle, ballroom joined on, lobby again | Code can cross it unseen on Covert Agent with no darts | |
 | P4 | People, words, voices, the stealth theme, textures | Plays from door to door | |
 | P5 | Story page, evidence, photograph, case, map | Shows in the dossier | |
@@ -109,6 +109,7 @@ Haoran in person; the twins again (DEN); any restart part-way.
   - The bot once used up all 187 rounds it then had, so the bay gives 247.
 
 - **2 Jan 2027, P1 passed by Gavin,** with three changes, all made (below). The rest goes on unattended.
+- **2 Jan 2027, P2 built.** `--bay wiring` has the Overloader on the floor, a board with a man walking past it, and the cradle. 11 tests. Seen in stills: the box on a wall, the board, the cradle from above and below. Not seen moving, and no sound heard. The tests found that the ride down counted as a fatal fall, and that whoever was left above stood at the window like a statue; both are mended. Swapping the papers needed no new rule.
 
 ## Feedback
 
@@ -120,5 +121,18 @@ Haoran in person; the twins again (DEN); any restart part-way.
 - **No goggles:** gone from the fight, and from what is picked up in the room upstairs, which changes the brief and the settled answers above. A little more light is left in the dark to make up for it. Eagle's lights at each charge stay.
 - **Lines that flow:** each now starts as the clip before it ends (they were a second and a half apart), is broken where a person would break it, and is read with the voice kept up. A test holds the timing to the clips.
 - **Names:** Kurayami is Karasu (D-769); Vyuga stands.
+
+**Gavin, 2 Jan 2027, the achievements ◆, verbatim:**
+
+> BLOOP BLOOP
+> STAY UNDERWATER IN THE POOL UNTIL YOU BEGIN TO RUN OUT OF BREATH
+>
+> ZZZZAP
+> KNOCK OUT A GUARD USING THE OVERLOADER
+>
+> MOVE IT ALONG, LADIES
+> DEFEAT YIN AND YANG IN 3 MINUTES OR LESS
+>
+> Also can we change the achievemnet for freighter to 4 guards in 8 seconds or less, 4 was too short to achieve
 
 ## Result

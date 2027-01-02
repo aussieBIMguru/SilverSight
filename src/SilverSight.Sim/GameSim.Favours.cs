@@ -105,6 +105,7 @@ public sealed partial class GameSim
         Favour.Distraction => "MAKE A NOISE",
         Favour.Line => "STOP THE LINE",
         Favour.DeadAlarms => "JAM THE ALARMS",
+        Favour.Switchboard => "BLOW THE SWITCHBOARD",
         _ => "START A FIGHT",
     };
 
@@ -272,6 +273,9 @@ public sealed partial class GameSim
             case Favour.Fight:
                 at = def.Front ?? at;
                 return def.Front is null ? "THERE'S NOBODY HERE TO FIGHT." : null;
+
+            case Favour.Switchboard:
+                return SwitchboardRefusal(def, eye, forward, out target, out at);
 
             case Favour.Comms:
                 return null;
@@ -442,6 +446,9 @@ public sealed partial class GameSim
 
                 StopLine(LineStoppedSeconds);
                 return true;
+
+            case Favour.Switchboard:
+                return BlowSwitchboard(target);
 
             case Favour.Distraction:
                 return Guards.TurnHeads(at, HeadsTurnedMetres, HeadsTurnedSeconds) > 0;

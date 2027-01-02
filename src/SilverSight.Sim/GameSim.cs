@@ -119,6 +119,16 @@ public sealed partial class GameSim
                 Devices.WithholdItem(drop);
             }
         }
+
+        foreach (ItemDef item in level.Def.Items)
+        {
+            if (item.Upto is string upto && Mission.RankOf(upto) < Mission.RankOf(Difficulty.Name))
+            {
+                Devices.WithholdItem(item.Id);
+            }
+        }
+
+        StepBoardsFirst();
         _footprints = new BodyFootprint[1 + level.Figures.Count];
         Feats = new AchievementWatch(this);
     }
@@ -259,13 +269,14 @@ public sealed partial class GameSim
         // Nor while they are held at gunpoint, or run to a plane (GameSim.Capture.cs, GameSim.Ramp.cs).
         // Nor in a scene played from their own eyes (GameSim.Scenes.cs).
         BeginScenes();
-        PlayerCommand input = PlayerDead || FinaleHolds || Jumping || Boarded || RopingIn || Grappling || InScene || RampStage == RampStage.Running ? PlayerCommand.Idle
+        PlayerCommand input = PlayerDead || FinaleHolds || Jumping || Boarded || RopingIn || Grappling || Cradle == CradleStage.Going || InScene || RampStage == RampStage.Running ? PlayerCommand.Idle
             : Captive ? WalkedTo(Level.Def.Mission!.Capture!.Stand) : TakenBegun ? WalkedIn() : command;
         DeadSeconds = PlayerDead ? DeadSeconds + stepSeconds : 0f;
         ShowInventory = input.IsHeld(CommandButtons.Inventory);
         StepBlasts(input, stepSeconds);
         StepTorch(input);
         StepGoggles(input, stepSeconds);
+        StepOverloader(input);
 
         // At a terminal or a safe the controls go to it, and the body stands still. Whatever is still held
         // on getting up counts for nothing until it has been let go.
@@ -314,7 +325,7 @@ public sealed partial class GameSim
         {
             StepStowed(command, stepSeconds);
         }
-        else if (RopingIn || Grappling)
+        else if (RopingIn || Grappling || Cradle == CradleStage.Going)
         {
             Player.Look(command.LookYaw, command.LookPitch);
         }
@@ -473,6 +484,7 @@ public sealed partial class GameSim
         StepSnatch(stepSeconds);
         StepStandoff(stepSeconds);
         StepMovers(stepSeconds);
+        StepCradle(stepSeconds);
 
         // A weapon left in the level comes to hand; a uniform is on from the moment it is taken.
         while (Devices.WeaponsFound.Count > 0)
@@ -499,8 +511,7 @@ public sealed partial class GameSim
         }
 
         // Where the mission starts you as one of the crowd, that is a disguise too, with nothing to put on.
-        bool passenger = Level.Def.Mission?.PassengerCover == true;
-        Guards.WearsUniform = Devices.HasUniform || passenger;
+        Guards.WearsUniform = Devices.HasUniform || PassesForOneOfThem();
         NoteUniformPutOn();
 
         // Armour picked up is put on at once.
@@ -515,6 +526,7 @@ public sealed partial class GameSim
         bool personTookUse = People.Step(SeenPlayer(), input.IsHeld(CommandButtons.Use) && !deviceTookUse, stepSeconds, Seconds, Tick, Mission, Events, Messages);
         TakeTurnsToSpeak(spokenBefore);
         bool bombTookUse = StepTakeTripBomb(input.IsHeld(CommandButtons.Use), !deviceTookUse && !personTookUse && !ambushTookUse, stepSeconds);
+        bombTookUse |= StepTakeOverloader(usePressed, !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse);
         bool sitTookUse = StepSitting(usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && Devices.Prompt.Text.Length == 0, stepSeconds);
         bool useLeft = usePressed && !deviceTookUse && !personTookUse && !ambushTookUse && !bombTookUse && !sitTookUse && !UseWhatIsAhead();
         useLeft &= !StepGrapple(useLeft && Devices.Prompt.Text.Length == 0, stepSeconds);

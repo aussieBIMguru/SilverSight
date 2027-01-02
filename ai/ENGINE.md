@@ -313,6 +313,14 @@ Numbers are first guesses, named at the top of each file. `--bay proving` has ev
 - **The ballroom** (`Ballroom.Add`) is put into any level at any place, pads, lamps and all. `TwinsBay` has it alone.
 - **Her music** is `SoundDirector.ThemeOfTheTwins`, at the full while either fights.
 
+### As built (R70): HOTEL's other rules, tried in `--bay wiring`
+
+- **The Overloader** (`OverloaderDef`, `GameSim.Overloader.cs`): one box on the Gadget button. Pressed by a wall it is set there, pressed again it goes off from wherever the player is, and Use takes it back. Only going off spends one of its three shocks. It knocks out, and never kills.
+- **Switchboards** (`SwitchboardDef`, `Favour.Switchboard`): the one in the player's room, once each. A board is two props, the second (`.blown`) hidden until then.
+- **Sightings** (`AvoidRule.Sightings`, `Mission.Sightings.cs`): a guard sure of the player counts once, and not again until nobody has seen them for 10 s. `Allowed` forgives so many by clearance. `CallDef.LostSeconds` lets a caller give up when the player is gone.
+- **The cradle** (`CradleDef`, `GameSim.Cradle.cs`): built twice, alike, at the top and where it stops; the lower one is drawn on its way down with the player in it. Whoever is above half way is left behind, and is no longer in the level.
+- **Cover put down and taken up** (`CoverGapDef`): a guest until one objective, an intruder until another, and then a guest again to everybody.
+
 ## 6. HUD
 
 - Drawn on a fixed low-res canvas over the scene, at full frame rate.

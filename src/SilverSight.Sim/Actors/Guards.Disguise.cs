@@ -38,6 +38,9 @@ public sealed partial class Guards
     /// <summary>Ends whatever cover the player has, for the rest of the mission: someone has watched them take a gun out of a suitcase.</summary>
     public void BreakCover() => _coverBroken = _faceKnown = true;
 
+    /// <summary>The player passes for one of the crowd again: nobody who is here has heard of what happened elsewhere (<see cref="CoverGapDef"/>).</summary>
+    public void TakeUpCover() => _coverBroken = _faceKnown = _alarmHasRung = false;
+
     /// <summary>
     /// Before a guard treats a guest or a passenger as an intruder for being where they may not be, he
     /// tells them to go, once, and gives them a few seconds. Returns true if that is what he did

@@ -844,6 +844,8 @@ public static class TextureCatalog
         new("lattice_gold", Tiling.Both, HotelPainters.Lattice),
         new("lantern_red", Tiling.None, HotelPainters.Lantern),
         new("cloth_banquet", Tiling.Across, HotelPainters.Cloth),
+        new("switchboard", Tiling.None, () => HotelPainters.Switchboard(blown: false)),
+        new("switchboard_blown", Tiling.None, () => HotelPainters.Switchboard(blown: true)),
     ];
 }
 

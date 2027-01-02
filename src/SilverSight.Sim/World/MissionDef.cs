@@ -123,6 +123,12 @@ public enum AvoidRule
 
     /// <summary>No tank may be broken (<see cref="TanksDef"/>).</summary>
     Tanks,
+
+    /// <summary>
+    /// Guards may be sure of you no more often than the difficulty allows (<see cref="ObjectiveDef.Allowed"/>; HOTEL). Everyone who is sure
+    /// of you at once is one time, and so is losing them and being seen again before it has all died down.
+    /// </summary>
+    Sightings,
 }
 
 /// <summary>
@@ -656,6 +662,15 @@ public sealed record MissionDef(string Title)
 
     /// <summary>Passages gone along on hands and knees, with no hand for a gun (COMMAND). Null for none.</summary>
     public CrawlDef? Crawl { get; init; }
+
+    /// <summary>A box of tricks for the building's wiring, on the Gadget button (HOTEL). Null for none.</summary>
+    public OverloaderDef? Overloader { get; init; }
+
+    /// <summary>A cleaners' cradle down the outside of the building (HOTEL). Null for none.</summary>
+    public CradleDef? Cradle { get; init; }
+
+    /// <summary>Where <see cref="PassengerCover"/> is put down for the middle of a mission (HOTEL). Null where it holds throughout.</summary>
+    public CoverGapDef? CoverGap { get; init; }
 
     /// <summary>When the alarms stop working for good (COMMAND). Null for never.</summary>
     public AlarmsCutDef? AlarmsCut { get; init; }

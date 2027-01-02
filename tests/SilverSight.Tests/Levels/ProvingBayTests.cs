@@ -33,8 +33,9 @@ public sealed class ProvingBayTests
         Assert.Equal(3, level.Figures.Count(one => one.Def.Guard?.Sword == true));
         Assert.Equal(2, sim.DroneGuns.Count);
 
-        // All but the two that want a line to stop and somebody at a button: those are tried in the bay that has both.
-        Assert.Equal(Enum.GetValues<Favour>().Order(), level.Def.Mission!.Favours!.Kinds.Concat([Favour.Line, Favour.DeadAlarms]).Order());
+        // All but the two that want a line to stop and somebody at a button, and the one that wants a switchboard: each is tried in the bay that has it.
+        Assert.Equal(Enum.GetValues<Favour>().Order(), level.Def.Mission!.Favours!.Kinds.Concat([Favour.Line, Favour.DeadAlarms, Favour.Switchboard]).Order());
+        Assert.Contains(Favour.Switchboard, WiringBay.Build(out _).Mission!.Favours!.Kinds);
         Assert.Superset(new HashSet<Favour> { Favour.Line, Favour.DeadAlarms }, BeltsBay.Build(out _).Mission!.Favours!.Kinds.ToHashSet());
         Assert.Equal(2, level.Props.Count(prop => GameSim.IsLocker(prop.Def)));
     }

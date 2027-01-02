@@ -77,7 +77,8 @@ public sealed partial class GameSim
     {
         GuardState guard = Guards.All[index];
         FigureState body = Figures.States[guard.Figure];
-        return guard.HasSpotted && !guard.Asleep && !guard.Senseless && !body.IsDown && !body.Absent
+        float lost = Level.Def.Mission!.Call!.LostSeconds;
+        return guard.HasSpotted && (lost <= 0f || guard.SeesPlayer || guard.UnseenSeconds < lost) && !guard.Asleep && !guard.Senseless && !body.IsDown && !body.Absent
             && guard.Mind is not (GuardMind.Down or GuardMind.HandsUp or GuardMind.Reserve) && body.Room >= 0 && _callRooms![body.Room];
     }
 

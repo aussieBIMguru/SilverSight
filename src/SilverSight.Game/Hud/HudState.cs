@@ -141,6 +141,12 @@ public readonly record struct HudState
     /// <summary>The favour that is at work and the seconds left of it, or null.</summary>
     public (SilverSight.Sim.World.Favour Kind, float SecondsLeft)? FavourRunning { get; init; }
 
+    /// <summary>What to say of the player's Overloader, or null where they have none (HOTEL); and whether pressing its button now would do something.</summary>
+    public string? Overloader { get; init; }
+
+    /// <inheritdoc cref="Overloader"/>
+    public bool OverloaderReady { get; init; }
+
     /// <summary>The favours on the wheel while it is up, or null; why each can't be done, or null where it can; and which is picked out, or −1.</summary>
     public IReadOnlyList<SilverSight.Sim.World.Favour>? FavourWheel { get; init; }
 
@@ -577,6 +583,17 @@ public sealed class HudDirector
         }
     }
 
+    /// <summary>What the player's Overloader is doing, and how many shocks it has: ready to go on this wall, set and waiting, or gone off and wanting to be fetched (HOTEL).</summary>
+    private static string OverloaderLine(GameSim sim) => (sim.Overloader, sim.ShocksLeft) switch
+    {
+        ({ Spent: false }, _) => "OVERLOADER SET: READY",
+        ({ Spent: true }, > 0) => "OVERLOADER: COLLECT IT",
+        (_, 0) => "OVERLOADER SPENT",
+        (_, 1) => "OVERLOADER 1",
+        (_, 2) => "OVERLOADER 2",
+        _ => "OVERLOADER 3",
+    };
+
     /// <summary>The state to draw now.</summary>
     /// <param name="sim">The sim, read only.</param>
     /// <param name="crosshair">Where the crosshair is, with look the sim hasn't yet taken in.</param>
@@ -588,7 +605,7 @@ public sealed class HudDirector
             : sim.TrayPrompt.Text.Length > 0 ? sim.TrayPrompt : sim.ScanPrompt.Text.Length > 0 ? sim.ScanPrompt : sim.People.Prompt.Text.Length > 0 ? sim.People.Prompt
             : sim.AmbushPrompt.Text.Length > 0 ? sim.AmbushPrompt : sim.RidePrompt.Text.Length > 0 ? sim.RidePrompt
             : sim.JetPrompt.Text.Length > 0 ? sim.JetPrompt
-            : sim.TripPrompt.Text.Length > 0 ? sim.TripPrompt : sim.SitPrompt.Text.Length > 0 ? sim.SitPrompt
+            : sim.TripPrompt.Text.Length > 0 ? sim.TripPrompt : sim.OverloaderPrompt.Text.Length > 0 ? sim.OverloaderPrompt : sim.SitPrompt.Text.Length > 0 ? sim.SitPrompt
             : sim.ButtonPrompt.Text.Length > 0 ? sim.ButtonPrompt
             : sim.ListenPrompt.Text.Length > 0 ? sim.ListenPrompt : sim.GrapplePrompt.Text.Length > 0 ? sim.GrapplePrompt : sim.CarryPrompt;
         HudScreen screen = sim.PlayerDead ? HudScreen.None
@@ -661,6 +678,8 @@ public sealed class HudDirector
             Favours = sim.PlayerDead || sim.FavoursLeft < 0 ? null : sim.FavoursLeft,
             FavourReady = sim.FavourWait <= 0f,
             FavourRunning = sim.PlayerDead ? null : sim.FavourRunning,
+            Overloader = sim.PlayerDead || !sim.HasOverloader ? null : OverloaderLine(sim),
+            OverloaderReady = sim.Overloader is { Spent: false } || sim.OverloaderFits,
             FavourWheel = sim.FavourWheelOpen ? sim.Level.Def.Mission?.Favours?.Kinds : null,
             FavourRefusals = sim.FavourRefusals,
             FavourPicked = sim.FavourPicked,

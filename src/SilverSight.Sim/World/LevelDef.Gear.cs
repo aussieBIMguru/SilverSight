@@ -149,6 +149,9 @@ public sealed record ItemDef(
     /// For guns by a fight that has to be won and can't be left: without one, somebody who had missed too often had nothing left to win it with.
     /// </summary>
     public float BackAfterSeconds { get; init; }
+
+    /// <summary>The highest clearance it is there at, by name ("secret"), or null for all of them (HOTEL's Lullaby).</summary>
+    public string? Upto { get; init; }
 }
 
 /// <summary>The kinds of device: things you use, break, jam or switch (ENGINE §8).</summary>

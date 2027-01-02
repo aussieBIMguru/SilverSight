@@ -17,7 +17,7 @@ public sealed partial class AchievementWatch
     public const int HotStartGuards = 4;
 
     /// <inheritdoc cref="HotStartGuards"/>
-    public const float HotStartSeconds = 4f;
+    public const float HotStartSeconds = 8f;
 
     /// <summary>Where SHIPYARD's first gate is, along the quay, and the health the captain's run may not go under.</summary>
     private const float FirstGateX = 90f, HalfHealth = 50f;

@@ -54,7 +54,7 @@ public static partial class AchievementBook
         One("tower", "panda", "TRASH PANDA", "Open the safe before anybody has seen you or rung for help"),
         One("tower", "switch", "LIGHT SWITCH", "Switch the lasers off"),
 
-        One("freighter", "hot", "HOT START", "Kill four guards in the first four seconds"),
+        One("freighter", "hot", "HOT START", "Kill four guards in the first eight seconds"),
         One("freighter", "thunder", "THUNDERSTRUCK", "Kill a guard out on deck while the thunder rolls"),
         One("freighter", "captain", "CAPTAIN'S RUN", "Reach the bridge without once falling below half health"),
 

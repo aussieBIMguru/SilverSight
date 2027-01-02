@@ -70,6 +70,9 @@ public sealed partial class GamePresenter : IDisposable
     }
 
     private readonly SetPieceView _setPieces;
+    /// <summary>How many strikes' worth of sparks come out of a board as it blows.</summary>
+    private const int WiringSparks = 7;
+
     private readonly ArmouryView _armoury;
     private readonly TrainView _trains;
     private readonly HelicopterView _helicopters;
@@ -199,6 +202,17 @@ public sealed partial class GamePresenter : IDisposable
                 case SimEventKind.RoundTurned:
                     // Sparks off a blade, and nothing for a mark to be left on.
                     _effects.AddImpact(sim.Level, sim.State, simEvent.Position, simEvent.Direction, ImpactLooks.Of(string.Empty, SurfaceKind.Metal), N.Vector3.Distance(simEvent.Position, sim.ViewEye));
+                    break;
+
+                case SimEventKind.WiringBlown:
+                    // The same sparks, several times over, each a little way from the last.
+                    for (int i = 0; i < WiringSparks; i++)
+                    {
+                        (float sin, float cos) = MathF.SinCos(i * MathF.Tau / WiringSparks);
+                        N.Vector3 off = new(simEvent.Direction.Z * sin, cos, simEvent.Direction.X * sin);
+                        _effects.AddImpact(sim.Level, sim.State, simEvent.Position + off * 0.12f, N.Vector3.Normalize(simEvent.Direction + off * 0.5f), ImpactLooks.Of(string.Empty, SurfaceKind.Metal), N.Vector3.Distance(simEvent.Position, sim.ViewEye));
+                    }
+
                     break;
 
                 case SimEventKind.BulletHit:
