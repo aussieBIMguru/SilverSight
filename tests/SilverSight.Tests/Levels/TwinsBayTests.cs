@@ -73,7 +73,7 @@ public sealed class TwinsBayTests(ITestOutputHelper output)
         Level level = Bays.BuildRig(TwinsBay.Bay, RigTime.Night, -1, problems);
         Assert.Empty(problems);
         TwinsDef def = level.Def.Mission!.Twins!;
-        foreach (string pad in (string[])[.. def.Spots, def.YinLands, def.YangLands, def.YinRests, .. def.YinClimbs, .. def.YangClimbs, def.LeavesBy])
+        foreach (string pad in (string[])[.. def.Spots, def.YinLands, def.YinPerforms,def.YangLands, def.YinRests, .. def.YinClimbs, .. def.YangClimbs, def.LeavesBy])
         {
             Assert.True(level.FindPad(pad) is not null, pad);
         }
@@ -82,14 +82,16 @@ public sealed class TwinsBayTests(ITestOutputHelper output)
     [Fact]
     public void EveryClipOfTheirs_CanBeFoundByName() => Assert.All(TwinClips.All, clip => Assert.Same(clip, Poses.Find(clip.Name)));
 
-    /// <remarks>It never takes cover, which anybody would on Covert Agent, where there is no vest: winning there at all is what is asked of it.</remarks>
+    /// <remarks>
+    /// It never takes cover, which anybody would on Covert Agent, where there is no vest: winning there at all is what is asked of it. It wins
+    /// about one in five there (8 and 9 of 40, D-770), which ten runs are too few to tell from none.
+    /// </remarks>
     [Theory]
-    [InlineData("agent", "good", 8)]
-    [InlineData("secret", "good", 5)]
-    [InlineData("covert", "near-perfect", 3)]
-    public void AScriptedPlayer_BeatsBoth(string clearance, string skill, int atLeast)
+    [InlineData("agent", "good", 10, 8)]
+    [InlineData("secret", "good", 10, 5)]
+    [InlineData("covert", "near-perfect", 30, 3)]
+    public void AScriptedPlayer_BeatsBoth(string clearance, string skill, int runs, int atLeast)
     {
-        const int runs = 10;
         int won = 0;
         for (uint seed = 1; seed <= runs; seed++)
         {
@@ -283,6 +285,67 @@ public sealed class TwinsBayTests(ITestOutputHelper output)
         Assert.Equal(TwinsStage.Over, sim.Twins);
         Assert.True(dodged && turned && leapt && landedHard, $"dodged {dodged}, turned {turned}, leapt {leapt}, landed hard {landedHard}");
     }
+
+    /// <summary>Gavin, 2 Jan 2027: "when they jump long distances, have them flip a few times instead, long jumps are unrealistic".</summary>
+    [Fact]
+    public void NobodyJumpsFar_AndYinCrossesTheFloorByHandsprings()
+    {
+        const float furthest = 5.5f;
+        GameSim sim = Bays.NewSim(_level, TwinsBay.Bay, Difficulty.Agent, 2);
+        TwinsBot bot = new(sim, BotSkill.Good, 2);
+        Vector3?[] leftFloorAt = new Vector3?[2];
+        int tumbles = 0, mostFlips = 0, flips = 0;
+        bool tumbling = false;
+        while (sim.Twins != TwinsStage.Over && sim.Seconds < 400.0)
+        {
+            sim.Events.Clear();
+            sim.Step(bot.Next(), Step);
+            sim.Vitals.Heal(1000f);
+            for (int i = 0; i < 2; i++)
+            {
+                TwinState twin = sim.Guards.Twins[i];
+                Vector3 at = sim.Figures.States[sim.Guards.All[twin.Guard].Figure].Position;
+                if (twin.Act == TwinAct.Flying)
+                {
+                    leftFloorAt[i] ??= at;
+                }
+                else if (leftFloorAt[i] is Vector3 from)
+                {
+                    float metres = Vector2.Distance(new Vector2(from.X, from.Z), new Vector2(at.X, at.Z));
+                    Assert.True(metres <= furthest, $"{(twin.IsYang ? "Yang" : "Yin")} jumped {metres:0.0} m in {sim.Twins}.");
+                    leftFloorAt[i] = null;
+                }
+            }
+
+            bool now = sim.Guards.Twins[0].Act == TwinAct.Tumbling;
+            flips = now ? flips + sim.Events.Count(simEvent => simEvent.Kind == SimEventKind.TwinLeapt) : 0;
+            mostFlips = Math.Max(mostFlips, flips);
+            tumbles += now && !tumbling ? 1 : 0;
+            tumbling = now;
+            Assert.NotEqual(TwinAct.Tumbling, sim.Guards.Twins[1].Act);
+        }
+
+        Assert.Equal(TwinsStage.Over, sim.Twins);
+        Assert.True(tumbles >= 3 && mostFlips >= 3, $"{tumbles} runs of handsprings, {mostFlips} in the longest.");
+    }
+
+    /// <summary>Gavin, 2 Jan 2027: "their voice lines also need to flow on from each other more naturally". Each starts as the clip before it ends.</summary>
+    [Fact]
+    public void TheirLines_AreTimedByTheirClips()
+    {
+        string folder = Path.Combine(Path.GetDirectoryName(SilverSight.Game.Art.TextureFiles.FindTexturesFolder()!)!, "voices");
+        TwinsDef def = Ballroom.Twins;
+        foreach (TwinLine line in (TwinLine[])[.. def.Greeting, .. def.Between, .. def.Beaten, .. def.Farewell])
+        {
+            string file = Path.Combine(folder, Voices.Name(line.Yang ? "yg" : "yn", line.Text) + ".wav");
+            Assert.True(SilverSight.Engine.Audio.WavFile.TryRead(file, out short[] samples, out int rate, out string why), $"{line.Text}: {why}");
+            Assert.InRange(line.Seconds - samples.Length / (float)rate, -0.03f, 0.03f);
+        }
+    }
+
+    /// <summary>The dark is one to see in (Gavin, 2 Jan 2027: "we can still just see it, no goggles needed").</summary>
+    [Fact]
+    public void ThereAreNoGoggles() => Assert.Null(_level.Def.Mission!.Goggles);
 
     [Fact]
     public void TheBayForYangAlone_GoesStraightToHer()

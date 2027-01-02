@@ -44,7 +44,6 @@ public static class TwinsBay
 
         b.Mission = new MissionDef("TWINS")
         {
-            Goggles = new GogglesDef(),
             PowerCuts = [Ballroom.Dark],
             Twins = yangAlone ? Ballroom.Twins with { YinYields = true, Greeting = [] } : Ballroom.Twins,
             RadioVoice = Carrier.EagleRadio,

@@ -2,8 +2,9 @@ namespace SilverSight.Sim.World;
 
 /// <summary>A line one of the twins says.</summary>
 /// <param name="Yang">True when it is Yang who says it, false for Yin.</param>
-/// <param name="Text">The words.</param>
-public sealed record TwinLine(bool Yang, string Text);
+/// <param name="Text">The words. Ending in "..." it is the other who finishes them, at once.</param>
+/// <param name="Seconds">How long its clip is (a test holds it to that), so that the next can follow it as people do. 0 goes by the letters.</param>
+public sealed record TwinLine(bool Yang, string Text, float Seconds = 0f);
 
 /// <summary>
 /// Two fights, one after the other, with Haoran's twins (HOTEL, R70): Yin, who gets out of the way of a round by turning over in the air, and
@@ -30,10 +31,13 @@ public sealed record TwinsDef(string Yin, string Yang)
     /// <inheritdoc cref="YinLands"/>
     public string YangLands { get; init; } = string.Empty;
 
+    /// <summary>The id of the pad Yin goes on to by handsprings once she is down, to finish on one knee. Empty for none.</summary>
+    public string YinPerforms { get; init; } = string.Empty;
+
     /// <summary>The id of the pad Yin kneels on, out of the way, while her sister fights.</summary>
     public string YinRests { get; init; } = string.Empty;
 
-    /// <summary>The ids of the pads each goes back up by, in order: the last is where she stands to say goodbye.</summary>
+    /// <summary>The ids of the pads each goes back up by, in order: the first is on the floor and crossed to, the rest are jumped to, and the last is where she stands to say goodbye.</summary>
     public string[] YinClimbs { get; init; } = [];
 
     /// <inheritdoc cref="YinClimbs"/>
@@ -168,7 +172,7 @@ public sealed record TwinsDef(string Yin, string Yang)
     /// <summary>Seconds she fights on after a charge nobody made her pay for, before she comes again.</summary>
     public float AgainSeconds { get; init; } = 6f;
 
-    /// <summary>Seconds between Yang landing and her first move: time to find the goggles. And how much longer for every second a guard at this clearance takes to react.</summary>
+    /// <summary>Seconds between Yang landing and her first move: time for the eyes to get used to the dark. And how much longer for every second a guard at this clearance takes to react.</summary>
     public float BreatherSeconds { get; init; } = 3f;
 
     /// <inheritdoc cref="BreatherSeconds"/>

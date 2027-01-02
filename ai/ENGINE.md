@@ -309,6 +309,7 @@ Numbers are first guesses, named at the top of each file. `--bay proving` has ev
 
 - **Two fights in one room** (`TwinsDef`, `GameSim.Twins.cs`): what is said, who comes down, when it is dark, the climb back and the goodbye, as one line of stages (`TwinsStage`). An objective of kind `Duel` is done when they have gone.
 - **What each does** is hers alone (`Guards.Twins.cs`, `Guards.TwinCharge.cs`, `TwinState`): none of the ordinary guard's mind runs for either, and nothing puts one down. Every round, blow and blade that reaches one goes through `TwinTakes`, which answers struck, missed or turned. Health only brings on the charge; a phase is lost only to a hit while she is open.
+- **How they get about:** running; for Yin a run of handsprings (`TwinAct.Tumbling`) along any clear straight line of 3 m or more, in which she can be hit; and short jumps for heights only. Their lines carry their clips' lengths (`TwinLine.Seconds`), so one sister picks up as the other stops.
 - **The ballroom** (`Ballroom.Add`) is put into any level at any place, pads, lamps and all. `TwinsBay` has it alone.
 - **Her music** is `SoundDirector.ThemeOfTheTwins`, at the full while either fights.
 

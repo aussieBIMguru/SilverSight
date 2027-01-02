@@ -168,8 +168,8 @@ internal static partial class PeoplePainters
     /// <summary>The fur of it. Tiles both ways.</summary>
     public static Canvas FurIce() => new Canvas(64, 64).Paint((x, y) => Fur(x, y)).Quantise(Ramp(FurWhite, 5, 0.7f, 1.1f));
 
-    /// <summary>Kurayami's mask: black lacquer, two slits, and one red line from the brow to the chin. Nobody has seen behind it.</summary>
-    public static Canvas MaskKurayami()
+    /// <summary>Karasu's mask: black lacquer, two slits, and one red line from the brow to the chin. Nobody has seen behind it.</summary>
+    public static Canvas MaskKarasu()
     {
         Rgba lacquer = C(0x1C1A20), shine = C(0x5A5868), red = C(0xB01C24), slit = C(0x050506);
         Canvas canvas = new Canvas(32, 32).Paint((x, y) => lacquer.Scaled(MathF.Abs(x - 15.5f) > 11f ? 0.7f : y < 10 ? 1.5f : 1.15f));
@@ -179,7 +179,7 @@ internal static partial class PeoplePainters
     }
 
     /// <summary>The front of what goes with it: ink blue wrapped across itself, and a red cord.</summary>
-    public static Canvas WrapKurayami()
+    public static Canvas WrapKarasu()
     {
         const int size = 64;
         Rgba edge = Ink.Scaled(1.9f), red = C(0xA01C24);

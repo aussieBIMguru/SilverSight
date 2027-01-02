@@ -5,11 +5,11 @@ namespace SilverSight.Sim.Story;
 //
 // Rules for every word here. Nothing that a mission has still to find out is hinted at before it: not what is
 // being built, nor who the grey-haired man is, nor who is going to be lost. Neither agent is ever "he" or "she"
-// (Gavin may write it; the game doesn't), and nor is Kurayami. A mission's own words go in with its round.
+// (Gavin may write it; the game doesn't), and nor is Karasu. A mission's own words go in with its round.
 public static partial class StoryBook
 {
     /// <summary>The missions that bring something in to this folder: the one whose papers hold the contract, and those the three contract killers are first met in.</summary>
-    private const int ContractFound = 1, BlitzKriegMet = 5, VyugaMet = 6, KurayamiMet = 10;
+    private const int ContractFound = 1, BlitzKriegMet = 5, VyugaMet = 6, KarasuMet = 10;
 
     /// <summary>What Act Three's missions say, in order; null for one not written yet, whose tab stays locked until it is closed.</summary>
     private static readonly CaseWords?[] WrittenThree =
@@ -117,8 +117,8 @@ public static partial class StoryBook
         yield return Wanted("vyuga", "TWO", VyugaMet, "VYUGA",
             "Russian. White fur, red lips. Charming, to begin with.",
             "I have owned that coat. It is not as warm as it looks. O.");
-        yield return Wanted("kurayami", "THREE", KurayamiMet, "KURAYAMI",
-            "Japanese. The name is darkness. Never seen unmasked.",
+        yield return Wanted("karasu", "THREE", KarasuMet, "KARASU",
+            "Japanese. The name is a crow. Never seen unmasked.",
             "We have one photograph. It is of an empty corridor. O.");
     }
 

@@ -759,8 +759,8 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         Build = BodyBuild.Woman, Skirt = SkirtLength.Knee, Legs = "cloth_black", Hair = "hair_all_ice", HairUp = true,
     };
 
-    /// <summary>Kurayami: a black lacquer mask, and ink blue wrapped close, gloves and all. Never a face, and never he or she.</summary>
-    public static Outfit Kurayami { get; } = new("kurayami", "mask_kurayami", "balaclava", null, "wrap_kurayami", "cloth_ink", "cloth_black", "boot") { Nose = "gun_black" };
+    /// <summary>Karasu, which is a crow in Japanese: a black lacquer mask, and ink blue wrapped close, gloves and all. Never a face, and never he or she.</summary>
+    public static Outfit Karasu { get; } = new("karasu", "mask_karasu", "balaclava", null, "wrap_karasu", "cloth_ink", "cloth_black", "boot") { Nose = "gun_black" };
 
     /// <summary>A ship's company (CARRIER, R66): a sailor in a blue shirt with nothing on his head, and a woman of the same; a watchman in a helmet; an officer in khaki.</summary>
     public static Outfit Sailor { get; } = Registry with { Name = "sailor", Hat = null, Legs = "cloth_slate" };
@@ -798,7 +798,7 @@ public sealed record Outfit(string Name, string Face, string Head, string? Hat, 
         NightGuard, Hazmat,
         PembertonMended, SparrowShaded, Eaglet, Newsreader, CouncillorByDay,
         EagletPrisoner, StroudShaded, MeridianShaded, GuestShaded, GuestDarkShaded, GuestRedShaded,
-        HelmetGuard, SwordGuard, Yin, Yang, Haoran, BlitzKrieg, Vyuga, Kurayami,
+        HelmetGuard, SwordGuard, Yin, Yang, Haoran, BlitzKrieg, Vyuga, Karasu,
         Sailor, SailorWoman, NavyWatch, NavyOfficer,
         Recruit,
     ];

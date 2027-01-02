@@ -187,7 +187,7 @@ public sealed class ActThreeDeskTests : IDisposable
         string[] aboutThem = [.. new[] { Factory.Build().Mission!, Command.Build().Mission! }.SelectMany(mission => mission.Briefing.Concat(mission.Notes.Select(note => note.Text)).Concat(mission.Cues.Select(cue => cue.Line)))
             .Where(text => Regex.IsMatch(text, "(?i)eagle|sparrow"))];
         Assert.All(aboutThem, text => Assert.DoesNotMatch(@"(?i)\b(he|she|him|her|his|hers)\b", text));
-        foreach (string text in new[] { StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.sparrow"), StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.eagle"), StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.wanted.kurayami") }
+        foreach (string text in new[] { StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.sparrow"), StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.eagle"), StoryBook.SheetsOf(3).Single(sheet => sheet.Id == "act3.wanted.karasu") }
             .SelectMany(sheet => sheet.Texts).Select(text => text.Text).Concat(carrier.Briefing).Concat(carrier.Notes.Select(note => note.Text)).Concat(carrier.Cues.Select(cue => cue.Line)))
         {
             Assert.DoesNotMatch(@"(?i)\b(he|she|him|her|his|hers)\b", text);
@@ -201,7 +201,7 @@ public sealed class ActThreeDeskTests : IDisposable
         Assert.Contains("A councillor", start, StringComparison.Ordinal);
 
         // Nothing of what the act is about, who is met in it, or who is lost.
-        foreach (string later in (string[])["Helios", "Eye of Ra", "station", "mirror", "laser", "space", "grey-haired", "Yin", "Yang", "Haoran", "Blitz", "Vyuga", "Kurayami", "contract", "killer", "We have a jet"])
+        foreach (string later in (string[])["Helios", "Eye of Ra", "station", "mirror", "laser", "space", "grey-haired", "Yin", "Yang", "Haoran", "Blitz", "Vyuga", "Karasu", "contract", "killer", "We have a jet"])
         {
             Assert.DoesNotContain(later, start, StringComparison.OrdinalIgnoreCase);
         }
@@ -218,7 +218,7 @@ public sealed class ActThreeDeskTests : IDisposable
     [Theory]
     [InlineData("blitzkrieg", "BLITZKRIEG", 5)]
     [InlineData("vyuga", "VYUGA", 6)]
-    [InlineData("kurayami", "KURAYAMI", 10)]
+    [InlineData("karasu", "KARASU", 10)]
     public void AKiller_IsATabThenAnOutlineThenAFace(string id, string name, int met)
     {
         StoryPage Page(int closed) => StoryBook.Pages(StoryProgress.Through(closed, false), 3).Single(page => page.Id == "act3.wanted." + id);

@@ -47,7 +47,7 @@ public sealed partial class GameSim
 
     private int _twinLine, _yinClimb, _yangClimb;
     private double _twinLineAt, _twinsWaitTo, _lightsOffAt = double.MaxValue;
-    private bool _twinsSetUp, _yinHinted, _yangHinted;
+    private bool _twinsSetUp, _yinPerformed, _yinHinted, _yangHinted;
     private bool[] _twinRooms = [];
 
     /// <summary>Where the meeting with the twins has got to.</summary>
@@ -80,8 +80,14 @@ public sealed partial class GameSim
                 break;
 
             case TwinsStage.Greeting when TwinLinesDone(def.Greeting):
-                Guards.LeapTwin(yin, TwinPad(def.YinLands), flips: true, YinDropLift, YinDropSeconds, TwinClips.HeroLanding, hard: false, Events);
+                Guards.LeapTwin(yin, TwinPad(def.YinLands), flips: true, YinDropLift, YinDropSeconds, def.YinPerforms.Length > 0 ? TwinClips.LightLanding : TwinClips.HeroLanding, hard: false, Events);
                 Twins = TwinsStage.YinComes;
+                break;
+
+            case TwinsStage.YinComes when yin.Act == TwinAct.Watching && !_yinPerformed && def.YinPerforms.Length > 0:
+                // Whoever stands in the way of it doesn't get to see it.
+                _yinPerformed = true;
+                Guards.TumbleTwin(yin, TwinPad(def.YinPerforms), TwinClips.HeroLanding);
                 break;
 
             case TwinsStage.YinComes when yin.Act == TwinAct.Watching && def.YinYields:
@@ -113,7 +119,7 @@ public sealed partial class GameSim
             case TwinsStage.YangComes when yang.Act == TwinAct.Watching:
                 if (_twinsWaitTo == 0.0)
                 {
-                    // Down, up, and then the dark; and time for whoever has the goggles to find them.
+                    // Down, up, and then the dark; and time for eyes to get used to it.
                     _twinsWaitTo = Seconds + def.BreatherSeconds + Guards.Tuning.ReactionSeconds * def.BreatherPerReaction;
                     SetPower(def.Cut, on: false);
                     SayOverRadio(def.DarkRadio);
@@ -221,14 +227,14 @@ public sealed partial class GameSim
         int guard = Guards.Twins[line.Yang ? 1 : 0].Guard;
         Guards.Spoken.Add(new SpokenLine(guard, line.Text, Guards.EyeOf(guard), Shout: false, Story: true));
 
-        // A line that trails off is picked up at once by the other.
+        // A line that trails off is picked up at once by the other; after any other there is a breath.
         bool broken = line.Text.EndsWith("...", StringComparison.Ordinal);
-        _twinLineAt = Seconds + AirSeconds(line.Text.Length) - (broken ? TwinPickUpSeconds : 0f);
+        _twinLineAt = Seconds + (line.Seconds > 0f ? line.Seconds : AirSeconds(line.Text.Length)) + (broken ? TwinPickUpSeconds : TwinBreathSeconds);
         return false;
     }
 
-    /// <summary>How much sooner than usual one sister takes up what the other has left off, in seconds. A first guess.</summary>
-    private const float TwinPickUpSeconds = 0.5f;
+    /// <summary>Seconds between one sister leaving off in the middle of a sentence and the other finishing it, and between one sentence and the next. First guesses.</summary>
+    public const float TwinPickUpSeconds = 0.02f, TwinBreathSeconds = 0.35f;
 
     private bool ClimbBack(TwinState twin, string[] pads, ref int next)
     {
@@ -242,8 +248,15 @@ public sealed partial class GameSim
             return true;
         }
 
-        // The first is from wherever she was beaten, which may be the far end of the room.
+        // The first is from wherever she was beaten, which may be the far end of the room: over the floor, and not through the air.
         Vector3 to = TwinPad(pads[next]);
+        if (next == 0)
+        {
+            next++;
+            Guards.CrossTwin(twin, to);
+            return false;
+        }
+
         float seconds = MathF.Max(ClimbSeconds, Vector3.Distance(Guards.EyeOf(twin.Guard), to) / ClimbSpeed);
         Guards.LeapTwin(twin, to, flips: !twin.IsYang || next == pads.Length - 1, ClimbLift, seconds, TwinClips.LightLanding, hard: false, Events);
         next++;

@@ -84,7 +84,7 @@ Haoran in person; the twins again (DEN); any restart part-way.
 
 | # | Phase | Done when | Status |
 |---|---|---|---|
-| P1 | The twins, in `--bay twins`: the ballroom, both fights, the lights, both themes | A scripted player beats both at every clearance; **Gavin has tried it** | Built; Gavin to try |
+| P1 | The twins, in `--bay twins`: the ballroom, both fights, the lights, both themes | A scripted player beats both at every clearance; **Gavin has tried it** | Done; passed by Gavin, 2 Jan 2027 |
 | P2 | Rules: Overloader, the switchboard favour, sightings counted, the cradle, swapping papers | In a bay, tested | |
 | P3 | The level: lobby, room, four floors, cradle, ballroom joined on, lobby again | Code can cross it unseen on Covert Agent with no darts | |
 | P4 | People, words, voices, the stealth theme, textures | Plays from door to door | |
@@ -108,6 +108,17 @@ Haoran in person; the twins again (DEN); any restart part-way.
   - *Not seen or heard:* any of it moving, and every sound, voice and both themes.
   - The bot once used up all 187 rounds it then had, so the bay gives 247.
 
+- **2 Jan 2027, P1 passed by Gavin,** with three changes, all made (below). The rest goes on unattended.
+
 ## Feedback
+
+**Gavin, 2 Jan 2027, after playing the twins:**
+
+> hell yes. The only things id change are; when they jump long distances, have then flip a few times instead, long jumps are nunrealistic. They can be farily quick, vaulted back handstand flips etc. In addition, i think we can do yang with the lights out, we can still just see it, no goggles needed. Their voice lines also need to flow on from each other more naturally. RE your other queries Karasu and Vyuga are the go. The music was all brilliant and the voices sound about right as well.
+
+- **Flips for long jumps:** Yin crosses the floor by a run of back handsprings, about one every two metres and half a second each, where nothing is in the way; otherwise she runs. She drops short from the balcony and flips on to the middle of the hall. Both go back up by the stage and the lantern post in short hops. A test holds every jump to 5.5 m.
+- **No goggles:** gone from the fight, and from what is picked up in the room upstairs, which changes the brief and the settled answers above. A little more light is left in the dark to make up for it. Eagle's lights at each charge stay.
+- **Lines that flow:** each now starts as the clip before it ends (they were a second and a half apart), is broken where a person would break it, and is read with the voice kept up. A test holds the timing to the clips.
+- **Names:** Kurayami is Karasu (D-769); Vyuga stands.
 
 ## Result

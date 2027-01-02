@@ -280,6 +280,10 @@ public static partial class Voices
         "Mother fu..." => "Mother fuh.",
         "Damnit..." => "Damn it.",
         "I'm... dying..." => "I'm. Dying.",
+
+        // Left for somebody else to finish: a comma keeps the voice up, where a stop would drop it.
+        _ when text.StartsWith("...", StringComparison.Ordinal) => SpokenAs(text[3..]),
+        _ when text.EndsWith("...", StringComparison.Ordinal) => text[..^3] + ",",
         _ => text,
     };
 

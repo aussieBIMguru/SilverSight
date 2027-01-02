@@ -86,7 +86,7 @@ Agreed as a base ◆ (1 Jan 2027, D-649). Each is still briefed by Gavin, with a
 | 7 CANYON | Grapples, and the test beam crossing the canyon | **BlitzKrieg**, finished here |
 | 8 RIVER | The Registry is raided. Darts only; Quill and Pemberton leave by boat, and Hask stays | The police and the army, who mustn't be killed |
 | 9 DEPTHS | The harpoon gun, and short swims between cut-off sections. The Meridian's long table, which was here all along ◆ (D-693). Hask found, then lost | The sea |
-| 10 TEMPLE | Near silence: the radio is dead and there are no favours ◆ | **Kurayami**: a hunt, each of them stalking the other ◆ (D-762, below). Sparrow wins the katana |
+| 10 TEMPLE | Near silence: the radio is dead and there are no favours ◆ | **Karasu**: a hunt, each of them stalking the other ◆ (D-762, below). Sparrow wins the katana |
 | 11 CASTLE | Rooftops, swordsmen, grapples, and the way to the data centre | The Meridian's sword guards |
 
 ### New people ◆ (1 Jan 2027, D-650)
@@ -98,7 +98,7 @@ Agreed as a base ◆ (1 Jan 2027, D-649). Each is still briefed by Gavin, with a
 | **Haoran** | The kingpin of DEN. Sold the Meridian parts and launch time, and was never paid; hence the grudge and the shuttle |
 | **BlitzKrieg** | A German contract killer of the old school: a large, burly, heavily armoured mammoth of a man who solves problems with his fists and heavy weaponry. Espionage is overrated. If half the building is gone, you know he was in your building (D-679). Nothing from the war in his look |
 | **Vyuga** | A Russian contract killer, a woman; the name means a snowstorm (вьюга). She was Ice Queen until 2 Jan 2027 (D-765); cool, amused, flirtatious in talk. CASINO, then BREAKOUT in the Siberian snow, where the player finishes her or lets her go |
-| **Kurayami** | A Japanese contract killer; the name means darkness. Masked, face never seen, never "he" or "she": Sparrow's mirror image |
+| **Karasu** | A Japanese contract killer; the name means a crow, among the birds. Kurayami until 2 Jan 2027 (D-769). Masked, face never seen, never "he" or "she": Sparrow's mirror image |
 
 The last three were hired by the Meridian after CARRIER, so bullets are allowed on them.
 
@@ -132,22 +132,20 @@ Given ahead of the mission's own brief. His notes, as he sent them:
 
 To settle when it is briefed: how a grapple is used under fire, whether the kick is the player's own button or a scene, and what warns of a mortar round and of the beam (a first thought: a mark on the ground, and a sound).
 
-### Kurayami in TEMPLE ◆ (Gavin, 2 Jan 2027, D-762)
+### Karasu in TEMPLE ◆ (Gavin, 2 Jan 2027, D-762)
 
-Given ahead of the mission's own brief, "to avoid copying yang as a darkness theme battle". Yang owns the dark hall, the goggles and the straight charge; Kurayami has none of them. His notes, as he sent them:
+Given ahead of the mission's own brief, "to avoid copying yang as a darkness theme battle". Yang owns the dark hall and the straight charge; Karasu has neither. His notes, as he sent them:
 
 - **Tone and setup:** near-total silence. Straight after Hask's death in DEPTHS the radio stays completely dead: no quips from Quill, no guidance from Marsh, and no favours.
 - **The arena:** an interior shrine or courtyard of several rooms, with sliding paper screens (shoji), wooden pillars, raised walkways and low lantern light. Sightlines break easily, and footsteps on gravel or on wood matter.
-- **Cat and mouse:** not a standard duel. Kurayami is an active stealth hunter with Sparrow's own playbook:
+- **Cat and mouse:** not a standard duel. Karasu is an active stealth hunter with Sparrow's own playbook:
   - **Breaks line of sight:** smoke bombs and pillars, to vanish after striking or being spotted.
   - **Flanks and baits:** circles behind cover for silent backstabs, where sword guards charge head-on; throwing stars to pin the player down or bait them into moving.
   - **Punishes noise:** sprinting, or a shot that misses, brings an ambush at once. Patience and position win it.
-- **How you win:** out-stealth your mirror image. Throwing stars, sleeper darts or distractions in the surroundings break the ambush, and clean counter-hits follow until Kurayami falls.
-- **Reward:** Sparrow claims Kurayami's katana: silent backstabs and sword blocks for the rest of the act.
+- **How you win:** out-stealth your mirror image. Throwing stars, sleeper darts or distractions in the surroundings break the ambush, and clean counter-hits follow until Karasu falls.
+- **Reward:** Sparrow claims Karasu's katana: silent backstabs and sword blocks for the rest of the act.
 
-**The name is open** (Gavin, 2 Jan 2027: "maybe we rename" to join the birds): **Karasu**, a crow, or **Kurotaka**, a black hawk. Karasu is suggested ◇: short, black, and a mimic. Kurayami stands, here and in the code, until Gavin picks.
-
-To settle when it is briefed: whether Kurayami dies, and that the radio comes back with Marsh on it only after TEMPLE.
+To settle when it is briefed: whether Karasu dies, and that the radio comes back with Marsh on it only after TEMPLE.
 
 ### The story: agreed and suggested
 

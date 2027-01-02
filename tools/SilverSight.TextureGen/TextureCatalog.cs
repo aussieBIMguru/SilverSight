@@ -769,8 +769,8 @@ public static class TextureCatalog
         new("hair_all_ice", Tiling.Both, PeoplePainters.HairAllIce),
         new("coat_ice", Tiling.None, PeoplePainters.CoatIce),
         new("fur_ice", Tiling.Both, PeoplePainters.FurIce),
-        new("mask_kurayami", Tiling.None, PeoplePainters.MaskKurayami),
-        new("wrap_kurayami", Tiling.None, PeoplePainters.WrapKurayami),
+        new("mask_karasu", Tiling.None, PeoplePainters.MaskKarasu),
+        new("wrap_karasu", Tiling.None, PeoplePainters.WrapKarasu),
         new("cloth_ink", Tiling.Both, PeoplePainters.ClothInk),
 
         // CARRIER (R66)

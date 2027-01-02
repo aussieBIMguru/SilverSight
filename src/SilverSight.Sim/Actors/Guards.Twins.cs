@@ -18,11 +18,8 @@ public sealed partial class Guards
     /// <summary>How near the player a place may be and still be gone to, in metres; and how far off Yang has to be to come.</summary>
     public const float TwinKeepsOffMetres = 5f, YangRunMetres = 5f;
 
-    /// <summary>How often Yin goes to a place by way of the air, when she might have run. A first guess.</summary>
-    public const float LeapChance = 0.45f;
-
-    /// <summary>Metres a second of a leap across the floor, the least seconds one takes, and how high it goes for every metre of it.</summary>
-    private const float LeapSpeed = 7.5f, LeastLeapSeconds = 0.55f, LeapLift = 0.14f;
+    /// <summary>How often Yin goes to a place head over heels, when she might have run. A first guess.</summary>
+    public const float TumbleChance = 0.55f;
 
     /// <summary>How fast they turn, in degrees a second; and the longest they look for a shot from one place, in seconds.</summary>
     private const float TwinTurnDegrees = 620f, TwinLooksSeconds = 0.9f;
@@ -84,30 +81,6 @@ public sealed partial class Guards
         twin.EvadeAt = _now;
         _twinQuipAt = _now + _twinsDef!.QuipEverySeconds * 0.5f;
         DecideTwin(twin);
-    }
-
-    /// <summary>Sends her through the air to a place.</summary>
-    /// <param name="twin">Which.</param>
-    /// <param name="to">Where.</param>
-    /// <param name="flips">True to go over on the way, false for a plain jump.</param>
-    /// <param name="lift">How far over the straight line she goes, in metres.</param>
-    /// <param name="seconds">How long it takes.</param>
-    /// <param name="lands">What she does when she is down.</param>
-    /// <param name="hard">Whether the whole room hears it.</param>
-    /// <param name="events">Where to report it.</param>
-    internal void LeapTwin(TwinState twin, Vector3 to, bool flips, float lift, float seconds, PoseClip lands, bool hard, List<SimEvent> events)
-    {
-        GuardState guard = _guards[twin.Guard];
-        FigureState body = BodyOf(twin.Guard);
-        Halt(twin.Guard);
-        PutTwinSword(twin, false);
-        _figures.SetArms(guard.Figure, null);
-        (twin.From, twin.To, twin.FlightSeconds, twin.Apex) = (body.Position, to, MathF.Max(0.1f, seconds), lift);
-        (twin.Lands, twin.LandsHard) = (lands, hard);
-        SetTwin(twin, TwinAct.Flying, twin.FlightSeconds);
-        _figures.Play(guard.Figure, flips ? TwinClips.Somersault : TwinClips.Dropping, 0.06f);
-        _figures.SetClipRate(guard.Figure, flips ? TwinClips.Somersault.Length / twin.FlightSeconds : 1f);
-        events.Add(new SimEvent(SimEventKind.TwinLeapt, guard.Figure, body.Position, hard ? 1f : 0f));
     }
 
     /// <summary>Beaten, she goes and kneels somewhere out of the way; or where she is, if there is no way there.</summary>
@@ -259,15 +232,14 @@ public sealed partial class Guards
     {
         GuardState guard = _guards[twin.Guard];
         FigureState body = BodyOf(twin.Guard);
-        StepTwinLeaps(events);
         twin.Left -= stepSeconds;
         twin.FlinchLeft -= stepSeconds;
-        if (twin.Act == TwinAct.Gone || (Frozen && twin.Act != TwinAct.Flying))
+        if (twin.Act == TwinAct.Gone || (Frozen && twin.Act is not (TwinAct.Flying or TwinAct.Tumbling)))
         {
             return;
         }
 
-        if (twin.Fighting && !player.Alive && twin.Act is not (TwinAct.Flying or TwinAct.Evading or TwinAct.Watching))
+        if (twin.Fighting && !player.Alive && twin.Act is not (TwinAct.Flying or TwinAct.Tumbling or TwinAct.Evading or TwinAct.Watching))
         {
             // It is over. She stands and looks.
             twin.Fighting = false;
@@ -290,6 +262,10 @@ public sealed partial class Guards
 
             case TwinAct.Flying:
                 FlyTwin(twin, guard, body, events);
+                break;
+
+            case TwinAct.Tumbling:
+                TumbleOn(twin, guard, body, events);
                 break;
 
             case TwinAct.Landing:
@@ -338,14 +314,14 @@ public sealed partial class Guards
 
                 break;
 
-            case TwinAct.Withdrawing or TwinAct.Leaving:
+            case TwinAct.Withdrawing or TwinAct.Leaving or TwinAct.Crossing:
                 Move(twin.Guard, player, guard.WishSpeed, stepSeconds, events);
                 if (guard.Path.Done || guard.WishSpeed <= 0f)
                 {
                     Halt(twin.Guard);
                     bool goes = twin.Act == TwinAct.Leaving;
                     body.Absent = goes;
-                    SetTwin(twin, goes ? TwinAct.Gone : TwinAct.Kneeling, 0f);
+                    SetTwin(twin, goes ? TwinAct.Gone : twin.Act == TwinAct.Crossing ? TwinAct.Watching : TwinAct.Kneeling, 0f);
                 }
 
                 break;
@@ -360,25 +336,6 @@ public sealed partial class Guards
                 StepTwinCharge(twin, guard, body, player, stepSeconds, events);
                 break;
         }
-    }
-
-    private void FlyTwin(TwinState twin, GuardState guard, FigureState body, List<SimEvent> events)
-    {
-        float share = 1f - Math.Clamp(twin.Left / twin.FlightSeconds, 0f, 1f);
-        Vector3 at = Vector3.Lerp(twin.From, twin.To, share) + Vector3.UnitY * (twin.Apex * 4f * share * (1f - share));
-        Vector2 way = new(twin.To.X - twin.From.X, twin.To.Z - twin.From.Z);
-        float yaw = way.LengthSquared() > 0.01f ? MathF.Atan2(-way.X, -way.Y) : body.Yaw;
-        int room = _level.FindRoom(at + Vector3.UnitY * 0.3f, body.Room);
-        _figures.Place(guard.Figure, at, TurnTowards(body.Yaw, yaw, 0.3f), room >= 0 ? room : body.Room);
-        if (twin.Left > 0f)
-        {
-            return;
-        }
-
-        PoseClip lands = twin.Lands ?? TwinClips.LightLanding;
-        _figures.Play(guard.Figure, lands, 0.06f);
-        SetTwin(twin, TwinAct.Landing, lands.Length);
-        events.Add(new SimEvent(SimEventKind.TwinLanded, guard.Figure, at, twin.LandsHard ? 1f : 0f));
     }
 
     /// <summary>At a place: she takes aim, fires what she has for it, and goes on. With nothing to fire at she looks for a moment, and goes on.</summary>
@@ -477,35 +434,18 @@ public sealed partial class Guards
         PutTwinSword(twin, twin.IsYang);
         _figures.SetArms(guard.Figure, twin.IsYang ? TwinClips.TrailedArms : null);
         float speed = twin.IsYang ? _twinsDef!.YangSpeed : _twinsDef!.YinSpeed;
-        bool leaps = !twin.IsYang && _random.NextFloat() < LeapChance && ClearForLeap(body, to);
-        if (!leaps && GoTo(twin.Guard, to, speed))
+        if (!twin.IsYang && _random.NextFloat() < TumbleChance && TumbleTwin(twin, to, TwinClips.LightLanding))
+        {
+            return;
+        }
+
+        if (GoTo(twin.Guard, to, speed))
         {
             SetTwin(twin, TwinAct.Moving, 0f);
             return;
         }
 
-        if (!leaps)
-        {
-            TakeAim(twin);
-            return;
-        }
-
-        _twinLeaps.Add((twin, to, Vector3.Distance(body.Position, to)));
-    }
-
-    // Leaps decided on this step: begun once the list of events is to hand.
-    private readonly List<(TwinState Twin, Vector3 To, float Metres)> _twinLeaps = new(2);
-
-    /// <summary>Begins whatever leaps have been settled on.</summary>
-    private void StepTwinLeaps(List<SimEvent> events)
-    {
-        for (int i = 0; i < _twinLeaps.Count; i++)
-        {
-            (TwinState twin, Vector3 to, float metres) = _twinLeaps[i];
-            LeapTwin(twin, to, flips: true, 0.9f + metres * LeapLift, MathF.Max(LeastLeapSeconds, metres / LeapSpeed), TwinClips.LightLanding, hard: false, events);
-        }
-
-        _twinLeaps.Clear();
+        TakeAim(twin);
     }
 
     /// <summary>A place to go: not this one, nor where the other is, not on top of the player, and for a charge one with a straight run at them.</summary>
@@ -531,13 +471,6 @@ public sealed partial class Guards
         }
 
         return best;
-    }
-
-    /// <summary>Whether there is nothing over the height of her feet, at the top of a leap, between here and there.</summary>
-    private bool ClearForLeap(FigureState body, Vector3 to)
-    {
-        Vector3 up = Vector3.UnitY * 1.9f;
-        return _level.HasLineOfSight(_state, body.Position + up, to + up, body.Room);
     }
 
     private void TakeAim(TwinState twin)
@@ -570,7 +503,7 @@ public sealed partial class Guards
         twin.Act = act;
         twin.Left = seconds;
         _guards[twin.Guard].Stance = null;
-        BodyOf(twin.Guard).GivesWay = act is TwinAct.Charging or TwinAct.Flying;
+        BodyOf(twin.Guard).GivesWay = act is TwinAct.Charging or TwinAct.Flying or TwinAct.Tumbling;
     }
 
     private void PutTwinSword(TwinState twin, bool drawn) => BodyOf(twin.Guard).SwordOut = drawn;
@@ -596,49 +529,5 @@ public sealed partial class Guards
 
         _twinQuipAt = _now + _twinsDef!.QuipEverySeconds;
         Spoken.Add(new SpokenLine(twin.Guard, lines[next++ % lines.Length], EyeOf(twin.Guard), Shout: false, Story: true));
-    }
-
-    /// <summary>Turns her on the spot, whatever she is playing.</summary>
-    private void TurnTwin(TwinState twin, Vector3 towards, float stepSeconds)
-    {
-        FigureState body = BodyOf(twin.Guard);
-        Vector2 to = new(towards.X - body.Position.X, towards.Z - body.Position.Z);
-        if (to.LengthSquared() > 0.04f)
-        {
-            float yaw = TurnTowards(body.Yaw, MathF.Atan2(-to.X, -to.Y), TwinTurnDegrees * MathF.PI / 180f * stepSeconds);
-            _figures.Place(_guards[twin.Guard].Figure, body.Position, yaw, body.Room);
-        }
-    }
-
-    /// <summary>Carries her over the floor the way she is going, off walls and furniture. Returns what share of it she got.</summary>
-    private float CarryTwin(TwinState twin, float stepSeconds)
-    {
-        float metres = MathF.Min(twin.CarryLeft, twin.CarrySpeed * stepSeconds);
-        if (metres <= 1e-5f)
-        {
-            return 1f;
-        }
-
-        FigureState body = BodyOf(twin.Guard);
-        Vector2 from = new(body.Position.X, body.Position.Z), plan = from + twin.Way * metres, velocity = twin.Way * twin.CarrySpeed;
-        twin.CarryLeft -= metres;
-        float floorY = _level.Rooms[body.Room].FloorAt(from);
-        _collider.Gather(_level, _state, plan, floorY, _shape, body.Room, _shape.Radius + 0.3f);
-        plan = _collider.PushOut(_level, plan, floorY, _shape, ref velocity);
-        int room = _level.FindRoom(new Vector3(plan.X, floorY + 0.6f, plan.Y), body.Room);
-        if (room < 0 || MathF.Abs(_level.Rooms[room].FloorAt(plan) - floorY) > _shape.StepUp)
-        {
-            return 0f;
-        }
-
-        _figures.Place(_guards[twin.Guard].Figure, new Vector3(plan.X, _level.Rooms[room].FloorAt(plan), plan.Y), body.Yaw, room);
-        return Vector2.Dot(plan - from, twin.Way) / metres;
-    }
-
-    /// <summary>Puts her so far over the floor she is above.</summary>
-    private void LiftTwin(TwinState twin, FigureState body, float over)
-    {
-        float floor = _level.Rooms[body.Room].FloorAt(new Vector2(body.Position.X, body.Position.Z));
-        _figures.Place(_guards[twin.Guard].Figure, body.Position with { Y = floor + over }, body.Yaw, body.Room);
     }
 }

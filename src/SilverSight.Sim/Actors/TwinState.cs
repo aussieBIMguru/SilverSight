@@ -10,6 +10,10 @@ public enum TwinAct
     Watching,
     /// <summary>In the air, on her way to a place.</summary>
     Flying,
+    /// <summary>Yin, crossing the floor by one handspring after another: she can be hit.</summary>
+    Tumbling,
+    /// <summary>Running somewhere, out of a fight.</summary>
+    Crossing,
     /// <summary>Down, and getting up from it: she can be hit.</summary>
     Landing,
     /// <summary>Running to a place.</summary>
@@ -106,6 +110,9 @@ public sealed class TwinState
     internal float FlightSeconds, Apex;
     internal PoseClip? Lands;
     internal bool LandsHard;
+
+    // A run of handsprings from the one to the other: how many, and how many of them she has begun.
+    internal int Flips, FlipsBegun;
 
     // Where she is going over the floor in one go: the way, how fast, and how much further.
     internal Vector2 Way;

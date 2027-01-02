@@ -42,39 +42,40 @@ public static class Ballroom
     {
         Rooms = [Hall],
         Spots = [.. _spots.Select(spot => PadOf(spot.Id))],
-        YinLands = PadOf("middle"),
-        YangLands = PadOf("north"),
+        YinLands = PadOf("foot.w"),
+        YinPerforms = PadOf("middle"),
+        YangLands = PadOf("foot.e"),
         YinRests = PadOf("rest"),
-        YinClimbs = [PadOf("table.nw"), PadOf("stage.w"), PadOf("post.w"), PadOf("rail.w")],
-        YangClimbs = [PadOf("table.ne"), PadOf("stage.e"), PadOf("post.e"), PadOf("rail.e")],
+        YinClimbs = [PadOf("foot.w"), PadOf("stage.w"), PadOf("post.w"), PadOf("rail.w")],
+        YangClimbs = [PadOf("foot.e"), PadOf("stage.e"), PadOf("post.e"), PadOf("rail.e")],
         LeavesBy = PadOf("away"),
         Cut = Cut,
         Greeting =
         [
-            new(false, "Look, sister. Somebody came in by the..."),
-            new(true, "...window."),
-            new(false, "With the whole of Shanghai to fall into, they chose..."),
-            new(true, "...us. Bad choice."),
-            new(false, "Shall we toss a coin for..."),
-            new(true, "...You go. I will watch."),
+            new(false, "Look, sister! A little bird has flown in...", 2.47f),
+            new(true, "...through the window.", 1.10f),
+            new(false, "With all of Shanghai to land in, you chose...", 2.44f),
+            new(true, "...us. A bad choice.", 2.34f),
+            new(false, "Shall I go first, or...", 1.77f),
+            new(true, "...you go. I will watch.", 2.25f),
         ],
         Between =
         [
-            new(false, "Oh. That was not in the..."),
-            new(true, "...plan. No. Always I must clean up your mess."),
+            new(false, "Oh, sister. I have made...", 1.90f),
+            new(true, "...a mess. And always I must clean it up.", 3.78f),
         ],
         Beaten =
         [
-            new(true, "Enough."),
-            new(false, "She never says..."),
-            new(true, "...Enough, I said."),
+            new(true, "Enough.", 0.77f),
+            new(false, "When she says enough...", 0.96f),
+            new(true, "...I mean it.", 0.91f),
         ],
         Farewell =
         [
-            new(false, "You are better than your footwork, little..."),
-            new(true, "...bird. We will remember."),
-            new(false, "But we are only two of..."),
-            new(true, "...many. All of them are looking for you."),
+            new(false, "You fight much better than you dance...", 1.44f),
+            new(true, "...little bird. We will remember that.", 3.09f),
+            new(false, "But we are only two...", 1.12f),
+            new(true, "...of many. And they are all looking for you.", 3.19f),
         ],
         YinQuips =
         [
@@ -95,14 +96,14 @@ public static class Ballroom
         ],
         YinCharges = ["Ready? One, two, three!", "My turn to lead!", "Catch me if you can!"],
         YangCharges = ["Now.", "This ends.", "Through you!"],
-        DarkRadio = "That's not me. She's pulled the main. Goggles on, and give me a second.",
+        DarkRadio = "That's not me. She's pulled the main. Watch for her, and give me a second.",
         LightsRadio = "I've got the ballroom! She's winding up: lights on. Get out of her way!",
         YinHint = "THREE STRIKES: BACK AWAY, THEN SHOOT",
         YangHint = "STEP ASIDE, THEN SHOOT HER IN THE BACK",
     };
 
-    /// <summary>The cut of the lights the fight with Yang is in.</summary>
-    public static PowerCutDef Dark { get; } = new(Cut) { Rooms = [Hall, Balcony], Message = "THE LIGHTS ARE OUT" };
+    /// <summary>The cut of the lights the fight with Yang is in: just enough left to see her by, as there are no goggles. A first guess.</summary>
+    public static PowerCutDef Dark { get; } = new(Cut) { Rooms = [Hall, Balcony], AmbientShare = 0.16f, Message = "THE LIGHTS ARE OUT" };
 
     /// <summary>Puts it into a level.</summary>
     /// <param name="b">The level.</param>
@@ -138,10 +139,9 @@ public static class Ballroom
         Put("rest", Hall, new Vector3(-12.2f, 0f, 1f));
         foreach (int side in (int[])[-1, 1])
         {
-            // By way of a table, the stage, and the top of the lantern post at the end of it.
+            // From the floor by way of the stage, and the top of the lantern post at the end of it.
             string way = side < 0 ? "w" : "e";
-            (string table, float x, float z) = side < 0 ? _tables[0] : _tables[1];
-            Put($"table.{table}", Hall, new Vector3(x, TableHeight, z));
+            Put($"foot.{way}", Hall, new Vector3(side * 1.9f, 0f, 4.1f));
             Put($"stage.{way}", Hall, new Vector3(side * 2.6f, StageHeight, 1.7f));
             Put($"post.{way}", Hall, new Vector3(side * 5.2f, PostHeight, 1.2f));
             Put($"rail.{way}", Balcony, new Vector3(side * 2.4f, BalconyUp, -0.9f));
