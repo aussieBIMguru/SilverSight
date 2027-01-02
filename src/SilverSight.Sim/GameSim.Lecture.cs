@@ -31,6 +31,8 @@ public sealed partial class GameSim
     /// <summary>Whether the player broke in at the very moment for it (<see cref="LectureLine.Ironic"/>).</summary>
     public bool LectureCutIronically => LectureCutAt >= 0 && Level.Def.Mission!.Lecture!.Said[LectureCutAt].Ironic;
 
+    private bool CutInOn(string words) => LectureCutAt >= 0 && Level.Def.Mission!.Lecture!.Said[LectureCutAt].Text == words;
+
     private void StepLecture()
     {
         if (LectureOver || Level.Def.Mission?.Lecture is not LectureDef def)

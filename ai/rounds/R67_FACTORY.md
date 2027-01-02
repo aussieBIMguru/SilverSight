@@ -168,6 +168,14 @@ Two reviewers who had not built it, one for the level and one for the rules, and
 
 **How it plays now,** the scripted player by the belt: **12 on Agent, 12 on Secret Agent, 8 on Covert**, and the four die on the way out, as before.
 
+### After COMMAND (Gavin, 2 Jan 2027)
+
+> Factory, there's still a crate at the end of the conveyor when youcome in that youn clash with
+
+| Point | Kind | What was done |
+|---|---|---|
+| A crate at the end of the conveyor coming in | Bug | The lid-off crate left behind once the player is out stood at the end of the goods-in belt from the start, and they rode into it. The rules hid it, but it was built into the room's mesh, which is drawn whole. It is now drawn by itself (`LevelBuilder.Barrier`), and a test holds it to that. This is probably what the first play's "box at the end" was too: the plate on the line was the wrong box |
+
 ## Not seen or heard by Claude
 
 - The plate at the end of the line and the crate from inside, seen as stills only. Quill's new line, not heard.

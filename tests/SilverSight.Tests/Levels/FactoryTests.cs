@@ -163,6 +163,32 @@ public sealed class FactoryTests
         Assert.Equal(StowStage.Arrived, sim.Stow);
     }
 
+    /// <summary>
+    /// "There's still a crate at the end of the conveyor when you come in that you clash with" (Gavin): the one left behind was hidden until
+    /// then in the rules, but built into the room's own mesh, which is drawn whole whatever the rules say.
+    /// </summary>
+    [Fact]
+    public void WhatIsLeftOfTheCrate_IsNotSeenUntilThePlayerIsOutOfIt()
+    {
+        PropDef left = Def.Props.Single(prop => prop.Id == Factory.OpenCrate);
+        Assert.True(left.Breaks > 0, "Baked into its room, it can't be hidden.");
+        GameSim sim = Bays.NewSim(World, Factory.Bay, Difficulty.Find("agent"), seed: 1u);
+        int index = Enumerable.Range(0, World.Props.Count).Single(prop => World.Props[prop].Def.Id == Factory.OpenCrate);
+        for (int i = 0; i < 60 * 30 && sim.Stow != StowStage.Arrived; i++)
+        {
+            sim.Step(PlayerCommand.Idle, 1f / 60f);
+            Assert.True(sim.State.PropGone[index]);
+        }
+
+        for (int i = 0; i < 60 * 5; i++)
+        {
+            sim.Step(PlayerCommand.Idle with { Buttons = i % 2 == 0 ? CommandButtons.Use : CommandButtons.None }, 1f / 60f);
+        }
+
+        Assert.Equal(StowStage.None, sim.Stow);
+        Assert.False(sim.State.PropGone[index]);
+    }
+
     /// <summary>What covers the end of the line is under a rider's eyes, not round them.</summary>
     [Fact]
     public void NothingAtTheEndOfTheLineIsAsHighAsARider()

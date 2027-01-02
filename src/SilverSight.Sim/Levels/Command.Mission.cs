@@ -53,9 +53,9 @@ public static partial class Command
         new LectureLine("Again. From the top, for those at the back.", 4f),
         new LectureLine("You go in by the loading doors, in pairs. Nobody stops to talk.", 5.4f),
         new LectureLine("The belts will be running. Keep off the belts.", 4.4f),
-        new LectureLine("It is important to be ready for anything. The enemy could surprise you at any moment.", 6.6f) { Ironic = true },
-        new LectureLine("You will wear your helmet. You will not take it off because it is hot.", 5.6f),
-        new LectureLine("And check the ceiling? No. Nobody ever comes through the ceiling.", 5.4f),
+        new LectureLine("It is important to be ready for anything. The enemy could surprise you at any moment.", 5.4f) { Ironic = true },
+        new LectureLine(InTheVents, 7.6f) { Ironic = true },
+        new LectureLine("You will wear your helmet. You will not take it off because you feel warm.", 5.6f),
     ]);
 
     private static AskedDef TheFavours => new(Favours,
@@ -115,7 +115,8 @@ public static partial class Command
         EagleSays("The last grille is loose. And there's a whole class under it.") with { Box = [8.4f, -20f, 15f, -18.9f], OnlyAfter = AlarmsDone, AfterAsk = AskVent, UnlessDone = Dropped, OrNotYetGiven = true },
 
         // Eagle doesn't wait for anybody to finish (Gavin: "where we quip on landing 'how about some live combat, boys!'").
-        EagleSays(Quip) with { WhenDone = Dropped, CutsIn = true, AtOnce = true },
+        EagleSays(Quip) with { WhenDone = Dropped, CutsIn = true, AtOnce = true, UnlessCutInOn = InTheVents },
+        EagleSays(OrderedQuip) with { WhenDone = Dropped, CutsIn = true, AtOnce = true, IfCutInOn = InTheVents },
         EagleSays("It's the works next door. All of it, in plywood. And everybody they've cut out to shoot at is a worker.") with { WhenDone = Dropped, AfterSeconds = PlywoodSeconds },
         HaskSays("Then they mean to empty it, one day, and they practise.") with { Follows = true },
         HaskSays("That will be useful, once we have enough to take them down in the public eye.") with { Follows = true },
@@ -145,6 +146,9 @@ public static partial class Command
 
     /// <summary>What Eagle says on landing ◆.</summary>
     public const string Quip = "How about some live combat, boys!";
+
+    /// <summary>What the trainer gives as an example ◆, and what Eagle says on landing in the middle of it ◆.</summary>
+    public const string InTheVents = "For example, a spy could be in one of those air vents right now, listening to us, and spring out at any moment.", OrderedQuip = "Hi there. You ordered one spy in the vents?";
 
     private static MissionDef TheMission() => new("Command")
     {

@@ -98,8 +98,9 @@ public static partial class Factory
             Side(x, 0f, z, x + 0.08f, 1.5f, z + 0.08f);
         }
 
-        // Once they are out of it: the same crate with its lid off.
-        b.Prop(OpenCrate, Goods, new Vector3(CrateX - half, BeltTop, CrateZ - half), new Vector3(CrateX + half, BeltTop + 1f, CrateZ + half), "crate_wood", 1f);
+        // Once they are out of it: the same crate with its lid off. Drawn by itself and not as part of the room, or it is seen from the
+        // start, and ridden into ("there's still a crate at the end of the conveyor when you come in").
+        b.Barrier(OpenCrate, Goods, new Vector3(CrateX - half, BeltTop, CrateZ - half), new Vector3(CrateX + half, BeltTop + 1f, CrateZ + half), "crate_wood", 1f);
     }
 
     private static void BuildMachining(LevelBuilder b, List<string> trouble)

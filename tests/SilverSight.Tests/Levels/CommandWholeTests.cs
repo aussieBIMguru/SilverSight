@@ -55,9 +55,12 @@ internal sealed class CommandWholeRun(string clearance, string skill, uint seed,
         _ = Crawl(1.6f, -19.45f) && Crawl(Command.GrilleDoor.X, -19.45f);
         Push(60f);
         double landed = Sim.Seconds;
-        Until(() => PlayerCommand.Idle, 10f, () => Shown.Any(line => line.Contains("LIVE COMBAT", StringComparison.Ordinal)));
+        Until(() => PlayerCommand.Idle, 10f, () => Shown.Any(IsTheQuip));
         return Done(Command.Dropped) ? (float)(Sim.Seconds - landed) : -1f;
     }
+
+    /// <summary>Whether a line is what Eagle says on landing: there are two, by what the trainer was saying.</summary>
+    internal static bool IsTheQuip(string line) => line.EndsWith(Command.Quip, StringComparison.OrdinalIgnoreCase) || line.EndsWith(Command.OrderedQuip, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The last grille is looked at, pushed, and gone through.</summary>
     private void Push(float seconds) =>
@@ -266,7 +269,7 @@ public sealed class CommandWholeTests(ITestOutputHelper output)
         int at = -1;
         foreach (string words in inOrder)
         {
-            int next = run.Shown.FindIndex(line => line.Contains(words, StringComparison.Ordinal));
+            int next = run.Shown.FindIndex(line => words == "LIVE COMBAT, BOYS" ? CommandWholeRun.IsTheQuip(line) : line.Contains(words, StringComparison.Ordinal));
             Assert.True(next > at, $"\"{words}\" was {(next < 0 ? "never said" : "said too soon")}:\n{string.Join("\n", run.Shown)}");
             at = next;
         }

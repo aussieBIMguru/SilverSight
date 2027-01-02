@@ -142,6 +142,39 @@ public sealed class CommandTests
     /// <summary>"They generally come at a time where we're not far" (Gavin): as the crow flies, from the farthest corner of the ground it is asked on, in metres. Seven seconds at a run.</summary>
     private const float NotFarMetres = 27f;
 
+    /// <summary>
+    /// Gavin: "For example, a spy could be in one of those air vents right now... Eagle's line changes if so". One quip or the other, and never
+    /// both; and breaking in on that line, or on the one before it, is COMEDIC TIMING.
+    /// </summary>
+    [Fact]
+    public void LandingOnTheLineAboutTheVents_HasAQuipOfItsOwn()
+    {
+        LectureLine[] said = Def.Mission!.Lecture!.Said;
+        Assert.InRange(Def.Mission.Lecture.LoopSeconds, 28f, 35f);
+        for (int line = 0; line < said.Length; line++)
+        {
+            GameSim sim = Playing();
+            List<string> heard = [];
+            bool dropped = false;
+            for (int after = 0; after < 120 && sim.Seconds < 60.0; after += dropped ? 1 : 0)
+            {
+                sim.Messages.Clear();
+                sim.Step(PlayerCommand.Idle, 1f / 60f);
+                heard.AddRange(sim.Messages);
+                if (!dropped && sim.LectureAt == line && sim.Seconds > 1.0)
+                {
+                    dropped = sim.Mission.FinishForPicture(Command.AlarmsDone);
+                    sim.Player.Place(World, new Vector3(20f, 0f, -24f), 0f);
+                }
+            }
+
+            bool vents = said[line].Text == Command.InTheVents;
+            Assert.Equal(vents ? 0 : 1, heard.Count(one => one.EndsWith(Command.Quip, StringComparison.OrdinalIgnoreCase)));
+            Assert.Equal(vents ? 1 : 0, heard.Count(one => one.EndsWith(Command.OrderedQuip, StringComparison.OrdinalIgnoreCase)));
+            Assert.Equal(vents || said[line].Text.Contains("surprise you", StringComparison.Ordinal), sim.LectureCutIronically);
+        }
+    }
+
     /// <summary>Act Three's orders are the two partners' letters to each other. COMMAND's went out over a chief who is not there any more.</summary>
     [Fact]
     public void WhoeverWritesTheOrders_SignsThem()

@@ -301,6 +301,12 @@ public sealed record RadioCueDef(string Line)
     /// <summary>With <see cref="CutsIn"/>: true for a line that doesn't wait for the sentence either, and stops whoever is speaking dead (COMMAND's, on landing).</summary>
     public bool AtOnce { get; init; }
 
+    /// <summary>A line of the lecture (<see cref="LectureLine.Text"/>): said only if that is the one the player broke in on. Null for whichever it was.</summary>
+    public string? IfCutInOn { get; init; }
+
+    /// <summary>The other way about: not said if that is the line the player broke in on. Null for none.</summary>
+    public string? UnlessCutInOn { get; init; }
+
     /// <summary>The panel of a favour (<see cref="AskDef.Panel"/>) that must be done, missed or not asked at all before the line can be said, or null.</summary>
     public string? AfterAsk { get; init; }
 

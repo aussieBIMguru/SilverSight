@@ -193,7 +193,7 @@ public sealed partial class GameSim
                 continue;
             }
 
-            if ((cue.OnlyAfter is string first && Mission.StateOf(first) != ObjectiveState.Done) || (cue.AfterAsk is string favour && !AskSettled(favour)) || (cue.WhenOnlyTheEndIsLeft && !Mission.OnlyLeft(ObjectiveKind.Taken)))
+            if ((cue.OnlyAfter is string first && Mission.StateOf(first) != ObjectiveState.Done) || (cue.AfterAsk is string favour && !AskSettled(favour)) || (cue.IfCutInOn is string on && !CutInOn(on)) || (cue.UnlessCutInOn is string off && CutInOn(off)) || (cue.WhenOnlyTheEndIsLeft && !Mission.OnlyLeft(ObjectiveKind.Taken)))
             {
                 continue;
             }

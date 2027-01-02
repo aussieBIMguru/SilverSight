@@ -1,6 +1,6 @@
 # R69: COMMAND
 
-*Briefed 2 Jan 2027 · Act Three, mission 3 · Unattended · Status: Play-test · After [R67](R67_FACTORY.md), FACTORY, whose hour it shares*
+*Briefed 2 Jan 2027 · Act Three, mission 3 · Unattended · Status: Done; played by Gavin 2 Jan 2027 ("FAN.TAS.TIC!"), and what was said is done · After [R67](R67_FACTORY.md), FACTORY, whose hour it shares*
 
 **◆** is Gavin's. **◇** is a default he can overrule.
 
@@ -100,6 +100,24 @@ Every number is a first guess.
 - **2 Jan 2027, P5.** Three hostile reviews, read-only: the rules, the level, and the look and sound. About thirty points, all acted on but those under Result. The worst: whoever crawled straight on was asked the vents' favour after dropping out of reach of its panel, which on Covert lost the mission; the scripted player had been waiting politely for the call. And the squads leaving could be outrun altogether. Also: turning round to shoot lost the work at a panel; the trainer talked over Hask, and after his own death; the orders were signed by Ellery; a fight was told to keep out of sight; two waves could appear behind the player; DONK could be had free from the squads; three clips were over the 8 s limit.
 
 ## Feedback
+
+### First play (Gavin, 2 Jan 2027)
+
+> FAN.TAS.TIC!
+>
+> Command, let's make the timing even more ironic. He follows up the line we use with, FOR EXAMPLE, A SPY COULD BE IN ONE OF THOSE AIR VENTS RIGHT NOW, BE LISTENING TO US, AND SPRING OUT AT ANY MOMENT. Eagle's line changes if so; 'Hi there, you ordered one spy in the vents?'
+>
+> also theres a line in command where someone says HOT but it sounds a bit weird
+
+| Point | Kind | What was done |
+|---|---|---|
+| The trainer's example | Design change ◆ | Said straight after "The enemy could surprise you at any moment." "Be listening" became "listening", to be said aloud. Breaking in on either line is COMEDIC TIMING ◇ |
+| Eagle's line changes | Design change ◆ | "Hi there. You ordered one spy in the vents?" if the player lands during the example; on any other line, "How about some live combat, boys!" (`RadioCueDef.IfCutInOn`, `UnlessCutInOn`) |
+| HOT sounds weird | Bug | The trainer's helmet line ended on it. Now "...because you feel warm." The clip is remade, not heard |
+
+**Went to make room:** "And check the ceiling? No. Nobody ever comes through the ceiling." It denied what the trainer had just said, and the lecture stays at about half a minute ◇ (D-757).
+
+**Full check after it:** 0 warnings, 6,525 passed, 1 skipped by design. Not heard: the two new clips and the helmet line.
 
 ## Result
 
